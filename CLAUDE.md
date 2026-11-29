@@ -63,28 +63,29 @@ before asserting how the engine behaves.
   this line stay manual). A bundle carries no gitignored files.
   **Current (2026-11-29):** `TRINC-FULL-backup-20261129-0435.bundle`, HEAD `2e6f822`, sha256 `0f77b331…28b0`
   (80,588,626 bytes), "records a complete history", 41 refs, byte-identical in both places. The 11-24 pair
-  (`…-20261124-1942`, HEAD `ab130c4`) is in the Trash. **Drive lags the bundle:** `TRINC/Monorepo/` is still the
-  one snapshot of `ab130c4` (3,280 files + 4 symlinks, exported with `git archive` into a new folder; compared
-  entry by entry with the commit, content by SHA-256, 137 executable bits and symlink targets, with 0
-  differences; every file accepted by Google, with DriveFS's upload queue empty, before the `c2fb138` snapshot
-  was trashed with one `mv`). `Backups/README-RESTORE.md` + `SHA256SUMS.txt` there still name the 11-24 bundle
-  until the next Drive refresh.
+  (`…-20261124-1942`, HEAD `ab130c4`) is in the Trash. **Drive:** `TRINC/Monorepo/` is the one snapshot, of the
+  same commit `2e6f822` (3,314 files + 4 symlinks, exported with `git archive` into a new folder; compared entry
+  by entry with the commit, content by SHA-256, 137 executable bits and symlink targets, with 0 differences;
+  every file accepted by Google, with DriveFS's upload queue empty, before the 2026-11-28 `8749e8e` snapshot was
+  trashed with one `mv`), and `Backups/README-RESTORE.md` + `SHA256SUMS.txt` were rewritten as new files naming
+  the new bundle.
   Prove acceptance on NEW files: a file rewritten in place can upload and still lack Google's item id locally
   (`stillPending:xattrs`); for a file that must stay in place, prove the upload from a copy of DriveFS's
   database and fileproviderd's log instead. The Drive's `TRINC/` also holds `Skills-Integrations/trinc-local/`,
   the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins live outside the repo, so no bundle
-  covers them; refreshed by hand after skill changes, last on 2026-11-24 for `trinc-engineering` 2.1.9, with the
-  folder's own `README.md` and `SHA256SUMS.txt` rewritten as new files; 33 of 33 files identical),
+  covers them; refreshed by hand after skill changes, last on 2026-11-28 for `trinc-engineering` 2.1.9's
+  deploy-surface skill, with the folder's own `README.md` and `SHA256SUMS.txt` rewritten as new files; 33 of 33
+  files identical, checked again on 2026-11-29),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
-  chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16; each file's banner or
-  "As of" line names the commit it reflects). **Refresh `NotebookLM/` in place**, overwriting each
-  file at its own path: NotebookLM binds a source to one Drive file, so a trashed-and-recreated file leaves a
-  dead source in the operator's notebook. Keep one bundle version only (two copies of it):
-  superseded bundles go to the Trash once the new one is verified and mirrored. A superseded Drive snapshot is
-  trashed from the mount with ONE literal `mv <folder> ~/.Trash/<unique name>`. DriveFS's database then shows
-  the folder `trashed=1` from a single client operation, as one trash item. Never `rm -rf`, which trashes file
-  by file.
+  chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16 and last refreshed in
+  place on 2026-11-29 for `2e6f822`; each file's banner or "As of" line names the commit it reflects).
+  **Refresh `NotebookLM/` in place**, overwriting each file at its own path: NotebookLM binds a source to one
+  Drive file, so a trashed-and-recreated file leaves a dead source in the operator's notebook. Keep one bundle
+  version only (two copies of it): superseded bundles go to the Trash once the new one is verified and mirrored.
+  A superseded Drive snapshot is trashed from the mount with ONE literal `mv <folder> ~/.Trash/<unique name>`.
+  DriveFS's database then shows the folder `trashed=1` from a single client operation, as one trash item. Never
+  `rm -rf`, which trashes file by file.
 - **One repo.** Do not split it back into sub-repos. The only submodule is
   `Trevor Robey Intelligence Network Citations/vendor/tooluniverse`; vendor anything else with an
   `UPSTREAM.md` instead of adding a submodule.
