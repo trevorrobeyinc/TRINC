@@ -2025,7 +2025,7 @@
         "lane": "infra",
         "auth": "n/a — retired",
         "status": "retired",
-        "purpose": "RETIRED 2026-10-23 by operator direction (TRINC reorg Phase 6): the Claude -> opencode free-model delegation worker. Registrations removed from the repo .mcp.json, ~/.claude.json user scope and claude_desktop_config.json; the opencode-mcp clone and its delegation-guardrail.json went to ~/.Trash/trinc-reorg-2026-10-23/opencode-delegation-lane/; the _opencode-bridge/ index and the six repo AGENTS.md mirrors were removed (restore: git show 2077e79:<path>). Do NOT re-register it. REMOVED FROM THIS MAC 2026-11-28 by operator direction (no longer needed at all), after that day's Copilot-agent incident (Security Everything docs/copilot-agent-audit-2026-11-28.md): Copilot's Agent Mode moved to its claude backend; OpenCode.app, ~/.config/opencode, ~/.local/share/opencode, ~/.cache/opencode, ~/.local/state/opencode and the vault's .opencode/ went to the Trash, and Homebrew's opencode formula and opencode-desktop cask come off through the _brew account. Nothing in TRINC needs opencode. If an opencode binary, one of those folders or a :4096 listener reappears, something reinstalled it (Copilot's opencode backend card can install its own copy): remove it, never adopt it. Never an engine source."
+        "purpose": "RETIRED 2026-10-23 by operator direction (TRINC reorg Phase 6): the Claude -> opencode free-model delegation worker. Registrations removed from the repo .mcp.json, ~/.claude.json user scope and claude_desktop_config.json; the opencode-mcp clone and its delegation-guardrail.json went to ~/.Trash/trinc-reorg-2026-10-23/opencode-delegation-lane/; the _opencode-bridge/ index and the six repo AGENTS.md mirrors were removed (restore: git show 2077e79:<path>). Do NOT re-register it. REMOVED FROM THIS MAC 2026-11-28 by operator direction (no longer needed at all), after that day's Copilot-agent incident (Security Everything docs/copilot-agent-audit-2026-11-28.md): Copilot's Agent Mode moved to its claude backend; OpenCode.app, ~/.config/opencode, ~/.local/share/opencode, ~/.cache/opencode, ~/.local/state/opencode and the vault's .opencode/ were permanently deleted, and Homebrew's opencode formula and opencode-desktop cask came off through the _brew account. Nothing in TRINC needs opencode. If an opencode binary, one of those folders or a :4096 listener reappears, something reinstalled it (Copilot's opencode backend card can install its own copy): remove it, never adopt it. Never an engine source."
       },
       {
         "id": "perseus-vault",
@@ -2061,7 +2061,7 @@
         "id": "phone-gate",
         "lane": "security",
         "auth": "YubiKey: phone_gate_propose, the operator decrypts on the phone with the YubiKey, then phone_gate_arm; the PIN + touch stay on the operator's side",
-        "purpose": "Arm lane for the YubiKey consent gates when the agent is opencode (Security Everything AGENTS.md). Registered in ~/.claude.json user scope."
+        "purpose": "Arms the cic, ccu, cb and tb YubiKey gates from the operator's phone (the same [E] decrypt over NFC), for driving Claude Code over Remote Control (Security Everything phone-gate/README.md). Not an opencode lane: corrected 2026-11-29, after opencode was removed on 2026-11-28. Registered in ~/.claude.json user scope."
       },
       {
         "id": "claude.ai account connectors (documents; visualize)",

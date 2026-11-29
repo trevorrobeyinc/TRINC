@@ -15,7 +15,7 @@
     {"id": "trinc-security-bridge", "external": "$HOME/Security Everything/obsidian-security-bridge", "port": 8801, "role": "Security control plane; kept in the Security Everything repo by design (no research-engine coupling)"}
   ],
   "bridges": [
-    {"id": "obsidian-copilot-bridge", "source": "Copilot-Everything/bridges/obsidian-copilot-bridge", "socket": "$HOME/.local/state/trinc/run/vault-bridge.sock", "local_only": ["config/obsidian-cli-mcp.local.json", "config/obsidian-rest-api.cert.pem", ".env.local"]},
+    {"id": "obsidian-copilot-bridge", "source": "Copilot-Everything/bridges/obsidian-copilot-bridge", "socket": "$HOME/.local/state/trinc/run/vault-bridge.sock", "local_only": ["config/obsidian-cli-mcp.local.json"]},
     {"id": "obsidian-stdio-adapter", "source": "Copilot-Everything/bridges/obsidian-stdio-adapter", "entry": "index.mjs"},
     {"id": "openclaw-stdio-proxy", "source": "Copilot-Everything/bridges/openclaw-stdio-proxy", "entry": "index.mjs"}
   ],

@@ -15,7 +15,7 @@ the same routes on a 0600 socket in the 0700 run directory `~/.local/state/trinc
 | Component | Location | Port or socket | Role |
 |---|---|---|---|
 | Copilot plugin fork | `repos/obsidian-copilot-mcp-v4` | — | Upstream obsidian-copilot **4.0.0** plus an MCP client module, deployed as plugin id `copilot`. A catalog of 45 MCP tools (`src/mcp/catalog.ts`) reaches the three bridge sockets through `src/mcp/udsClient.ts` (Node `http` over the socket, desktop only); no server has a TCP path. Chat defaults to hosted `copilot-plus-flash`; agent mode runs on Copilot's claude backend (since 2026-11-28, when opencode was removed from this Mac). |
-| Canonical vault bridge | `bridges/obsidian-copilot-bridge` | `vault-bridge.sock` | The multi-client vault daemon, spawned by the `obsidian-bridge-launcher` plugin as `dist/index.js --transport=uds`. **One backend**: the launcher's fd-3 pipe into `app.vault` (`launcherIpc`, since 2026-11-25), with no fallback; the Local REST API backend is retired and its plugin is turned off. `/mcp/tool`'s optional `backendHint` names the only backend, `"launcherIpc"`. Plain HTTP/1.1 on its Unix socket, with bearer token and replay guard; no TCP listener and no TLS. |
+| Canonical vault bridge | `bridges/obsidian-copilot-bridge` | `vault-bridge.sock` | The multi-client vault daemon, spawned by the `obsidian-bridge-launcher` plugin as `dist/index.js --transport=uds`. **One backend**: the launcher's fd-3 pipe into `app.vault` (`launcherIpc`, since 2026-11-25), with no fallback; the Local REST API backend is retired and its plugin was permanently deleted on 2026-11-28. `/mcp/tool`'s optional `backendHint` names the only backend, `"launcherIpc"`. Plain HTTP/1.1 on its Unix socket, with bearer token and replay guard; no TCP listener and no TLS. |
 | Stdio adapter | `bridges/obsidian-stdio-adapter` | — | One client, one profile (required): `openclaw` is **Claude's one door** (the Command Center and Viz Studio sockets, see its README). The `raycast` profile was retired on 2026-11-21 with Raycast, and `claude` on 2026-10-23; both refuse to start. |
 | Copilot agent proxy | `bridges/openclaw-stdio-proxy` | — | Deployed inside the copilot plugin; carries the agent's tool calls to the Command Center and Viz Studio sockets (env `OPENCLAW_BRIDGE_SOCKET` and `OPENCLAW_BRIDGE_TOKEN`). Tools must answer within its 8 s request timeout. |
 | HTTPS proxies | `scripts/{miyo,qdrant,searxng}-tls-proxy.mjs` | 8743, 6433, 8891 | Wrap Miyo `:8742`, Qdrant `:6333` and SearXNG `:8890`. launchd runs staged copies: re-run `scripts/install-tls-proxies.sh` after any edit. The Ollama proxy (`:11435`) was retired 2026-11-12 with Ollama itself. |
@@ -132,7 +132,7 @@ cd /Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-copilot-bridge && npm
 cd /Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-stdio-adapter && npm run test:profiles
 node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                  # GET /healthz over the three bridge sockets; one line each, never a token
 node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs     # browser guard and the TCP tripwire, Obsidian open
-bash /Users/myhome/TRINC/Copilot-Everything/scripts/bridge-start.sh    # manual/dev start (--transport=uds); refused while the launcher's bridge holds the socket
+bash /Users/myhome/TRINC/Copilot-Everything/scripts/bridge-start.sh    # dev start only (--transport=uds): no launcher pipe, so the six vault tools fail; rebuilds the main checkout's dist/ first; refused while the launcher's bridge holds the socket
 ```
 
 The health script derives every socket path from the home directory, so no socket path ever goes on a
@@ -143,7 +143,9 @@ offers `read`, `create`, `open`, `search`, `daily`, `append`, `move` and `plugin
 
 ## Rules
 
-- Keep the REST-backed bridge as the production vault lane and keep its replay protection. **The bridge
+- Keep the launcher-pipe bridge as the production vault lane (commands only from the launcher's
+  `src/commandPolicy.ts`) and keep its replay protection; never route vault operations back through the Local
+  REST API or any TCP plugin, and never add a fallback to one. **The bridge
   listens only on its Unix socket** (2026-11-24, bridges-uds): no TCP listener, no TCP fallback, and no
   client path that can dial TCP; a bridge that cannot secure its socket refuses to start. **Every TCP
   listener here stays HTTPS-only** (the TLS proxies). Run `npm run lint:transport` before committing a

@@ -138,7 +138,7 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 | 8891 → 8890 | SearXNG: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.searxng-tls-proxy` / `com.trevorrobey.searxng` |
 
 Retired ports: `:27124` (the Local REST API: the vault bridge has run on the launcher's fd-3 pipe since
-2026-11-25, and the plugin was turned off on 2026-11-28) and `:4096` (`opencode serve`, removed with opencode on
+2026-11-25, and the plugin was permanently deleted on 2026-11-28) and `:4096` (`opencode serve`, removed with opencode on
 2026-11-28). A listener on either is a finding.
 
 All four Obsidian bridges die when Obsidian quits, so vault tools answer "not running" while it is
