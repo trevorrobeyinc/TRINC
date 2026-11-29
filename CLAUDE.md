@@ -61,14 +61,14 @@ before asserting how the engine behaves.
   `bash /Users/myhome/TRINC/scripts/trinc-backup.sh --prune` (rewritten 2026-11-05: it writes both copies,
   verifies, compares them byte for byte, and moves superseded bundles to the Trash; the Drive snapshot and
   this line stay manual). A bundle carries no gitignored files.
-  **Current (2026-11-24):** `TRINC-FULL-backup-20261124-1942.bundle`, HEAD `ab130c4`, sha256 `8bf7905e…ba9b`
-  (80,155,024 bytes), "records a complete history", 33 refs, byte-identical in both places. The 11-23 pair
-  (`…-20261123-0607`, HEAD `c2fb138`) and the flag day's rollback pair (`…-20261124-1825`, HEAD `577f8f4`, which
-  the new bundle also carries) are in the Trash. **Drive:** `TRINC/Monorepo/` is the one snapshot, of the same
-  commit `ab130c4` (3,280 files + 4 symlinks, exported with `git archive` into a new folder; compared entry by
-  entry with the commit, content by SHA-256, 137 executable bits and symlink targets, with 0 differences; every
-  file accepted by Google, with DriveFS's upload queue empty, before the `c2fb138` snapshot was trashed with one
-  `mv`), and `Backups/README-RESTORE.md` + `SHA256SUMS.txt` were rewritten as new files naming the new bundle.
+  **Current (2026-11-29):** `TRINC-FULL-backup-20261129-0435.bundle`, HEAD `2e6f822`, sha256 `0f77b331…28b0`
+  (80,588,626 bytes), "records a complete history", 41 refs, byte-identical in both places. The 11-24 pair
+  (`…-20261124-1942`, HEAD `ab130c4`) is in the Trash. **Drive lags the bundle:** `TRINC/Monorepo/` is still the
+  one snapshot of `ab130c4` (3,280 files + 4 symlinks, exported with `git archive` into a new folder; compared
+  entry by entry with the commit, content by SHA-256, 137 executable bits and symlink targets, with 0
+  differences; every file accepted by Google, with DriveFS's upload queue empty, before the `c2fb138` snapshot
+  was trashed with one `mv`). `Backups/README-RESTORE.md` + `SHA256SUMS.txt` there still name the 11-24 bundle
+  until the next Drive refresh.
   Prove acceptance on NEW files: a file rewritten in place can upload and still lack Google's item id locally
   (`stillPending:xattrs`); for a file that must stay in place, prove the upload from a copy of DriveFS's
   database and fileproviderd's log instead. The Drive's `TRINC/` also holds `Skills-Integrations/trinc-local/`,

@@ -149,7 +149,7 @@ for pid in ids:
 
 if changed and apply:
     print("\nNext (operator):")
-    print("  reload each plugin in Obsidian, e.g.:  obsidian plugin:reload id=<id>")
+    print("  reload each plugin in Obsidian: Settings > Community plugins, switch it off and on (the Obsidian CLI stays off, operator decision 2026-11-25)")
     print('  then review obsidianwatch:  /usr/bin/python3 -B "$HOME/Security Everything/obsidianwatch/obsidianwatch.py" --status')
     print('  and bless the new baseline (Obsidian must be open):  ... --bless   then   ... --bless --confirm')
 elif changed:

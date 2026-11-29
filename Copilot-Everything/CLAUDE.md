@@ -155,7 +155,12 @@ The health script derives every socket path from the home directory, so no socke
 command line. It needs no CA.
 
 The Obsidian CLI (`/Applications/Obsidian.app/Contents/MacOS/obsidian`, default vault "My Digital Garden")
-offers `read`, `create`, `open`, `search`, `daily`, `append`, `move` and `plugin:reload id=<id>`.
+offers `read`, `create`, `open`, `search`, `daily`, `append`, `move` and `plugin:reload id=<id>`. **It is off by
+operator decision** (2026-11-25, reaffirmed 2026-11-29). Its socket `~/.obsidian-cli.sock` serves `eval` and
+`dev:cdp` to any process running as the operator. `eval` runs JavaScript inside Obsidian, beside every plugin's
+live state and tokens. While the CLI is off, every command answers "Command line interface is not enabled".
+Reload a plugin by switching it off and on in Community plugins; never ask for the CLI to be switched on for a
+reload.
 
 ## Rules
 
