@@ -19,12 +19,21 @@
 //
 // It is deliberately dumb: no tool catalog, no schema knowledge. Whatever tools the bridge
 // serves (the OpenClaw pipeline tools plus the obsidian_* vault tools) pass straight through,
-// so the proxy never drifts out of sync with the bridge.
+// so the proxy never drifts out of sync with the bridge, unless OPENCLAW_BRIDGE_TOOLS narrows them.
 //
-// Config via env, both required:
-//   OPENCLAW_BRIDGE_SOCKET  exactly <home>/.local/state/trinc/run/command-center.sock or
-//                           .../viz-studio.sock (home = os.homedir()); nothing else is accepted.
-//   OPENCLAW_BRIDGE_TOKEN   the bridge's bearer token.
+// Config via env:
+//   OPENCLAW_BRIDGE_SOCKET      required: exactly <home>/.local/state/trinc/run/command-center.sock
+//                               or .../viz-studio.sock (home = os.homedir()); nothing else is accepted.
+//   OPENCLAW_BRIDGE_TOKEN       the bridge's bearer token; or, instead,
+//   OPENCLAW_BRIDGE_TOKEN_FILE  the bridge's own 0600 token file, read at every call (2026-11-29).
+//                               Exactly one of the two. The file form exists because the Claude Agent
+//                               SDK puts an MCP server's env on the `claude` command line (--mcp-config),
+//                               where a token would be readable by ps, Falcon and amoswatch; a path is
+//                               not a secret. Only the token file of the chosen socket's plugin is accepted.
+//   OPENCLAW_BRIDGE_TOOLS       optional (2026-11-29): the tool names this proxy may expose. When set,
+//                               tools/list answers only those tools and tools/call refuses any other
+//                               here, never forwarding it. Unset keeps the pass-through. Copilot's Claude
+//                               backend sets it to the two video tools.
 // The bridges serve plain HTTP/1.1 on those sockets inside a private 0700 run directory, so
 // there is no TCP, TLS or CA here and no code path that can dial TCP: every request goes through
 // bridgesUdsRequest (the bridges-uds client block below), which checks the exact path it then
@@ -159,12 +168,26 @@ const BRIDGE_SOCKET_NAMES = ["command-center.sock", "viz-studio.sock"];
 const BRIDGE_SOCKET = process.env.OPENCLAW_BRIDGE_SOCKET || "";
 const BRIDGE_SOCKET_NAME = path.basename(BRIDGE_SOCKET);
 const BRIDGE_TOKEN = process.env.OPENCLAW_BRIDGE_TOKEN || "";
+const BRIDGE_TOKEN_FILE = process.env.OPENCLAW_BRIDGE_TOKEN_FILE || "";
+/** The one token file each bridge's plugin writes (0600), keyed by the socket that bridge serves. */
+const BRIDGE_TOKEN_FILES = {
+  "command-center.sock": path.join(os.homedir(), ".config", "openclaw-command-center", "bridge-token"),
+  "viz-studio.sock": path.join(os.homedir(), ".config", "trinc-viz-studio", "bridge-token"),
+};
 const REQUEST_TIMEOUT_MS = 8_000;
 /** Error code of a request the bridge left silent for REQUEST_TIMEOUT_MS. */
 const REQUEST_TIMEOUT_CODE = "BRIDGE_TIMEOUT";
 
-if (!BRIDGE_TOKEN) {
-  process.stderr.write("openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOKEN is required\n");
+if (!BRIDGE_TOKEN && !BRIDGE_TOKEN_FILE) {
+  process.stderr.write(
+    "openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOKEN or OPENCLAW_BRIDGE_TOKEN_FILE is required\n"
+  );
+  process.exit(1);
+}
+if (BRIDGE_TOKEN && BRIDGE_TOKEN_FILE) {
+  process.stderr.write(
+    "openclaw-stdio-proxy: set only one of OPENCLAW_BRIDGE_TOKEN and OPENCLAW_BRIDGE_TOKEN_FILE\n"
+  );
   process.exit(1);
 }
 
@@ -181,10 +204,88 @@ if (
   process.exit(1);
 }
 
+// A token file is accepted only at the path the chosen socket's own plugin writes, so a wrong env
+// fails here, at spawn, and the proxy can never be pointed at some other file.
+if (BRIDGE_TOKEN_FILE && BRIDGE_TOKEN_FILE !== BRIDGE_TOKEN_FILES[BRIDGE_SOCKET_NAME]) {
+  process.stderr.write(
+    `openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOKEN_FILE must be ${BRIDGE_TOKEN_FILES[BRIDGE_SOCKET_NAME]} (got ${JSON.stringify(BRIDGE_TOKEN_FILE)})\n`
+  );
+  process.exit(1);
+}
+
+/**
+ * The bearer token for one call: the env value, or the token file read now, so a rotation needs no
+ * restart (the stdio adapter reads Command Center's token the same way). The file must be a regular
+ * file of this user that group and others cannot read; a missing file is ENOENT, which tools/list
+ * rides out like a bridge that is not up yet.
+ */
+function currentToken() {
+  if (BRIDGE_TOKEN) return BRIDGE_TOKEN;
+  const st = fs.lstatSync(BRIDGE_TOKEN_FILE);
+  if (!st.isFile() || (st.mode & 0o077) !== 0 || st.uid !== process.getuid()) {
+    throw Object.assign(
+      new Error(`token file ${BRIDGE_TOKEN_FILE} must be a regular file of this user that nobody else can read`),
+      { code: "TOKEN_FILE_UNTRUSTED" }
+    );
+  }
+  const token = fs.readFileSync(BRIDGE_TOKEN_FILE, "utf8").trim();
+  if (!token) {
+    throw Object.assign(new Error(`token file ${BRIDGE_TOKEN_FILE} is empty`), {
+      code: "TOKEN_FILE_EMPTY",
+    });
+  }
+  return token;
+}
+
+/**
+ * Parse OPENCLAW_BRIDGE_TOOLS into the tool names this proxy may list and call.
+ *
+ * Unset keeps the pass-through. Set is fail-closed: an empty value allows no tool at all, and a
+ * name outside MCP's own tool-name rule stops the proxy at spawn, like the other env checks, so a
+ * garbled launcher fails loudly instead of quietly hiding or exposing tools.
+ *
+ * @param {string | undefined} raw - The variable as the environment holds it; undefined when unset.
+ * @returns {Set<string> | null} The allowed tool names, or null to keep the pass-through.
+ */
+function parseToolAllowlist(raw) {
+  if (raw === undefined) return null;
+  const names = raw
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+  const invalid = names.find((name) => !/^[A-Za-z0-9_-]{1,64}$/.test(name));
+  if (invalid !== undefined) {
+    process.stderr.write(
+      `openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOOLS has an invalid tool name ${JSON.stringify(invalid)}\n`
+    );
+    process.exit(1);
+  }
+  return new Set(names);
+}
+
+const TOOL_ALLOWLIST = parseToolAllowlist(process.env.OPENCLAW_BRIDGE_TOOLS);
+
+/** Whether a tool may be listed or called through this proxy. */
+function toolAllowed(name) {
+  return TOOL_ALLOWLIST === null || (typeof name === "string" && TOOL_ALLOWLIST.has(name));
+}
+
+/** A tools/list response with every tool the allowlist does not name removed. */
+function narrowToolsList(response) {
+  const tools = response?.result?.tools;
+  if (TOOL_ALLOWLIST === null || !Array.isArray(tools)) return response;
+  return {
+    ...response,
+    result: { ...response.result, tools: tools.filter((tool) => toolAllowed(tool?.name)) },
+  };
+}
+
 /** POST one JSON-RPC frame to the bridge socket and resolve its parsed response. */
 function forward(frame) {
   const body = JSON.stringify(frame);
   return new Promise((resolvePromise, rejectPromise) => {
+    // Read per call, so a rotated token file needs no restart; a throw here rejects this promise.
+    const token = currentToken();
     // bridgesUdsRequest throws before any connection (rejecting this promise) when the path, the
     // directory chain or the socket is not exactly what it must be (SOCKET_UNTRUSTED,
     // SOCKET_PATH_TOO_LONG), and with code ENOENT when the run directory or the socket is missing.
@@ -195,7 +296,7 @@ function forward(frame) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Authorization: `Bearer ${BRIDGE_TOKEN}`,
+        Authorization: `Bearer ${token}`,
         "Content-Length": Buffer.byteLength(body),
       },
     });
@@ -327,10 +428,24 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     return;
   }
 
+  // A tool the allowlist does not name is refused here and never reaches the bridge.
+  if (frame.method === "tools/call" && !toolAllowed(frame?.params?.name)) {
+    if (frame.id !== undefined && frame.id !== null) {
+      out({
+        jsonrpc: "2.0",
+        id: frame.id,
+        error: { code: -32602, message: `proxy: tool not available here: ${String(frame?.params?.name)}` },
+      });
+    }
+    return;
+  }
+
   try {
     const response = await forwardWithRetry(frame);
     // Notifications carry no id and expect no reply; the bridge may still answer, so drop it.
-    if (frame.id !== undefined && frame.id !== null) out(response);
+    if (frame.id !== undefined && frame.id !== null) {
+      out(frame.method === "tools/list" ? narrowToolsList(response) : response);
+    }
   } catch (err) {
     if (frame.id !== undefined && frame.id !== null) {
       out({
@@ -344,4 +459,8 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
   }
 });
 
-process.stderr.write(`openclaw-stdio-proxy: forwarding to unix:${BRIDGE_SOCKET}\n`);
+process.stderr.write(
+  `openclaw-stdio-proxy: forwarding to unix:${BRIDGE_SOCKET}` +
+    (TOOL_ALLOWLIST === null ? "" : ` (tools: ${[...TOOL_ALLOWLIST].join(",") || "none"})`) +
+    "\n"
+);

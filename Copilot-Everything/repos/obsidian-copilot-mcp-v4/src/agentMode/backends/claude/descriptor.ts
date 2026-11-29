@@ -17,6 +17,7 @@ import { claudeBinarySearchDirs, resolveClaudeBinary } from "./claudeBinaryResol
 import { CLAUDE_INSTALL_COMMAND } from "./cliSetup";
 import { getClaudeAuthStatus, signInToClaude } from "./claudeAuth";
 import { assertClaudeVersionSupported } from "./claudeVersion";
+import { claudeVideoMcpServers } from "./claudeVideoMcpServers";
 import { agentOriginEnabledModelEntries } from "@/agentMode/backends/shared/agentEnabledModels";
 import { ClaudeSdkBackendProcess } from "@/agentMode/sdk/ClaudeSdkBackendProcess";
 import { getCachedSdkCatalog, synthesizeEffortConfigOption } from "@/agentMode/sdk/effortOption";
@@ -333,6 +334,15 @@ export const ClaudeBackendDescriptor: ClaudeDescriptor = {
       // Plugin-managed runtime paths and credentials for builtin skills.
       // Passed as a callback so `sdk/` need not import `backends/` (lint boundary).
       getManagedEnv: () => buildBuiltinSkillEnv(args.clientVersion, getVaultBase(args.app) ?? ""),
+      // Copilot's own door, narrowed to the two video tools (operator decision, 2026-11-29):
+      // Command Center through the stdio proxy, attached to this plugin's sessions only.
+      getMcpServers: () => {
+        const vaultBase = getVaultBase(args.app);
+        const pluginDir = vaultBase
+          ? `${vaultBase}/${args.app.vault.configDir}/plugins/copilot`
+          : "";
+        return claudeVideoMcpServers(getSettings().mcp, pluginDir);
+      },
       checkAuth: async () =>
         (await getClaudeAuthStatus(claudePath, claudeChildEnv(getSettings()))).loggedIn,
       checkCompatibility: () =>

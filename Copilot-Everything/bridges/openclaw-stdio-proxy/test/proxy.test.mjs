@@ -364,7 +364,8 @@ test("exits 1 with one stderr line on a missing or wrong socket env or an empty 
   const run = makeRunDir(home);
   const allowed = `${path.join(run, "command-center.sock")} or ${path.join(run, "viz-studio.sock")}`;
   const socketError = `openclaw-stdio-proxy: OPENCLAW_BRIDGE_SOCKET must be ${allowed} (got `;
-  const tokenError = "openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOKEN is required\n";
+  const tokenError =
+    "openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOKEN or OPENCLAW_BRIDGE_TOKEN_FILE is required\n";
   const cases = [
     ["socket env missing", { OPENCLAW_BRIDGE_SOCKET: undefined }, socketError],
     ["socket env empty", { OPENCLAW_BRIDGE_SOCKET: "" }, socketError],
@@ -419,4 +420,166 @@ test("times out a silent bridge after 8 s and retries tools/list", TIMEOUT, asyn
   assert.match(proxy.stderr(), /tools\/list failed \(bridge request timed out\); retrying in 250ms\n/);
   assert.equal(bridge.requests.length, 2);
   assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+});
+
+// Token file and tool allowlist (2026-11-29). The Claude Agent SDK puts an MCP server's env on the
+// `claude` command line, so Copilot's Claude backend hands the proxy the token FILE's path and the
+// two video tools it may expose.
+
+/** Write <home>/.config/openclaw-command-center/bridge-token as the command-center plugin does. */
+function writeTokenFile(home, token = TOKEN, mode = 0o600) {
+  const dir = path.join(home, ".config", "openclaw-command-center");
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const file = path.join(dir, "bridge-token");
+  fs.writeFileSync(file, `${token}\n`, { mode });
+  fs.chmodSync(file, mode);
+  return file;
+}
+
+/** The Authorization header of one recorded bridge request. */
+function authorizationOf(request) {
+  const at = request.rawHeaders.indexOf("Authorization");
+  return at === -1 ? undefined : request.rawHeaders[at + 1];
+}
+
+const VIDEO_RUN = { name: "video_pipeline_run", description: "Run", inputSchema: { type: "object", properties: {} } };
+const VIDEO_STATUS = { name: "video_pipeline_status", description: "Status", inputSchema: { type: "object", properties: {} } };
+
+/** A fake bridge that lists the health tool and both video tools, and answers any call with "ok". */
+function answerWithVideoTools(record, res) {
+  const frame = JSON.parse(record.body);
+  const reply =
+    frame.method === "tools/list"
+      ? { jsonrpc: "2.0", id: frame.id, result: { tools: [TOOL, VIDEO_RUN, VIDEO_STATUS] } }
+      : { jsonrpc: "2.0", id: frame.id, result: { content: [{ type: "text", text: "ok" }] } };
+  const text = JSON.stringify(reply);
+  res.writeHead(200, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) });
+  res.end(text);
+}
+
+test("reads the bridge's own token file at every call, so a rotation needs no restart", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  const tokenFile = writeTokenFile(home);
+  const bridge = await startBridge(defer, home, "command-center.sock");
+  const proxy = startProxy(
+    defer,
+    proxyEnv(home, { OPENCLAW_BRIDGE_TOKEN: undefined, OPENCLAW_BRIDGE_TOKEN_FILE: tokenFile })
+  );
+  proxy.send({ jsonrpc: "2.0", id: 11, method: "tools/list" });
+  assert.deepEqual(await proxy.next(), { jsonrpc: "2.0", id: 11, result: { tools: [TOOL] } });
+  writeTokenFile(home, "rotated-token");
+  proxy.send({ jsonrpc: "2.0", id: 12, method: "tools/call", params: { name: "obsidian_health", arguments: {} } });
+  assert.equal((await proxy.next()).id, 12);
+  assert.deepEqual(bridge.requests.map(authorizationOf), [`Bearer ${TOKEN}`, "Bearer rotated-token"]);
+  assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+  assert.ok(!proxy.stderr().includes(TOKEN), "the token is never printed");
+});
+
+test("refuses a token file that group or others can read, without sending anything", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  const tokenFile = writeTokenFile(home, TOKEN, 0o644);
+  const bridge = await startBridge(defer, home, "command-center.sock");
+  const proxy = startProxy(
+    defer,
+    proxyEnv(home, { OPENCLAW_BRIDGE_TOKEN: undefined, OPENCLAW_BRIDGE_TOKEN_FILE: tokenFile })
+  );
+  proxy.send({ jsonrpc: "2.0", id: 13, method: "tools/call", params: { name: "obsidian_health", arguments: {} } });
+  const reply = await proxy.next();
+  assert.equal(reply.error.code, -32603);
+  assert.match(reply.error.message, /^proxy: token file .+ must be a regular file of this user that nobody else can read$/);
+  assert.equal(bridge.requests.length, 0);
+  assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+});
+
+test("exits 1 with one stderr line on a misplaced token file, both token forms, or a bad tool name", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  const run = makeRunDir(home);
+  const tokenFile = writeTokenFile(home);
+  const vizTokenFile = path.join(home, ".config", "trinc-viz-studio", "bridge-token");
+  const cases = [
+    [
+      "a token file at another path",
+      { OPENCLAW_BRIDGE_TOKEN: undefined, OPENCLAW_BRIDGE_TOKEN_FILE: path.join(home, "token") },
+      `openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOKEN_FILE must be ${tokenFile} (got `,
+    ],
+    [
+      "Command Center's token file for the Viz Studio socket",
+      {
+        OPENCLAW_BRIDGE_SOCKET: path.join(run, "viz-studio.sock"),
+        OPENCLAW_BRIDGE_TOKEN: undefined,
+        OPENCLAW_BRIDGE_TOKEN_FILE: tokenFile,
+      },
+      `openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOKEN_FILE must be ${vizTokenFile} (got `,
+    ],
+    [
+      "both token forms",
+      { OPENCLAW_BRIDGE_TOKEN_FILE: tokenFile },
+      "openclaw-stdio-proxy: set only one of OPENCLAW_BRIDGE_TOKEN and OPENCLAW_BRIDGE_TOKEN_FILE\n",
+    ],
+    [
+      "a tool name with a space",
+      { OPENCLAW_BRIDGE_TOOLS: "video_pipeline_run,video pipeline" },
+      'openclaw-stdio-proxy: OPENCLAW_BRIDGE_TOOLS has an invalid tool name "video pipeline"\n',
+    ],
+  ];
+  for (const [label, overrides, expected] of cases) {
+    const proxy = startProxy(defer, proxyEnv(home, overrides));
+    const { code } = await proxy.end();
+    const stderr = proxy.stderr();
+    assert.equal(code, 1, label);
+    assert.match(stderr, /^[^\n]+\n$/, `${label}: exactly one stderr line`);
+    assert.ok(stderr.startsWith(expected), `${label}: ${stderr}`);
+    assert.ok(!stderr.includes(TOKEN), `${label}: the token is never printed`);
+    assert.deepEqual(proxy.unread(), [], `${label}: nothing on stdout`);
+  }
+});
+
+test("with OPENCLAW_BRIDGE_TOOLS, lists only the named tools and refuses any other call locally", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  const bridge = await startBridge(defer, home, "command-center.sock", answerWithVideoTools);
+  const socketPath = path.join(runDirOf(home), "command-center.sock");
+  const proxy = startProxy(
+    defer,
+    proxyEnv(home, { OPENCLAW_BRIDGE_TOOLS: " video_pipeline_run , video_pipeline_status," })
+  );
+  proxy.send({ jsonrpc: "2.0", id: 21, method: "tools/list" });
+  assert.deepEqual(await proxy.next(), { jsonrpc: "2.0", id: 21, result: { tools: [VIDEO_RUN, VIDEO_STATUS] } });
+  proxy.send({ jsonrpc: "2.0", id: 22, method: "tools/call", params: { name: "obsidian_health", arguments: {} } });
+  assert.deepEqual(await proxy.next(), {
+    jsonrpc: "2.0",
+    id: 22,
+    error: { code: -32602, message: "proxy: tool not available here: obsidian_health" },
+  });
+  assert.equal(bridge.requests.length, 1, "a refused call never reaches the bridge");
+  proxy.send({ jsonrpc: "2.0", id: 23, method: "tools/call", params: { name: "video_pipeline_status", arguments: {} } });
+  assert.equal((await proxy.next()).id, 23);
+  assert.equal(bridge.requests.length, 2);
+  assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+  assert.equal(
+    proxy.stderr(),
+    `openclaw-stdio-proxy: forwarding to unix:${socketPath} (tools: video_pipeline_run,video_pipeline_status)\n`
+  );
+});
+
+test("an empty OPENCLAW_BRIDGE_TOOLS allows no tool at all", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  const bridge = await startBridge(defer, home, "command-center.sock", answerWithVideoTools);
+  const socketPath = path.join(runDirOf(home), "command-center.sock");
+  const proxy = startProxy(defer, proxyEnv(home, { OPENCLAW_BRIDGE_TOOLS: "" }));
+  proxy.send({ jsonrpc: "2.0", id: 31, method: "tools/list" });
+  assert.deepEqual(await proxy.next(), { jsonrpc: "2.0", id: 31, result: { tools: [] } });
+  proxy.send({ jsonrpc: "2.0", id: 32, method: "tools/call", params: { name: "video_pipeline_run", arguments: {} } });
+  assert.equal((await proxy.next()).error.code, -32602);
+  assert.equal(bridge.requests.length, 1);
+  assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+  assert.equal(proxy.stderr(), `openclaw-stdio-proxy: forwarding to unix:${socketPath} (tools: none)\n`);
 });

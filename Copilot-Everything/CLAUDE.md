@@ -17,7 +17,7 @@ the same routes on a 0600 socket in the 0700 run directory `~/.local/state/trinc
 | Copilot plugin fork | `repos/obsidian-copilot-mcp-v4` | — | Upstream obsidian-copilot **4.0.0** plus an MCP client module, deployed as plugin id `copilot`. A catalog of 45 MCP tools (`src/mcp/catalog.ts`) reaches the three bridge sockets through `src/mcp/udsClient.ts` (Node `http` over the socket, desktop only); no server has a TCP path. Chat defaults to hosted `copilot-plus-flash`; agent mode runs on Copilot's claude backend (since 2026-11-28, when opencode was removed from this Mac). |
 | Canonical vault bridge | `bridges/obsidian-copilot-bridge` | `vault-bridge.sock` | The multi-client vault daemon, spawned by the `obsidian-bridge-launcher` plugin as `dist/index.js --transport=uds`. **One backend**: the launcher's fd-3 pipe into `app.vault` (`launcherIpc`, since 2026-11-25), with no fallback; the Local REST API backend is retired and its plugin was permanently deleted on 2026-11-28. `/mcp/tool`'s optional `backendHint` names the only backend, `"launcherIpc"`. Plain HTTP/1.1 on its Unix socket, with bearer token and replay guard; no TCP listener and no TLS. |
 | Stdio adapter | `bridges/obsidian-stdio-adapter` | — | One client, one profile (required): `openclaw` is **Claude's one door** (the Command Center and Viz Studio sockets, see its README). The `raycast` profile was retired on 2026-11-21 with Raycast, and `claude` on 2026-10-23; both refuse to start. |
-| Copilot agent proxy | `bridges/openclaw-stdio-proxy` | — | Deployed inside the copilot plugin; carries the agent's tool calls to the Command Center and Viz Studio sockets (env `OPENCLAW_BRIDGE_SOCKET` and `OPENCLAW_BRIDGE_TOKEN`). Tools must answer within its 8 s request timeout. |
+| Copilot agent proxy | `bridges/openclaw-stdio-proxy` | — | Deployed inside the copilot plugin; carries an agent's tool calls to one bridge socket (`OPENCLAW_BRIDGE_SOCKET`). The token comes from `OPENCLAW_BRIDGE_TOKEN` (the ACP backends), or from `OPENCLAW_BRIDGE_TOKEN_FILE` for the claude backend, whose server config sits on argv. That file must be the socket's own token file. It is read at every call and refused unless it is a regular file owned by the operator that group and others cannot read. `OPENCLAW_BRIDGE_TOOLS` (comma-separated) limits the proxy to the listed tools: `tools/list` is trimmed, and any other call is refused locally (-32602). Unset passes everything; empty allows nothing. Tools must answer within its 8 s request timeout. |
 | HTTPS proxies | `scripts/{miyo,qdrant,searxng}-tls-proxy.mjs` | 8743, 6433, 8891 | Wrap Miyo `:8742`, Qdrant `:6333` and SearXNG `:8890`. launchd runs staged copies: re-run `scripts/install-tls-proxies.sh` after any edit. The Ollama proxy (`:11435`) was retired 2026-11-12 with Ollama itself. |
 
 ## The fork: rules that keep it alive
@@ -51,6 +51,22 @@ stats), the 7 `zk_*` analyses and the 2 `video_pipeline_*` tools; through the Vi
 (`zk_full_pipeline` can take minutes, so size the server timeout). Never exposed, by design: dataset
 missions, interaction logs, release and token scripts, feed rebuilds, and the delivery-evidence rebuild
 mode. A real-provider engine call answers `operator_gate_not_armed` unless the operator armed a fresh token.
+
+**On the claude backend** (Agent Mode since 2026-11-28), none of that catalog reaches the agent. Only the
+ACP backends received it. The claude backend receives exactly one Copilot server, `copilot-video`
+(2026-11-29, operator decision). It is built in code by
+`src/agentMode/backends/claude/claudeVideoMcpServers.ts`, not configuration: the proxy on Command Center's
+socket with `OPENCLAW_BRIDGE_TOOLS=video_pipeline_run,video_pipeline_status`, so the agent sees
+`mcp__copilot-video__video_pipeline_run` and `mcp__copilot-video__video_pipeline_status` and nothing else.
+It appears only while Copilot's MCP is on and its `command-center` server is enabled on transport `uds`.
+Security Everything's gate lists both names exactly, so widening the lane means changing
+`CLAUDE_VIDEO_TOOL_NAMES` and that list together, the gate first. Everything else the claude agent can call
+comes from Claude Code's own configuration, which loads because Copilot sets no `settingSources`:
+- the door (`openclaw-obsidian`, at local scope for the vault folder);
+- the user-scope servers;
+- the claude.ai connectors.
+
+In Copilot's Default mode each of those MCP calls asks first.
 
 ## Key paths
 

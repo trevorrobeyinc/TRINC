@@ -205,6 +205,12 @@ export interface ClaudeSdkBackendProcessOptions {
    */
   getManagedEnv?: () => Promise<Readonly<Record<string, string>>>;
   /**
+   * MCP servers Copilot attaches to every Claude session on top of the user's own (today the
+   * video lane, see the descriptor). Supplied by the descriptor so `sdk/` need not import
+   * `backends/` or `acp/`. Read per `prompt()`; an empty record attaches nothing.
+   */
+  getMcpServers?: () => Readonly<NonNullable<Options["mcpServers"]>>;
+  /**
    * Resolve whether the `claude` CLI is signed in (OAuth login or env-based
    * credentials). Consulted once before the first prompt; an unauthenticated
    * result makes `prompt()` reject with `AuthRequiredError` instead of
@@ -426,6 +432,13 @@ export class ClaudeSdkBackendProcess implements BackendProcess {
     // session captured extra roots at open/resume.
     if (session.additionalDirectories?.length) {
       options.additionalDirectories = session.additionalDirectories;
+    }
+    // Copilot's own bridge tools for this session, from the descriptor. Without
+    // `strictMcpConfig` the CLI adds them to the user's configured servers
+    // rather than replacing those.
+    const mcpServers = this.opts.getMcpServers?.();
+    if (mcpServers && Object.keys(mcpServers).length > 0) {
+      options.mcpServers = { ...mcpServers };
     }
     // Keep the toggle authoritative. Leaving `thinking` unset when off lets the
     // model's default take over — Sonnet 4.6 / Opus 4.6 default to adaptive

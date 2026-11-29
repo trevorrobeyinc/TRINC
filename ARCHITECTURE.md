@@ -63,7 +63,8 @@ Obsidian — owns four bridges (three on Unix sockets, the Security Bridge on HT
 ├── copilot (vendored fork)
 │       chat: hosted copilot-plus-flash; MCP client for TOOLS only -> the three bridge sockets (src/mcp/udsClient.ts)
 │       agent mode: Copilot's claude backend (since 2026-11-28; opencode and its :4096 server are gone);
-│       openclaw-stdio-proxy.mjs carries the agent's tool calls to command-center.sock and viz-studio.sock
+│       its one Copilot-built server, copilot-video (2026-11-29), is openclaw-stdio-proxy.mjs on
+│       command-center.sock limited to the 2 video_pipeline_* tools, the token file read at every call
 ├── vault-zettelkasten ── in-process ZettelkastenService (LLM linking, scheduled vault scans)
 └── personal plugins (sources outside this repo, in ~/Code): origin-nest,
     contextual-wiki-definitions, claude-console-mirror

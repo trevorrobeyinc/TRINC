@@ -700,6 +700,52 @@ describe("ClaudeSdkBackendProcess", () => {
         expect(call.options.abortController).toBeInstanceOf(AbortController);
       });
     });
+
+    it("forwards the descriptor's MCP servers into options on every turn", async () => {
+      queryMock.mockImplementation(() => makeQuery([resultMessage()]));
+      const video = {
+        "copilot-video": {
+          type: "stdio" as const,
+          command: "/plugins/copilot/openclaw-stdio-proxy.mjs",
+          args: [],
+          env: { OPENCLAW_BRIDGE_TOOLS: "video_pipeline_run,video_pipeline_status" },
+        },
+      };
+      const proc = new ClaudeSdkBackendProcess({
+        pathToClaudeCodeExecutable: "/usr/local/bin/claude",
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        app: { vault: {} } as any,
+        clientVersion: "1.2.3",
+        descriptor: fakeDescriptor(),
+        getMcpServers: () => video,
+      });
+
+      const { sessionId } = await proc.newSession({ cwd: "/vault" });
+      proc.registerSessionHandler(sessionId, () => {});
+      await proc.prompt({ sessionId, prompt: [{ type: "text", text: "hi" }] });
+
+      const call = getPromptQueryCalls()[0][0] as { options: { mcpServers?: unknown } };
+      expect(call.options.mcpServers).toEqual(video);
+    });
+
+    it("leaves mcpServers unset when the descriptor supplies none", async () => {
+      queryMock.mockImplementation(() => makeQuery([resultMessage()]));
+      const proc = new ClaudeSdkBackendProcess({
+        pathToClaudeCodeExecutable: "/usr/local/bin/claude",
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        app: { vault: {} } as any,
+        clientVersion: "1.2.3",
+        descriptor: fakeDescriptor(),
+        getMcpServers: () => ({}),
+      });
+
+      const { sessionId } = await proc.newSession({ cwd: "/vault" });
+      proc.registerSessionHandler(sessionId, () => {});
+      await proc.prompt({ sessionId, prompt: [{ type: "text", text: "hi" }] });
+
+      const call = getPromptQueryCalls()[0][0] as { options: { mcpServers?: unknown } };
+      expect(call.options.mcpServers).toBeUndefined();
+    });
   });
 
   describe("newSession()", () => {

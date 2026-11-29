@@ -170,10 +170,16 @@ in the transport lint's forbidden list, as does `:11434`.
   file or folder. Since 2026-11-22 (operator decision) it also takes a link on Command Center's compiled-in
   list and hands it to Downie, the one app address Command Center opens. Do not add a Raycast door, a video
   tool on the adapter or any other deeplink dispatch back.
-  **Copilot** calls the three bridge sockets itself (Node `http` in the renderer, `src/mcp/udsClient.ts`),
-  and its agent mode reaches Command Center and Viz Studio through `bridges/openclaw-stdio-proxy`
-  (`OPENCLAW_BRIDGE_SOCKET`). That is its door, not Claude's. The adapter's `claude` profile was
-  retired 2026-10-23; the profile variable is required, and `openclaw` is its only value.
+  **Copilot** calls the three bridge sockets itself (Node `http` in the renderer, `src/mcp/udsClient.ts`).
+  Its agent mode runs on Copilot's claude backend (since 2026-11-28). That backend gets this door from an
+  `openclaw-obsidian` registration at local scope for the vault folder. Since 2026-11-29 (operator decision)
+  it also gets one server that Copilot builds in code, `copilot-video`: `bridges/openclaw-stdio-proxy` on
+  Command Center's socket, limited to `video_pipeline_run` and `video_pipeline_status`
+  (`OPENCLAW_BRIDGE_TOOLS`). The Agent SDK puts `mcpServers` on the claude command line, so that proxy
+  reads its token from the socket's 0600 token file at every call (`OPENCLAW_BRIDGE_TOKEN_FILE`), never
+  from env. `copilot-video` is Copilot's lane, not a video tool on the adapter, and Security Everything's
+  hook gates it by name like this door. The adapter's `claude` profile was retired 2026-10-23; the
+  profile variable is required, and `openclaw` is its only value.
 - **Aggregate at the client edge, never by merging daemons.** Each bridge stays owned by its own plugin,
   with its own lifecycle, token and socket (one socket per bridge: a shared socket, broker or multiplexer
   re-proposes the declined merge). Merging them was declined on 2026-08-20 and again on 2026-10-23,
