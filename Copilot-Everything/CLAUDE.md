@@ -14,8 +14,8 @@ the same routes on a 0600 socket in the 0700 run directory `~/.local/state/trinc
 
 | Component | Location | Port or socket | Role |
 |---|---|---|---|
-| Copilot plugin fork | `repos/obsidian-copilot-mcp-v4` | — | Upstream obsidian-copilot **4.0.0** plus an MCP client module, deployed as plugin id `copilot`. A catalog of 45 MCP tools (`src/mcp/catalog.ts`) reaches the three bridge sockets through `src/mcp/udsClient.ts` (Node `http` over the socket, desktop only); no server has a TCP path. Chat defaults to hosted `copilot-plus-flash`; agent mode runs on an opencode backend. |
-| Canonical vault bridge | `bridges/obsidian-copilot-bridge` | `vault-bridge.sock` | The multi-client vault daemon, spawned by the `obsidian-bridge-launcher` plugin as `dist/index.js --transport=uds`. **REST-only**: the Local REST API plugin (`:27124`) is its only backend, with no fallback. `/mcp/tool`'s optional `backendHint` accepts only `"restApi"` (a stale `"cli"` is rejected with HTTP 400). Plain HTTP/1.1 on its Unix socket, with bearer token and replay guard; no TCP listener and no TLS. |
+| Copilot plugin fork | `repos/obsidian-copilot-mcp-v4` | — | Upstream obsidian-copilot **4.0.0** plus an MCP client module, deployed as plugin id `copilot`. A catalog of 45 MCP tools (`src/mcp/catalog.ts`) reaches the three bridge sockets through `src/mcp/udsClient.ts` (Node `http` over the socket, desktop only); no server has a TCP path. Chat defaults to hosted `copilot-plus-flash`; agent mode runs on Copilot's claude backend (since 2026-11-28, when opencode was removed from this Mac). |
+| Canonical vault bridge | `bridges/obsidian-copilot-bridge` | `vault-bridge.sock` | The multi-client vault daemon, spawned by the `obsidian-bridge-launcher` plugin as `dist/index.js --transport=uds`. **One backend**: the launcher's fd-3 pipe into `app.vault` (`launcherIpc`, since 2026-11-25), with no fallback; the Local REST API backend is retired and its plugin is turned off. `/mcp/tool`'s optional `backendHint` names the only backend, `"launcherIpc"`. Plain HTTP/1.1 on its Unix socket, with bearer token and replay guard; no TCP listener and no TLS. |
 | Stdio adapter | `bridges/obsidian-stdio-adapter` | — | One client, one profile (required): `openclaw` is **Claude's one door** (the Command Center and Viz Studio sockets, see its README). The `raycast` profile was retired on 2026-11-21 with Raycast, and `claude` on 2026-10-23; both refuse to start. |
 | Copilot agent proxy | `bridges/openclaw-stdio-proxy` | — | Deployed inside the copilot plugin; carries the agent's tool calls to the Command Center and Viz Studio sockets (env `OPENCLAW_BRIDGE_SOCKET` and `OPENCLAW_BRIDGE_TOKEN`). Tools must answer within its 8 s request timeout. |
 | HTTPS proxies | `scripts/{miyo,qdrant,searxng}-tls-proxy.mjs` | 8743, 6433, 8891 | Wrap Miyo `:8742`, Qdrant `:6333` and SearXNG `:8890`. launchd runs staged copies: re-run `scripts/install-tls-proxies.sh` after any edit. The Ollama proxy (`:11435`) was retired 2026-11-12 with Ollama itself. |
@@ -75,8 +75,8 @@ mode. A real-provider engine call answers `operator_gate_not_armed` unless the o
   (the `research` SSE stream the fork's event bridge subscribes to): the same routes and bodies as before.
 - Auth with `x-mcp-token`; replay protection with `x-mcp-timestamp`, `x-mcp-nonce` and `x-mcp-body-sha256`.
 - **No CA.** A caller of the socket needs no `NODE_EXTRA_CA_CERTS` and no TLS: there is none on the socket.
-  The launcher keeps `NODE_EXTRA_CA_CERTS` in the bridge's own env for its outbound Miyo call (`:8743`), and
-  the Local REST API call (`:27124`) is unchanged.
+  The launcher keeps `NODE_EXTRA_CA_CERTS` in the bridge's own env for its outbound Miyo call (`:8743`); the
+  bridge no longer calls the Local REST API (`:27124`, retired 2026-11-25).
 - **Browser guard first** (`src/server/browserGuard.ts`, 2026-10-24), kept as defence in depth: an `Origin`,
   a `Referer` or a `Sec-Fetch-Site` other than `none` gets 403 `BROWSER_ORIGIN_REFUSED`. Each refusal
   writes a `BROWSER_REJECT` audit event and increments `browser_rejections_total` in `/metrics`. **The Host

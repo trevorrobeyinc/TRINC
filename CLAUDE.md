@@ -132,12 +132,14 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 
 | Port | Service | Owner |
 |---|---|---|
-| 27124 | Obsidian Local REST API (the vault engine under the vault bridge) | Local REST API plugin |
 | 8801 | Security Bridge (HTTPS) | `trinc-security-bridge` plugin (source in `~/Security Everything`) |
 | 8743 → 8742 | Miyo semantic search: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.miyo-tls-proxy` / Miyo.app |
 | 6433 → 6333 | Qdrant: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.qdrant-tls-proxy` / Miyo's child |
 | 8891 → 8890 | SearXNG: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.searxng-tls-proxy` / `com.trevorrobey.searxng` |
-| 4096 | `opencode serve` of the Copilot agent (password-locked by the operator) | Copilot plugin |
+
+Retired ports: `:27124` (the Local REST API: the vault bridge has run on the launcher's fd-3 pipe since
+2026-11-25, and the plugin was turned off on 2026-11-28) and `:4096` (`opencode serve`, removed with opencode on
+2026-11-28). A listener on either is a finding.
 
 All four Obsidian bridges die when Obsidian quits, so vault tools answer "not running" while it is
 closed (a socket client sees `ENOENT`, or `ECONNREFUSED` for a stale socket a crash left behind, which the
@@ -189,12 +191,15 @@ in the transport lint's forbidden list, as does `:11434`.
     out of this repo). That covers the rules for Xcode's built-in Claude Agent and its checks. Two couplings remain:
     - a new server in either `.mcp.json` must also go into that agent's rules there, and its checker FAILs until it does;
     - this repo's machine-local `.claude/settings.local.json` keeps `enableAllProjectMcpServers` false.
-- **There is no channel from Claude into the Copilot agent, on purpose**: `:4096` is password-locked, ACP
-  stdio belongs to the Obsidian renderer, and the `:8801` bridge has no text-carrying operation. If one is
-  ever built, the route chosen is a schema-validated vault inbox, never `:4096`.
-- **opencode.** The Claude → opencode free-model delegation lane was **retired 2026-10-23**; do not
-  re-register it. `~/.config/opencode/` stays: it is the Copilot agent's opencode configuration (the fork
-  sets `OPENCODE_CONFIG_CONTENT` but no separate config folder, so opencode also loads the global one).
+- **There is no channel from Claude into the Copilot agent, on purpose**: the agent's backend is driven only
+  by the Obsidian renderer, and the `:8801` bridge has no text-carrying operation. If one is ever built, the
+  route chosen is a schema-validated vault inbox, never a network listener.
+- **opencode is REMOVED from this Mac (2026-11-28, operator decision: no longer needed at all).** The
+  Claude → opencode delegation lane was retired 2026-10-23. On 2026-11-28, after that day's Copilot-agent
+  incident (Security Everything `docs/copilot-agent-audit-2026-11-28.md`), Copilot's Agent Mode moved to its
+  claude backend and opencode itself went: `OpenCode.app`, `~/.config/opencode`, `~/.local/share/opencode`,
+  the vault's `.opencode/` and the Homebrew packages. Do not reinstall it or bring back an opencode backend;
+  an opencode binary, one of those folders or a `:4096` listener reappearing is a finding.
 
 ## Obsidian pipeline lifecycle
 
@@ -207,7 +212,7 @@ Which parts work with Obsidian **closed** (headless or terminal runs) and which 
 | Deliverables copied into the run folder | ✅ with the note write | engine | the sealed bundle |
 | `Graph Analysis.md` (deterministic) | ✅ in-process | engine | `Claude/Medical-Zettelkasten-MCP` |
 | Prior-research read-back (`obsidian_prior_research`) | ✅ via Miyo `:8743` | engine adapter | Miyo running; context only, never evidence |
-| Full-text read-back fallback | ❌ | vault bridge (`vault-bridge.sock`) → `:27124` | Local REST API plugin |
+| Full-text read-back fallback | ❌ | vault bridge (`vault-bridge.sock`), served by the launcher's fd-3 pipe | `obsidian-bridge-launcher` 0.2.0+ |
 | Research-memory ingest and priors | ✅ (`researchMemory.enabled`) | engine → pack store CLI | Qdrant `:6433`; embedder offline, a cache miss fails loudly |
 | Chat bubble (`research_notify`) | ❌ | Command Center | the vault bridge (`vault-bridge.sock`) |
 | Miyo indexing of new notes | ✅ | Miyo's own watcher | Miyo running |
@@ -346,7 +351,7 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
   disabled; if it is ever re-enabled, add it here in the same change.
 - **Third-party loopback services** are wrapped by single-file proxies in `Copilot-Everything/scripts/`
   (`miyo-`, `qdrant-`, `searxng-tls-proxy.mjs`; Ollama and its `:11435` proxy were removed 2026-11-12, as were
-  LM Studio, Goose, Mistral Vibe and the local "Trevor" model: opencode is the only non-Claude agent platform), each owned by a launchd unit, each throwing on a
+  LM Studio, Goose, Mistral Vibe and the local "Trevor" model; opencode, the last non-Claude agent platform, went on 2026-11-28), each owned by a launchd unit, each throwing on a
   certificate failure. Every consumer points at the HTTPS port. launchd runs **staged copies** in
   `~/.local/share/trevclaw-tls-proxies/`, so re-run `Copilot-Everything/scripts/install-tls-proxies.sh`
   after editing any proxy script.
