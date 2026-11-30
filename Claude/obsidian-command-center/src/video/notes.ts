@@ -57,6 +57,16 @@ ${params.transcriptSection}`;
 }
 
 /**
+ * The Source URL a transcription note records (the `- **Source URL**:` line buildVideoSourceNoteContent
+ * writes, read only from the Metadata block before the transcript), or "" when it records none. A
+ * kept note is matched to a re-run of the same video by this value.
+ */
+export function transcriptionNoteSourceUrl(content: string): string {
+  const head = content.split(/\n## 📎 Full Transcript\n/)[0];
+  return head.match(/^- \*\*Source URL\*\*: *(\S*) *$/m)?.[1] ?? "";
+}
+
+/**
  * How the transcription note links its video: a wikilink resolves only for a file INSIDE the vault,
  * so a video elsewhere gets a file:// markdown link instead.
  */

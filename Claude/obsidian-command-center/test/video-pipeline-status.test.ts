@@ -25,10 +25,10 @@ function engineRun(id: string, title = "The activation bias | LinkedIn Learning"
     p("00:30.200", `transcription requested: ${REQUESTED}`),
     p("00:40.000", `transcription engine: ${ENGINE}`),
     p("00:40.100", "audio transcription OK"),
-    p("00:40.200", `source note written: Video Downloads/${title} transcription.md`),
-    p("00:40.300", `source note ingested by Obsidian: Video Downloads/${title} transcription.md`),
-    p("00:40.400", `active file confirmed: Video Downloads/${title} transcription.md`),
-    p("00:40.500", `copilot copilot:super-summarize-to-note dispatched (background) for: Video Downloads/${title} transcription.md`),
+    p("00:40.200", `source note written: Video Downloads/Transcripts/${title} transcription.md`),
+    p("00:40.300", `source note ingested by Obsidian: Video Downloads/Transcripts/${title} transcription.md`),
+    p("00:40.400", `active file confirmed: Video Downloads/Transcripts/${title} transcription.md`),
+    p("00:40.500", `copilot copilot:super-summarize-to-note dispatched (background) for: Video Downloads/Transcripts/${title} transcription.md`),
     p("01:00.000", `copilot summary detected: Copilot Summaries/${title} transcription — Super-Summarize.md`),
     p("01:00.100", `summary renamed to: Copilot Summaries/${title} summary.md`),
     p("01:00.200", `summary written via obsidian-copilot: Copilot Summaries/${title} summary.md`),
@@ -219,7 +219,7 @@ test("transcriptionRequested reads the per-lane request line, the last one when 
 // transcription note it kept, from which the Copilot agent writes the summary itself.
 test("a built-in run whose summary failed reports summaryError and transcriptNote", () => {
   const p = (t: string, msg: string) => `2026-11-19T12:${t}Z [run b1] ${msg}`;
-  const note = "Video Downloads/Talk transcription.md";
+  const note = "Video Downloads/Transcripts/Talk transcription.md";
   const reason = "Copilot summary did not appear within 180s: Copilot Summaries/Talk transcription — Super-Summarize.md";
   const run = [
     p("00:00.000", "RUN START file=/Users/me/Movies/Talk.mp4"),
@@ -244,8 +244,8 @@ test("a folder run names each failed video's kept transcription note, and only t
     p("00:00.100", "folder mode: 3 video(s), 3 to transcribe, 0 skipped; one at a time, and the folder's own files are never moved or deleted"),
     p("00:00.200", `VIDEO 1/3 START: ${FOLDER}/Lesson 1.mp4`),
     p("01:00.000", "summary error: Copilot summary did not appear within 180s: x"),
-    p("01:00.001", "transcript note kept: Video Downloads/Lesson 1 transcription.md"),
-    p("01:00.002", "VIDEO 1/3 FAILED: Copilot summary lane failed (x); the transcription note is kept for the agent: Video Downloads/Lesson 1 transcription.md"),
+    p("01:00.001", "transcript note kept: Video Downloads/Transcripts/Lesson 1 transcription.md"),
+    p("01:00.002", "VIDEO 1/3 FAILED: Copilot summary lane failed (x); the transcription note is kept for the agent: Video Downloads/Transcripts/Lesson 1 transcription.md"),
     p("01:00.100", `VIDEO 2/3 START: ${FOLDER}/Lesson 2 broken.mp4`),
     p("01:10.000", "VIDEO 2/3 FAILED: fake-whisper: cannot decode"),
     p("01:10.100", `VIDEO 3/3 START: ${FOLDER}/Lesson 3.mp4`),
@@ -257,12 +257,12 @@ test("a folder run names each failed video's kept transcription note, and only t
   assert.deepEqual(out.batch.failures, [
     {
       video: `${FOLDER}/Lesson 1.mp4`,
-      reason: "Copilot summary lane failed (x); the transcription note is kept for the agent: Video Downloads/Lesson 1 transcription.md",
-      transcriptNote: "Video Downloads/Lesson 1 transcription.md",
+      reason: "Copilot summary lane failed (x); the transcription note is kept for the agent: Video Downloads/Transcripts/Lesson 1 transcription.md",
+      transcriptNote: "Video Downloads/Transcripts/Lesson 1 transcription.md",
     },
     { video: `${FOLDER}/Lesson 2 broken.mp4`, reason: "fake-whisper: cannot decode" },
   ]);
-  assert.equal(out.transcriptNote, "Video Downloads/Lesson 1 transcription.md");
+  assert.equal(out.transcriptNote, "Video Downloads/Transcripts/Lesson 1 transcription.md");
   assert.equal(out.summaryError, "Copilot summary did not appear within 180s: x");
 });
 
@@ -312,7 +312,7 @@ test("a link run that gave up is not still waiting, and another run's lines neve
   const other = [
     "2026-11-22T23:00:00.000Z [run b] RUN START file=/m/a.mp4",
     `2026-11-22T23:00:01.000Z [run a] ${WAITING_FOR_USER} Downie's window is open`,
-    `2026-11-22T23:00:02.000Z [run b] source note written: Video Downloads/${WAITING_FOR_USER} transcription.md`,
+    `2026-11-22T23:00:02.000Z [run b] source note written: Video Downloads/Transcripts/${WAITING_FOR_USER} transcription.md`,
   ].join("\n");
   assert.equal("waitingForUser" in (summarizeVideoPipelineLog(other) as any), false);
 });

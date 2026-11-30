@@ -471,7 +471,7 @@ export class OpenClawSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("Video download folder")
       .setDesc(
-        "Vault folder for transcription notes, and where the download script saves videos. After a " +
+        "Where the download script saves videos; transcription notes are kept in its Transcripts subfolder. After a " +
           "successful summary, a video inside this folder is deleted with its subtitle files (operator " +
           "decision, 2026-11-19); a video anywhere else is never touched."
       )
@@ -560,8 +560,9 @@ export class OpenClawSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("Clean up after the summary")
       .setDesc(
-        "Delete the transcription note, the transcript text and the scratch folder once the summary has " +
-          "landed, and a downloaded video inside the video download folder. Nothing is deleted after a failure."
+        "Delete the scratch folder once the summary has landed, and a downloaded video inside the video " +
+          "download folder. The transcription note and its transcript text are always kept, because the " +
+          "summary links to them. Nothing is deleted after a failure."
       )
       .addToggle((toggle) =>
         toggle.setValue(settings.videoCleanupAfterSummary).onChange(async (value) => {

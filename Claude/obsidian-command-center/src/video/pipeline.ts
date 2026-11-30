@@ -16,11 +16,16 @@
 // summaryError and transcriptNote), keeps the transcription note and the video, and stops watching:
 // the Copilot agent then writes the summary itself from that note.
 //
-// Cleanup after a successful summary (setting videoCleanupAfterSummary, on by default): the transcript
-// .txt, the transcription note and the scratch folder go. So does the video itself, with its subtitle,
-// metadata and thumbnail files, when it sits inside the vault's video download folder ("Video
-// Downloads/"), where the download script saves: the operator's decision of 2026-11-19, "Delete
-// (today's cleanup)". A video anywhere else is never touched, and nothing is deleted after a failure.
+// Cleanup after a successful summary (setting videoCleanupAfterSummary, on by default): the scratch
+// folder goes. So does the video itself, with its subtitle, metadata and thumbnail files, when it sits
+// inside the vault's video download folder ("Video Downloads/"), where the download script saves: the
+// operator's decision of 2026-11-19, "Delete (today's cleanup)". A video anywhere else is never touched,
+// and nothing is deleted after a failure.
+//
+// The transcription note and its transcript .txt are KEPT, always (2026-11-30, operator decision
+// "Option A"): the summary links the note by name, so deleting it left every summary with two dead
+// links. The note is written to "<video folder>/Transcripts/" from the start (naming.ts
+// TRANSCRIPT_NOTE_FOLDER); a re-run that finds the name taken asks transcriptNoteAction what to do.
 //
 // Pure: Node builtins and this folder's modules, with Obsidian behind VideoVaultHost
 // (src/video/obsidian-host.ts), so test/video-pipeline.test.ts drives whole runs with a fake vault.
@@ -58,13 +63,21 @@ import {
   pathForNaming,
 } from "./downie.ts";
 import { approveDownieLink, type ApprovedLink } from "./downie-sites.ts";
-import { normalizeVaultRelativeFolder, noteTitlesFor, summaryNotePathFor, transcriptPathsFor } from "./naming.ts";
+import {
+  normalizeVaultRelativeFolder,
+  noteTitlesFor,
+  summaryNotePathFor,
+  TRANSCRIPT_NOTE_FOLDER,
+  transcriptNoteAction,
+  transcriptPathsFor,
+} from "./naming.ts";
 import {
   buildDeterministicTranscriptSection,
   buildVideoSourceNoteContent,
   localDate,
   normalizeSummaryFrontmatter,
   sourceVideoReference,
+  transcriptionNoteSourceUrl,
   type FrontmatterOutcome,
 } from "./notes.ts";
 import {
@@ -91,7 +104,7 @@ export const DEFAULT_SUMMARY_FOLDER = "Copilot Summaries";
 
 /** The pipeline's settings, as stored (untrusted strings, normalized here). */
 export interface VideoPipelineSettings extends TranscriberSettings {
-  /** Vault folder for transcription notes, and where downloads land. Default "Video Downloads". */
+  /** Where downloads land; transcription notes are kept in its Transcripts/ subfolder. Default "Video Downloads". */
   videoFolder?: string;
   /** Vault folder for summary notes. Default "Copilot Summaries". */
   summaryFolder?: string;
@@ -316,6 +329,36 @@ interface RunPlan {
   checkpoint: () => Promise<void>;
 }
 
+/** How many same-titled transcription notes of different videos one name can have ("<base> (20)"). */
+const MAX_TRANSCRIPT_NOTE_VARIANTS = 20;
+
+/**
+ * Where this video's kept transcription note goes: the first of "<base>", "<base> (2)", … for which
+ * transcriptNoteAction says "create" or "replace". The note's H1 and its .txt take the same name, so
+ * the link Super-Summarize writes (the note's title) resolves to this note. Throws rather than
+ * overwrite another video's note when every name is taken.
+ */
+async function placeTranscriptNote(
+  host: VideoVaultHost,
+  videoFolder: string,
+  baseName: string,
+  sourceUrl: string
+): Promise<{ noteBaseName: string; transcriptRelativePath: string; sourceNotePath: string; replaced: boolean }> {
+  for (let n = 1; n <= MAX_TRANSCRIPT_NOTE_VARIANTS; n += 1) {
+    const noteBaseName = n === 1 ? baseName : `${baseName} (${n})`;
+    const paths = transcriptPathsFor(videoFolder, noteBaseName);
+    const existing = await host.readIndexedNote(paths.sourceNotePath);
+    const action = transcriptNoteAction(existing === null ? null : transcriptionNoteSourceUrl(existing), sourceUrl);
+    if (action !== "next") {
+      return { noteBaseName, ...paths, replaced: action === "replace" };
+    }
+  }
+  throw new Error(
+    `Every transcription note name from "${baseName}" to "${baseName} (${MAX_TRANSCRIPT_NOTE_VARIANTS})" in ` +
+      `${videoFolder}/${TRANSCRIPT_NOTE_FOLDER}/ is kept for another video; nothing was overwritten`
+  );
+}
+
 /**
  * Everything after the video is on disk, for ONE video. Resolves to its summary note's vault path.
  *
@@ -347,15 +390,22 @@ async function transcribeAndSummarize(
   await run.checkpoint();
 
   const { baseName, noteTitle } = noteTitlesFor(namedFrom, source.url);
-  const { transcriptRelativePath, sourceNotePath } = transcriptPathsFor(run.videoFolder, baseName);
+  const sourceUrl = source.url || `file://${videoFile}`;
+  const placed = await placeTranscriptNote(host, run.videoFolder, baseName, sourceUrl);
+  const { noteBaseName, transcriptRelativePath, sourceNotePath } = placed;
+  if (placed.replaced) {
+    await log(`transcript note replaced (same source, re-run): ${sourceNotePath}`);
+  } else if (noteBaseName !== baseName) {
+    await log(`transcript note name taken by another video's note; this one is: ${sourceNotePath}`);
+  }
   const transcriptAbsolutePath = path.join(host.vaultPath, ...transcriptRelativePath.split("/"));
   await mkdir(path.dirname(transcriptAbsolutePath), { recursive: true });
   await writeFile(transcriptAbsolutePath, `${transcript.text}\n`, "utf-8");
 
   const sourceNoteContent = buildVideoSourceNoteContent({
-    title: baseName,
+    title: noteBaseName,
     sourceVideoRef: sourceVideoReference(videoFile, run.vaultReal),
-    sourceUrl: source.url || `file://${videoFile}`,
+    sourceUrl,
     extractedAtIso: (ctx.now ?? (() => new Date()))().toISOString(),
     transcriptSection: buildDeterministicTranscriptSection({
       sourceNoteRelativePath: sourceNotePath,
@@ -414,9 +464,8 @@ async function transcribeAndSummarize(
     await log(`summary frontmatter not normalized (${error instanceof Error ? error.message : String(error)})`);
   }
 
+  // The transcription note and its .txt are never cleaned up: the summary links the note by name.
   if (run.cleanup) {
-    await rm(transcriptAbsolutePath, { force: true }).catch(() => undefined);
-    await host.deleteNote(sourceNotePath).catch(() => undefined);
     await rm(workDir, { recursive: true, force: true }).catch(() => undefined);
     if (run.downloadDir !== null && isInsideFolder(videoFile, run.downloadDir)) {
       const removed: string[] = [];
@@ -430,9 +479,8 @@ async function transcribeAndSummarize(
       }
       await log(`downloaded video removed after its summary (${removed.length} file(s)): ${removed.join(", ")}`);
     }
-  } else {
-    await log(`transcript note kept: ${sourceNotePath}`);
   }
+  await log(`transcript note kept: ${sourceNotePath}`);
 
   // A contract note still in the fork's folder is a duplicate of the summary: not opt-out.
   await sweepOrphanedCopilotContractNotes({

@@ -119,6 +119,14 @@ export function summaryNotePathFor(summaryFolder: string, noteTitle: string): st
   return toPosixPath(path.posix.join(summaryFolder, `${noteTitle} summary.md`));
 }
 
+/**
+ * The subfolder of the video folder that keeps transcription notes (2026-11-30, operator decision
+ * "Option A"). A summary links its transcription note by name (`transcript:` and its Provenance line,
+ * written by Super-Summarize), so the note must outlive the run. It is written here from the start,
+ * never moved later: its link to the transcript .txt is relative to its own folder.
+ */
+export const TRANSCRIPT_NOTE_FOLDER = "Transcripts";
+
 /** Vault paths of a video's transcript text file and its transcription note. */
 export function transcriptPathsFor(
   videoFolder: string,
@@ -126,6 +134,32 @@ export function transcriptPathsFor(
 ): { transcriptRelativePath: string; sourceNotePath: string } {
   return {
     transcriptRelativePath: toPosixPath(path.posix.join(videoFolder, ".transcripts", `${baseName}.txt`)),
-    sourceNotePath: toPosixPath(path.posix.join(videoFolder, `${baseName} transcription.md`)),
+    sourceNotePath: toPosixPath(path.posix.join(videoFolder, TRANSCRIPT_NOTE_FOLDER, `${baseName} transcription.md`)),
   };
+}
+
+/**
+ * What a run does with a transcription note name that may already be taken, now that notes are kept:
+ * "create" (the name is free), "replace" (overwrite the note there with this run's transcript), or
+ * "next" (leave it alone and try the next name, "<base> (2)", "<base> (3)", …).
+ *
+ * @param existingSourceUrl null when no note has this name yet. Otherwise the Source URL that note
+ *   records ("" when it records none, e.g. the operator rewrote it).
+ * @param incomingSourceUrl The Source URL this run writes: the page link (LinkedIn lessons arrive
+ *   rebuilt by downie-sites.ts, with the `u=` org id kept), or `file://<absolute path>` for a local
+ *   video without a `.url` file.
+ */
+export function transcriptNoteAction(
+  existingSourceUrl: string | null,
+  incomingSourceUrl: string
+): "create" | "replace" | "next" {
+  if (existingSourceUrl === null) return "create";
+  // The same video again: the newest transcript wins, and every summary that links this name still
+  // points at a transcript of its own video. Exact equality on purpose: a library film keeps its whole
+  // query, so comparing paths alone could take two films for one; a missed match costs one "(2)" copy.
+  if (existingSourceUrl !== "" && existingSourceUrl === incomingSourceUrl) return "replace";
+  // Another video with the same title ("Next steps" in every LinkedIn course), or a note that records no
+  // Source URL (rewritten by hand): never overwrite it, or an older summary's link would quietly point
+  // at the wrong transcript.
+  return "next";
 }

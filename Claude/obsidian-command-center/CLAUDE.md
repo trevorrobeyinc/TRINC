@@ -129,6 +129,16 @@ confirm and phase 3's `videoBackend` switch are gone (`test/video-raycast-path-r
   Then the transcription note through `app.vault.create`, the Copilot fork's `copilot:super-summarize-to-note`
   (falling back to `copilot:summarize-to-note`), the rename to `Copilot Summaries/<title> summary.md`, the
   frontmatter (`title`, `created`, `source`), and cleanup.
+- **Transcription notes are kept (2026-11-30, operator decision "Option A").** Super-Summarize links the
+  summary to its transcription note by name, twice (`transcript:` and the Provenance line), and cleanup used to
+  delete that note and its `.txt`, so every summary was born with two dead links. The note is now written to
+  `Video Downloads/Transcripts/<title> transcription.md` from the start (`naming.ts` `TRANSCRIPT_NOTE_FOLDER`;
+  never moved later, because its link to the `.txt` in `.transcripts/` is relative to its own folder), and
+  neither file is ever deleted. Every run logs `transcript note kept:`, so `video_pipeline_status` reports
+  `transcriptNote` on success too; only `summaryError` means "write the summary yourself". A name that is
+  already taken goes through `transcriptNoteAction` (`create` / `replace` / `next` → `<title> (2)`), matching
+  the kept note's Source URL; `placeTranscriptNote` throws rather than overwrite past `(20)`. Do not "fix"
+  dead links by turning `videoCleanupAfterSummary` off: that switch only deletes downloaded videos now.
 - **Failure.** There is no paid fallback. A failed or timed-out summary ends the run `failed`, keeps the
   transcription note and the video, and stops watching, so a late Copilot note cannot race the Copilot agent,
   which writes the summary itself. `video_pipeline_status` reports `summaryError` and `transcriptNote`.

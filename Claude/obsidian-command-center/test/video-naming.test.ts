@@ -10,6 +10,8 @@ import {
   stripDownieDisambiguationSuffix,
   stripRunTimestamp,
   summaryNotePathFor,
+  TRANSCRIPT_NOTE_FOLDER,
+  transcriptNoteAction,
   transcriptPathsFor,
 } from "../src/video/naming.ts";
 
@@ -111,10 +113,33 @@ test("normalizeVaultRelativeFolder refuses a folder outside the vault or a hidde
   assert.throws(() => normalizeVaultRelativeFolder("Media/.transcripts", "x"), /must not be a hidden folder/);
 });
 
-test("summary, transcript and transcription-note paths follow the Raycast runner's layout", () => {
+// Since 2026-11-30 the transcription note is kept, so it lives in Transcripts/ (the Raycast runner wrote
+// it beside the videos and deleted it). The summary and the .txt keep the Raycast layout.
+test("summary and transcript paths follow the Raycast runner's layout; the kept transcription note goes in Transcripts/", () => {
   assert.equal(summaryNotePathFor("Copilot Summaries", "Solo talk"), "Copilot Summaries/Solo talk summary.md");
   assert.deepEqual(transcriptPathsFor("Video Downloads", "Solo talk"), {
     transcriptRelativePath: "Video Downloads/.transcripts/Solo talk.txt",
-    sourceNotePath: "Video Downloads/Solo talk transcription.md",
+    sourceNotePath: "Video Downloads/Transcripts/Solo talk transcription.md",
   });
+  assert.equal(TRANSCRIPT_NOTE_FOLDER, "Transcripts");
+});
+
+test("a free transcription note name is always created", () => {
+  assert.equal(transcriptNoteAction(null, "https://www.linkedin.com/learning/c/l?u=1"), "create");
+  assert.equal(transcriptNoteAction(null, "file:///Users/x/Talk.mp4"), "create");
+});
+
+test("a taken name is replaced only by the same source, exactly", () => {
+  const lesson = "https://www.linkedin.com/learning/course-a/next-steps?u=57878161";
+  assert.equal(transcriptNoteAction(lesson, lesson), "replace");
+  assert.equal(transcriptNoteAction("file:///Users/x/Talk.mp4", "file:///Users/x/Talk.mp4"), "replace");
+  // Another course's lesson with the same title.
+  assert.equal(transcriptNoteAction(lesson, "https://www.linkedin.com/learning/course-b/next-steps?u=57878161"), "next");
+  // Library films can differ only in the query, so a query difference is a different source.
+  assert.equal(
+    transcriptNoteAction("https://video-alexanderstreet-com.example/watch/film?id=1", "https://video-alexanderstreet-com.example/watch/film?id=2"),
+    "next"
+  );
+  // A note that records no Source URL (rewritten by hand) is never overwritten.
+  assert.equal(transcriptNoteAction("", "file:///Users/x/Talk.mp4"), "next");
 });

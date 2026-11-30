@@ -299,6 +299,13 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-11-30T11:58Z · Desktop Claude Code (TRINC, from the vault agent's 11-29 work order) · **Video summaries keep their transcript links: Command Center keeps transcription notes in `Video Downloads/Transcripts/`**
+- **SCOPE NOTE:** infra (the Command Center video pipeline). Current focus is unchanged.
+- **Why:** Super-Summarize links every summary to `[[<title> transcription]]` twice, and cleanup deleted that note and its `.txt`, so every summary was born with two dead links (found by the vault agent on the GAN lesson, 2026-11-29). The operator chose "Option A": keep the transcripts.
+- **What (one signed commit on branch `feat/video-keep-transcripts`, not merged or pushed):** the note is written to `Video Downloads/Transcripts/` from the start, and neither it nor `.transcripts/<title>.txt` is ever deleted. A taken name is replaced only by the same Source URL, exactly; another video with the same title, or a note with no Source URL, gets `<title> (2)`. Tool descriptions, settings text and the plugin's CLAUDE.md say so.
+- **Verified:** plugin tests 279/279, typecheck shows only the 4 known errors, `lint:transport` and the monorepo lint are OK, and `verify.sh` shows 0 FAIL before and after. Deployed at 11:56Z (sha `bacc5a1fc402`, backup `~/.claude/backups/tr-suite/20261130T115642Z/`). obsidianwatch shows exactly `critical protected_plugin_changed command-center`.
+- **Next (operator):** toggle Command Center off and on in Community plugins, then bless obsidianwatch (`--bless`, then `--bless --confirm`). Replace the vault `AGENTS.md` "Cleanup rule", which still tells agents to delete the transcription note. Merge the branch into `main` and push. Not live-tested yet: the next real video run should leave `Video Downloads/Transcripts/<title> transcription.md`.
+
 ### 2026-11-29T13:35Z · Desktop Claude Code (Drive-refresh side session) · **The business Drive matches the 11-29 bundle (`2e6f822`): snapshot, restore notes and NotebookLM refreshed; the unrecorded 11-28 refresh noted**
 - **SCOPE NOTE:** backup infra and the training manual, so this is one brief entry; Current focus is unchanged.
 - **Found first:** the Drive was at `8749e8e`, not `ab130c4`. A Security Everything session refreshed it on 2026-11-28 (the snapshot, the restore notes, the Skills copy's deploy-surface skill and five NotebookLM files) and recorded that only in its handoff and memory, so `a66b711`'s "Drive lags at `ab130c4`" was already out of date.

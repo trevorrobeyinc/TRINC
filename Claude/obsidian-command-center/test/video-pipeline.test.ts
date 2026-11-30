@@ -225,8 +225,10 @@ test("folder mode transcribes every video directly inside the folder, in order, 
       const summary = await readFile(inVault(world, `Copilot Summaries/${title} summary.md`), "utf-8");
       assert.ok(summary.includes(`title: ${title}\n`), summary);
       assert.ok(summary.includes(`# ${title}\n`), summary);
+      // Kept even with cleanup on (2026-11-30): the summary links the transcription note by name.
+      assert.equal(existsSync(inVault(world, `Video Downloads/Transcripts/${title} transcription.md`)), true);
+      assert.equal(existsSync(inVault(world, `Video Downloads/.transcripts/${title}.txt`)), true);
       assert.equal(existsSync(inVault(world, `Video Downloads/${title} transcription.md`)), false);
-      assert.equal(existsSync(inVault(world, `Video Downloads/.transcripts/${title}.txt`)), false);
     }
     for (const kept of [lesson2, lesson10, ...leftAlone]) {
       assert.equal(existsSync(kept), true, kept);
@@ -293,9 +295,9 @@ test("every video gets its own transcriber folder, so none is summarized from an
     await run(world, { kind: "folder", source: world.outside }, { cleanupAfterSummary: false });
     const summary = await readFile(inVault(world, "Copilot Summaries/B odd-name summary.md"), "utf-8");
     assert.ok(summary.includes("Summary of the words of B odd-name."), summary);
-    // Cleanup off: the transcription notes stay, and the log says so.
-    assert.equal(existsSync(inVault(world, "Video Downloads/A first transcription.md")), true);
-    assert.ok((await logMessages(world)).includes("transcript note kept: Video Downloads/A first transcription.md"));
+    // The transcription notes stay (with cleanup on or off), and the log says so.
+    assert.equal(existsSync(inVault(world, "Video Downloads/Transcripts/A first transcription.md")), true);
+    assert.ok((await logMessages(world)).includes("transcript note kept: Video Downloads/Transcripts/A first transcription.md"));
   }));
 
 test("a folder with no videos directly inside it is refused", () =>
@@ -317,13 +319,19 @@ test("a single local file gives one summary, and a video outside the download fo
     const outcome = await run(world, { kind: "file", source: solo });
     assert.deepEqual(outcome, { status: "success", kind: "file", summaryNotePath: "Copilot Summaries/Solo talk summary.md" });
     assert.equal(existsSync(inVault(world, "Copilot Summaries/Solo talk summary.md")), true);
-    assert.equal(existsSync(inVault(world, "Video Downloads/Solo talk transcription.md")), false); // cleaned up
+    const keptNote = "Video Downloads/Transcripts/Solo talk transcription.md";
+    assert.equal(existsSync(inVault(world, keptNote)), true); // kept for the summary's links
     assert.equal(existsSync(solo), true);
     const messages = await logMessages(world);
     assert.equal(messages[0], `RUN START file=${solo}`);
     assert.ok(messages.includes("local file mode — skipping download"));
     assert.ok(messages.includes("summary written via obsidian-copilot: Copilot Summaries/Solo talk summary.md"));
+    assert.ok(messages.includes(`transcript note kept: ${keptNote}`));
     assert.equal(messages.at(-1), "RUN SUCCESS");
+    // A success reports the kept note too, with no summaryError.
+    const status = summarizeVideoPipelineLog(await readFile(world.logPath, "utf-8"));
+    assert.equal(status.transcriptNote, keptNote);
+    assert.equal(status.summaryError, undefined);
     assert.equal(existsSync(join(world.root, "scratch", "command-center-video")) ? (await readdir(join(world.root, "scratch", "command-center-video"))).length : 0, 0);
   }));
 
@@ -335,7 +343,7 @@ test("a failed summary ends the run, keeps the transcription note and the video,
     const outcome = await run(world, { kind: "file", source: video });
 
     const contract = "Copilot Summaries/Solo talk transcription — Super-Summarize.md";
-    const kept = "Video Downloads/Solo talk transcription.md";
+    const kept = "Video Downloads/Transcripts/Solo talk transcription.md";
     assert.equal(outcome.status, "failed");
     assert.equal(
       outcome.status === "failed" ? outcome.error : "",
@@ -403,7 +411,7 @@ test("a run another run replaces stands down before its summary, and says so", (
     };
     const outcome = await run(world, { kind: "file", source: solo }, {}, { exec });
     assert.deepEqual(outcome, { status: "superseded", by: "run-other" });
-    assert.equal(existsSync(inVault(world, "Video Downloads/Solo talk transcription.md")), false);
+    assert.equal(existsSync(inVault(world, "Video Downloads/Transcripts/Solo talk transcription.md")), false);
     assert.equal((await logMessages(world)).at(-1), "RUN SUPERSEDED: superseded by run run-other; standing down, that run owns the pipeline");
   }));
 
@@ -573,10 +581,67 @@ test("the transcription note names the page as its Source URL and still links th
   inWorld(async (world) => {
     const video = await addFile(world.outside, "Talk.mp4");
     await writeFile(join(world.outside, "Talk.url"), shortcut(LESSON_URL));
-    await run(world, { kind: "file", source: video }, { cleanupAfterSummary: false });
-    const note = await readFile(inVault(world, "Video Downloads/Talk transcription.md"), "utf-8");
+    await run(world, { kind: "file", source: video });
+    const note = await readFile(inVault(world, "Video Downloads/Transcripts/Talk transcription.md"), "utf-8");
     assert.ok(note.includes(`- **Source URL**: ${LESSON_URL}\n`), note);
     assert.ok(note.includes(`- **Source Video**: [Talk.mp4](file://${encodeURI(video)})\n`), note);
+    // The raw link is relative to the note's own folder, so it climbs out of Transcripts/ to the .txt,
+    // which cleanup now leaves in place.
+    assert.ok(note.includes("[Transcript TXT](../.transcripts/Talk.txt)\n"), note);
+    assert.equal(existsSync(inVault(world, "Video Downloads/.transcripts/Talk.txt")), true);
+  }));
+
+test("a re-run of the same video replaces its kept transcription note in place", () =>
+  inWorld(async (world) => {
+    const video = await addFile(world.outside, "Talk.mp4");
+    await writeFile(join(world.outside, "Talk.url"), shortcut(LESSON_URL));
+    await run(world, { kind: "file", source: video });
+    await run(world, { kind: "file", source: video });
+
+    const note = "Video Downloads/Transcripts/Talk transcription.md";
+    assert.deepEqual(await readdir(inVault(world, "Video Downloads/Transcripts")), ["Talk transcription.md"]);
+    assert.ok((await logMessages(world)).includes(`transcript note replaced (same source, re-run): ${note}`));
+    assert.ok((await readFile(inVault(world, note), "utf-8")).startsWith("# Talk transcription\n"));
+  }));
+
+test("another video with the same title gets its own '(2)' transcription note, and the first stays", () =>
+  inWorld(async (world) => {
+    const otherUrl = "https://www.linkedin.com/learning/another-course/what-is-a-network";
+    const first = await addFile(world.outside, "a/Talk.mp4");
+    await writeFile(join(world.outside, "a", "Talk.url"), shortcut(LESSON_URL));
+    const second = await addFile(world.outside, "b/Talk.mp4");
+    await writeFile(join(world.outside, "b", "Talk.url"), shortcut(otherUrl));
+    await run(world, { kind: "file", source: first });
+    await run(world, { kind: "file", source: second });
+
+    const kept = await readFile(inVault(world, "Video Downloads/Transcripts/Talk transcription.md"), "utf-8");
+    assert.ok(kept.includes(`- **Source URL**: ${LESSON_URL}\n`), kept);
+    const twin = await readFile(inVault(world, "Video Downloads/Transcripts/Talk (2) transcription.md"), "utf-8");
+    // The H1 carries the suffix too: Super-Summarize links the note by its title.
+    assert.ok(twin.startsWith("# Talk (2) transcription\n"), twin);
+    assert.ok(twin.includes(`- **Source URL**: ${otherUrl}\n`), twin);
+    assert.ok(twin.includes("[Transcript TXT](../.transcripts/Talk%20(2).txt)\n"), twin);
+    assert.equal(existsSync(inVault(world, "Video Downloads/.transcripts/Talk.txt")), true);
+    assert.equal(existsSync(inVault(world, "Video Downloads/.transcripts/Talk (2).txt")), true);
+    assert.ok(
+      (await logMessages(world)).includes(
+        "transcript note name taken by another video's note; this one is: Video Downloads/Transcripts/Talk (2) transcription.md"
+      )
+    );
+  }));
+
+test("a kept transcription note that records no Source URL is never overwritten", () =>
+  inWorld(async (world) => {
+    const edited = "Video Downloads/Transcripts/Talk transcription.md";
+    await mkdir(dirname(inVault(world, edited)), { recursive: true });
+    await writeFile(inVault(world, edited), "# Talk transcription\n\nMy own notes.\n");
+    const video = await addFile(world.outside, "Talk.mp4");
+
+    const outcome = await run(world, { kind: "file", source: video });
+
+    assert.equal(outcome.status, "success");
+    assert.equal(await readFile(inVault(world, edited), "utf-8"), "# Talk transcription\n\nMy own notes.\n");
+    assert.equal(existsSync(inVault(world, "Video Downloads/Transcripts/Talk (2) transcription.md")), true);
   }));
 
 test("a generic title is named from the .url, and folder mode then skips that video on the next run", () =>
@@ -678,7 +743,7 @@ test("a link run hands the link to Downie and summarizes the video it saves, wit
       "Criminal law | Alexander Street.json",
       "Criminal law | Alexander Street.mp4",
     ]);
-    assert.equal(existsSync(inVault(world, "Video Downloads/Criminal law - Alexander Street transcription.md")), false);
+    assert.equal(existsSync(inVault(world, "Video Downloads/Transcripts/Criminal law - Alexander Street transcription.md")), true);
     const messages = await logMessages(world);
     assert.equal(messages[0], `RUN START url=${FILM_URL}`);
     assert.equal(messages.at(-1), "RUN SUCCESS");

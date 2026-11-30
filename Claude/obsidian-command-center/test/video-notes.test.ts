@@ -10,7 +10,28 @@ import {
   normalizeSummaryFrontmatter,
   sourceVideoReference,
   toYamlScalar,
+  transcriptionNoteSourceUrl,
 } from "../src/video/notes.ts";
+
+// A kept transcription note is matched to a re-run by the Source URL it records (2026-11-30).
+test("transcriptionNoteSourceUrl reads the Metadata block's Source URL, and only that", () => {
+  const url = "https://www.linkedin.com/learning/c/lesson?u=57878161";
+  const note = buildVideoSourceNoteContent({
+    title: "Lesson",
+    sourceVideoRef: "[Lesson.mp4](file:///v/Lesson.mp4)",
+    sourceUrl: url,
+    extractedAtIso: "2026-11-30T00:00:00.000Z",
+    transcriptSection: buildDeterministicTranscriptSection({
+      sourceNoteRelativePath: "Video Downloads/Transcripts/Lesson transcription.md",
+      transcriptRelativePath: "Video Downloads/.transcripts/Lesson.txt",
+      // A speaker who reads a Source URL line aloud must not be taken for the note's own.
+      transcriptText: "- **Source URL**: https://evil.example/",
+    }),
+  });
+  assert.equal(transcriptionNoteSourceUrl(note), url);
+  assert.equal(transcriptionNoteSourceUrl("# Lesson transcription\n\nrewritten by hand\n"), "");
+  assert.equal(transcriptionNoteSourceUrl("- **Source URL**: \n"), "");
+});
 
 const facts = {
   title: "Add social media to your marketing mix | LinkedIn Learning",
