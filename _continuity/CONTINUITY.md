@@ -299,6 +299,12 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-11-30T12:25Z · Desktop Claude Code (TRINC, same session) · **The vault AGENTS.md is rebuilt for the claude backend, and Copilot's Agents tab strip opens on the saved default backend**
+- **SCOPE NOTE:** infra (the Copilot fork and the vault agent's instructions). Current focus is unchanged.
+- **AGENTS.md:** Copilot's "Custom vault instructions" box IS `<vault>/AGENTS.md` for every backend (Claude reads it through the vault `CLAUDE.md`, `@AGENTS.md`). The operator cleared the box as "opencode stuff" and the file went to 0 bytes. It was rebuilt from the copy Claude Code loaded at the start of the vault agent's 11-29 chat: the ACP-only tool tables, opencode's global-config boundary and the 09-22 status replaced by what the claude backend has (its own file tools, `copilot-video`, the 27-tool door), the new transcript cleanup rule added, the other sections kept. The vault file is not tracked by git.
+- **The "reverts to opencode" report:** `agentMode.activeBackend` always persisted (`claude` in data.json). The tab strip under "Default backend" opened on its first tab, OpenCode, on every mount; it now opens on `activeBackend` (`AgentSettings.tsx`). Its test fails on the old line and passes now; settings tests 323/323. Deployed at 12:18Z (sha `acca82dda27f`, backup `~/.claude/backups/tr-suite/20261130T121804Z/`).
+- **Next (operator):** toggle Copilot off and on, bless obsidianwatch once (copilot critical plus the AGENTS.md medium), push `main`.
+
 ### 2026-11-30T11:58Z · Desktop Claude Code (TRINC, from the vault agent's 11-29 work order) · **Video summaries keep their transcript links: Command Center keeps transcription notes in `Video Downloads/Transcripts/`**
 - **SCOPE NOTE:** infra (the Command Center video pipeline). Current focus is unchanged.
 - **Why:** Super-Summarize links every summary to `[[<title> transcription]]` twice, and cleanup deleted that note and its `.txt`, so every summary was born with two dead links (found by the vault agent on the GAN lesson, 2026-11-29). The operator chose "Option A": keep the transcripts.

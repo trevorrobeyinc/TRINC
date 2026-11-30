@@ -48,7 +48,11 @@ function getScrollableParent(el: HTMLElement): HTMLElement | null {
 export const AgentSettings: React.FC = () => {
   const settings = useSettingsValue();
   const plugin = usePlugin();
-  const [selectedTab, setSelectedTab] = React.useState<string>(() => backendDisplayOrder()[0].id);
+  // Open on the saved default backend: opening on the first tab after every reload read as if the
+  // default had reverted. An unknown id falls back to the first tab (the guard below).
+  const [selectedTab, setSelectedTab] = React.useState<string>(
+    () => settings.agentMode.activeBackend
+  );
   const tabStripRef = React.useRef<HTMLDivElement>(null);
   const pendingAnchorTop = React.useRef<number | null>(null);
 

@@ -193,7 +193,20 @@ describe("AgentSettings", () => {
     expect(screen.getByText("Default backend")).not.toBeNull();
   });
 
-  it("shows the first backend's content by default and the default-model picker above the model list", () => {
+  it("opens on the saved default backend's tab, and on the first tab when that id is unknown", () => {
+    mockSettings.agentMode.activeBackend = "claude";
+    const { unmount } = render(<AgentSettings />);
+    expect(screen.getByRole("tab", { name: "Claude" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByTestId("model-list-claude")).not.toBeNull();
+    expect(screen.queryByTestId("model-list-opencode")).toBeNull();
+    unmount();
+
+    mockSettings.agentMode.activeBackend = "removed-backend";
+    render(<AgentSettings />);
+    expect(screen.getByTestId("model-list-opencode")).not.toBeNull();
+  });
+
+  it("shows the default backend's content and the default-model picker above the model list", () => {
     render(<AgentSettings />);
     const picker = screen.getByTestId("default-model-opencode");
     const list = screen.getByTestId("model-list-opencode");
