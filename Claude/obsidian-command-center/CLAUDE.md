@@ -192,9 +192,10 @@ semantic linker, orphan rescue, vault health, plus the pipeline), `scheduler.ts`
   Current Note"), the 7 `zk_*` bridge tools (through `PluginActions.zettelkasten()`) and the 7 `zk-*` palette
   commands (`src/zettelkasten/commands.ts`, report notes in `zkReportsFolder`) call it in-process. Outside callers
   find it at `app.plugins.plugins["command-center"].zk`.
-- **The old plugin is retired, not gone yet.** Its vault copy stays enabled while Contextual Wiki Definitions still
-  looks up `plugins["vault-zettelkasten"].api` (D2, deferred by the operator). While it is loaded, this plugin's
-  scheduler holds the three scheduled jobs (`Scheduler.deferTo`) so they do not run twice, and logs that once.
+- **The old plugin is retired and switched off.** D2 was done on 2026-12-01: Contextual Wiki Definitions reads
+  `plugins["command-center"].zk` since its v1.7.1, and the old plugin's vault copy is off (its folder goes after about
+  a week of clean runs). `Scheduler.deferTo` still holds the three scheduled jobs while the old plugin is loaded, so
+  they never run twice; with it off, this plugin runs them, logging "Scheduled jobs resumed" once.
   The workspace events keep their `vaultZK:` names. Never redeploy the old plugin or reuse its id
   (tombstone: `retired_plugins` in `ops/tr-suite/manifest.json`).
 - **Settings.** `zkLlm*` (model; the licence key is never a setting, it is read from
@@ -229,6 +230,10 @@ backend is a new class that implements the interface; never give a caller its ow
   ignore scores. Related-note scores are similarity-like (about 0.3–0.6).
 - **PDFs come back too** (vault-search indexes their text layer). `VaultFS.readFile` reads markdown only, so the
   engine uses a PDF hit's own `chunk_text` instead of reading its bytes into a prompt.
+- **Link labels are the note's name (2026-12-01).** vault-search's `title` is a note's first heading, which is
+  "Keywords" for a Super-Summarize note, so the linker's "Semantic Connections" list labels each path link with the
+  note's file name and leaves front matter out of excerpts (`excerptOf` in `linker.ts`). Never label by the backend's
+  title again.
 - **Health:** `status` is "ok" whenever vault-search serves; `ready` (not used here) is false until its first full
   index completes. An unknown vault is a 404 and a bad path a 422; both read as no results.
 

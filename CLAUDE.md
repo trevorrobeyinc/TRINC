@@ -116,9 +116,10 @@ tool ids and server ids, the 0600 token paths, cross-plugin api lookups and the 
 `.obsidian/plugins/` all key on them. Display names (the "TR-Obsidian Intelligence Network Citations"
 suite) may change. **`vault-zettelkasten` is retired** (2026-12-01, operator work order): its engine merged into
 Command Center (`Claude/obsidian-command-center/src/zettelkasten/engine/`), which exposes the same api as
-`app.plugins.plugins["command-center"].zk`. The id stays reserved, never reused or redeployed; its vault copy stays
-enabled only while Contextual Wiki Definitions still looks it up (D2, deferred). Tombstone and exit steps: the
-`retired_plugins` entry in `ops/tr-suite/manifest.json`, which `verify.sh` checks.
+`app.plugins.plugins["command-center"].zk`. The id stays reserved, never reused or redeployed. D2 is done (2026-12-01):
+Contextual Wiki Definitions reads that api since its v1.7.1, and the old plugin's vault copy is switched off; its folder
+goes after about a week of clean runs. Tombstone and exit steps: the `retired_plugins` entry in
+`ops/tr-suite/manifest.json`, which `verify.sh` checks.
 
 ## Ports and sockets
 
