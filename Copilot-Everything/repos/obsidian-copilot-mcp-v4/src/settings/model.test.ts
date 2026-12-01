@@ -296,6 +296,26 @@ describe("sanitizeSettings - agentMode shape migration", () => {
     expect(sanitized.agentMode.backends.opencode?.binarySource).toBe("managed");
   });
 
+  it("round-trips the Claude slice's disableBuiltinSystemPrompt and drops a non-boolean", () => {
+    const withFlag = (value: unknown): CopilotSettings =>
+      ({
+        ...DEFAULT_SETTINGS,
+        agentMode: {
+          byok: {},
+          activeBackend: "claude",
+          backends: { claude: { disableBuiltinSystemPrompt: value } },
+        },
+      }) as unknown as CopilotSettings;
+    const flagOf = (s: CopilotSettings): boolean | undefined =>
+      s.agentMode.backends.claude?.disableBuiltinSystemPrompt;
+
+    const saved = JSON.parse(JSON.stringify(sanitizeSettings(withFlag(true)))) as CopilotSettings;
+    expect(flagOf(sanitizeSettings(saved))).toBe(true);
+    expect(flagOf(sanitizeSettings(withFlag(false)))).toBe(false);
+    expect(flagOf(sanitizeSettings(withFlag("true")))).toBeUndefined();
+    expect(flagOf(sanitizeSettings(withFlag(1)))).toBeUndefined();
+  });
+
   it("clears binarySource when no binaryPath is set", () => {
     const settings = {
       ...DEFAULT_SETTINGS,

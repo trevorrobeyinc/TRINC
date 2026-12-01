@@ -72,6 +72,34 @@ describe("agentSystemPrompt", () => {
       expect(prompt).toContain("{folder_name}");
     });
 
+    it("drops the base framing and every steering block when the caller passes disableBuiltin, keeping the always-sent sections", () => {
+      updateSetting("enableMiyoSearchSkill", true);
+      const prompt = buildAgentSystemPrompt({ disableBuiltin: true });
+      expect(prompt).not.toContain("You are Obsidian Copilot");
+      expect(prompt).not.toContain(COPILOT_PLUS_TOOLS_STEERING);
+      expect(prompt).not.toContain(COPILOT_PLUS_DOCUMENT_STEERING);
+      expect(prompt).not.toContain(COPILOT_MIYO_SEARCH_STEERING);
+      expect(prompt).not.toContain(AGENT_TODO_PLANNING_STEERING);
+      expect(prompt).toContain(COPILOT_PROJECT_WORKSPACE_POLICY);
+      expect(prompt).toContain(COPILOT_INSTRUCTION_PRECEDENCE);
+      expect(prompt).toContain("{folder_name}");
+      // Byte-identical to the global toggle's output, so both routes share one cache prefix.
+      setDisableBuiltinSystemPrompt(true);
+      expect(prompt).toBe(buildAgentSystemPrompt());
+    });
+
+    it("emits today's prompt when disableBuiltin is false or absent", () => {
+      const baseline = buildAgentSystemPrompt();
+      expect(baseline.startsWith(COPILOT_PROMPT_BASE)).toBe(true);
+      expect(buildAgentSystemPrompt({})).toBe(baseline);
+      expect(buildAgentSystemPrompt({ disableBuiltin: false })).toBe(baseline);
+    });
+
+    it("still honors the global toggle when the caller passes disableBuiltin: false", () => {
+      setDisableBuiltinSystemPrompt(true);
+      expect(buildAgentSystemPrompt({ disableBuiltin: false })).not.toContain(COPILOT_PROMPT_BASE);
+    });
+
     it("keeps the project workspace policy internal and always on", () => {
       // Operational wiring (where the agent may write and read), not builtin framing — and
       // pre-AGENTS.md it rode the project mirror / <project_instructions>, which the toggle

@@ -1,4 +1,4 @@
-import { logWarn } from "@/logger";
+import { logInfo, logWarn } from "@/logger";
 import type { AgentSession } from "./AgentSession";
 import { MethodUnsupportedError } from "./errors";
 import type { CopilotMode } from "./types";
@@ -15,6 +15,10 @@ import type { CopilotMode } from "./types";
  * initial `BackendState`, so a single attempt at `ready` suffices — unlike
  * effort, which can arrive late and needs a subscription.
  *
+ * A mode that maps to Claude's `bypassPermissions` is never replayed: a saved
+ * preference must not silently open a chat with every permission prompt
+ * skipped. Picking it in a chat still applies it.
+ *
  * @param session The session to seed (the one being initialized, not "active").
  * @param mode The persisted canonical mode, or `null` when none is stored.
  */
@@ -28,6 +32,10 @@ export async function replayPersistedMode(
   if (modeState.current === mode) return; // already there — nothing to do
   const spec = modeState.apply[mode];
   if (!spec) return; // this backend doesn't offer the persisted mode
+  if (spec.kind === "setMode" && spec.nativeId === "bypassPermissions") {
+    logInfo(`[AgentMode] not replaying persisted mode "${mode}": it maps to bypassPermissions`);
+    return;
+  }
   try {
     if (spec.kind === "setMode") {
       await session.setMode(spec.nativeId);

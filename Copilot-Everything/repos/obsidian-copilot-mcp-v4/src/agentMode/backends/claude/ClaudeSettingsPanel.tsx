@@ -35,6 +35,14 @@ export const ClaudeSettingsPanel: React.FC<Props> = () => {
         onCheckedChange={(checked) => updateClaudeFields({ enableThinking: checked })}
       />
 
+      <SettingItem
+        type="switch"
+        title="Drop Copilot's vault framing"
+        description="Agent chats in this vault start without the built-in Obsidian Copilot prompt (for code vaults)."
+        checked={Boolean(settings.agentMode?.backends?.claude?.disableBuiltinSystemPrompt)}
+        onCheckedChange={(checked) => updateClaudeFields({ disableBuiltinSystemPrompt: checked })}
+      />
+
       <EnvOverridesSetting
         backendDisplayName="Claude"
         value={settings.agentMode?.backends?.claude?.envOverrides}

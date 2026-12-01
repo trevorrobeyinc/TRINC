@@ -350,7 +350,8 @@ export const ClaudeBackendDescriptor: ClaudeDescriptor = {
       isPlanModePlanFilePath: isClaudePlanModePlanFilePath,
       getDefaultModelId: () => getSettings().agentMode?.backends?.claude?.defaultModel?.baseModelId,
       // Compose the shared system prompt — the Copilot base framing (unless the
-      // user disabled it), the pill-syntax directive, and the user's custom
+      // user disabled it, globally or for this vault through
+      // `disableBuiltinSystemPrompt`), the pill-syntax directive, and the user's custom
       // prompt — plus the owning project's instructions when the session is
       // project-scoped. The SDK resolves the project instructions per session
       // (via the manager-injected profile provider) and passes the opaque body
@@ -367,7 +368,11 @@ export const ClaudeBackendDescriptor: ClaudeDescriptor = {
       // symlink fanout already enforces visibility (no link = not seen). If the
       // Claude Agent SDK ever grows a per-skill deny hook, wire
       // `composeDenyList(getManagedSkills(), "claude")` in here.
-      getSystemPromptAppend: () => buildAgentSystemPrompt(),
+      getSystemPromptAppend: () =>
+        buildAgentSystemPrompt({
+          disableBuiltin:
+            getSettings().agentMode?.backends?.claude?.disableBuiltinSystemPrompt === true,
+        }),
     });
   },
 

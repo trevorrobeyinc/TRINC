@@ -1,7 +1,14 @@
+import { logInfo } from "@/logger";
 import type { AgentSession } from "./AgentSession";
 import { MethodUnsupportedError } from "./errors";
 import { replayPersistedMode } from "./replayPersistedMode";
 import type { BackendState, CopilotMode } from "./types";
+
+jest.mock("@/logger", () => ({
+  logInfo: jest.fn(),
+  logWarn: jest.fn(),
+  logError: jest.fn(),
+}));
 
 type ModeState = NonNullable<BackendState["mode"]>;
 
@@ -39,10 +46,19 @@ const modeState = (current: CopilotMode | null, apply: ModeState["apply"]): Mode
 describe("replayPersistedMode", () => {
   it("applies the persisted mode via setMode when it differs from current", async () => {
     const { session, setMode } = makeSession({
+      mode: modeState("default", { auto: { kind: "setMode", nativeId: "auto" } }),
+    });
+    await replayPersistedMode(session, "auto");
+    expect(setMode).toHaveBeenCalledWith("auto");
+  });
+
+  it("never replays a persisted mode that maps to bypassPermissions, and logs the skip", async () => {
+    const { session, setMode } = makeSession({
       mode: modeState("default", { auto: { kind: "setMode", nativeId: "bypassPermissions" } }),
     });
     await replayPersistedMode(session, "auto");
-    expect(setMode).toHaveBeenCalledWith("bypassPermissions");
+    expect(setMode).not.toHaveBeenCalled();
+    expect(logInfo).toHaveBeenCalledWith(expect.stringContaining("bypassPermissions"));
   });
 
   it("applies the persisted mode via setConfigOption for configOption-style backends", async () => {
@@ -57,7 +73,7 @@ describe("replayPersistedMode", () => {
 
   it("is a no-op when no mode is persisted", async () => {
     const { session, setMode } = makeSession({
-      mode: modeState("default", { auto: { kind: "setMode", nativeId: "bypassPermissions" } }),
+      mode: modeState("default", { auto: { kind: "setMode", nativeId: "auto" } }),
     });
     await replayPersistedMode(session, null);
     expect(setMode).not.toHaveBeenCalled();
@@ -71,7 +87,7 @@ describe("replayPersistedMode", () => {
 
   it("is a no-op when the session is already in the persisted mode", async () => {
     const { session, setMode } = makeSession({
-      mode: modeState("auto", { auto: { kind: "setMode", nativeId: "bypassPermissions" } }),
+      mode: modeState("auto", { auto: { kind: "setMode", nativeId: "auto" } }),
     });
     await replayPersistedMode(session, "auto");
     expect(setMode).not.toHaveBeenCalled();
@@ -92,18 +108,20 @@ describe("replayPersistedMode", () => {
   it("swallows MethodUnsupportedError without throwing", async () => {
     const setMode = jest.fn().mockRejectedValue(new MethodUnsupportedError("session/set_mode"));
     const { session } = makeSession({
-      mode: modeState("default", { auto: { kind: "setMode", nativeId: "bypassPermissions" } }),
+      mode: modeState("default", { auto: { kind: "setMode", nativeId: "auto" } }),
       setMode,
     });
     await expect(replayPersistedMode(session, "auto")).resolves.toBeUndefined();
+    expect(setMode).toHaveBeenCalled();
   });
 
   it("swallows unexpected apply errors without throwing", async () => {
     const setMode = jest.fn().mockRejectedValue(new Error("boom"));
     const { session } = makeSession({
-      mode: modeState("default", { auto: { kind: "setMode", nativeId: "bypassPermissions" } }),
+      mode: modeState("default", { auto: { kind: "setMode", nativeId: "auto" } }),
       setMode,
     });
     await expect(replayPersistedMode(session, "auto")).resolves.toBeUndefined();
+    expect(setMode).toHaveBeenCalled();
   });
 });

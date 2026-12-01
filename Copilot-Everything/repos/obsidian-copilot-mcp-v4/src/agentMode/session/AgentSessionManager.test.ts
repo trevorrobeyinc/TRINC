@@ -2336,7 +2336,9 @@ describe("AgentSessionManager chat history aggregation", () => {
           ],
           apply: {
             default: { kind: "setMode", nativeId: "default" },
-            auto: { kind: "setMode", nativeId: "bypassPermissions" },
+            // Claude's own `auto`: a saved mode that maps to bypassPermissions is never
+            // replayed (replayPersistedMode.test.ts), so it cannot exercise this path.
+            auto: { kind: "setMode", nativeId: "auto" },
           },
         },
       });
@@ -2405,7 +2407,7 @@ describe("AgentSessionManager chat history aggregation", () => {
       });
       expect(setSessionMode).toHaveBeenCalledWith({
         sessionId: "saved-chat",
-        modeId: "bypassPermissions",
+        modeId: "auto",
       });
       expect(session.getState()?.model?.current.effort).toBe("high");
       expect(session.getState()?.mode?.current).toBe("auto");

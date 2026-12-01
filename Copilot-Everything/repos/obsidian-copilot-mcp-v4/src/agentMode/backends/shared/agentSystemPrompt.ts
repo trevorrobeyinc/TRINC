@@ -11,7 +11,8 @@
  * `buildAgentSystemPrompt` composes the built-in payload each backend forwards:
  *
  *   1. `COPILOT_PROMPT_BASE` (the Obsidian-vault identity) — unless the user
- *      enabled Settings → System prompts → "Disable builtin system prompt".
+ *      enabled Settings → System prompts → "Disable builtin system prompt", or
+ *      the calling backend passes `disableBuiltin` (Claude's per-vault switch).
  *      Followed by `COPILOT_PLUS_TOOLS_STEERING` (prefer the builtin Copilot
  *      Plus web/media skills and proactively route external questions to them)
  *      and document steering selected by `docProcessorBackend`.
@@ -191,16 +192,19 @@ export const COPILOT_PROMPT_BASE = `You are Obsidian Copilot, an AI assistant th
  * it is delivered as a `<project_context>` block inlined into the session's
  * first user message (reachable by all three backends), built by the context
  * materializer's `buildProjectContextBlock`.
+ *
+ * @param opts.disableBuiltin The calling backend's per-vault opt-out. It drops
+ *   the same framing as the global toggle, which still applies when it is unset.
  */
-export function buildAgentSystemPrompt(): string {
+export function buildAgentSystemPrompt(opts?: { disableBuiltin?: boolean }): string {
   const parts: string[] = [];
 
-  // The "Disable builtin system prompt" toggle suppresses only the Copilot
-  // base framing — mirroring how legacy chat's `getSystemPrompt()` drops
-  // `DEFAULT_SYSTEM_PROMPT`. The pill-syntax directive below is functional
-  // wiring (it explains the editor's mention tokens), not builtin framing, so
-  // it is always sent.
-  if (!getDisableBuiltinSystemPrompt()) {
+  // The "Disable builtin system prompt" toggle, or a backend's per-vault
+  // `disableBuiltin`, suppresses only the Copilot base framing — mirroring how
+  // legacy chat's `getSystemPrompt()` drops `DEFAULT_SYSTEM_PROMPT`. The
+  // pill-syntax directive below is functional wiring (it explains the editor's
+  // mention tokens), not builtin framing, so it is always sent.
+  if (!getDisableBuiltinSystemPrompt() && !opts?.disableBuiltin) {
     const settings = getSettings();
     parts.push(COPILOT_PROMPT_BASE);
     // Always steer toward the builtin Copilot Plus skills, regardless of Plus

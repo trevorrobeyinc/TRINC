@@ -376,6 +376,11 @@ export interface ClaudeBackendSettings {
    */
   enableThinking?: boolean;
   /**
+   * Opt-in, per vault: agent chats start without the built-in Obsidian Copilot
+   * framing, for a vault that is a code repository. Unset = the framing is sent.
+   */
+  disableBuiltinSystemPrompt?: boolean;
+  /**
    * User-defined environment variables merged on top of `process.env` when
    * spawning the `claude` CLI. Used to redirect config dirs
    * (`CLAUDE_CONFIG_DIR`), set proxies, or toggle vendor flags without
@@ -1387,6 +1392,8 @@ function sanitizeClaudeBackendSettings(raw: unknown): ClaudeBackendSettings {
     defaultMode: sanitizeDefaultMode(r.defaultMode),
     autoModePermission: sanitizeClaudeAutoModePermission(r.autoModePermission),
     enableThinking: typeof r.enableThinking === "boolean" ? r.enableThinking : undefined,
+    disableBuiltinSystemPrompt:
+      typeof r.disableBuiltinSystemPrompt === "boolean" ? r.disableBuiltinSystemPrompt : undefined,
     envOverrides: sanitizeEnvOverrides(r.envOverrides),
   };
 }
