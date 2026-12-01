@@ -206,7 +206,9 @@ in the transport lint's forbidden list, as does `:11434`.
   incident (Security Everything `docs/copilot-agent-audit-2026-11-28.md`), Copilot's Agent Mode moved to its
   claude backend and opencode itself went: `OpenCode.app`, `~/.config/opencode`, `~/.local/share/opencode`,
   the vault's `.opencode/` and the Homebrew packages. Do not reinstall it or bring back an opencode backend;
-  an opencode binary, one of those folders or a `:4096` listener reappearing is a finding.
+  an opencode binary, one of those folders or a `:4096` listener reappearing is a finding. A links-only
+  `<vault>/.opencode/skills` or `.agents/skills` means a Copilot skill still enables opencode or codex: set
+  it to `claude` (Copilot-Everything/CLAUDE.md, "Skill links"), then remove the emptied folder.
 
 ## Obsidian pipeline lifecycle
 

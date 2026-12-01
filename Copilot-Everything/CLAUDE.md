@@ -40,6 +40,15 @@ the same routes on a 0600 socket in the 0700 run directory `~/.local/state/trinc
 - **The dev lane uses the official plugin id `copilot`** (`scripts/dev-build.sh`, `dev-deploy.sh` stage the
   build into `deploy/obsidian/plugins/copilot` for the dev vault). Production deploys go through
   `ops/tr-suite/deploy.sh` only.
+- **Skill links: `claude` only, in every vault (2026-12-01).** Each managed skill's `SKILL.md` lists the
+  backends it is linked to (`metadata.copilot-enabled-agents`), and the fork links it into each listed
+  backend's folder: `.claude/skills`, `.agents/skills` (codex), `.opencode/skills` (opencode). The built-in
+  skills ship with `claude, codex, opencode` (`src/agentMode/skills/builtin/`), so a vault's first enable
+  creates the `.agents/` and `.opencode/` link folders, though neither backend is installed here. Set every
+  skill to `claude` (Settings → Copilot → Skills, or that one line); the next reconcile removes the other
+  links (`skills/reconcile.ts`), and an upgrade keeps the vault's choice (`preserveEnabledAgents` in
+  `seedBuiltinSkills.ts`). Only a brand-new built-in skill arrives with all three again. Both vaults are
+  `claude` only; a skill change is an obsidianwatch `skill_doc_changed` (medium) until the bless.
 
 ## What the Copilot agent can call
 
