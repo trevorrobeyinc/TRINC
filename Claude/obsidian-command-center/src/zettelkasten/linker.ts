@@ -161,13 +161,12 @@ export function buildLinkingAppendix(
       `> ${searchHits.length} vault notes found via semantic similarity\n`
     );
     for (const r of searchHits) {
-      // Link by path, not title: a backend's title can be a heading that names no file (2026-12-01).
+      // Link by path and label by the note's own name, never the backend's title (2026-12-01): vault-search
+      // reports a note's first heading as its title, which for a Super-Summarize note is "Keywords".
       const target = r.path.replace(/\.md$/, "");
-      const title = r.title?.trim();
-      const link = title && title !== noteNameFromPath(r.path) ? `[[${target}|${title}]]` : `[[${target}]]`;
-      const excerpt = r.chunk_text
-        ? r.chunk_text.trim().slice(0, 120).replace(/\n/g, " ")
-        : "";
+      const name = noteNameFromPath(r.path);
+      const link = target === name ? `[[${target}]]` : `[[${target}|${name}]]`;
+      const excerpt = excerptOf(r.chunk_text);
       const excerptSuffix = excerpt ? ` — "${excerpt}..."` : "";
       sections.push(
         `- ${link} (similarity: ${(r.score ?? 0).toFixed(2)})${excerptSuffix}`
@@ -212,4 +211,19 @@ function noteNameFromPath(filePath: string): string {
   const parts = filePath.split("/");
   const fileName = parts[parts.length - 1] || "";
   return fileName.replace(/\.md$/, "");
+}
+
+/**
+ * The first 120 characters of a search hit's text, with its YAML front matter left out and whitespace collapsed.
+ * A note's first chunk starts with its front matter, which reads as noise in the list; a chunk that is nothing
+ * but (unclosed) front matter gives "" so the line carries no excerpt at all.
+ */
+function excerptOf(chunk: string | null | undefined): string {
+  let text = (chunk ?? "").trim();
+  if (text.startsWith("---")) {
+    const end = text.indexOf("\n---", 3);
+    if (end === -1) return "";
+    text = text.slice(end + 4);
+  }
+  return text.replace(/\s+/g, " ").trim().slice(0, 120);
 }

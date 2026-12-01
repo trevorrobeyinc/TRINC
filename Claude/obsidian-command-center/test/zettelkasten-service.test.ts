@@ -240,20 +240,39 @@ test("the linker reranks its one thresholded search and drops the note itself fr
   });
   assert.deepEqual(scopes, [{ vault: "Test Vault", limit: 11, rerank: true }]);
   assert.match(written, /### Semantic Connections\n/);
-  assert.match(written, /\[\[Ideas\/Graphs\]\] \(similarity: 0\.80\)/);
+  assert.match(written, /\[\[Ideas\/Graphs\|Graphs\]\] \(similarity: 0\.80\)/);
   assert.doesNotMatch(written, /\[\[OpenClaw\/run\/Synthesizer\]\]/);
   assert.doesNotMatch(written, /Ideas\/Lonely/);
 });
 
-test("the linker's Semantic Connections list links by path, with the title as an alias only when it differs", () => {
+test("the linker's Semantic Connections list links by path and labels each link with the note's own name", () => {
   const empty = { crossDomain: null, echoChamber: null, semantic: null, orphans: null, serendipity: null };
   const text = buildLinkingAppendix(empty, [
     { path: "Ideas/Graphs.md", score: 0.91, title: "Graphs" },
     { path: "Ideas/Networks.md", score: 0.5, title: "Small-world networks", chunk_text: "Small worlds" },
+    { path: "Root note.md", score: 0.4, title: "Root note" },
   ]);
   assert.match(text, /## Zettelkasten Graph Intelligence/);
   assert.match(text, /### Semantic Connections\n/);
-  assert.match(text, /- \[\[Ideas\/Graphs\]\] \(similarity: 0\.91\)/);
-  assert.match(text, /- \[\[Ideas\/Networks\|Small-world networks\]\] \(similarity: 0\.50\) — "Small worlds\.\.\."/);
+  assert.match(text, /- \[\[Ideas\/Graphs\|Graphs\]\] \(similarity: 0\.91\)/);
+  assert.match(text, /- \[\[Ideas\/Networks\|Networks\]\] \(similarity: 0\.50\) — "Small worlds\.\.\."/);
+  assert.match(text, /- \[\[Root note\]\] \(similarity: 0\.40\)/);
   assert.equal(buildLinkingAppendix(empty, []), "");
+});
+
+test("a heading reported as the title never labels a link, and front matter never reaches the excerpt (2026-12-01 live)", () => {
+  const empty = { crossDomain: null, echoChamber: null, semantic: null, orphans: null, serendipity: null };
+  const text = buildLinkingAppendix(empty, [
+    {
+      path: "Learning/AI/Machine learning.md",
+      score: 0.61,
+      title: "Keywords",
+      chunk_text: "---\ntitle: Machine learning | LinkedIn Learning transcription\nsource: https://example.com\n---\n\n## Keywords\n- [[Supervised learning]]",
+    },
+    { path: "Notes/Only front matter.md", score: 0.52, title: "Keywords", chunk_text: "---\ntitle: never closed" },
+  ]);
+  assert.match(text, /- \[\[Learning\/AI\/Machine learning\|Machine learning\]\] \(similarity: 0\.61\) — "## Keywords - \[\[Supervised learning\]\]\.\.\."/);
+  assert.match(text, /- \[\[Notes\/Only front matter\|Only front matter\]\] \(similarity: 0\.52\)\n/);
+  assert.doesNotMatch(text, /\|Keywords\]\]/);
+  assert.doesNotMatch(text, /title: Machine learning/);
 });
