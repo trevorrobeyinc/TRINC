@@ -698,7 +698,7 @@
     "research-memory": {
       "tool_prefix": "mcp__trevorobeyinc-research-memory__",
       "execution_surface": "subprocess-mcp",
-      "auth": "qdrant-tls-proxy at https://127.0.0.1:6433 (mkcert-signed, see HTTPS-only invariant); the engine reaches it through the package's own CLI (dist/cli.js) spawned as an argv array - no listener, no embedding code in the engine. Also a Claude-host stdio MCP server (mcp__trevorobeyinc-research-memory__*).",
+      "auth": "none: a node:sqlite file, ~/.local/share/trinc/research-memory/packs.sqlite (0600 in a 0700 folder; config researchMemory.dbPath, passed as RESEARCH_MEMORY_DB), since 2026-12-01. Until then the store was Qdrant behind the :6433 TLS proxy, Miyo's child process, removed with Miyo (ops/security/vault-search-2026-12-01.md); the 8 packs were re-ingested from their runs and pass parity (min cosine 0.999999), and the old Qdrant data is backed up in ~/.local/share/trinc/research-memory/qdrant-backup-20261201/. The engine reaches the store through the package's own CLI (dist/cli.js) spawned as an argv array - no listener, no embedding code in the engine. Also a Claude-host stdio MCP server (mcp__trevorobeyinc-research-memory__*).",
       "prefetch_mode": "context-only",
       "tools": [
         "research_memory_priors",
@@ -750,7 +750,7 @@
     "obsidian-bridge": {
       "tool_prefix": "mcp__obsidian-bridge__",
       "execution_surface": "subprocess-mcp",
-      "auth": "Miyo HTTPS proxy at https://127.0.0.1:8743 (mkcert-signed; semantic, works with Obsidian closed) first, then the canonical vault bridge over its Unix socket ~/.local/state/trinc/run/vault-bridge.sock (plain HTTP/1.1, no TLS and no CA; run dir 0700, socket 0600; bearer token plus replay headers; fallback while Obsidian is open). Since 2026-11-24 (bridges-uds) the bridge has no TCP port; the engine reaches the socket through openclaw-bridge/mcp/base-mcp.js, local IPC outside the egress policy.",
+      "auth": "vault-search over its Unix socket ~/.local/state/trinc/run/vault-search.sock first (plain HTTP/1.1, no token, no TLS, no CA; the same Miyo API; works with Obsidian closed; through base-mcp.js vaultSearchSocketRequest, since 2026-12-01; the Miyo HTTPS proxy at https://127.0.0.1:8743 before), then the canonical vault bridge over its Unix socket ~/.local/state/trinc/run/vault-bridge.sock (plain HTTP/1.1, no TLS and no CA; run dir 0700, socket 0600; bearer token plus replay headers; fallback while Obsidian is open). Since 2026-11-24 (bridges-uds) the bridge has no TCP port; the engine reaches the socket through openclaw-bridge/mcp/base-mcp.js, local IPC outside the egress policy.",
       "tools": [
         "obsidian_prior_research",
         "obsidian_search_notes",
@@ -2048,8 +2048,10 @@
       {
         "id": "miyo",
         "lane": "vault",
-        "auth": "none; deliberately EXEMPT from the session-gate hook by the operator's call (recorded in pretooluse-gate.py)",
-        "purpose": "Miyo semantic search plus file read/write over the Obsidian vault for Claude Desktop (claude_desktop_config.json; its tools also load in Desktop Code sessions). Separate from the engine's own context-only Miyo read-back (connector obsidian-bridge, miyo_search_context over the :8743 TLS proxy)."
+        "auth": "n/a — retired (it was ungated: deliberately EXEMPT from the session-gate hook, recorded in Security Everything's pretooluse-gate.py, where that exemption is SE's to remove now that no miyo process runs)",
+        "status": "retired",
+        "recorded": "2026-12-01",
+        "purpose": "RETIRED EVERYWHERE 2026-12-01 BY OPERATOR DIRECTION: Miyo could not move to a Unix socket (its service binds only MIYO_HOST/MIYO_PORT, so :8742 stayed open to every local process). The operator uninstalled Miyo.app, its claude.ai/Claude Desktop extension and its sign-in; Claude removed the rest (app data, ~/.miyo and its miyo-* skills, the md.miyo.chatsync hosts in six browsers, the :8743 and :6433 proxy units, the orphaned `miyo mcp` processes; everything went to the Trash; the ~/.claude.json registration was already gone). Replaced by vault-search: qmd behind the same Miyo API on the Unix socket vault-search.sock, launchd com.trevorrobey.vault-search, source Claude/trinc-vault-search, record ops/security/vault-search-2026-12-01.md. Do not register, bind or re-propose Miyo; a listener on :8742/:8743/:6333/:6433 is a finding."
       },
       {
         "id": "FilesystemPlus",

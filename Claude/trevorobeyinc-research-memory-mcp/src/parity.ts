@@ -2,7 +2,7 @@
  * Embedding parity check (2026-11-01, for the @xenova/transformers -> @huggingface/transformers port).
  *
  * Re-embeds each stored pack's source markdown with the CURRENT embedder and compares the result
- * with the vector already in Qdrant. A pack is compared only when its source is still readable AND
+ * with the vector already in the pack store. A pack is compared only when its source is still readable AND
  * hashes to the stored content_sha256, so the text is exactly what was embedded at ingest time.
  * checkParity is read-only. reembed (backup first) and restoreVectors write VECTORS only, through
  * the store they are handed; payloads and source files are never touched.

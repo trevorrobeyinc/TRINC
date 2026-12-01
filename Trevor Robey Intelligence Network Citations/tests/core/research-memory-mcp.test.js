@@ -19,7 +19,7 @@ const fs = require("node:fs");
 const cmd = process.argv[2];
 const args = process.argv.slice(3);
 const logFile = process.env.FAKE_RM_LOG;
-if (logFile) fs.appendFileSync(logFile, JSON.stringify({ cmd, args, cwd: process.cwd(), qdrant: process.env.QDRANT_URL, allow_remote: process.env.EMBED_ALLOW_REMOTE }) + "\\n");
+if (logFile) fs.appendFileSync(logFile, JSON.stringify({ cmd, args, cwd: process.cwd(), db: process.env.RESEARCH_MEMORY_DB, qdrant: process.env.QDRANT_URL, allow_remote: process.env.EMBED_ALLOW_REMOTE }) + "\\n");
 if (process.env.FAKE_RM_FAIL === "1") { console.error("boom"); process.exit(1); }
 if (cmd === "search") {
   console.log(JSON.stringify({ results: [
@@ -45,7 +45,7 @@ function makeFixture({ status = "completed", verdict = "PASS", provider = "claud
   fs.mkdirSync(path.join(root, "config"), { recursive: true });
   fs.writeFileSync(path.join(root, "config", "vault-publish.json"), JSON.stringify({
     enabled: true, vaultRoot: root, allowedVaultRoots: [root], requireCitationPass: true,
-    researchMemory: { enabled, cliPath, client: "trevorobeyinc", qdrantUrl: "https://127.0.0.1:6433", timeoutMs: 20000, scoreThreshold: 0.5 }
+    researchMemory: { enabled, cliPath, client: "trevorobeyinc", dbPath: path.join(root, "packs.sqlite"), timeoutMs: 20000, scoreThreshold: 0.5 }
   }));
   const workflowId = "workflow-abcdef0123456789abcdef01";
   const missionId = "mission-rm0001";
@@ -107,7 +107,8 @@ describe("research-memory-mcp (engine-side client of the pack store CLI)", () =>
     const [call] = calls(fx);
     assert.equal(call.cmd, "search");
     assert.deepEqual(call.args, ["--query", "heart failure sacubitril", "--limit", "3", "--score-threshold", "0.5"]);
-    assert.equal(call.qdrant, "https://127.0.0.1:6433", "the CLI is pointed at the HTTPS proxy, never :6333");
+    assert.equal(call.db, path.join(fx.root, "packs.sqlite"), "the CLI is pointed at the configured pack store file");
+    assert.equal(call.qdrant, undefined, "no Qdrant URL reaches the CLI (that store went with Miyo on 2026-12-01)");
     assert.equal(call.allow_remote, "0", "a prefetch may only use the locally cached embedding model");
   });
 
@@ -205,8 +206,8 @@ describe("research-memory-mcp (engine-side client of the pack store CLI)", () =>
     assert.match(h.error, /not found/);
 
     assert.throws(
-      () => createResearchMemory({ rootDir: fx.root, configOverride: { qdrantUrl: "http://127.0.0.1:6333" } }),
-      /https/
+      () => createResearchMemory({ rootDir: fx.root, configOverride: { dbPath: "relative/packs.sqlite" } }),
+      /absolute/
     );
   });
 });

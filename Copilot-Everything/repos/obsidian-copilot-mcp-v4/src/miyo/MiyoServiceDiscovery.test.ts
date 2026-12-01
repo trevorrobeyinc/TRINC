@@ -181,7 +181,7 @@ describe("MiyoServiceDiscovery", () => {
     expect(modules.readFile).not.toHaveBeenCalled();
   });
 
-  it("falls back to localhost:8742 when service.json is missing", async () => {
+  it("falls back to vault-search's Unix socket when service.json is missing", async () => {
     const missingFileError = Object.assign(new Error("not found"), { code: "ENOENT" });
     const { nodeRequire, modules } = createMockNodeRequire(
       "linux",
@@ -197,11 +197,11 @@ describe("MiyoServiceDiscovery", () => {
 
     const baseUrl = await MiyoServiceDiscovery.getInstance().resolveBaseUrl({ forceRefresh: true });
 
-    expect(baseUrl).toBe("http://127.0.0.1:8742");
+    expect(baseUrl).toBe("unix:vault-search.sock");
     expect(modules.readFile).toHaveBeenCalledWith("/home/test/.config/Miyo/service.json", "utf8");
   });
 
-  it("does not cache localhost fallback when discovery file appears later", async () => {
+  it("does not cache the vault-search fallback when a discovery file appears later", async () => {
     const missingFileError = Object.assign(new Error("not found"), { code: "ENOENT" });
     const discoveredConfig: MiyoServiceConfig = {
       host: "127.0.0.1",
@@ -227,7 +227,7 @@ describe("MiyoServiceDiscovery", () => {
     const firstBaseUrl = await discovery.resolveBaseUrl();
     const secondBaseUrl = await discovery.resolveBaseUrl();
 
-    expect(firstBaseUrl).toBe("http://127.0.0.1:8742");
+    expect(firstBaseUrl).toBe("unix:vault-search.sock");
     expect(secondBaseUrl).toBe("http://127.0.0.1:9000");
     expect(modules.readFile).toHaveBeenCalledTimes(2);
   });

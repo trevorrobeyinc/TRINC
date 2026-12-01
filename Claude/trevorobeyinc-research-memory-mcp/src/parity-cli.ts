@@ -8,16 +8,16 @@
  *
  * Exit 0: every comparable pack matches its stored vector (cosine >= --min) and at least one was
  * comparable (after --reembed: the re-check passes; after --restore: the vectors were written).
- * Exit 1: a pack drifted, or none could be compared. Exit 2: Qdrant or the model is unreachable,
- * or the arguments are wrong. The check uses scroll only (never ensureCollection, which can create
- * the collection). --reembed and --restore change vectors only, never payloads, and --reembed writes
+ * Exit 1: a pack drifted, or none could be compared. Exit 2: the pack store (node:sqlite, src/store.ts;
+ * the Qdrant collection until 2026-12-01) or the model is unavailable, or the arguments are wrong. The
+ * check only reads. --reembed and --restore change vectors only, never payloads, and --reembed writes
  * its backup (default ~/.local/share/trinc-rollback/) before it changes anything. The embedder stays
  * offline unless EMBED_ALLOW_REMOTE=1.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { collectionName, getClient } from "./qdrant.js";
+import { collectionName, loadAllWithVectors, updateVectors } from "./store.js";
 import { CACHE_DIR, MODEL_NAME, embedDocument } from "./embed.js";
 import { hashPack } from "./hash.js";
 import {
@@ -63,29 +63,10 @@ function parseArgs(argv: string[]): Args {
 
 const store: VectorStore = {
   async loadAll(): Promise<ParityPoint[]> {
-    const client = getClient();
-    const points: ParityPoint[] = [];
-    let offset: string | number | undefined | null = undefined;
-    do {
-      const res = await client.scroll(collectionName, {
-        limit: 64,
-        offset: offset ?? undefined,
-        with_payload: true,
-        with_vector: true,
-      });
-      for (const p of res.points) {
-        points.push({
-          id: String(p.id),
-          vector: Array.isArray(p.vector) ? (p.vector as number[]) : undefined,
-          payload: p.payload as unknown as PackPayload,
-        });
-      }
-      offset = res.next_page_offset as string | number | null | undefined;
-    } while (offset !== null && offset !== undefined);
-    return points;
+    return (await loadAllWithVectors()).map((p) => ({ id: String(p.id), vector: p.vector, payload: p.payload as PackPayload }));
   },
   async updateVectors(points) {
-    await getClient().updateVectors(collectionName, { wait: true, points });
+    await updateVectors(points);
   },
 };
 

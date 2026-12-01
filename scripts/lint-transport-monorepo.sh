@@ -86,7 +86,7 @@ fi
 # listed explicitly because the dot-exclusion would otherwise skip them.
 #
 # NOT added on purpose: a `from 'node:http'` import trigger. At least 11 live non-test files
-# import node:http legitimately — including Copilot-Everything/scripts/miyo-tls-proxy.mjs (the
+# import node:http legitimately — including Copilot-Everything/scripts/searxng-tls-proxy.mjs (the
 # canonical HTTPS listener pattern), the bridges' shared Unix-socket helper and their socket
 # clients, plus type-only importers — so it would be ~11 false positives and still miss the
 # bare-specifier form (`import * as http from "http"`) already in the stack.
@@ -144,8 +144,8 @@ LEGITIMATE_NON_TCP=(
 # point. These files are exempt from OUTBOUND and PLAINTEXT_PORT scans only —
 # they remain subject to LISTENER (inbound) scanning.
 LEGITIMATE_OUTBOUND_PLAINTEXT=(
-  "Copilot-Everything/scripts/miyo-tls-proxy.mjs"
-  "Copilot-Everything/scripts/qdrant-tls-proxy.mjs"
+  # miyo-tls-proxy.mjs and qdrant-tls-proxy.mjs were removed with Miyo on 2026-12-01 (vault search
+  # moved to the qmd-backed vault-search service on a Unix socket). Do not re-add them.
   "Copilot-Everything/scripts/searxng-tls-proxy.mjs"
   # Re-added 2026-08-12: Ollama.app was reinstalled and resumed serving plaintext
   # :11434 (exactly the silent return this port ban guards against). The :11435
@@ -333,7 +333,7 @@ What to do (read this — do NOT downgrade to HTTP):
 
   1. LISTENER violations: a TCP listener MUST construct https.createServer
      with a valid mkcert key/cert pair and refuse to start when the certs
-     cannot be loaded. See Copilot-Everything/scripts/miyo-tls-proxy.mjs for
+     cannot be loaded. See Copilot-Everything/scripts/searxng-tls-proxy.mjs for
      the canonical pattern.
      A TRINC bridge (vault bridge, Command Center, Viz Studio) serves on a
      Unix socket instead: call listenHttpOnSocket from the shared helper

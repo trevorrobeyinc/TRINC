@@ -6,7 +6,9 @@
 // socket paths must fit 103 bytes, so never os.tmpdir()), builds the run directory chain there, and
 // serves a fake vault bridge with plain node:http on <home>/.local/state/trinc/run/vault-bridge.sock.
 // HOME is put back and the directory removed after every test, so nothing here can reach the real
-// bridge, its token or the real run directory; every adapter gets an injected token and Miyo request.
+// bridge, its token or the real run directory; every adapter gets an injected token, and an injected
+// semantic request except in the vault-search tests at the end, which serve a fake vault-search on
+// <home>/.local/state/trinc/run/vault-search.sock and use the real default transport.
 // net.connect, net.createConnection and http.request are wrapped while a call runs (and restored) to
 // prove what the client actually dialled: the socket path (with the request's timeout when one is
 // set) and never a host or a port, and nothing at all when the trust check refuses the socket.
@@ -20,7 +22,7 @@ const net = require("node:net");
 const path = require("node:path");
 
 const { createObsidianBridgeMcp } = require("../../openclaw-bridge/mcp/obsidian-bridge-mcp/index.js");
-const { bridgeSocketPath, bridgeSocketRequest } = require("../../openclaw-bridge/mcp/base-mcp.js");
+const { bridgeSocketPath, bridgeSocketRequest, vaultSearchSocketPath } = require("../../openclaw-bridge/mcp/base-mcp.js");
 
 const TOKEN = "socket-test-token";
 
@@ -143,8 +145,8 @@ function adapter(extra = {}) {
   const mcp = createObsidianBridgeMcp({
     authToken: TOKEN,
     logger: { info() {}, warn: (m) => warns.push(String(m)), error() {} },
-    miyoRequest: async () => {
-      throw new Error("Miyo is not part of these tests");
+    semanticRequest: async () => {
+      throw new Error("vault-search is not part of these tests");
     },
     ...extra,
   });
@@ -295,7 +297,7 @@ test("bridgeSocketRequest passes its timeout option to the socket: 'timeout' fir
   }
 });
 
-test("priorResearch falls back from Miyo to the vault socket, in order, context only", async () => {
+test("priorResearch falls back from vault-search to the vault socket, in order, context only", async () => {
   const h = useTempHome();
   let bridge = null;
   try {
@@ -477,6 +479,82 @@ test("a non-JSON reply over the socket is a fail-soft HTTP error", async () => {
     assert.deepEqual(await mcp.searchNotes({ query: "x" }), []);
   } finally {
     if (bridge) await bridge.close();
+    h.restore();
+  }
+});
+
+// ── The semantic lane over a REAL vault-search socket (2026-12-01) ─────────────────────────────
+
+/** An adapter on the real default semantic transport; the bridge lane is a stub that must not be used. */
+function semanticAdapter() {
+  const warns = [];
+  const bridgeCalls = [];
+  const mcp = createObsidianBridgeMcp({
+    authToken: TOKEN,
+    logger: { info() {}, warn: (m) => warns.push(String(m)), error() {} },
+    bridgeTransport: async (request) => {
+      bridgeCalls.push(request);
+      throw Object.assign(new Error("bridge not running"), { code: "ENOENT" });
+    },
+  });
+  return { mcp, warns, bridgeCalls };
+}
+
+test("the semantic lane goes over vault-search.sock with a Miyo-compatible body, no token, and no TCP", async () => {
+  const h = useTempHome();
+  const vsSock = path.join(h.run, "vault-search.sock");
+  let vs = null;
+  try {
+    vs = await startFakeBridge(vsSock, (record, res) => {
+      answerJson(res, 200, {
+        results: [
+          { path: "Books/Some Book.pdf", chunk_text: "pdf hit", score: 0.9 },
+          { path: "OpenClaw/drug-discovery-full/2026-11-16 x/Synthesizer.md", title: "Synthesizer", chunk_text: "prior run", score: 0.7 },
+        ],
+      });
+    });
+    assert.equal(vaultSearchSocketPath(), vsSock, "the path comes from os.homedir(), at call time");
+    const { mcp, bridgeCalls } = semanticAdapter();
+    let out;
+    const dialed = await watchDialers(async () => {
+      out = await mcp.semanticDirectSearch({ query: "semaglutide alcohol", limit: 2 });
+    });
+    assert.deepEqual(out.map((r) => [r.path, r.context_only, r.source]), [["OpenClaw/drug-discovery-full/2026-11-16 x/Synthesizer.md", true, "obsidian-vault-semantic"]]);
+    assert.equal(vs.seen.length, 1);
+    const got = vs.seen[0];
+    assert.equal(got.method, "POST");
+    assert.equal(got.url, "/v0/search");
+    assert.deepEqual(JSON.parse(got.body), { query: "semaglutide alcohol", vault: "My Digital Garden", limit: 6 });
+    assert.equal(got.headers["content-type"], "application/json");
+    assert.equal(got.headers.authorization, undefined, "vault-search takes no token");
+    assert.equal(got.headers["x-mcp-token"], undefined);
+    assert.equal(got.headers.origin, undefined, "nothing a browser guard would refuse");
+    assert.equal(got.localPort, undefined, "the request did not arrive over TCP");
+    assert.equal(dialed.request.length, 1);
+    const opts = dialed.request[0][0];
+    assert.equal(opts.socketPath, vsSock);
+    assertNoTcpOptions(opts);
+    assert.deepEqual(dialed.connect, [[{ path: vsSock, timeout: 8000 }]], "one connect, to the socket path only");
+    assert.deepEqual(bridgeCalls, [], "a semantic hit never touches the bridge lane");
+  } finally {
+    if (vs) await vs.close();
+    h.restore();
+  }
+});
+
+test("a missing vault-search socket fails soft without connecting, then the bridge lane is tried", async () => {
+  const h = useTempHome();
+  try {
+    const { mcp, warns, bridgeCalls } = semanticAdapter();
+    let out;
+    const dialed = await watchDialers(async () => {
+      out = await mcp.priorResearch({ topic: "aspirin" });
+    });
+    assert.deepEqual(out, []);
+    assert.deepEqual(dialed.connect, [], "the trust check refused before any connect");
+    assert.ok(warns.some((w) => /vault-search unavailable/.test(w) && /does not exist/.test(w)));
+    assert.equal(bridgeCalls.length, 1, "then exactly one bridge health probe");
+  } finally {
     h.restore();
   }
 });

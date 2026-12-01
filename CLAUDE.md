@@ -130,17 +130,23 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 | `vault-bridge.sock` | Canonical vault bridge (bearer token + replay guard; pidfile `vault-bridge.pid` beside it) | `obsidian-bridge-launcher` plugin (child process, `dist/index.js --transport=uds`) |
 | `command-center.sock` | Command Center bridge | `command-center` plugin |
 | `viz-studio.sock` | Viz Studio bridge | `trinc-viz-studio` plugin |
+| `vault-search.sock` | Vault semantic search, Miyo-compatible API (qmd + local models; not a bridge, no vault writes) | launchd `com.trevorrobey.vault-search` (`Claude/trinc-vault-search`; runs with Obsidian closed) |
+
+**vault-search replaced Miyo on 2026-12-01** (operator decision; record:
+[`ops/security/vault-search-2026-12-01.md`](ops/security/vault-search-2026-12-01.md)). It uses the same socket
+helper and browser guard as the bridges (bundled from the vault bridge's source, not copied), has no TCP listener,
+refuses every outbound connection in-process, and never downloads a model: its two GGUF files are pinned in
+`Claude/trinc-vault-search/models.lock.json`. It runs on Homebrew's Node (N-API 10), not nvm's 22.13.1.
 
 | Port | Service | Owner |
 |---|---|---|
 | 8801 | Security Bridge (HTTPS) | `trinc-security-bridge` plugin (source in `~/Security Everything`) |
-| 8743 → 8742 | Miyo semantic search: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.miyo-tls-proxy` / Miyo.app |
-| 6433 → 6333 | Qdrant: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.qdrant-tls-proxy` / Miyo's child |
 | 8891 → 8890 | SearXNG: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.searxng-tls-proxy` / `com.trevorrobey.searxng` |
 
 Retired ports: `:27124` (the Local REST API: the vault bridge has run on the launcher's fd-3 pipe since
-2026-11-25, and the plugin was permanently deleted on 2026-11-28) and `:4096` (`opencode serve`, removed with opencode on
-2026-11-28). A listener on either is a finding.
+2026-11-25, and the plugin was permanently deleted on 2026-11-28), `:4096` (`opencode serve`, removed with opencode on
+2026-11-28), and `:8743` / `:8742` (Miyo and its HTTPS proxy) with `:6433` / `:6333` / `:6334` (Qdrant, Miyo's child
+process and research memory's store), all removed with Miyo on 2026-12-01. A listener on any of them is a finding.
 
 All four Obsidian bridges die when Obsidian quits, so vault tools answer "not running" while it is
 closed (a socket client sees `ENOENT`, or `ECONNREFUSED` for a stale socket a crash left behind, which the
@@ -220,11 +226,11 @@ Which parts work with Obsidian **closed** (headless or terminal runs) and which 
 | Run notes into `OpenClaw/<template>/<date> <inputs>/` | ✅ headless, completed + citation-PASS + non-mock only; never a `--customer-run` | engine (`workflow-vault-publisher.js`) | vault folder allow-listed in `config/vault-publish.json` |
 | Deliverables copied into the run folder | ✅ with the note write | engine | the sealed bundle |
 | `Graph Analysis.md` (deterministic) | ✅ in-process | engine | `Claude/Medical-Zettelkasten-MCP` |
-| Prior-research read-back (`obsidian_prior_research`) | ✅ via Miyo `:8743` | engine adapter | Miyo running; context only, never evidence |
+| Prior-research read-back (`obsidian_prior_research`) | ✅ via `vault-search.sock` (since 2026-12-01; Miyo `:8743` before) | engine adapter (`base-mcp.js` `vaultSearchSocketRequest`) | vault-search running; context only, never evidence |
 | Full-text read-back fallback | ❌ | vault bridge (`vault-bridge.sock`), served by the launcher's fd-3 pipe | `obsidian-bridge-launcher` 0.2.0+ |
-| Research-memory ingest and priors | ✅ (`researchMemory.enabled`) | engine → pack store CLI | Qdrant `:6433`; embedder offline, a cache miss fails loudly |
+| Research-memory ingest and priors | ✅ (`researchMemory.enabled`) | engine → pack store CLI | a node:sqlite file, `~/.local/share/trinc/research-memory/packs.sqlite` (since 2026-12-01; the Qdrant behind `:6433` before); embedder offline, a cache miss fails loudly |
 | Chat bubble (`research_notify`) | ❌ | Command Center | the vault bridge (`vault-bridge.sock`) |
-| Miyo indexing of new notes | ✅ | Miyo's own watcher | Miyo running |
+| vault-search indexing of new notes and PDFs | ✅ | launchd `com.trevorrobey.vault-search` | its file watcher plus a 15-minute sweep |
 | Zettelkasten linking | ❌, with a catch-up sweep on load | Command Center + `vault-zettelkasten` | hosted `copilot-plus-flash` |
 | Backfill of runs finished while closed | ✅ `scripts/publish-workflow-to-vault.js --all` | engine CLI | idempotent on `workflow_id` |
 | Claude's door (`openclaw-obsidian`) | ❌ (tools answer `obsidian_not_running`) | adapter + Command Center + Viz Studio | operator's token for a real run |
@@ -336,9 +342,10 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
 - **Forbidden shapes** (caught by `scripts/lint-transport-monorepo.sh`): `http.createServer(` binding a TCP
   host:port (Unix sockets and named pipes are exempt via its `LEGITIMATE_NON_TCP` list), any
   `*_TLS_DISABLE` check, TLS-or-plaintext ternaries, `if (!tls) return null`.
-- **Copy this pattern** for a new TCP listener: `Copilot-Everything/scripts/miyo-tls-proxy.mjs` (one file,
+- **Copy this pattern** for a new TCP listener: `Copilot-Everything/scripts/searxng-tls-proxy.mjs` (one file,
   throws on a certificate failure, no plaintext path). `httpTransport.ts`, the old canonical pattern, was
-  deleted on 2026-11-24 with the bridges' TCP transport.
+  deleted on 2026-11-24 with the bridges' TCP transport; `miyo-tls-proxy.mjs`, the next one, went with Miyo
+  on 2026-12-01.
 - **Unix sockets are the other sanctioned transport, and the only one the three bridges use** (2026-11-24,
   bridges-uds). They serve plain HTTP/1.1 on a 0600 socket in the 0700 run directory through one helper kept
   byte-identical in three files (`Claude/obsidian-command-center/src/bridge/uds-listener.ts`,
@@ -359,7 +366,7 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
   (Chrome Profile 2 only, one site per `cic` arm), gets none. Computer-use is
   disabled; if it is ever re-enabled, add it here in the same change.
 - **Third-party loopback services** are wrapped by single-file proxies in `Copilot-Everything/scripts/`
-  (`miyo-`, `qdrant-`, `searxng-tls-proxy.mjs`; Ollama and its `:11435` proxy were removed 2026-11-12, as were
+  (only `searxng-tls-proxy.mjs` now: the Miyo and Qdrant proxies went with Miyo on 2026-12-01; Ollama and its `:11435` proxy were removed 2026-11-12, as were
   LM Studio, Goose, Mistral Vibe and the local "Trevor" model; opencode, the last non-Claude agent platform, went on 2026-11-28), each owned by a launchd unit, each throwing on a
   certificate failure. Every consumer points at the HTTPS port. launchd runs **staged copies** in
   `~/.local/share/trevclaw-tls-proxies/`, so re-run `Copilot-Everything/scripts/install-tls-proxies.sh`
@@ -369,17 +376,17 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
 
 mkcert certificates at `~/.local/share/mkcert/localhost.pem` (valid for `localhost` and `127.0.0.1` until
 2028-07-07); the CA root is `~/Library/Application Support/mkcert/rootCA.pem`, trusted in the System
-Keychain. Every Node process that dials an HTTPS loopback service (the Miyo, Qdrant and SearXNG proxies,
-LLM Guard on `:8000`) needs `NODE_EXTRA_CA_CERTS` pointing at that root. A client of the three bridge sockets
-needs none: there is no TLS on a socket. Never delete the leaf pair: Security Everything's registry proxy on
-`:8893` loads it, and the vault bridge's own Miyo call trusts the root through the launcher's env.
+Keychain. Every Node process that dials an HTTPS loopback service (the SearXNG proxy, LLM Guard on `:8000`)
+needs `NODE_EXTRA_CA_CERTS` pointing at that root. A client of the bridge sockets or `vault-search.sock` needs
+none: there is no TLS on a socket. Never delete the leaf pair: Security Everything's registry proxy on `:8893`
+loads it. (The vault bridge's `miyo_search_context` asks `vault-search.sock` since 2026-12-01 and needs no CA;
+the launcher's `caCertPath` setting is now unused by it.)
 
 ## Health checks
 
 ```bash
 node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs     # GET /healthz over the three bridge sockets; one line each, never a token
-curl --cacert "$HOME/Library/Application Support/mkcert/rootCA.pem" https://127.0.0.1:8743/v0/health
-curl --cacert "$HOME/Library/Application Support/mkcert/rootCA.pem" https://127.0.0.1:6433/collections/miyo
+/opt/homebrew/bin/node /Users/myhome/.local/share/trinc-vault-search/app/dist/cli.mjs health   # vault-search over its socket
 bash /Users/myhome/TRINC/ops/tr-suite/verify.sh
 cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && bash scripts/verify-phase29-policy.sh
 ```

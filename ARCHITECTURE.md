@@ -74,9 +74,12 @@ Bridge sockets live in ~/.local/state/trinc/run/ (dir 0700, sockets 0600); nothi
 Claude's one door (Claude Code, repo .mcp.json "openclaw-obsidian")
 └── stdio adapter, profile openclaw ──> command-center.sock and viz-studio.sock   (its only profile; it holds no vault-bridge client)
 
+vault-search (launchd com.trevorrobey.vault-search, Claude/trinc-vault-search; since 2026-12-01, replacing Miyo)
+└── qmd keyword + vector search, Miyo's API ──> vault-search.sock only   (clients: engine read-back, vault bridge, Copilot fork)
+
+Research memory: a node:sqlite file (~/.local/share/trinc/research-memory/packs.sqlite), no listener
+
 Third-party loopback services, each wrapped by an in-repo HTTPS proxy (launchd)
-├── Miyo     :8743 -> :8742    semantic search over the vault
-├── Qdrant   :6433 -> :6333    vector store (Miyo's child process)
 ├── SearXNG  :8891 -> :8890    private metasearch
 └── Ollama   :11435 -> :11434  running, no model installed
 ```
@@ -327,6 +330,7 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
 
 | Thing | Status |
 |---|---|
+| **Miyo, entirely** (Miyo.app and `~/Library/Application Support/Miyo`, `~/.miyo` with its CLI and `miyo-*` skills, the claude.ai/Claude Desktop Miyo extension and the `miyo` MCP server, the `md.miyo.chatsync` native-messaging hosts in six browsers, the `:8742` service with its `:8743` HTTPS proxy, and Miyo's child Qdrant on `:6333`/`:6334` with its `:6433` proxy) | Removed 2026-12-01 by operator decision, because Miyo could not move to a Unix socket: its service binds only `MIYO_HOST`/`MIYO_PORT`, so `:8742` stayed open to every local process. Replaced by `vault-search` (qmd behind the Miyo API on `vault-search.sock`; record `ops/security/vault-search-2026-12-01.md`). Everything was moved to the Trash, not deleted. Research memory's 8 packs were backed up first to `~/.local/share/trinc/research-memory/qdrant-backup-20261201/`. Never reinstall Miyo or a TCP Qdrant for vault search; a listener on any of those ports is a finding. |
 | **The vault bridge's Local REST API backend** (`RestApiBackend`, `src/config/envLocal.ts` and the bridge's `.env.local` loading; its calls to `https://127.0.0.1:27124`) | Retired 2026-11-25 by operator decision (decision record `ops/security/vault-ipc-2026-11-25.md`). The six vault operations run in Obsidian's renderer behind obsidian-bridge-launcher 0.2.0's private fd-3 pipe (`src/vaultIpc.ts`), and commands run only from the launcher's exact-id list (`src/commandPolicy.ts`). The plugin itself was permanently deleted on 2026-11-28 by operator decision, ending the soak early: its API key and its CA private key (the certificate is CA:TRUE) had reached model providers. There is no rollback to it: never route vault operations back through a TCP plugin, and never add a silent fallback to one. |
 | **TCP and mkcert TLS for the three bridges** (`:8798`, `:8799`, `:8800`; `httpTransport.ts`, `start:https` and `--transport=https`, the bridges' TLS env, the `bridgePort` settings, the clients' CA trust, `official-plugin-direct-mcp-cutover.sh` and `official-plugin-enable-write-mcp.sh`) | Retired 2026-11-24 (bridges-uds; decision record `ops/security/bridges-uds-2026-11-24.md`). The bridges serve the same routes on Unix sockets in `~/.local/state/trinc/run/`. Never re-add a TCP listener or a TCP fallback for them: a client that dials the freed ports hands its token to whatever holds them. The two official-plugin scripts refuse to run: they overwrote Copilot's MCP config with one `http://` server and printed the token. Back out only through the record's cold rollback, never piecemeal. |
 | **Ollama model warmer** (`Copilot-Everything/scripts/ollama-preload.sh`, launchd label `com.trevorrobey.ollama-preload`) | Removed 2026-11-04 by operator decision: no plist was installed, nothing called it, and its model is not installed. The `:11435` TLS proxy is separate and stays. |

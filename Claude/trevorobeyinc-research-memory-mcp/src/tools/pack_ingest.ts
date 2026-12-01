@@ -10,7 +10,7 @@ import {
   findByPackId,
   upsertPack,
   deleteByPackId,
-} from "../qdrant.js";
+} from "../store.js";
 import { log } from "../log.js";
 import type { PackIngestArgsT } from "../schema.js";
 import type { IngestAction, PackPayload } from "../types.js";
@@ -117,7 +117,7 @@ export async function packIngest(args: PackIngestArgsT): Promise<{
     byte_size: Buffer.byteLength(args.markdown, "utf8"),
   };
 
-  // Use a UUID for the Qdrant point id; pack_id lives in payload + index.
+  // A UUID point id (the store's primary key; the Qdrant point id until 2026-12-01); pack_id lives in the payload and its unique index.
   const pointId = existing?.id?.toString() ?? randomUUID();
   await upsertPack(pointId, vector, payload);
 

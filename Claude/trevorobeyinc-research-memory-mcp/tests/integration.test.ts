@@ -1,19 +1,18 @@
 /**
- * End-to-end integration tests against a real Qdrant + Xenova embedding pipeline.
- * Uses a dedicated `trevorobeyinc-packs-test` collection that is dropped before each run.
- *
- * Requires Qdrant reachable at QDRANT_URL (default https://127.0.0.1:6433 — the TLS proxy,
- * same as src/qdrant.ts; needs NODE_EXTRA_CA_CERTS pointing at the mkcert root CA).
- * First run will download the nomic-embed-text-v1 ONNX (~140 MB) — expect a slow first test.
+ * End-to-end integration tests: the real embedding pipeline (the cached nomic-embed-text-v1 ONNX,
+ * offline) and the real pack store (node:sqlite, src/store.ts) in a throwaway database file.
+ * Until 2026-12-01 this ran against a live Qdrant collection behind the :6433 TLS proxy; that Qdrant
+ * went with Miyo, and the store is now a file, so the test owns its database outright.
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { readFileSync } from "node:fs";
-import { QdrantClient } from "@qdrant/js-client-rest";
+import { describe, it, expect, afterAll } from "vitest";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-// Force the test collection BEFORE importing the modules that read env at module-load time.
-const TEST_COLLECTION = "trevorobeyinc-packs-test";
-process.env.QDRANT_COLLECTION = TEST_COLLECTION;
-process.env.LOG_FILE = "/tmp/trevorobeyinc-research-memory.test.log";
+// Point the store at a temporary database BEFORE importing the modules that read env at load time.
+const TEST_DIR = mkdtempSync(join(tmpdir(), "rm-store-it-"));
+process.env.RESEARCH_MEMORY_DB = join(TEST_DIR, "packs.sqlite");
+process.env.LOG_FILE = join(TEST_DIR, "test.log");
 
 const { packIngest } = await import("../src/tools/pack_ingest.js");
 const { packSearch } = await import("../src/tools/pack_search.js");
@@ -24,27 +23,11 @@ const { packGetSection } = await import("../src/tools/pack_get_section.js");
 
 const FIX = (name: string) => readFileSync(`tests/fixtures/${name}`, "utf8");
 
-const QDRANT_URL = process.env.QDRANT_URL || "https://127.0.0.1:6433";
-const adminClient = new QdrantClient({ url: QDRANT_URL });
+afterAll(() => {
+  rmSync(TEST_DIR, { recursive: true, force: true });
+});
 
-beforeAll(async () => {
-  // Wipe the test collection if it exists.
-  try {
-    await adminClient.deleteCollection(TEST_COLLECTION);
-  } catch {
-    // not present yet — fine
-  }
-}, 60_000);
-
-afterAll(async () => {
-  try {
-    await adminClient.deleteCollection(TEST_COLLECTION);
-  } catch {
-    // best-effort cleanup
-  }
-}, 30_000);
-
-describe("end-to-end (live Qdrant + ONNX embedding)", () => {
+describe("end-to-end (pack store + ONNX embedding)", () => {
   it(
     "ingests a pack and reports action=created",
     async () => {

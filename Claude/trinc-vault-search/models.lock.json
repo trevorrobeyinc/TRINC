@@ -1,0 +1,23 @@
+{
+  "_comment": "The only model files vault-search loads, pinned to a Hugging Face repo commit and verified by sha256 before they are placed in ~/.local/share/trinc-vault-search/data/models (install-service.sh --models-from <dir> checks every byte). The service itself never downloads: model settings are absolute file paths, and its egress guard refuses every TCP connect. The query-expansion model is deliberately not installed.",
+  "models": [
+    {
+      "role": "embed",
+      "file": "embeddinggemma-300M-Q8_0.gguf",
+      "repo": "ggml-org/embeddinggemma-300M-GGUF",
+      "commit": "0f741b5a6585bd53aeb15cd1372c56f2a0f65e12",
+      "size": 333590944,
+      "sha256": "b5ce9d77a3fc4b3b39ccb5643c36777911cc4eb46a66962eadfa3f5f60490d63",
+      "license": "Gemma Terms of Use (base model google/embeddinggemma-300M)"
+    },
+    {
+      "role": "rerank",
+      "file": "qwen3-reranker-0.6b-q8_0.gguf",
+      "repo": "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF",
+      "commit": "a02f48bb4f057028298c21fa033da2b30d7742d5",
+      "size": 639153184,
+      "sha256": "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48",
+      "license": "apache-2.0"
+    }
+  ]
+}

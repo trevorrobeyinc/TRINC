@@ -3,7 +3,7 @@
  * Plan section: Phase 3 (added 2026-04-26).
  */
 import { readFileSync } from "node:fs";
-import { findByPackId } from "../qdrant.js";
+import { findByPackId } from "../store.js";
 import { findSection } from "../section_parser.js";
 import type { PackGetSectionArgsT } from "../schema.js";
 import { McpToolError } from "../types.js";

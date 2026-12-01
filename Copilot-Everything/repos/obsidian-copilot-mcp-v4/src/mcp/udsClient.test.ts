@@ -20,6 +20,8 @@ import {
   UdsClientError,
   udsOpenStream,
   udsRequest,
+  VAULT_SEARCH_BASE_URL,
+  vaultSearchSocket,
   type UdsClientDeps,
 } from "./udsClient";
 
@@ -139,6 +141,21 @@ describe("udsClient", () => {
       ]) {
         expect(legacyEndpointSocketName(value)).toBeNull();
       }
+    });
+  });
+
+  describe("vaultSearchSocket()", () => {
+    beforeEach(() => {
+      install("/tmp/uds-vault-search");
+    });
+
+    it("resolves vault-search's socket under the home's run directory, bound to no MCP server id", () => {
+      expect(vaultSearchSocket()).toEqual({
+        socketPath: "/tmp/uds-vault-search/.local/state/trinc/run/vault-search.sock",
+        expectedName: "vault-search.sock",
+      });
+      expect(VAULT_SEARCH_BASE_URL).toBe("unix:vault-search.sock");
+      expect(boundSocketName("vault-search")).toBeNull();
     });
   });
 

@@ -5,8 +5,10 @@
 // `research-memory: adapter_status missing` gap.
 //
 // WHAT IT IS. `Claude/trevorobeyinc-research-memory-mcp` keeps every shipped synthesizer pack as a
-// vector in Qdrant (collection `trevorobeyinc-packs`, reached ONLY through the in-monorepo HTTPS
-// proxy on :6433 — never Qdrant's plaintext upstream port). Until now only the Command Center plugin ingested
+// vector in a node:sqlite file (`~/.local/share/trinc/research-memory/packs.sqlite`, 0600; override
+// with `researchMemory.dbPath`, passed to the CLI as RESEARCH_MEMORY_DB). No listener and no port: until
+// 2026-12-01 it was the Qdrant collection `trevorobeyinc-packs` behind the :6433 HTTPS proxy, and that
+// Qdrant was Miyo's child process, removed with Miyo (ops/security/vault-search-2026-12-01.md). Until now only the Command Center plugin ingested
 // into it (after a run it dispatched itself, while Obsidian was open — which had never happened),
 // and nothing in the engine could read it. This module is a THIN CLIENT of that package's own
 // CLI (`dist/cli.js ingest|search|health`): no listener, no embedding code in the engine, no second
@@ -45,8 +47,6 @@ const path = require("node:path");
 const { loadConfig, assessWorkflow, atomicWriteJson } = require("../../vault/workflow-vault-publisher.js");
 
 const DEFAULT_CLI = "/Users/myhome/TRINC/Claude/trevorobeyinc-research-memory-mcp/dist/cli.js";
-const DEFAULT_QDRANT = "https://127.0.0.1:6433";
-const DEFAULT_MKCERT_CA = path.join(os.homedir(), "Library/Application Support/mkcert/rootCA.pem");
 const MAX_CAPTURE = 512 * 1024;
 
 function isPlainObject(v) {
@@ -69,15 +69,16 @@ function createResearchMemory(options = {}) {
   const enabled = rm.enabled === true;
   const cliPath = String(options.cliPath || rm.cliPath || DEFAULT_CLI);
   const client = String(rm.client || "trevorobeyinc");
-  const qdrantUrl = String(rm.qdrantUrl || DEFAULT_QDRANT).replace(/\/+$/, "");
+  // Optional: the pack store file. Unset means the CLI's own default (~/.local/share/trinc/research-memory/packs.sqlite).
+  const dbPath = rm.dbPath === undefined || rm.dbPath === null || rm.dbPath === "" ? null : String(rm.dbPath);
   const timeoutMs = Number(rm.timeoutMs) || 90_000;
   const scoreThreshold = Number.isFinite(Number(rm.scoreThreshold)) ? Number(rm.scoreThreshold) : 0.5;
   const nodeBin = options.nodeBin || process.execPath;
   const spawnImpl = typeof options.spawnImpl === "function" ? options.spawnImpl : spawn;
   const requireCitationPass = fileConfig.requireCitationPass !== false;
 
-  if (!/^https:\/\//.test(qdrantUrl)) {
-    throw Object.assign(new Error("research-memory qdrantUrl must be https (HTTPS-only invariant)"), { code: "RESEARCH_MEMORY_PLAINTEXT_REFUSED" });
+  if (dbPath !== null && (!path.isAbsolute(dbPath) || path.resolve(dbPath) !== dbPath)) {
+    throw Object.assign(new Error("research-memory dbPath must be an absolute, normalized file path"), { code: "RESEARCH_MEMORY_DB_INVALID" });
   }
 
   /**
@@ -93,15 +94,14 @@ function createResearchMemory(options = {}) {
       }
       let proc;
       try {
+        const env = { ...process.env, EMBED_ALLOW_REMOTE: allowRemote === true ? "1" : "0" };
+        delete env.QDRANT_URL; // the Qdrant era's variable: nothing reads it, so nothing may imply it is in use
+        if (dbPath !== null) env.RESEARCH_MEMORY_DB = dbPath;
+        else delete env.RESEARCH_MEMORY_DB;
         proc = spawnImpl(nodeBin, [cliPath, ...args], {
           cwd: path.dirname(cliPath),
           stdio: ["ignore", "pipe", "pipe"],
-          env: {
-            ...process.env,
-            QDRANT_URL: qdrantUrl,
-            NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS || DEFAULT_MKCERT_CA,
-            EMBED_ALLOW_REMOTE: allowRemote === true ? "1" : "0"
-          }
+          env
         });
       } catch (err) {
         resolve({ ok: false, code: null, stdout: "", stderr: "", json: null, error: err && err.message ? err.message : String(err) });
@@ -247,7 +247,7 @@ function createResearchMemory(options = {}) {
     searchPriors,
     ingestWorkflow,
     health,
-    _spec: Object.freeze({ cliPath, client, qdrantUrl, timeoutMs, scoreThreshold })
+    _spec: Object.freeze({ cliPath, client, dbPath, timeoutMs, scoreThreshold })
   });
 }
 

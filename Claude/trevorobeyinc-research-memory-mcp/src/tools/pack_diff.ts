@@ -5,7 +5,7 @@
  * Returns a skeleton: per-section status + ~150 char excerpts. Caller uses
  * pack_get_section to pull the full body of any section that matters.
  */
-import { findByPackId, getClient, collectionName } from "../qdrant.js";
+import { findByPackId } from "../store.js";
 import { cosine } from "../embed.js";
 import { excerptOf, parseSections } from "../section_parser.js";
 import type { PackDiffArgsT } from "../schema.js";
@@ -37,24 +37,12 @@ async function loadFullMarkdown(packId: string): Promise<string | null> {
 async function loadPack(
   packId: string,
 ): Promise<{ payload: PackPayload; markdown: string | null; vector: number[] | undefined }> {
-  const client = getClient();
-  const res = await client.scroll(collectionName, {
-    filter: { must: [{ key: "pack_id", match: { value: packId } }] },
-    limit: 1,
-    with_payload: true,
-    with_vector: true,
-  });
-  const p = res.points[0];
+  const p = await findByPackId(packId);
   if (!p) {
     throw new McpToolError("INVALID_PACK_ID", `pack_id "${packId}" not found`);
   }
-  const payload = p.payload as unknown as PackPayload;
   const markdown = await loadFullMarkdown(packId);
-  return {
-    payload,
-    markdown,
-    vector: Array.isArray(p.vector) ? (p.vector as number[]) : undefined,
-  };
+  return { payload: p.payload, markdown, vector: p.vector };
 }
 
 function statusFor(

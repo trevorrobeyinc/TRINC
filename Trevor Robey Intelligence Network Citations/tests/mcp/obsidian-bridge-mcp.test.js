@@ -5,8 +5,9 @@
 // The contract that matters most here is FAIL-SOFT: the bridge dies with Obsidian, so every read
 // path must degrade to an empty result rather than throw into a research run. Since bridges-uds
 // (2026-11-24) the two lanes have separate seams: the vault bridge goes through `bridgeTransport`
-// (by default the bridge's Unix socket, through base-mcp's bridgeSocketRequest) and Miyo-direct
-// through its own fetch (`miyoFetchImpl`). Every test here injects the bridge transport and an
+// (by default the bridge's Unix socket, through base-mcp's bridgeSocketRequest) and, since Miyo's
+// removal on 2026-12-01, the semantic lane through `semanticRequest` (by default vault-search's Unix
+// socket, through base-mcp's vaultSearchSocketRequest). Neither uses fetch. Every test here injects the bridge transport and an
 // authToken (and, where a note tool reaches the transport, a vaultRoot), so none touches a socket,
 // the network or the real bridge config file; the tests of the config read use a temporary file.
 // The real socket is exercised in obsidian-bridge-mcp-socket.test.js under a temporary HOME, and the
@@ -52,15 +53,25 @@ function makeBridge(handler, log) {
   return { bridgeTransport, calls };
 }
 
-/** A fake Miyo fetch (fetch-shaped, as the default Miyo request expects). */
-function makeMiyoFetch(handler, log) {
+/** A fake semantic lane (vault-search): records each search body, answers with handler(body, n). */
+function makeSemantic(handler, log) {
   const calls = [];
-  const miyoFetchImpl = async (url, init) => {
-    calls.push({ url, init });
-    if (log) log.push(`miyo:${new URL(url).pathname}`);
-    return handler(url, init, calls.length);
+  const semanticRequest = async (body, opts) => {
+    calls.push({ body, opts });
+    if (log) log.push("semantic:/v0/search");
+    return handler(body, calls.length);
   };
-  return { miyoFetchImpl, calls };
+  return { semanticRequest, calls };
+}
+
+/** A fetch that must never be called: neither lane uses fetch any more. */
+function makeStrayFetch(message) {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    throw new Error(message);
+  };
+  return { fetchImpl, calls };
 }
 
 const okResponse = (data) => ({ status: 200, json: { ok: true, data } });
@@ -114,15 +125,13 @@ test("every replay-protection header is present and body-sha256 matches the body
 
 test("the bridge lane names no URL, host or port: the transport gets method, path, headers, body, signal", async () => {
   // A stale bridgeUrl and a fetch are passed on purpose: neither may reach the bridge lane.
-  const strayFetch = makeMiyoFetch(() => {
-    throw new Error("fetch must not serve the bridge");
-  });
+  const strayFetch = makeStrayFetch("fetch must not serve the bridge");
   const { bridgeTransport, calls } = makeBridge(() => okResponse({ status: "healthy" }));
   const mcp = createObsidianBridgeMcp({
     bridgeTransport,
     authToken: "t",
     bridgeUrl: "https://127.0.0.1:8798",
-    fetchImpl: strayFetch.miyoFetchImpl,
+    fetchImpl: strayFetch.fetchImpl,
   });
   assert.equal((await mcp.health()).ok, true);
   assert.deepEqual(await mcp.searchNotes({ query: "x" }), []);
@@ -247,12 +256,12 @@ test("availability is cached, and force re-probes (cold-start race recovery)", a
   assert.equal(await mcp.available({ force: true }), true, "force re-probes and recovers");
 });
 
-test("priorResearch asks Miyo-direct first, then the bridge: health, semantic, full-text", async () => {
-  // Since 2026-09-22 the FIRST hop is Miyo-direct (its own HTTPS fetch, no `tool` in the body, works
-  // with Obsidian closed); with Miyo empty it goes to the bridge's socket: health ok → bridge miyo
-  // empty → search_notes. One log across both seams proves the order and the count.
+test("priorResearch asks vault-search first, then the bridge: health, semantic, full-text", async () => {
+  // Since 2026-12-01 the FIRST hop is vault-search over its own socket (works with Obsidian closed;
+  // Miyo-direct over :8743 until then); with it empty it goes to the bridge's socket: health ok →
+  // bridge semantic empty → search_notes. One log across both seams proves the order and the count.
   const order = [];
-  const miyo = makeMiyoFetch(() => ({ status: 200, json: async () => ({ results: [] }) }), order);
+  const semantic = makeSemantic(() => ({ status: 200, json: { results: [] } }), order);
   const bridge = makeBridge((request) => {
     const tool = toolOf(request);
     if (tool === "obsidian_health") return okResponse({ status: "healthy" });
@@ -261,7 +270,7 @@ test("priorResearch asks Miyo-direct first, then the bridge: health, semantic, f
   }, order);
   const mcp = createObsidianBridgeMcp({
     bridgeTransport: bridge.bridgeTransport,
-    miyoFetchImpl: miyo.miyoFetchImpl,
+    semanticRequest: semantic.semanticRequest,
     authToken: "t",
   });
   const out = await mcp.priorResearch({ topic: "aspirin" });
@@ -269,46 +278,45 @@ test("priorResearch asks Miyo-direct first, then the bridge: health, semantic, f
   assert.equal(out[0].source, "obsidian-vault");
   assert.equal(out[0].context_only, true, "read-back is context, never evidence");
   assert.deepEqual(order, [
-    "miyo:/v0/search",
+    "semantic:/v0/search",
     "bridge:obsidian_health",
     "bridge:miyo_search_context",
     "bridge:obsidian_search_notes",
   ]);
-  assert.equal(miyo.calls.length, 1);
-  assert.equal(miyo.calls[0].url, "https://127.0.0.1:8743/v0/search", "Miyo-direct is unchanged");
+  assert.equal(semantic.calls.length, 1);
+  assert.deepEqual(semantic.calls[0].body, { query: "aspirin", vault: "My Digital Garden", limit: 15 }, "the Miyo-compatible body, no URL");
   assert.equal(bridge.calls.length, 3);
-  assert.ok(bridge.calls.every((c) => c.path === "/mcp/tool"), "the bridge transport never serves Miyo");
+  assert.ok(bridge.calls.every((c) => c.path === "/mcp/tool"), "the bridge transport never serves the semantic lane");
 });
 
 test("priorResearch returns [] when the vault is unavailable (no cascade of calls)", async () => {
   const order = [];
-  const miyo = makeMiyoFetch(() => {
-    throw new Error("miyo down");
+  const semantic = makeSemantic(() => {
+    throw socketError("ENOENT", "ENOENT: /tmp/uds-test/.local/state/trinc/run/vault-search.sock");
   }, order);
   const bridge = makeBridge(() => {
     throw socketError("ENOENT");
   }, order);
   const mcp = createObsidianBridgeMcp({
     bridgeTransport: bridge.bridgeTransport,
-    miyoFetchImpl: miyo.miyoFetchImpl,
+    semanticRequest: semantic.semanticRequest,
     authToken: "t",
   });
   assert.deepEqual(await mcp.priorResearch({ topic: "aspirin" }), []);
-  // One Miyo-direct attempt, then the bridge health probe — and nothing after it fails.
-  assert.deepEqual(order, ["miyo:/v0/search", "bridge:obsidian_health"], "stops after both lanes fail once");
+  // One vault-search attempt, then the bridge health probe — and nothing after it fails.
+  assert.deepEqual(order, ["semantic:/v0/search", "bridge:obsidian_health"], "stops after both lanes fail once");
 });
 
-test("a legacy fetchImpl still serves Miyo-direct only, never the bridge", async () => {
+test("a vault-search hit never wakes the bridge, and a legacy fetchImpl is never called", async () => {
   const order = [];
-  const legacy = makeMiyoFetch(
-    () => ({ status: 200, json: async () => ({ results: [{ path: "My Digital Garden/OpenClaw/x/Scout.md", chunk_text: "prior", score: 0.4 }] }) }),
-    order
-  );
+  const semantic = makeSemantic(() => ({ status: 200, json: { results: [{ path: "OpenClaw/x/Scout.md", chunk_text: "prior", score: 0.4 }] } }), order);
+  const strayFetch = makeStrayFetch("no lane uses fetch");
   const bridge = makeBridge(() => okResponse({ status: "healthy" }), order);
-  const mcp = createObsidianBridgeMcp({ bridgeTransport: bridge.bridgeTransport, fetchImpl: legacy.miyoFetchImpl, authToken: "t" });
+  const mcp = createObsidianBridgeMcp({ bridgeTransport: bridge.bridgeTransport, semanticRequest: semantic.semanticRequest, fetchImpl: strayFetch.fetchImpl, authToken: "t" });
   const out = await mcp.priorResearch({ topic: "aspirin" });
   assert.deepEqual(out.map((r) => r.path), ["OpenClaw/x/Scout.md"]);
-  assert.deepEqual(order, ["miyo:/v0/search"], "a Miyo hit never wakes the bridge");
+  assert.deepEqual(order, ["semantic:/v0/search"], "a vault-search hit never wakes the bridge");
+  assert.equal(strayFetch.calls.length, 0, "fetch is never called");
 });
 
 /** A temporary bridge config file (never the real one); returns its path and a cleanup. */

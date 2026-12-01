@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { packIngest } from "./tools/pack_ingest.js";
 import { packSearch } from "./tools/pack_search.js";
 import { packList } from "./tools/pack_list.js";
-import { ensureCollection, getClient, collectionName } from "./qdrant.js";
+import { ensureCollection, countPacks, collectionName, storePath } from "./store.js";
 import { log } from "./log.js";
 
 function parseArgs(argv: string[]): Record<string, string> {
@@ -77,9 +77,8 @@ async function cmdList(args: Record<string, string>) {
 
 async function cmdHealth() {
   await ensureCollection();
-  const client = getClient();
-  const count = await client.count(collectionName, { exact: true });
-  console.log(JSON.stringify({ ok: true, collection: collectionName, total_packs: count.count }, null, 2));
+  const total = await countPacks();
+  console.log(JSON.stringify({ ok: true, collection: collectionName, store: storePath, total_packs: total }, null, 2));
 }
 
 async function main() {

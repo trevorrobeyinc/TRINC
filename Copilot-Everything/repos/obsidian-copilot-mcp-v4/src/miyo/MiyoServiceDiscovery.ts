@@ -1,4 +1,5 @@
 import { logInfo, logWarn } from "@/logger";
+import { VAULT_SEARCH_BASE_URL } from "@/mcp/udsClient";
 import { getSettings } from "@/settings/model";
 import { err2String } from "@/utils";
 import { isDesktopRuntime } from "@/utils/desktopRuntime";
@@ -89,12 +90,13 @@ export class MiyoServiceDiscovery {
   }
 
   /**
-   * Get the default local Miyo endpoint used when discovery file is missing.
+   * Get the endpoint used when no discovery file exists: vault-search over its Unix socket. In this
+   * fork it replaced local Miyo (and Miyo's plaintext :8742 default) on 2026-12-01.
    *
-   * @returns Normalized localhost fallback URL.
+   * @returns The vault-search base URL that MiyoClient sends over the socket.
    */
   private getDefaultBaseUrl(): string {
-    return this.normalizeBaseUrl("http://127.0.0.1:8742");
+    return VAULT_SEARCH_BASE_URL;
   }
 
   /**

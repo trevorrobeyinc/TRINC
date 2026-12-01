@@ -232,8 +232,12 @@ function assertNoAllowAcl(deps: UdsClientDeps, p: string, key: string): void {
     });
   } catch (err) {
     const e = err as { code?: unknown; status?: unknown };
-    const why = typeof e.code === "string" && e.code !== "" ? e.code : `ls exit ${String(e.status)}`;
-    throw new UdsClientError("SOCKET_UNTRUSTED", `could not read the ACL of ${p} (${why}); refusing`);
+    const why =
+      typeof e.code === "string" && e.code !== "" ? e.code : `ls exit ${String(e.status)}`;
+    throw new UdsClientError(
+      "SOCKET_UNTRUSTED",
+      `could not read the ACL of ${p} (${why}); refusing`
+    );
   }
   if (
     out
@@ -244,6 +248,27 @@ function assertNoAllowAcl(deps: UdsClientDeps, p: string, key: string): void {
     throw new UdsClientError("SOCKET_UNTRUSTED", `${p} carries an ACL entry that grants access`);
   }
   ACL_CHECKED.add(key);
+}
+
+/**
+ * vault-search's socket (Claude/trinc-vault-search, since 2026-12-01): the Miyo-compatible vault
+ * search that replaced Miyo. It is not a bridge and takes no token, so no MCP server id binds to it;
+ * only the Miyo client reaches it, when its base URL is VAULT_SEARCH_BASE_URL.
+ */
+export const VAULT_SEARCH_SOCKET_NAME = "vault-search.sock";
+export const VAULT_SEARCH_BASE_URL = `unix:${VAULT_SEARCH_SOCKET_NAME}`;
+
+/**
+ * Resolve vault-search's socket from the home directory at call time, for udsRequest.
+ *
+ * @returns The absolute socket path and the name assertSocketTrust will require there.
+ */
+export function vaultSearchSocket(): BridgeSocket {
+  const { path, os } = nodeDeps();
+  return {
+    socketPath: path.join(os.homedir(), ...RUN_DIR_SEGMENTS, VAULT_SEARCH_SOCKET_NAME),
+    expectedName: VAULT_SEARCH_SOCKET_NAME,
+  };
 }
 
 /**
@@ -341,7 +366,7 @@ function pinnedRequest(
 
 /** A request to a bridge over its socket. */
 export interface UdsRequest {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "DELETE";
   /** Path on the bridge, e.g. "/mcp/tool". */
   path: string;
   /** Sent as given; a caller with a body sets Content-Type and a Content-Length matching it. */

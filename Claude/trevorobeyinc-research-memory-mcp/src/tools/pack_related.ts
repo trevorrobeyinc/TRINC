@@ -2,7 +2,7 @@
  * pack_related — find conceptually adjacent packs to a given pack_id.
  * Plan section: Phase 3.
  */
-import { buildFilter, findByPackId, searchByVector } from "../qdrant.js";
+import { buildFilter, findByPackId, searchByVector } from "../store.js";
 import type { PackRelatedArgsT } from "../schema.js";
 import { McpToolError, type PackSearchResult } from "../types.js";
 import { log } from "../log.js";

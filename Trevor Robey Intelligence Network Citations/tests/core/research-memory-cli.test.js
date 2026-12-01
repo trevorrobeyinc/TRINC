@@ -22,7 +22,7 @@ function disabledRoot() {
   fs.writeFileSync(cli, "process.stderr.write('THE PACK STORE CLI WAS SPAWNED');process.exit(9);");
   fs.writeFileSync(path.join(root, "config", "vault-publish.json"), JSON.stringify({
     enabled: false, vaultRoot: root, allowedVaultRoots: [root],
-    researchMemory: { enabled: false, cliPath: cli, qdrantUrl: "https://127.0.0.1:6433" }
+    researchMemory: { enabled: false, cliPath: cli }
   }));
   return root;
 }

@@ -1,0 +1,21 @@
+{
+  "name": "@trevorobeyinc/vault-search",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local vault semantic search for TRINC: qmd behind a Miyo-compatible HTTP API on a 0600 Unix socket (vault-search.sock). No TCP listener, no runtime downloads.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test --experimental-strip-types --no-warnings test/*.test.ts",
+    "lint:transport": "node scripts/lint-transport.mjs"
+  },
+  "dependencies": {
+    "@tobilu/qmd": "2.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

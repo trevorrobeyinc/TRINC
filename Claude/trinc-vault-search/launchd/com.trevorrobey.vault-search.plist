@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: install-service.sh copies this to ~/Library/LaunchAgents and sets the three paths with
+     PlistBuddy. The service listens only on <home>/.local/state/trinc/run/vault-search.sock. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.trevorrobey.vault-search</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>NODE_PATH_SET_BY_INSTALLER</string>
+    <string>SERVER_PATH_SET_BY_INSTALLER</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>APP_DIR_SET_BY_INSTALLER</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>NODE_ENV</key>
+    <string>production</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>LOG_PATH_SET_BY_INSTALLER</string>
+  <key>StandardErrorPath</key>
+  <string>LOG_PATH_SET_BY_INSTALLER</string>
+</dict>
+</plist>

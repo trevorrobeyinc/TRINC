@@ -3,7 +3,7 @@
  * Plan section: Phase 3.
  */
 import { embedQuery } from "../embed.js";
-import { buildFilter, searchByVector } from "../qdrant.js";
+import { buildFilter, searchByVector } from "../store.js";
 import type { PackSearchArgsT } from "../schema.js";
 import type { PackSearchResult } from "../types.js";
 import { McpToolError } from "../types.js";

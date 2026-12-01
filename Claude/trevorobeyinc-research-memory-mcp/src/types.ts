@@ -46,7 +46,7 @@ export type DiffSection = {
 export type ErrorCode =
   | "COLLECTION_MISSING"
   | "EMBED_FAILED"
-  | "QDRANT_UNREACHABLE"
+  | "STORE_UNAVAILABLE"
   | "INVALID_PACK_ID"
   | "SECTION_NOT_FOUND"
   | "DUPLICATE_PACK_ID"

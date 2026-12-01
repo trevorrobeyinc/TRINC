@@ -29,6 +29,18 @@ jest.mock("@/logger", () => ({
   logError: jest.fn(),
 }));
 
+const VAULT_SEARCH_SOCKET = {
+  socketPath: "/Users/test/.local/state/trinc/run/vault-search.sock",
+  expectedName: "vault-search.sock",
+};
+const mockUdsRequest = jest.fn();
+
+jest.mock("@/mcp/udsClient", () => ({
+  VAULT_SEARCH_BASE_URL: "unix:vault-search.sock",
+  vaultSearchSocket: (): unknown => VAULT_SEARCH_SOCKET,
+  udsRequest: (...args: unknown[]): unknown => mockUdsRequest(...args),
+}));
+
 describe("MiyoClient", () => {
   const mockedRequestUrl = requestUrl as jest.MockedFunction<typeof requestUrl>;
   const mockedGetSettings = getSettings as jest.MockedFunction<typeof getSettings>;
@@ -484,6 +496,86 @@ describe("MiyoClient", () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+
+    it("asks vault-search over its Unix socket, without credentials, when discovery resolves it", async () => {
+      mockResolveBaseUrl.mockResolvedValue("unix:vault-search.sock");
+      mockUdsRequest.mockResolvedValue({ status: 200, text: JSON.stringify({ status: "ok" }) });
+
+      const client = new MiyoClient();
+      await expect(client.fetchHealth()).resolves.toEqual({ status: "ok" });
+
+      expect(mockUdsRequest).toHaveBeenCalledWith(VAULT_SEARCH_SOCKET, {
+        method: "GET",
+        path: "/v0/health",
+        headers: {},
+        body: undefined,
+        timeoutMs: 60_000,
+      });
+      expect(mockedRequestUrl).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("search()", () => {
+    it("posts the search body to vault-search over its socket and returns its results", async () => {
+      mockUdsRequest.mockResolvedValue({
+        status: 200,
+        text: JSON.stringify({ results: [{ id: "a#0", score: 0.5, path: "Notes/a.md" }] }),
+      });
+
+      const client = new MiyoClient();
+      const result = await client.search("unix:vault-search.sock", "My Digital Garden", "notes", 5);
+
+      expect(result.results[0].path).toBe("Notes/a.md");
+      const [, request] = mockUdsRequest.mock.calls[0] as [
+        unknown,
+        { method: string; path: string; headers: Record<string, string>; body: Uint8Array },
+      ];
+      expect(request.method).toBe("POST");
+      expect(request.path).toBe("/v0/search");
+      expect(request.headers["Content-Type"]).toBe("application/json");
+      expect(request.headers.Authorization).toBeUndefined();
+      expect(JSON.parse(new TextDecoder().decode(request.body))).toEqual({
+        query: "notes",
+        folder_name: "My Digital Garden",
+        limit: 5,
+      });
+      expect(request.headers["Content-Length"]).toBe(String(request.body.length));
+      expect(mockedRequestUrl).not.toHaveBeenCalled();
+    });
+
+    it("throws the Miyo-style failure with vault-search's detail on a non-2xx answer", async () => {
+      mockUdsRequest.mockResolvedValue({
+        status: 404,
+        text: JSON.stringify({ detail: "Unknown vault or folder: nope" }),
+      });
+
+      const client = new MiyoClient();
+      await expect(client.search("unix:vault-search.sock", "nope", "notes", 5)).rejects.toThrow(
+        "Miyo request failed with status 404: Unknown vault or folder: nope"
+      );
+    });
+  });
+
+  describe("listFolderFiles()", () => {
+    it("sends its query string on the socket path for vault-search", async () => {
+      mockUdsRequest.mockResolvedValue({
+        status: 200,
+        text: JSON.stringify({ files: [], total: 0 }),
+      });
+
+      const client = new MiyoClient();
+      await client.listFolderFiles("unix:vault-search.sock", {
+        folderName: "My Digital Garden",
+        limit: 25,
+      });
+
+      const [, request] = mockUdsRequest.mock.calls[0] as [
+        unknown,
+        { method: string; path: string },
+      ];
+      expect(request.method).toBe("GET");
+      expect(request.path).toBe("/v0/folder/files?folder_name=My+Digital+Garden&limit=25");
     });
   });
 });

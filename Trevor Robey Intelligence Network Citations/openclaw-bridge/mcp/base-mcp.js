@@ -656,13 +656,32 @@ function bridgesUdsRequest(deps, socketPath, expectedName, options) {
 // Node built-ins handed to the block; nothing else reaches the socket.
 const BRIDGES_UDS_DEPS = Object.freeze({ fs, path, os, http, net, childProcess, Buffer });
 
-// The one socket the engine may reach. Command Center and Viz Studio are not engine dependencies,
-// so this module has no way to address their sockets.
+// The two sockets the engine may reach: the vault bridge (served while Obsidian is open) and, since
+// 2026-12-01, vault-search (launchd com.trevorrobey.vault-search, Claude/trinc-vault-search: the
+// Miyo-compatible semantic search that replaced Miyo's :8743 proxy, served whether or not Obsidian runs;
+// ops/security/vault-search-2026-12-01.md). Command Center and Viz Studio are not engine dependencies,
+// so this module has no way to address their sockets. Both go through the same block above, so the same
+// trust checks and the same TCP-proof pin apply to each.
 const VAULT_BRIDGE_SOCKET_NAME = "vault-bridge.sock";
+const VAULT_SEARCH_SOCKET_NAME = "vault-search.sock";
 
 /** Absolute path of the vault bridge's socket, derived from os.homedir() at call time. */
 function bridgeSocketPath() {
   return bridgesUdsSocketPath(BRIDGES_UDS_DEPS, VAULT_BRIDGE_SOCKET_NAME);
+}
+
+/** Absolute path of vault-search's socket, derived from os.homedir() at call time. */
+function vaultSearchSocketPath() {
+  return bridgesUdsSocketPath(BRIDGES_UDS_DEPS, VAULT_SEARCH_SOCKET_NAME);
+}
+
+/**
+ * Open one request to vault-search over its Unix socket; same contract as bridgeSocketRequest below
+ * (throws ENOENT / SOCKET_UNTRUSTED / SOCKET_PATH_TOO_LONG before connecting; drops any agent, host,
+ * hostname, port, socketPath or createConnection). vault-search takes no token.
+ */
+function vaultSearchSocketRequest(options) {
+  return bridgesUdsRequest(BRIDGES_UDS_DEPS, vaultSearchSocketPath(), VAULT_SEARCH_SOCKET_NAME, options);
 }
 
 /**
@@ -686,8 +705,11 @@ module.exports = {
   stripHtml,
   verifyResearchRecordHash,
   computeResearchRecordHash,
-  // Local IPC to the vault bridge (see the bridges-uds section above); not an egress path.
+  // Local IPC to the vault bridge and to vault-search (see the bridges-uds section above); not egress paths.
   VAULT_BRIDGE_SOCKET_NAME,
   bridgeSocketPath,
-  bridgeSocketRequest
+  bridgeSocketRequest,
+  VAULT_SEARCH_SOCKET_NAME,
+  vaultSearchSocketPath,
+  vaultSearchSocketRequest
 };

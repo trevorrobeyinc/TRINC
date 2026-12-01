@@ -65,7 +65,7 @@ Everything else is stock upstream. The MCP delta is:
 | `src/mcp/socketMigration.test.ts`, `src/mcp/McpEventBridge.test.ts` | unit tests |
 | `src/agentMode/acp/acpMcpServers.ts` (+ `.test.ts`) | fork addition of 2026-08-14 (called from `AcpBackendProcess.mcpServersField`), missing from this table until now. **bridges-uds**: routes enabled `uds` entries of `command-center` / `viz-studio` whose socket resolves; the proxy env is `OPENCLAW_BRIDGE_SOCKET` (resolved absolute path), `OPENCLAW_BRIDGE_TOKEN` and `PATH` only (no `OPENCLAW_BRIDGE_URL`, no `NODE_EXTRA_CA_CERTS`) |
 
-**Modified upstream files** (8). Note `src/mcp/McpToolProvider.test.ts` was additionally adapted to
+**Modified upstream files** (10). Note `src/mcp/McpToolProvider.test.ts` was additionally adapted to
 upstream's obsidian mock API — see bug 3 below; `__mocks__/obsidian.js` itself is left stock:
 
 | Path | Change |
@@ -80,6 +80,13 @@ upstream's obsidian mock API — see bug 3 below; `__mocks__/obsidian.js` itself
 | `src/commands/customCommandRegister.ts` | `getToNoteCommandId()` + a second `addCommand` registering `${commandId}-to-note` per custom command |
 | `src/settings/model.ts` | additionally: `customCommandNoteFolder: string` (upstream 4.0.0 removed the field) |
 | `src/constants.ts` | additionally: `customCommandNoteFolder: "Copilot Summaries"` default |
+| `src/miyo/MiyoClient.ts` | **vault-search (2026-12-01)**: `requestJson` sends a request whose base URL is `VAULT_SEARCH_BASE_URL` (`unix:vault-search.sock`) through the new private `requestVaultSearchJson`, which goes over vault-search's Unix socket with `udsRequest` (`requestUrl` cannot reach a socket), sends no Authorization header, and throws the same `Miyo request failed with status N: detail`. Every other base URL takes upstream's `requestUrl` path unchanged |
+| `src/miyo/MiyoServiceDiscovery.ts` | **vault-search**: the no-discovery-file fallback is `VAULT_SEARCH_BASE_URL` instead of upstream's plaintext `http://127.0.0.1:8742` (Miyo was removed from this Mac on 2026-12-01; vault-search serves Miyo's API on a socket; record `ops/security/vault-search-2026-12-01.md`). An explicit custom URL and a discovery file still win, as upstream |
+| `src/miyo/MiyoClient.test.ts`, `src/miyo/MiyoServiceDiscovery.test.ts` | the socket path (health, search, a failure, a query string) with `@/mcp/udsClient` mocked; the fallback expectations |
+
+Fork-owned, alongside the vault-search change: `src/mcp/udsClient.ts` adds `VAULT_SEARCH_SOCKET_NAME`,
+`VAULT_SEARCH_BASE_URL` and `vaultSearchSocket()` (vault-search is bound to no MCP server id: it is not a
+bridge and takes no token) and allows `DELETE` in `UdsRequest`, since Miyo's folder route uses it.
 
 ## Three live bugs found by testing the tools (2026-08-12)
 

@@ -206,11 +206,14 @@ the plugin reads to REHYDRATE its enrichment stages instead of writing a second 
 design — Obsidian need not be open. Backfill / dry-run: `node scripts/publish-workflow-to-vault.js
 --all [--dry-run] [--json]`. Switch: `config/vault-publish.json` `enabled`, or `OPENCLAW_VAULT_PUBLISH=0`.
 The same step then runs the research-memory ingest (`openclaw-bridge/mcp/research-memory-mcp/`,
-thin client of the pack store's CLI over `:6433`; switch `researchMemory.enabled`, **on since
-2026-09-22**). Every automated spawn runs the store offline (`EMBED_ALLOW_REMOTE=0`; a cache miss is a
+thin client of the pack store's CLI; switch `researchMemory.enabled`, **on since 2026-09-22**; the store is a
+node:sqlite file, `researchMemory.dbPath` = `~/.local/share/trinc/research-memory/packs.sqlite`, since 2026-12-01,
+when its Qdrant behind `:6433` went with Miyo; the 8 packs were re-ingested with `scripts/research-memory.js
+ingest --workflow-id <id> --force` and pass parity). Every automated spawn runs the store offline (`EMBED_ALLOW_REMOTE=0`; a cache miss is a
 loud `EMBED_MODEL_NOT_CACHED`, never a download) — only the operator's `scripts/research-memory.js
 ingest --allow-remote-model` may pull the embedding model. Vault read-back (`obsidian_prior_research`,
-Miyo-direct over `:8743`, then the canonical vault bridge's Unix socket `vault-bridge.sock` as the fallback:
+vault-search over its Unix socket `vault-search.sock` first (base-mcp's `vaultSearchSocketRequest`; Miyo's
+`:8743` until 2026-12-01; works with Obsidian closed), then the canonical vault bridge's Unix socket `vault-bridge.sock` as the fallback:
 local IPC through `openclaw-bridge/mcp/base-mcp.js`, never TCP, since 2026-11-24) and memory priors (`research_memory_priors`) are
 **context-only**: rendered with identifiers withheld (since T2-18, 2026-11-16, every form the extractor reads,
 then every remaining run of 5 to 10 digits) and excluded from `fetched_citation_ids`

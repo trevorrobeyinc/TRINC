@@ -1,4 +1,5 @@
 import { logError, logInfo, logWarn } from "@/logger";
+import { udsRequest, VAULT_SEARCH_BASE_URL, vaultSearchSocket } from "@/mcp/udsClient";
 import type { MiyoHealthResponse } from "@/miyo/miyoHealth";
 import { MiyoServiceDiscovery } from "@/miyo/MiyoServiceDiscovery";
 import { type CopilotSettings, getSettings } from "@/settings/model";
@@ -180,6 +181,7 @@ export class MiyoClient {
    * promise (see {@link fetchHealth}).
    */
   private static readonly HEALTH_TIMEOUT_MS = 8000;
+  private static readonly VAULT_SEARCH_TIMEOUT_MS = 60_000;
 
   private discovery: MiyoServiceDiscovery;
 
@@ -661,6 +663,9 @@ export class MiyoClient {
       query?: Record<string, string | number | boolean | undefined>;
     }
   ): Promise<T> {
+    if (baseUrl === VAULT_SEARCH_BASE_URL) {
+      return this.requestVaultSearchJson<T>(path, options);
+    }
     const url = new URL(path, baseUrl);
     if (options.query) {
       Object.entries(options.query).forEach(([key, value]) => {
@@ -708,6 +713,55 @@ export class MiyoClient {
       logInfo(`Miyo request ${options.method} ${url.toString()} succeeded`);
     }
     return parsed;
+  }
+
+  /**
+   * Send a Miyo request to vault-search over its Unix socket, because Obsidian's requestUrl cannot
+   * reach a socket. vault-search takes no credentials, so no Authorization header is sent.
+   *
+   * @param path - Endpoint path.
+   * @param options - Request options.
+   * @returns Parsed JSON response.
+   */
+  private async requestVaultSearchJson<T>(
+    path: string,
+    options: {
+      method: "GET" | "POST" | "DELETE";
+      body?: unknown;
+      query?: Record<string, string | number | boolean | undefined>;
+    }
+  ): Promise<T> {
+    const query = new URLSearchParams();
+    Object.entries(options.query ?? {}).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) query.set(key, String(value));
+    });
+    const queryString = query.toString();
+    const requestPath = queryString ? `${path}?${queryString}` : path;
+    const body = options.body ? new TextEncoder().encode(JSON.stringify(options.body)) : undefined;
+    logInfo("Miyo request:", {
+      method: options.method,
+      url: `${VAULT_SEARCH_BASE_URL}${requestPath}`,
+      hasBody: Boolean(body),
+    });
+
+    const response = await udsRequest(vaultSearchSocket(), {
+      method: options.method,
+      path: requestPath,
+      headers: body
+        ? { "Content-Type": "application/json", "Content-Length": String(body.length) }
+        : {},
+      body,
+      timeoutMs: MiyoClient.VAULT_SEARCH_TIMEOUT_MS,
+    });
+
+    if (response.status >= 400) {
+      const errorText =
+        this.parseResponseJson<{ detail?: string }>(undefined, response.text)?.detail ||
+        response.text;
+      logWarn(`Miyo request failed (${response.status}): ${errorText}`);
+      throw new Error(`Miyo request failed with status ${response.status}: ${errorText}`);
+    }
+    return this.parseResponseJson<T>(undefined, response.text);
   }
 
   /**

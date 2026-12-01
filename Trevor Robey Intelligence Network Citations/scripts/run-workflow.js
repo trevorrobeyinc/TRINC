@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 "use strict";
 
-// The engine reaches in-monorepo mkcert TLS proxies (Qdrant :6433, Miyo :8743, SearXNG :8891;
-// Ollama :11435 is Obsidian-side only), so it needs the mkcert root CA trusted via NODE_EXTRA_CA_CERTS. Node
+// The engine reaches in-monorepo mkcert TLS proxies (SearXNG :8891; the Qdrant :6433 and Miyo :8743 proxies went
+// with Miyo on 2026-12-01, and vault-search and the vault bridge are Unix sockets that need no CA), and LLM Guard
+// on :8000, so it needs the mkcert root CA trusted via NODE_EXTRA_CA_CERTS. Node
 // reads that env var only at process startup, so it can't be set after the fact. If it's not
 // already set (e.g. a direct `node scripts/run-workflow.js` rather than via run-workflow.sh or
 // the Command Center plugin, which both set it), re-exec ourselves ONCE with it set. Guarded by

@@ -2,7 +2,7 @@
  * pack_list — metadata-only listing with filters / sort / pagination.
  * Plan section: Phase 3.
  */
-import { buildFilter, scrollPacks } from "../qdrant.js";
+import { buildFilter, scrollPacks } from "../store.js";
 import type { PackListArgsT } from "../schema.js";
 import type { PackPayload } from "../types.js";
 import { log } from "../log.js";

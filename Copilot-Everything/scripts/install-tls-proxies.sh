@@ -49,8 +49,13 @@ PLIST_BUDDY="/usr/libexec/PlistBuddy"
 #  lint still forbids; the :11435 wrap is restored so the Obsidian Copilot plugin can
 #  reach local qwen2.5-coder over TLS instead of plaintext loopback.
 #  Ollama REMOVED again 2026-11-12 by operator decision: opencode is the only non-Claude
-#  agent platform on this Mac. Do not re-add it; obsidian-exposure-audit treats :11434/:11435 as a tripwire.)
-UNITS=(miyo qdrant searxng)
+#  agent platform on this Mac. Do not re-add it; obsidian-exposure-audit treats :11434/:11435 as a tripwire.
+#  Miyo REMOVED 2026-12-01 by operator decision: Miyo.app is uninstalled, its :8743 proxy unit was booted
+#  out and its plist trashed. Vault search moves to the qmd-backed vault-search service on a Unix socket.
+#  Do not re-add miyo here; a listener on :8743 or :8742 is a finding. The qdrant unit (:6433) went the
+#  same day: its upstream Qdrant was Miyo's child process. Research memory gets a new store in the engine
+#  integration step, not a TCP Qdrant.)
+UNITS=(searxng)
 
 mkdir -p "$STAGE_DIR"
 

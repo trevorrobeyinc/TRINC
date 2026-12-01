@@ -18,7 +18,7 @@ the same routes on a 0600 socket in the 0700 run directory `~/.local/state/trinc
 | Canonical vault bridge | `bridges/obsidian-copilot-bridge` | `vault-bridge.sock` | The multi-client vault daemon, spawned by the `obsidian-bridge-launcher` plugin as `dist/index.js --transport=uds`. **One backend**: the launcher's fd-3 pipe into `app.vault` (`launcherIpc`, since 2026-11-25), with no fallback; the Local REST API backend is retired and its plugin was permanently deleted on 2026-11-28. `/mcp/tool`'s optional `backendHint` names the only backend, `"launcherIpc"`. Plain HTTP/1.1 on its Unix socket, with bearer token and replay guard; no TCP listener and no TLS. |
 | Stdio adapter | `bridges/obsidian-stdio-adapter` | — | One client, one profile (required): `openclaw` is **Claude's one door** (the Command Center and Viz Studio sockets, see its README). The `raycast` profile was retired on 2026-11-21 with Raycast, and `claude` on 2026-10-23; both refuse to start. |
 | Copilot agent proxy | `bridges/openclaw-stdio-proxy` | — | Deployed inside the copilot plugin; carries an agent's tool calls to one bridge socket (`OPENCLAW_BRIDGE_SOCKET`). The token comes from `OPENCLAW_BRIDGE_TOKEN` (the ACP backends), or from `OPENCLAW_BRIDGE_TOKEN_FILE` for the claude backend, whose server config sits on argv. That file must be the socket's own token file. It is read at every call and refused unless it is a regular file owned by the operator that group and others cannot read. `OPENCLAW_BRIDGE_TOOLS` (comma-separated) limits the proxy to the listed tools: `tools/list` is trimmed, and any other call is refused locally (-32602). Unset passes everything; empty allows nothing. Tools must answer within its 8 s request timeout. |
-| HTTPS proxies | `scripts/{miyo,qdrant,searxng}-tls-proxy.mjs` | 8743, 6433, 8891 | Wrap Miyo `:8742`, Qdrant `:6333` and SearXNG `:8890`. launchd runs staged copies: re-run `scripts/install-tls-proxies.sh` after any edit. The Ollama proxy (`:11435`) was retired 2026-11-12 with Ollama itself. |
+| HTTPS proxy | `scripts/searxng-tls-proxy.mjs` | 8891 | Wraps SearXNG `:8890`. launchd runs a staged copy: re-run `scripts/install-tls-proxies.sh` after any edit. The Miyo (`:8743`) and Qdrant (`:6433`) proxies were removed with Miyo on 2026-12-01, the Ollama proxy (`:11435`) on 2026-11-12 with Ollama itself. |
 
 ## The fork: rules that keep it alive
 
@@ -100,8 +100,10 @@ In Copilot's Default mode each of those MCP calls asks first.
   (the `research` SSE stream the fork's event bridge subscribes to): the same routes and bodies as before.
 - Auth with `x-mcp-token`; replay protection with `x-mcp-timestamp`, `x-mcp-nonce` and `x-mcp-body-sha256`.
 - **No CA.** A caller of the socket needs no `NODE_EXTRA_CA_CERTS` and no TLS: there is none on the socket.
-  The launcher keeps `NODE_EXTRA_CA_CERTS` in the bridge's own env for its outbound Miyo call (`:8743`); the
-  bridge no longer calls the Local REST API (`:27124`, retired 2026-11-25).
+  The bridge's one outbound call, `miyo_search_context`, goes to vault-search over `vault-search.sock` through
+  the helper's `requestOverSocket` since 2026-12-01 (no token, no TLS; Miyo's `:8743` before), so the launcher's
+  `NODE_EXTRA_CA_CERTS` is no longer used by it; the bridge no longer calls the Local REST API (`:27124`, retired
+  2026-11-25). The dead `probe:miyo` CLI is gone.
 - **Browser guard first** (`src/server/browserGuard.ts`, 2026-10-24), kept as defence in depth: an `Origin`,
   a `Referer` or a `Sec-Fetch-Site` other than `none` gets 403 `BROWSER_ORIGIN_REFUSED`. Each refusal
   writes a `BROWSER_REJECT` audit event and increments `browser_rejections_total` in `/metrics`. **The Host
@@ -122,13 +124,19 @@ In Copilot's Default mode each of those MCP calls asks first.
   `obsidian_dev_console_eval` (off unless "Enable dev console eval tool" is switched on in the Bridge
   Launcher settings; returns `LAUNCHER_IPC_UNAVAILABLE` when the bridge was started outside the launcher).
 
-## Miyo v4
+## Miyo: removed 2026-12-01, replaced by vault-search
 
-Index endpoints (`/v0/index/files`, `/v0/index/stats`, `/v0/index/documents`) return 501; Miyo indexes
-itself. Working endpoints: `/v0/health`, `/v0/search`, `/v0/search/related`, `/v0/parse-doc`,
-`/v0/index/upsert`, `/v0/index/by_path`, `/v0/index/clear`. Every consumer, including the fork's
-`miyoServerUrl`, must point at the HTTPS proxy `https://127.0.0.1:8743`, never `:8742`; re-check after a
-rebuild.
+Miyo.app, its Claude extension, its browser chat-sync hosts, the `miyo` MCP server and skills, and the `:8743`
+and `:6433` proxies are gone (operator decision; record `../ops/security/vault-search-2026-12-01.md`). Vault
+search now runs as `vault-search` (`../Claude/trinc-vault-search`), which serves the same Miyo API shapes
+(`docs/OFFICIAL_MIYO_CONTRACT.md` stays the contract it follows) on the Unix socket `vault-search.sock`, with no
+TCP port. The fork's Miyo integration is upstream code and stays. Since 2026-12-01 its discovery falls back to
+`unix:vault-search.sock` instead of plaintext `:8742`, and `MiyoClient` sends that base URL over the socket
+through `udsRequest` (UPSTREAM.md, "Modified upstream files"). The change is built and tested but **not yet
+deployed** to My Digital Garden, whose copilot deploy waits on the `61ad73f` staged rollout. Keep **Enable Miyo**
+off there until it is deployed, and leave **Miyo server URL** empty so discovery picks the socket.
+`scripts/official-plugin-miyo-check.sh` and `official-plugin-force-reindex.sh` checked a live Miyo and now
+have nothing to check.
 
 ## Raycast (retired 2026-11-21)
 
