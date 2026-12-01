@@ -14,6 +14,7 @@
  */
 
 const { CONFIG } = require("./config.js");
+const { requestSearxng, searxngSocketPath } = require("./searxng-socket.js");
 const { TTLCache, retry, dedupe } = require("./robust.js");
 const { extractCitations, normalizeDoi, classifyDoi } = require("./citation-grammar.js");
 const { rerank } = require("./rerank.js");
@@ -24,7 +25,7 @@ const { resolveSites } = require("./doc-sites.js");
 /** SearXNG natively supports these time_range values; Tavily also allows "week". */
 const NATIVE_TIME_RANGES = new Set(["day", "month", "year"]);
 
-/** Process-lifetime cache of parsed SearXNG responses, keyed by request URL. */
+/** Process-lifetime cache of parsed SearXNG responses, keyed by request path (path and query). */
 const _cache = new TTLCache(CONFIG.cacheTtlMs, CONFIG.cacheMaxEntries);
 
 /** The instance's /config (enabled engines per category), reused for 10 minutes. */
@@ -34,65 +35,41 @@ const _configCache = new TTLCache(600000, 2);
 const MAX_OFF_TOPIC_REPORTED = 10;
 
 /**
- * One SearXNG JSON fetch. Throws errors tagged with `.status` (HTTP) or name "AbortError"
- * (timeout) so the retry layer can classify them; network failures throw a status-less error
- * (treated as transient / retryable).
+ * One SearXNG JSON request over its Unix socket (src/searxng-socket.js; there is no TCP path). `target` is the path
+ * and query, e.g. "/search?q=x&format=json" or "/config", never a URL. Throws errors tagged so the retry layer can
+ * classify them: `.status` for an HTTP answer that is not 2xx (429/5xx retryable, other 4xx not), name "AbortError"
+ * for a timeout (not retried), `.retryable` for a socket that cannot be used (see socketFailure), and a plain error
+ * for a body that is not JSON (retried: a fresh request may differ).
  */
-async function fetchSearxngOnce(url) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), CONFIG.searchTimeoutMs);
-  let path = "/search";
-  try {
-    path = new URL(url).pathname;
-  } catch {
-    /* keep the default label */
+async function fetchSearxngOnce(target) {
+  const label = String(target).split("?")[0];
+  const res = await requestSearxng(target, {
+    timeoutMs: CONFIG.searchTimeoutMs,
+    headers: { Accept: "application/json", "User-Agent": CONFIG.userAgent },
+  });
+  if (res.status < 200 || res.status >= 300) {
+    const err = new Error(
+      `SearXNG returned HTTP ${res.status} for ${label} (${searxngSocketPath()}). ` +
+        `Is JSON enabled in its settings.yml (search.formats)? ` +
+        (res.body ? `Body: ${res.body.slice(0, 200)}` : "")
+    );
+    err.status = res.status; // 429/5xx → retryable; other 4xx → not
+    throw err;
   }
   try {
-    const res = await fetch(url, {
-      method: "GET",
-      headers: { Accept: "application/json", "User-Agent": CONFIG.userAgent },
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      const err = new Error(
-        `SearXNG returned HTTP ${res.status} for ${path}. ` +
-          `Is the instance running at ${CONFIG.searxngBaseUrl} with JSON format enabled? ` +
-          (body ? `Body: ${body.slice(0, 200)}` : "")
-      );
-      err.status = res.status; // 429/5xx → retryable; other 4xx → not
-      throw err;
-    }
-    return await res.json();
+    return JSON.parse(res.body);
   } catch (err) {
-    if (err.name === "AbortError") {
-      const e = new Error(
-        `SearXNG search timed out after ${CONFIG.searchTimeoutMs}ms (${CONFIG.searxngBaseUrl}).`
-      );
-      e.name = "AbortError"; // preserved so retry treats a timeout as non-retryable (bounded latency)
-      throw e;
-    }
-    if (err instanceof TypeError) {
-      // Connection refused / DNS / socket: status-less → retry layer treats as transient.
-      throw new Error(
-        `Could not reach SearXNG at ${CONFIG.searxngBaseUrl}. ` +
-          `Start it (launchctl kickstart -k gui/$(id -u)/com.trevorrobey.searxng) ` +
-          `or set SEARXNG_BASE_URL. Underlying error: ${err.message}`
-      );
-    }
-    throw err; // already-tagged HTTP-status errors pass through to the retry classifier
-  } finally {
-    clearTimeout(timer);
+    throw new Error(`SearXNG answered ${label} with a body that is not JSON: ${err.message}`);
   }
 }
 
 /** Cache-checked, retry-wrapped SearXNG fetch. Cache + retry are both fail-soft enhancements. */
-async function fetchSearxng(url) {
+async function fetchSearxng(target) {
   if (CONFIG.cacheTtlMs > 0) {
-    const hit = _cache.get(url);
+    const hit = _cache.get(target);
     if (hit !== undefined) return hit;
   }
-  const data = await retry(() => fetchSearxngOnce(url), {
+  const data = await retry(() => fetchSearxngOnce(target), {
     attempts: CONFIG.retryAttempts,
     baseMs: CONFIG.retryBaseMs,
     capMs: CONFIG.retryCapMs,
@@ -100,7 +77,7 @@ async function fetchSearxng(url) {
   // Negative-cache guard: never cache an empty/zero-result response. A transient degraded run (all
   // engines timed out → 0 rows) would otherwise be served stale for the whole TTL, masking recovery.
   if (CONFIG.cacheTtlMs > 0 && Array.isArray(data.results) && data.results.length > 0) {
-    _cache.set(url, data);
+    _cache.set(target, data);
   }
   return data;
 }
@@ -115,7 +92,7 @@ async function enabledEngines(category) {
   let cfg = _configCache.get("config");
   if (!cfg) {
     try {
-      cfg = await fetchSearxngOnce(`${CONFIG.searxngBaseUrl}/config`);
+      cfg = await fetchSearxngOnce("/config");
       _configCache.set("config", cfg);
     } catch {
       return null;
@@ -291,15 +268,15 @@ async function search(params, deps = {}) {
         ? "day"
         : null;
   }
-  const searchUrl = (engineList) => {
+  const searchPath = (engineList) => {
     const qs = new URLSearchParams({ q: effectiveQuery, format: "json", categories });
     if (language) qs.set("language", language);
     if (engineList) qs.set("engines", engineList);
     if (appliedTimeRange) qs.set("time_range", appliedTimeRange);
-    return `${CONFIG.searxngBaseUrl}/search?${qs.toString()}`;
+    return `/search?${qs.toString()}`;
   };
 
-  const data = await fetchSearxng(searchUrl(engines));
+  const data = await fetchSearxng(searchPath(engines));
 
   const terms = queryTerms(query);
   const limit = Math.max(0, Math.min(Number(max_results) || 0, 40));
@@ -345,7 +322,7 @@ async function search(params, deps = {}) {
         if (kept.length >= wanted) break;
         if (byDefault && byDefault.has(eng)) continue;
         try {
-          const more = await fetchSearxng(searchUrl(eng));
+          const more = await fetchSearxng(searchPath(eng));
           const p = prepareRows(more, prep);
           const q = assessQuality(p.assessed, terms, { limit });
           const unresp = (more.unresponsive_engines || []).find((u) => Array.isArray(u) && u[0] === eng);

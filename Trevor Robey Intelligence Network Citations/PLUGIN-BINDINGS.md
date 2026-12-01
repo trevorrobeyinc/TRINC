@@ -480,9 +480,9 @@ Figma. Applies to the landing page and the four Obsidian plugin UIs.
 
 **Guardrails**
 - Visual direction only — it does not override the brand canon.
-- Any UI it produces that talks to a local service uses the HTTPS proxies (`:8743`, `:6433`, `:8891`),
-  never a plaintext port. It never talks to the Obsidian bridges: they answer only on Unix sockets, which no
-  page can dial.
+- Any UI it produces talks to no local service: since 2026-12-01 every one (the Obsidian bridges,
+  vault-search, SearXNG) answers only on a Unix socket, which no page can dial, and no HTTPS proxy is left.
+  Never a plaintext port.
 
 ---
 

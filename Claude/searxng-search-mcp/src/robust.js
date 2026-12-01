@@ -61,6 +61,9 @@ class TTLCache {
 /** Default transient-error test: retry network errors, 429, and 5xx — but NOT timeouts/aborts. */
 function defaultIsRetryable(err) {
   if (!err) return false;
+  // A transport that knows says so (src/searxng-socket.js socketFailure): e.g. a socket that fails the trust
+  // check is never retried, while a SearXNG that is restarting may be.
+  if (typeof err.retryable === "boolean") return err.retryable;
   if (err.name === "AbortError") return false; // a per-attempt timeout: don't multiply latency
   const status = err.status;
   // Status-less means the request never produced an HTTP status: a network/DNS/socket failure, or a

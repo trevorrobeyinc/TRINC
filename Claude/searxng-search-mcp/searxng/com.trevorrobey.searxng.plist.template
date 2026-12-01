@@ -4,6 +4,15 @@
   __HOME__ is substituted with the real home path by install-service.sh.
   ALL paths resolve to the INTERNAL volume (~/.local/share, ~/.config) — a launchd
   user-agent cannot read the external /Volumes/ExtraCurricular volume (TCC EPERM).
+
+  Unix socket only since 2026-12-01 (record: ops/security/searxng-uds-2026-12-01.md): the unit runs
+  searxng-uds.py, which serves SearXNG on __HOME__/.local/state/trinc/run/searxng.sock (0600) and on no
+  TCP port. It used to run `python -m searx.webapp` on 127.0.0.1:8890 behind an HTTPS proxy on :8891;
+  both ports are retired, and a listener on either is a finding. install-service.sh stages the
+  launcher from the repo next to the venv. -I keeps the launcher's folder and the PYTHON* variables off
+  the import path (searx comes from the venv's editable install); -u replaces PYTHONUNBUFFERED, which
+  -I would ignore. Umask 63 (077) makes every directory and the socket the launcher creates private
+  from the first instant; the launcher still narrows the socket to 0600 before it listens.
 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -14,8 +23,9 @@
     <key>ProgramArguments</key>
     <array>
         <string>__HOME__/.local/share/searxng/venv/bin/python</string>
-        <string>-m</string>
-        <string>searx.webapp</string>
+        <string>-I</string>
+        <string>-u</string>
+        <string>__HOME__/.local/share/searxng/searxng-uds.py</string>
     </array>
 
     <key>WorkingDirectory</key>
@@ -25,9 +35,10 @@
     <dict>
         <key>SEARXNG_SETTINGS_PATH</key>
         <string>__HOME__/.config/searxng/settings.yml</string>
-        <key>PYTHONUNBUFFERED</key>
-        <string>1</string>
     </dict>
+
+    <key>Umask</key>
+    <integer>63</integer>
 
     <key>RunAtLoad</key>
     <true/>
@@ -39,7 +50,7 @@
       loaded Mac the whole process stopped running: on 2026-11-15 every engine missed its 6-10 s
       deadline by about 48 s, all in the same second, and a restart spent 61 s loading. It answers
       while a caller waits (the searxng-search MCP, the business lane's web evidence), so it runs
-      in the same class as the TLS proxy in front of it (no ProcessType, which is Standard).
+      in the Standard class.
     -->
     <key>ProcessType</key>
     <string>Standard</string>

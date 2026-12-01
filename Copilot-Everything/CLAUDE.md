@@ -18,7 +18,7 @@ the same routes on a 0600 socket in the 0700 run directory `~/.local/state/trinc
 | Canonical vault bridge | `bridges/obsidian-copilot-bridge` | `vault-bridge.sock` | The multi-client vault daemon, spawned by the `obsidian-bridge-launcher` plugin as `dist/index.js --transport=uds`. **One backend**: the launcher's fd-3 pipe into `app.vault` (`launcherIpc`, since 2026-11-25), with no fallback; the Local REST API backend is retired and its plugin was permanently deleted on 2026-11-28. `/mcp/tool`'s optional `backendHint` names the only backend, `"launcherIpc"`. Plain HTTP/1.1 on its Unix socket, with bearer token and replay guard; no TCP listener and no TLS. |
 | Stdio adapter | `bridges/obsidian-stdio-adapter` | — | One client, one profile (required): `openclaw` is **Claude's one door** (the Command Center and Viz Studio sockets, see its README). The `raycast` profile was retired on 2026-11-21 with Raycast, and `claude` on 2026-10-23; both refuse to start. |
 | Copilot agent proxy | `bridges/openclaw-stdio-proxy` | — | Deployed inside the copilot plugin; carries an agent's tool calls to one bridge socket (`OPENCLAW_BRIDGE_SOCKET`). The token comes from `OPENCLAW_BRIDGE_TOKEN` (the ACP backends), or from `OPENCLAW_BRIDGE_TOKEN_FILE` for the claude backend, whose server config sits on argv. That file must be the socket's own token file. It is read at every call and refused unless it is a regular file owned by the operator that group and others cannot read. `OPENCLAW_BRIDGE_TOOLS` (comma-separated) limits the proxy to the listed tools: `tools/list` is trimmed, and any other call is refused locally (-32602). Unset passes everything; empty allows nothing. Tools must answer within its 8 s request timeout. |
-| HTTPS proxy | `scripts/searxng-tls-proxy.mjs` | 8891 | Wraps SearXNG `:8890`. launchd runs a staged copy: re-run `scripts/install-tls-proxies.sh` after any edit. The Miyo (`:8743`) and Qdrant (`:6433`) proxies were removed with Miyo on 2026-12-01, the Ollama proxy (`:11435`) on 2026-11-12 with Ollama itself. |
+| HTTPS proxies | — (none left) | — | Retired. SearXNG's proxy (`scripts/searxng-tls-proxy.mjs`, `:8891` in front of `:8890`) and its installer `scripts/install-tls-proxies.sh` were deleted on 2026-12-01, when SearXNG moved to its own Unix socket `searxng.sock` (root `CLAUDE.md`, record `../ops/security/searxng-uds-2026-12-01.md`; the files are in `057ad85`, the TCP-listener pattern of record). The Miyo (`:8743`) and Qdrant (`:6433`) proxies were removed with Miyo the same day, the Ollama proxy (`:11435`) on 2026-11-12 with Ollama itself. |
 
 ## The fork: rules that keep it alive
 
@@ -186,7 +186,7 @@ reload.
   REST API or any TCP plugin, and never add a fallback to one. **The bridge
   listens only on its Unix socket** (2026-11-24, bridges-uds): no TCP listener, no TCP fallback, and no
   client path that can dial TCP; a bridge that cannot secure its socket refuses to start. **Every TCP
-  listener here stays HTTPS-only** (the TLS proxies). Run `npm run lint:transport` before committing a
+  listener here stays HTTPS-only** (none is left since the last TLS proxy went on 2026-12-01). Run `npm run lint:transport` before committing a
   bridge change: it fails on any server constructor or `.listen(` in `src` outside
   `src/server/udsListener.ts` and `src/server/windowsPipeTransport.ts`, and when either file is missing.
 - `src/server/udsListener.ts` is byte-identical with Command Center's and Viz Studio's

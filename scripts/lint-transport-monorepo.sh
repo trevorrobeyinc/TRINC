@@ -30,11 +30,12 @@
 #      as "UDS/pipe outbound (structural exempt)".
 #
 #   3. PLAINTEXT-UPSTREAM-PORT references:
-#      - Direct hits on :8742, :6333, :1234, :11434, :8890 in source — these
-#        should route through the HTTPS proxies on :8743, :6433, :8891
-#        (:1235 LM Studio and :11435 Ollama were decommissioned 2026-07-16/23;
-#        their upstream ports :1234/:11434 stay forbidden so neither can return),
-#        :8891.
+#      - Direct hits on :8742, :6333, :1234, :11434, :8890 in source. None of these
+#        services answers on TCP any more and none has an HTTPS proxy: Miyo (:8742)
+#        and Qdrant (:6333) were removed 2026-12-01, LM Studio (:1234) and Ollama
+#        (:11434) on 2026-07-16/23, and SearXNG (:8890) serves only on its Unix
+#        socket searxng.sock since 2026-12-01 (its :8891 proxy went the same day).
+#        The ports stay forbidden so none can come back as a plaintext data path.
 #
 # Exemptions:
 #   - UDS / Windows-pipe transports legitimately use http.createServer because
@@ -85,35 +86,25 @@ fi
 # excluded) while a bare `createServer(` from a named import DOES. `net.`/`http2.` are then
 # listed explicitly because the dot-exclusion would otherwise skip them.
 #
-# NOT added on purpose: a `from 'node:http'` import trigger. At least 11 live non-test files
-# import node:http legitimately — including Copilot-Everything/scripts/searxng-tls-proxy.mjs (the
-# canonical HTTPS listener pattern), the bridges' shared Unix-socket helper and their socket
-# clients, plus type-only importers — so it would be ~11 false positives and still miss the
-# bare-specifier form (`import * as http from "http"`) already in the stack.
+# NOT added on purpose: a `from 'node:http'` import trigger. About a dozen live non-test files
+# import node:http legitimately — the bridges' shared Unix-socket helper and their socket clients
+# (the SearXNG connector's src/searxng-socket.js among them since 2026-12-01), plus type-only
+# importers — so it would be a dozen false positives and still miss the bare-specifier form
+# (`import * as http from "http"`) already in the stack.
 LISTENER_PATTERNS='http\.createServer\(|(^|[^A-Za-z0-9_.])createServer\(|net\.createServer\(|http2\.createServer\(|OPENCLAW_BRIDGE_TLS_DISABLE\s*={2,3}|tlsDisable\s*\?'
 
 # Bucket 2 — outbound foot-gun shapes. URL-form patterns are deliberately
 # anchored on `http://` literal strings so https:// hits are not flagged.
 OUTBOUND_PATTERNS='http\.request\(|http\.get\(|fetch\(["'"'"']http://|axios\.(get|post|put|delete|patch|request)\(["'"'"']http://|got\(["'"'"']http://|new URL\(["'"'"']http://'
 
-# Bucket 3 — direct references to the wrapped plaintext upstream ports.
-# These should route through the HTTPS proxies on :8743/:6433/:8891.
-# :1234 (LM Studio) and :11434 (Ollama) remain forbidden with NO proxy: both
-# runtimes were removed from this machine (2026-07-16 / 2026-07-23).
+# Bucket 3 — direct references to the plaintext upstream ports of services that no longer
+# answer on TCP: Miyo :8742 and Qdrant :6333 (removed 2026-12-01), LM Studio :1234 and
+# Ollama :11434 (removed 2026-07-16 / 2026-07-23), and SearXNG :8890, guarded since 2026-07-15
+# and closed on 2026-12-01, when SearXNG moved to its Unix socket searxng.sock and its HTTPS
+# proxy on :8891 was retired (record: ops/security/searxng-uds-2026-12-01.md). No proxy
+# remains for any of them; a hit is a stale client or a service trying to come back.
 # Trailing `([^0-9]|$)` anchor prevents :1234 from matching :12345 (e.g. PMID
 # identifiers like [PMID:12345]) and prevents :11434 from matching :114340.
-#
-# SearXNG :8890 is guarded (2026-07-15) alongside the original four. SearXNG
-# became the 5th wrapped service (HTTPS proxy on :8891, added 2026-07-06); its
-# proxy is exempted in LEGITIMATE_OUTBOUND_PLAINTEXT below. The 5 pre-existing
-# benign references were resolved at their source before the guard was enabled
-# (none was ever a real plaintext data path):
-#   - Claude/searxng-search-mcp/src/config.js — reworded to "port 8890" prose
-#     (the live connection was and is https://127.0.0.1:8891, never plaintext).
-#   - "Trevor Robey Intelligence Network Citations"/scripts/diag/searxng-section-gate-e2e.mjs
-#     — a diagnostic that deliberately probes the RAW upstream for liveness; its
-#     one real plaintext line carries an outbound-carve-out marker (permanent by
-#     design), the prose comments were reworded.
 PLAINTEXT_PORT_PATTERNS='(:8742|:6333|:1234|:11434|:8890)([^0-9]|$)'
 
 # Carve-out marker (matches both // and # comment styles).
@@ -145,8 +136,9 @@ LEGITIMATE_NON_TCP=(
 # they remain subject to LISTENER (inbound) scanning.
 LEGITIMATE_OUTBOUND_PLAINTEXT=(
   # miyo-tls-proxy.mjs and qdrant-tls-proxy.mjs were removed with Miyo on 2026-12-01 (vault search
-  # moved to the qmd-backed vault-search service on a Unix socket). Do not re-add them.
-  "Copilot-Everything/scripts/searxng-tls-proxy.mjs"
+  # moved to the qmd-backed vault-search service on a Unix socket), and searxng-tls-proxy.mjs the
+  # same day, with install-tls-proxies.sh, when SearXNG moved to its own Unix socket
+  # (ops/security/searxng-uds-2026-12-01.md). Do not re-add them.
   # Re-added 2026-08-12: Ollama.app was reinstalled and resumed serving plaintext
   # :11434 (exactly the silent return this port ban guards against). The :11435
   # wrap is restored so the Obsidian Copilot plugin reaches local qwen2.5-coder
@@ -317,7 +309,7 @@ fi
 if [ "$port_hits" -gt 0 ]; then
   echo
   echo "--- PLAINTEXT-UPSTREAM-PORT references ---"
-  echo "(swap to HTTPS proxy: :8742->:8743, :6333->:6433, :1234->:1235, :11434->:11435, :8890->:8891)"
+  echo "(none of these services answers on TCP any more: remove the reference, or use the service's Unix-socket client)"
   printf '%b\n' "$port_report"
 fi
 
@@ -333,10 +325,12 @@ What to do (read this — do NOT downgrade to HTTP):
 
   1. LISTENER violations: a TCP listener MUST construct https.createServer
      with a valid mkcert key/cert pair and refuse to start when the certs
-     cannot be loaded. See Copilot-Everything/scripts/searxng-tls-proxy.mjs for
-     the canonical pattern.
-     A TRINC bridge (vault bridge, Command Center, Viz Studio) serves on a
-     Unix socket instead: call listenHttpOnSocket from the shared helper
+     cannot be loaded. The canonical pattern is the retired SearXNG proxy:
+     git show 057ad85:Copilot-Everything/scripts/searxng-tls-proxy.mjs
+     (no TCP listener of this repo remains since 2026-12-01).
+     Prefer a Unix socket for a local service (the bridges, vault-search and
+     SearXNG all serve on one). A TRINC bridge (vault bridge, Command Center,
+     Viz Studio) calls listenHttpOnSocket from the shared helper
      (Claude/obsidian-command-center/src/bridge/uds-listener.ts and its two
      byte-identical copies, all on LEGITIMATE_NON_TCP), never http.createServer
      anywhere else, and never with a TCP fallback (bridges-uds, 2026-11-24).
@@ -346,17 +340,20 @@ What to do (read this — do NOT downgrade to HTTP):
      in Constitution Principle I v2.0.0:
        (a) Replace with an HTTPS-speaking alternative.
        (b) Wrap with a monorepo-local TLS proxy (canonical pattern:
-           Copilot-Everything/scripts/*-tls-proxy.mjs).
+           git show 057ad85:Copilot-Everything/scripts/searxng-tls-proxy.mjs;
+           none is deployed today).
        (c) Time-limited carve-out: add `// lint-transport: outbound-carve-out`
            on the same line and register the entry with a concrete deadline.
 
-  3. PLAINTEXT-UPSTREAM-PORT references: swap to the corresponding HTTPS proxy
-     port. The five wrapped services and their proxy ports:
-       :8742 (Miyo)        -> :8743
-       :6333 (Qdrant)      -> :6433
-       :1234 (LM Studio)   -> :1235
-       :11434 (Ollama)     -> :11435
-       :8890 (SearXNG)     -> :8891
+  3. PLAINTEXT-UPSTREAM-PORT references: none of these services answers on
+     TCP any more, and none has a proxy (8743, 6433, 1235, 11435 and 8891 are
+     retired too):
+       :8742 (Miyo), :6333 (Qdrant)  removed 2026-12-01; vault search is
+                                     vault-search.sock
+       :1234 (LM Studio)             removed 2026-07-16
+       :11434 (Ollama)               removed 2026-07-23
+       :8890 (SearXNG)               searxng.sock since 2026-12-01: call
+                                     Claude/searxng-search-mcp/src/searxng.js
 
   4. UDS / Windows-pipe transport: if the hit is a filesystem-path transport,
      add the file path to LEGITIMATE_NON_TCP in this script after explicit

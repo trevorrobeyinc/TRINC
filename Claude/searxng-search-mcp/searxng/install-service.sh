@@ -1,6 +1,10 @@
 #!/bin/zsh
 # Install (or reload) the boot-persistent launchd unit for the private SearXNG
-# instance. Idempotent: safe to re-run after editing the plist template.
+# instance. Idempotent: safe to re-run after editing the plist template or the launcher.
+#
+# Unix socket only since 2026-12-01 (record: ops/security/searxng-uds-2026-12-01.md): the unit
+# runs searxng-uds.py, which this script stages next to the venv, and SearXNG answers on
+# ~/.local/state/trinc/run/searxng.sock (0600) and on no TCP port. 8890 and 8891 are retired.
 #
 # Paths all resolve to the INTERNAL volume so the launchd user-agent can read
 # them (the /Volumes/ExtraCurricular TCC gotcha). Run WITHOUT sudo — this is a
@@ -10,16 +14,28 @@ set -o pipefail
 
 LABEL="com.trevorrobey.searxng"
 HERE="${0:A:h}"                       # dir containing this script (repo copy)
+REPO="${HERE:h:h:h}"                  # the monorepo root
 TEMPLATE="$HERE/com.trevorrobey.searxng.plist.template"
+LAUNCHER_SRC="$HERE/searxng-uds.py"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-VENV_PY="$HOME/.local/share/searxng/venv/bin/python"
+SXNG_DIR="$HOME/.local/share/searxng"
+VENV_PY="$SXNG_DIR/venv/bin/python"
+LAUNCHER="$SXNG_DIR/searxng-uds.py"
 SETTINGS="$HOME/.config/searxng/settings.yml"
+SOCKET="$HOME/.local/state/trinc/run/searxng.sock"
 
 echo "== preflight =="
-[ -x "$VENV_PY" ]   || { echo "ERROR: venv python not found at $VENV_PY — run the install first." >&2; exit 1; }
-[ -f "$SETTINGS" ]  || { echo "ERROR: settings not found at $SETTINGS." >&2; exit 1; }
-[ -f "$TEMPLATE" ]  || { echo "ERROR: plist template missing at $TEMPLATE." >&2; exit 1; }
-echo "venv python: OK   settings: OK   template: OK"
+[ -x "$VENV_PY" ]      || { echo "ERROR: venv python not found at $VENV_PY — run the install first." >&2; exit 1; }
+[ -f "$SETTINGS" ]     || { echo "ERROR: settings not found at $SETTINGS." >&2; exit 1; }
+[ -f "$TEMPLATE" ]     || { echo "ERROR: plist template missing at $TEMPLATE." >&2; exit 1; }
+[ -f "$LAUNCHER_SRC" ] || { echo "ERROR: launcher missing at $LAUNCHER_SRC." >&2; exit 1; }
+"$VENV_PY" -I -B -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "$LAUNCHER_SRC" \
+  || { echo "ERROR: $LAUNCHER_SRC does not parse." >&2; exit 1; }
+echo "venv python: OK   settings: OK   template: OK   launcher: OK"
+
+echo "== stage launcher -> $LAUNCHER =="
+install -m 0644 "$LAUNCHER_SRC" "$LAUNCHER"
+cmp -s "$LAUNCHER_SRC" "$LAUNCHER" || { echo "ERROR: the staged launcher differs from $LAUNCHER_SRC." >&2; exit 1; }
 
 echo "== render plist -> $PLIST =="
 mkdir -p "$HOME/Library/LaunchAgents"
@@ -48,10 +64,23 @@ if ! launchctl bootstrap "$DOMAIN" "$PLIST"; then
   echo "       Re-run this script, or run: launchctl bootstrap $DOMAIN $PLIST" >&2
   exit 1
 fi
-launchctl enable    "$DOMAIN/$LABEL" 2>/dev/null || true
-launchctl kickstart -k "$DOMAIN/$LABEL"
+launchctl enable "$DOMAIN/$LABEL" 2>/dev/null || true
 
-echo "== verify =="
-sleep 1 2>/dev/null || true
+echo "== wait for the socket (SearXNG loads its engines before it publishes it) =="
+# The stopped instance removed its name on SIGTERM; the new one publishes only once it can answer.
+# Wait for a socket that ACCEPTS, so a stale file a crash left behind cannot pass for the new one.
+accepts() { "$VENV_PY" -I -B -c 'import socket, sys
+s = socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect(sys.argv[1]); s.close()' "$SOCKET" 2>/dev/null; }
+up=0
+for attempt in {1..180}; do
+  if [ -S "$SOCKET" ] && accepts; then up=1; break; fi
+  sleep 1
+done
+if [ "$up" -ne 1 ]; then
+  echo "ERROR: nothing accepted on $SOCKET within 180 s. Read the end of $SXNG_DIR/searxng.log." >&2
+  exit 1
+fi
+echo "socket up after about $attempt s:"
+ls -l "$SOCKET"
 launchctl print "$DOMAIN/$LABEL" 2>/dev/null | grep -E 'state|pid' | head -3 || true
-echo "Done. Health-check:  curl -s 'http://127.0.0.1:8890/search?q=test&format=json' | head -c 80"
+echo "Done. Health check:  node $REPO/ops/tr-suite/uds-health.mjs searxng"

@@ -131,6 +131,7 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 | `command-center.sock` | Command Center bridge | `command-center` plugin |
 | `viz-studio.sock` | Viz Studio bridge | `trinc-viz-studio` plugin |
 | `vault-search.sock` | Vault semantic search, Miyo-compatible API (qmd + local models; not a bridge, no vault writes) | launchd `com.trevorrobey.vault-search` (`Claude/trinc-vault-search`; runs with Obsidian closed) |
+| `searxng.sock` | SearXNG, the private metasearch behind the searxng-search MCP and the engine's business lane (not a bridge, no token) | launchd `com.trevorrobey.searxng` (`Claude/searxng-search-mcp/searxng/searxng-uds.py`; runs with Obsidian closed) |
 
 **vault-search replaced Miyo on 2026-12-01** (operator decision; record:
 [`ops/security/vault-search-2026-12-01.md`](ops/security/vault-search-2026-12-01.md)). It uses the same socket
@@ -138,20 +139,31 @@ helper and browser guard as the bridges (bundled from the vault bridge's source,
 refuses every outbound connection in-process, and never downloads a model: its two GGUF files are pinned in
 `Claude/trinc-vault-search/models.lock.json`. It runs on Homebrew's Node (N-API 10), not nvm's 22.13.1.
 
+**SearXNG left TCP on 2026-12-01** (operator decision; record:
+[`ops/security/searxng-uds-2026-12-01.md`](ops/security/searxng-uds-2026-12-01.md)). Its own server (Werkzeug)
+serves a socket it is handed, so the upstream itself left TCP, which is the only move that narrows who can reach it.
+launchd runs `searxng-uds.py` under the SearXNG venv's Python (`-I -u`, staged next to the venv by
+`Claude/searxng-search-mcp/searxng/install-service.sh`). It claims `searxng.sock` by the bridges' rules, ported to
+Python (chain checks, hidden bind name, 0600, exclusive link), refuses browser traffic, and has no TCP path. The one
+client is the searxng-search connector's `src/searxng-socket.js` (the fifth `bridges-uds client v1` copy), which the
+engine's business lane and section gate load from the repo. The HTTPS proxy on `:8891`, the plaintext upstream on
+`:8890`, the proxy's unit and `install-tls-proxies.sh` are gone.
+
 | Port | Service | Owner |
 |---|---|---|
 | 8801 | Security Bridge (HTTPS) | `trinc-security-bridge` plugin (source in `~/Security Everything`) |
-| 8891 → 8890 | SearXNG: HTTPS proxy → plaintext upstream | launchd `com.trevorrobey.searxng-tls-proxy` / `com.trevorrobey.searxng` |
 
 Retired ports: `:27124` (the Local REST API: the vault bridge has run on the launcher's fd-3 pipe since
 2026-11-25, and the plugin was permanently deleted on 2026-11-28), `:4096` (`opencode serve`, removed with opencode on
-2026-11-28), and `:8743` / `:8742` (Miyo and its HTTPS proxy) with `:6433` / `:6333` / `:6334` (Qdrant, Miyo's child
-process and research memory's store), all removed with Miyo on 2026-12-01. A listener on any of them is a finding.
+2026-11-28), `:8743` / `:8742` (Miyo and its HTTPS proxy) with `:6433` / `:6333` / `:6334` (Qdrant, Miyo's child
+process and research memory's store), all removed with Miyo on 2026-12-01, and `:8891` / `:8890` (SearXNG's HTTPS
+proxy and plaintext upstream, retired the same day when SearXNG moved to `searxng.sock`). A listener on any of them
+is a finding.
 
 All four Obsidian bridges die when Obsidian quits, so vault tools answer "not running" while it is
 closed (a socket client sees `ENOENT`, or `ECONNREFUSED` for a stale socket a crash left behind, which the
-next start replaces). Only the HTTPS proxy should ever reach a plaintext upstream. `:1234` (LM Studio) is gone and stays
-in the transport lint's forbidden list, as does `:11434`.
+next start replaces). No TLS proxy and no plaintext upstream remain in this repo. `:1234` (LM Studio) is gone and stays
+in the transport lint's forbidden list, as do `:11434` and `:8890`.
 
 ## Claude's one door, and everyone else's
 
@@ -308,7 +320,9 @@ coordinated unit and the offline docs at `~/Security Everything/crowdstrike-docs
 - **Never weaken Falcon Custom-IOA rule 1.** Infra security only; no PHI anywhere.
 - Restricting the plaintext loopback upstreams to the proxy's UID is **closed as unbuildable** (everything
   runs as UID 501 and pf skips `lo0`); the compensating control is the Monitor-only Falcon group
-  "Mac - Loopback Upstream Watch". Do not re-propose pf/UID vehicles.
+  "Mac - Loopback Upstream Watch". Do not re-propose pf/UID vehicles. Since 2026-12-01 no TRINC plaintext upstream
+  is left for it to watch (SearXNG's `:8890` was the last); retargeting or retiring its entries is Security
+  Everything's call.
 - **Bridges refuse browser traffic before auth** (2026-10-24; ARCHITECTURE.md §5 "Browser guard"), kept
   on the sockets as defence in depth: any `Origin`, any `Referer` and a `Sec-Fetch-Site` other than `none`
   get 403. Never add CORS headers back to the three bridges. A bridge client is a program that can dial a
@@ -342,17 +356,22 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
 - **Forbidden shapes** (caught by `scripts/lint-transport-monorepo.sh`): `http.createServer(` binding a TCP
   host:port (Unix sockets and named pipes are exempt via its `LEGITIMATE_NON_TCP` list), any
   `*_TLS_DISABLE` check, TLS-or-plaintext ternaries, `if (!tls) return null`.
-- **Copy this pattern** for a new TCP listener: `Copilot-Everything/scripts/searxng-tls-proxy.mjs` (one file,
-  throws on a certificate failure, no plaintext path). `httpTransport.ts`, the old canonical pattern, was
-  deleted on 2026-11-24 with the bridges' TCP transport; `miyo-tls-proxy.mjs`, the next one, went with Miyo
-  on 2026-12-01.
-- **Unix sockets are the other sanctioned transport, and the only one the three bridges use** (2026-11-24,
-  bridges-uds). They serve plain HTTP/1.1 on a 0600 socket in the 0700 run directory through one helper kept
-  byte-identical in three files (`Claude/obsidian-command-center/src/bridge/uds-listener.ts`,
+- **Copy this pattern** for a new TCP listener: `git show 057ad85:Copilot-Everything/scripts/searxng-tls-proxy.mjs`
+  (one file, throws on a certificate failure, no plaintext path). It was deleted on 2026-12-01 when SearXNG moved
+  to its Unix socket, and no TCP listener of this repo remains: a new local service should serve on a socket
+  instead. `httpTransport.ts`, the pattern before it, was deleted on 2026-11-24 with the bridges' TCP transport;
+  `miyo-tls-proxy.mjs` went with Miyo on 2026-12-01.
+- **Unix sockets are the other sanctioned transport, and the only one the three bridges, vault-search and SearXNG
+  use** (2026-11-24, bridges-uds; SearXNG since 2026-12-01). They serve plain HTTP/1.1 on a 0600 socket in the 0700
+  run directory through one helper kept byte-identical in three files
+  (`Claude/obsidian-command-center/src/bridge/uds-listener.ts`,
   `Claude/obsidian-viz-studio/src/bridge/uds-listener.ts`,
   `Copilot-Everything/bridges/obsidian-copilot-bridge/src/server/udsListener.ts`; `verify.sh` compares them),
   the only files in those packages that may call `http.createServer`; they are on `LEGITIMATE_NON_TCP`.
-  Clients go through one wrapper (the byte-identical `bridges-uds client v1` block in four files, or the
+  vault-search bundles that helper; SearXNG, a Python server, runs its rules as a port
+  (`Claude/searxng-search-mcp/searxng/searxng-uds.py`, which `verify.sh` checks binds only `AF_UNIX`).
+  Clients go through one wrapper (the byte-identical `bridges-uds client v1` block in five files, the SearXNG
+  connector's `src/searxng-socket.js` among them, or the
   Copilot fork's `udsClient.ts`) that validates the exact path it sends and pins the connection with
   `createConnection: () => net.connect({ path })`, never an `agent` option: Node turns an empty or undefined
   `socketPath` into plaintext TCP to `localhost:80`. A bridge that cannot secure its directory chain or socket
@@ -365,27 +384,28 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
   talks to its own local browser over loopback. Claude in Chrome, the second browser surface since 2026-11-18
   (Chrome Profile 2 only, one site per `cic` arm), gets none. Computer-use is
   disabled; if it is ever re-enabled, add it here in the same change.
-- **Third-party loopback services** are wrapped by single-file proxies in `Copilot-Everything/scripts/`
-  (only `searxng-tls-proxy.mjs` now: the Miyo and Qdrant proxies went with Miyo on 2026-12-01; Ollama and its `:11435` proxy were removed 2026-11-12, as were
-  LM Studio, Goose, Mistral Vibe and the local "Trevor" model; opencode, the last non-Claude agent platform, went on 2026-11-28), each owned by a launchd unit, each throwing on a
-  certificate failure. Every consumer points at the HTTPS port. launchd runs **staged copies** in
-  `~/.local/share/trevclaw-tls-proxies/`, so re-run `Copilot-Everything/scripts/install-tls-proxies.sh`
-  after editing any proxy script.
+- **Third-party loopback services**: none is left on TCP. SearXNG, the last one behind a single-file TLS proxy,
+  moved to its Unix socket on 2026-12-01, and its proxy, the proxy's unit and `install-tls-proxies.sh` were deleted
+  (the Miyo and Qdrant proxies went with Miyo the same day; Ollama and its `:11435` proxy were removed 2026-11-12, as
+  were LM Studio, Goose, Mistral Vibe and the local "Trevor" model; opencode, the last non-Claude agent platform,
+  went on 2026-11-28). `~/.local/share/trevclaw-tls-proxies/` stays: Security Everything stages its
+  `wazuh-indexer-tls-proxy.mjs` there. A third-party service that only speaks plaintext TCP needs a decision
+  before it lands: a socket if it can bind one, else a proxy built from the pattern above.
 
 ## TLS
 
 mkcert certificates at `~/.local/share/mkcert/localhost.pem` (valid for `localhost` and `127.0.0.1` until
 2028-07-07); the CA root is `~/Library/Application Support/mkcert/rootCA.pem`, trusted in the System
-Keychain. Every Node process that dials an HTTPS loopback service (the SearXNG proxy, LLM Guard on `:8000`)
-needs `NODE_EXTRA_CA_CERTS` pointing at that root. A client of the bridge sockets or `vault-search.sock` needs
-none: there is no TLS on a socket. Never delete the leaf pair: Security Everything's registry proxy on `:8893`
+Keychain. Every Node process that dials an HTTPS loopback service (LLM Guard on `:8000`) needs
+`NODE_EXTRA_CA_CERTS` pointing at that root. A client of the bridge sockets, `vault-search.sock` or `searxng.sock`
+needs none: there is no TLS on a socket (the searxng-search registrations dropped the variable on 2026-12-01). Never delete the leaf pair: Security Everything's registry proxy on `:8893`
 loads it. (The vault bridge's `miyo_search_context` asks `vault-search.sock` since 2026-12-01 and needs no CA;
 the launcher's `caCertPath` setting is now unused by it.)
 
 ## Health checks
 
 ```bash
-node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs     # GET /healthz over the three bridge sockets; one line each, never a token
+node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs     # GET /healthz over the three bridge sockets and searxng.sock; one line each, never a token
 /opt/homebrew/bin/node /Users/myhome/.local/share/trinc-vault-search/app/dist/cli.mjs health   # vault-search over its socket
 bash /Users/myhome/TRINC/ops/tr-suite/verify.sh
 cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && bash scripts/verify-phase29-policy.sh

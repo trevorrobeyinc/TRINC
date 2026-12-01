@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node test/smoke.mjs",
-    "test:unit": "node --test test/citation-grammar.test.mjs test/citation-grammar.drift.test.mjs test/robust.test.mjs test/rerank.test.mjs test/metadata-doi.test.mjs test/ssrf.test.mjs test/config.test.mjs test/rank.test.mjs test/relevance.test.mjs test/sitemap.test.mjs test/doc-sites.test.mjs test/docs-search.test.mjs test/search-guard.test.mjs test/health.test.mjs test/map.test.mjs",
+    "test:unit": "node --test test/citation-grammar.test.mjs test/citation-grammar.drift.test.mjs test/robust.test.mjs test/rerank.test.mjs test/metadata-doi.test.mjs test/ssrf.test.mjs test/config.test.mjs test/rank.test.mjs test/relevance.test.mjs test/sitemap.test.mjs test/doc-sites.test.mjs test/docs-search.test.mjs test/search-guard.test.mjs test/health.test.mjs test/map.test.mjs test/searxng-socket.test.mjs",
+    "test:launcher": "$HOME/.local/share/searxng/venv/bin/python -I -B test/searxng_uds_test.py",
     "smoke": "node test/smoke.mjs",
     "smoke:docs": "node test/docs-smoke.mjs"
   },

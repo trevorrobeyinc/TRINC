@@ -1,7 +1,8 @@
 /**
  * End-to-end smoke test for the SearXNG search connector.
  * Exercises the handlers directly against the running local SearXNG instance —
- * no MCP transport needed. Run: `npm run smoke` (SearXNG must be up on :8890).
+ * no MCP transport needed. Run: `npm run smoke` (SearXNG must be up on its socket,
+ * ~/.local/state/trinc/run/searxng.sock).
  */
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);

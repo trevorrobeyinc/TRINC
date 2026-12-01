@@ -1,15 +1,24 @@
 /**
- * search() with the relevance guard and the engine fallback, against a stubbed SearXNG (global fetch
- * is replaced; no network). The decoy rows are what Bing really returned on 2026-11-24.
+ * search() with the relevance guard and the engine fallback, against a fake SearXNG served on a real Unix socket
+ * in a temporary home (the connector's own transport runs end to end; no network). The decoy rows are what Bing
+ * really returned on 2026-11-24.
  * Run: `node --test test/search-guard.test.mjs`
  */
-import { test, beforeEach } from "node:test";
+import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
-// Config is read at load: no cache, no retries, a fake base url, and a known fallback list.
-process.env.SEARXNG_BASE_URL = "https://searx.test";
+// The socket path derives from os.homedir(), which reads HOME at every call. /tmp keeps it under macOS's 103 bytes.
+const HOME = fs.mkdtempSync("/tmp/sxg-");
+const RUN = path.join(HOME, ".local", "state", "trinc", "run");
+fs.mkdirSync(RUN, { recursive: true, mode: 0o700 });
+process.env.HOME = HOME;
+
+// Config is read at load: no cache, no retries, and a known fallback list.
 process.env.SEARXNG_CACHE_TTL_MS = "0";
 process.env.SEARXNG_RETRY_ATTEMPTS = "1";
 process.env.SEARXNG_FALLBACK_ENGINES = "seznam,mwmbl";
@@ -29,18 +38,29 @@ const PYTHON = [
 
 let calls = [];
 let answers = {};
-beforeEach(() => {
-  calls = [];
-  answers = {};
-  globalThis.fetch = async (input) => {
-    const u = new URL(String(input));
+let server = null;
+before(async () => {
+  server = http.createServer((req, res) => {
+    const u = new URL(req.url, "http://localhost");
     calls.push(u.pathname === "/config" ? "config" : `search:${u.searchParams.get("engines") || "default"}:${u.searchParams.get("q")}`);
     const body =
       u.pathname === "/config"
         ? { version: "test", engines: [{ name: "bing", enabled: true, categories: ["general"] }, { name: "seznam", enabled: true, categories: ["general"] }, { name: "mwmbl", enabled: false, categories: ["general"] }] }
         : answers[`${u.searchParams.get("engines") || "default"}`] || { results: [] };
-    return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
-  };
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify(body));
+  });
+  const sock = path.join(RUN, "searxng.sock");
+  await new Promise((resolve) => server.listen(sock, resolve));
+  fs.chmodSync(sock, 0o600); // the connector refuses a socket that grants group or others anything
+});
+after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  fs.rmSync(HOME, { recursive: true, force: true });
+});
+beforeEach(() => {
+  calls = [];
+  answers = {};
 });
 
 test("decoys are not returned as success: partitioned into off_topic_results, quality degraded/first_word", async () => {

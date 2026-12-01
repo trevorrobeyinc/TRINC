@@ -2,8 +2,8 @@
 
 A free, self-hosted, **Tavily-style AI web-search connector** for Claude Desktop and
 Claude Code. It pairs a private, **Docker-free** [SearXNG](https://docs.searxng.org)
-metasearch instance (bound to `127.0.0.1:8890`, reached over HTTPS via the in-monorepo
-TLS proxy at `127.0.0.1:8891`) with a small stdio MCP server that
+metasearch instance (served only on the Unix socket `~/.local/state/trinc/run/searxng.sock`,
+mode 0600, since 2026-12-01; no TCP port) with a small stdio MCP server that
 exposes three Tavily-compatible tools, plus two added on 2026-11-24 for the research engine:
 
 | Tool | What it does |
@@ -23,22 +23,27 @@ aggregates Google, Bing, DuckDuckGo, Startpage, Brave, Wikipedia, and ~200 other
 ## Architecture
 
 ```
-Claude Desktop chat ─┐                                    ┌─[HTTPS]→ searxng-tls-proxy :8891 ─[HTTP loopback]→ SearXNG :8890 ─→ the web
+Claude Desktop chat ─┐                                    ┌─[HTTP over a 0600 Unix socket]→ searxng.sock ─ SearXNG (searxng-uds.py) ─→ the web
                      ├─[MCP stdio]→ searxng-search (Node) ─┤
-Claude Code       ───┘                                    └─[direct HTTP]→ pages (extract/map)
+Claude Code       ───┘                                    └─[direct HTTPS]→ pages (extract/map)
+the engine's business lane and section gate load src/searxng.js from the repo and take the same socket path
 ```
 
 - **No Docker.** SearXNG is a native Python app in a `uv` venv on the internal volume
   (`~/.local/share/searxng/`), run by a launchd user-agent.
-- **HTTPS to SearXNG (2026-07-06).** SearXNG binds `127.0.0.1:8890`, `limiter: false`
-  (no Valkey/Redis), `public_instance: false`. The connector no longer reaches it over
-  plaintext: as of 2026-07-06 the `:8890` plaintext-loopback carve-out was removed and
-  SearXNG is wrapped by the in-monorepo TLS proxy `com.trevorrobey.searxng-tls-proxy`
-  (`https://127.0.0.1:8891` → `:8890`), the same treatment as Miyo/Qdrant/Ollama/LM Studio.
-  The connector default `searxngBaseUrl` is now `https://127.0.0.1:8891`, so the launching
-  process **must set `NODE_EXTRA_CA_CERTS`** to the mkcert root CA (the Claude MCP configs
-  set it; the engine's `run-workflow.js` self-execs with it). This stdio MCP server still
-  binds **no TCP port** of its own.
+- **Unix socket only (2026-12-01; record `../../ops/security/searxng-uds-2026-12-01.md`).** launchd
+  `com.trevorrobey.searxng` runs [`searxng/searxng-uds.py`](searxng/searxng-uds.py) under the venv's Python
+  (`-I -u`). It loads SearXNG first, then claims `~/.local/state/trinc/run/searxng.sock` by the bridges'
+  rules (a 0700 directory chain owned by this account with no ACL grant, a hidden bind name, mode 0600, an
+  exclusive link) and hands the bound socket to Werkzeug, SearXNG's own server, so the upstream itself listens
+  on no port. It refuses browser requests (Origin, Referer, or `Sec-Fetch-Site` other than `none`) and stops,
+  for launchd to restart it, if its socket name is taken away. The connector reaches it only through
+  [`src/searxng-socket.js`](src/searxng-socket.js), which checks the socket's directory chain, owner and
+  mode before every request and pins the request to it (the repo's `bridges-uds client v1` block, fifth
+  copy): no TCP path, no CA, and `SEARXNG_BASE_URL` is ignored with a warning. `limiter: false` (no
+  Valkey/Redis), `public_instance: false`. The HTTPS proxy on `:8891` and the plaintext upstream on `:8890`
+  that served it from 2026-07-06 are retired; a listener on either is a finding. This stdio MCP server
+  binds **no port and no socket** of its own.
 - **Internal-volume rule.** Everything launchd executes (venv python, `settings.yml`)
   lives on the internal volume — a launchd agent cannot read `/Volumes/ExtraCurricular`
   (still true of that volume; note the monorepo itself moved to the internal disk on 2026-07-26,
@@ -62,14 +67,17 @@ searxng-search-mcp/
 │   ├── health.js       search_health canary
 │   ├── extract.js      fetch → jsdom → Readability → Turndown (SSRF-guarded fetchUrl)
 │   ├── url-util.js     hostOf / hostMatchesDomain
-│   └── config.js       env-driven config (SEARXNG_BASE_URL, timeouts, UA)
+│   ├── searxng-socket.js  the only way to SearXNG: HTTP over searxng.sock (trust checks, pinned connection)
+│   └── config.js       env-driven config (timeouts, UA, cache, retry, fallback)
 ├── test/smoke.mjs      end-to-end self-test (needs SearXNG up)
 ├── test/docs-smoke.mjs live docs_search / map / guard / canary check (`npm run smoke:docs`)
+├── test/searxng_uds_test.py  the launcher's tests (`npm run test:launcher`, the venv's Python)
 ├── install-connector.sh  stages the connector to the internal volume (see "TCC / staging")
 └── searxng/
+    ├── searxng-uds.py                    the launcher: SearXNG on searxng.sock, never on TCP
     ├── settings.example.yml              settings.yml template (real one is ~/.config/searxng/)
     ├── com.trevorrobey.searxng.plist.template
-    └── install-service.sh                renders + loads the launchd unit
+    └── install-service.sh                stages the launcher, renders + loads the unit, waits for the socket
 ```
 
 ## Install (from scratch)
@@ -98,13 +106,13 @@ zsh searxng/install-service.sh
 Claude Desktop / Cowork spawn the MCP server with the nvm `node` binary. macOS TCC's
 **"Removable Volumes"** gate denies that binary read access to `/Volumes/ExtraCurricular`,
 so a server launched directly from the repo path dies at module load with
-`EPERM: operation not permitted, open …/src/server.js`. This is the same failure class as the
-launchd TLS-proxy gotcha in the root `CLAUDE.md`.
+`EPERM: operation not permitted, open …/src/server.js`. This is the same failure class as any
+launchd agent that reads that volume.
 
-The fix (repo-canonical, mirrors `Copilot-Everything/scripts/install-tls-proxies.sh`):
+The fix (repo-canonical; the retired TLS proxies were staged the same way):
 `install-connector.sh` stages `src/` + deps to **`~/.claude/mcp-servers/searxng-search/`** on the
 internal volume, and all configs point there. The connector does no external-volume I/O at
-runtime (only loopback + web), so staging is transparent. **The repo copy stays source-of-truth —
+runtime (only SearXNG's socket + the web), so staging is transparent. **The repo copy stays source-of-truth —
 re-run `zsh install-connector.sh` after editing anything under `src/`.**
 
 One-time SearXNG install recipe (Docker-free), for reference / rebuild after a wipe:
@@ -127,13 +135,17 @@ The connector is registered **separately** for each surface (they read different
 Point every surface at the **staged** entry point (`~/.claude/mcp-servers/searxng-search/src/server.js`),
 never the external-volume repo path (see "TCC / staging").
 
+The only env key is Security Everything's loopback preload (every Node MCP registration carries it). Since
+2026-12-01 there is no address and no CA to pass: the socket path derives from the home directory.
+
 ```bash
 claude mcp add searxng-search --scope user \
-  -e SEARXNG_BASE_URL=https://127.0.0.1:8891 \
-  -e "NODE_EXTRA_CA_CERTS=$HOME/Library/Application Support/mkcert/rootCA.pem" \
+  -e "NODE_OPTIONS=--require /Users/myhome/.claude/mcp/loopback-listen.cjs" \
   -- /Users/myhome/.nvm/versions/node/v22.13.1/bin/node \
      /Users/myhome/.claude/mcp-servers/searxng-search/src/server.js
 ```
+
+The repo's `.mcp.json` carries the same entry for sessions in this repo.
 
 **Claude Desktop chat** (and Cowork) — add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
@@ -142,13 +154,13 @@ claude mcp add searxng-search --scope user \
   "command": "/Users/myhome/.nvm/versions/node/v22.13.1/bin/node",
   "args": ["/Users/myhome/.claude/mcp-servers/searxng-search/src/server.js"],
   "env": {
-    "SEARXNG_BASE_URL": "https://127.0.0.1:8891",
-    "NODE_EXTRA_CA_CERTS": "/Users/myhome/Library/Application Support/mkcert/rootCA.pem"
+    "NODE_OPTIONS": "--require /Users/myhome/.claude/mcp/loopback-listen.cjs"
   }
 }
 ```
 
-Restart the surface after registering (MCP servers are loaded at startup).
+Restart the surface after registering (MCP servers are loaded at startup). A server process started before
+2026-12-01 still holds the old TCP client in memory and fails until its session restarts or reconnects MCP.
 
 ## Service management
 
@@ -157,33 +169,37 @@ Restart the surface after registering (MCP servers are loaded at startup).
 launchctl print gui/$(id -u)/com.trevorrobey.searxng | grep -E 'state|pid'
 tail -f ~/.local/share/searxng/searxng.log
 
-# restart / stop
+# restart / stop (the launcher removes its socket name on SIGTERM; the next start publishes it once loaded)
 launchctl kickstart -k gui/$(id -u)/com.trevorrobey.searxng
 launchctl bootout    gui/$(id -u)/com.trevorrobey.searxng
 
-# health check — plaintext upstream (liveness of the SearXNG process itself)
-curl -s 'http://127.0.0.1:8890/search?q=test&format=json' | head -c 120
-# health check — through the HTTPS proxy (the path the connector actually uses)
-curl -s --cacert "$HOME/Library/Application Support/mkcert/rootCA.pem" \
-  'https://127.0.0.1:8891/search?q=test&format=json' | head -c 120
+# after editing searxng-uds.py or the plist template: restage, reload, wait for the socket
+zsh searxng/install-service.sh
+
+# health check over the socket (GET /healthz, with the clients' trust checks; never a curl to a port)
+node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs searxng
 ```
+
+The socket is `~/.local/state/trinc/run/searxng.sock`; `lsof` shows the process holding its hidden bind name
+`.searxng.sock.<pid>.<8 hex>.tmp`. Never hand-run `python -m searx.webapp` while the unit runs: Werkzeug removes
+whatever sits at its unix:// bind address first, which would take the live socket's name away.
 
 ## Config (env vars on the MCP server)
 
 | Var | Default | Meaning |
 |-----|---------|---------|
-| `SEARXNG_BASE_URL` | `https://127.0.0.1:8891` | SearXNG base URL — the in-monorepo HTTPS TLS proxy (→ plaintext upstream :8890). Requires `NODE_EXTRA_CA_CERTS` at the mkcert root CA. |
-| `SEARXNG_SEARCH_TIMEOUT_MS` | `15000` | Search request timeout |
+| (none) | — | SearXNG's address is not configurable: it is always `<home>/.local/state/trinc/run/searxng.sock`. `SEARXNG_BASE_URL` was removed on 2026-12-01 and is ignored with a warning on stderr. |
+| `SEARXNG_SEARCH_TIMEOUT_MS` | `15000` | Search request timeout (connect, answer and body together) |
 | `SEARXNG_FETCH_TIMEOUT_MS` | `12000` | Per-URL fetch timeout (extract/map) |
 | `SEARXNG_MAX_EXTRACT_CHARS` | `20000` | Char cap per extracted page |
 | `SEARXNG_EXTRACT_CONCURRENCY` | `4` | Parallel fetches for multi-URL extract |
 | `SEARXNG_CACHE_TTL_MS` | `300000` | Search-response cache TTL (`0` disables) |
 | `SEARXNG_CACHE_MAX_ENTRIES` | `500` | Max cached responses (FIFO eviction) |
-| `SEARXNG_RETRY_ATTEMPTS` | `3` | Total fetch attempts (transient 429/5xx/network only; timeouts are **not** retried) |
+| `SEARXNG_RETRY_ATTEMPTS` | `3` | Total fetch attempts (transient 429/5xx and connection errors only; timeouts, a missing socket and a socket that fails the trust check are **not** retried) |
 | `SEARXNG_RETRY_BASE_MS` / `SEARXNG_RETRY_CAP_MS` | `400` / `8000` | Backoff base / cap (full jitter) |
 | `SEARXNG_RERANK_ENABLED` | `false` | Enable local-LLM listwise reranking (fail-soft) |
-| `SEARXNG_RERANK_ENDPOINT` | `https://127.0.0.1:11435/api/chat` | **HTTPS proxy** for the local model (Ollama `:11435` / LM Studio `:1235`) |
-| `SEARXNG_RERANK_MODEL` | `qwen2.5:7b-instruct` | Local rerank model id |
+| `SEARXNG_RERANK_ENDPOINT` | (none; must be set) | An `https://` endpoint on a loopback host for the local model. No default since Ollama and LM Studio were removed; a local mkcert endpoint also needs `NODE_EXTRA_CA_CERTS`, which the registrations no longer set. |
+| `SEARXNG_RERANK_MODEL` | (none; must be set) | Local rerank model id |
 | `SEARXNG_RERANK_TIMEOUT_MS` | `4000` | Hard timeout; on expiry native `score` ordering is kept |
 | `SEARXNG_FALLBACK` | on | `0`/`false` turns the degraded-answer fallback off (a call naming `engines` never falls back) |
 | `SEARXNG_FALLBACK_ENGINES` | `seznam,yandex,mwmbl` | Engines asked one at a time after `docs_search`, skipping any the instance already queries by default |
@@ -229,11 +245,12 @@ tool. Each degrades cleanly to the connector's original behavior on any failure.
    its snippet is a distinct source and stays its own row. All dependency-free.
 4. **Optional local-LLM reranking** ([`src/rerank.js`](src/rerank.js), **off by default**). When
    `SEARXNG_RERANK_ENABLED=true` (or per-call `rerank:true`), the results are listwise-reordered by
-   a **local** model through the monorepo **HTTPS proxy** — never a paid API, never plaintext. Any
+   a **local** model over HTTPS on a loopback host — never a paid API, never plaintext. Any
    anomaly (timeout, non-2xx, malformed JSON, non-permutation) falls straight back to SearXNG's
-   native `score` ordering. **Reaching the HTTPS proxy requires `NODE_EXTRA_CA_CERTS`** to point at
-   the mkcert rootCA in the connector's env; if it isn't set the TLS handshake fails and rerank
-   simply no-ops (fail-soft).
+   native `score` ordering. No local model is installed today, so it has no endpoint. **A mkcert
+   endpoint requires `NODE_EXTRA_CA_CERTS`** at the mkcert rootCA in the connector's env (the
+   registrations dropped it on 2026-12-01, when SearXNG left TCP); without it the TLS handshake fails
+   and rerank simply no-ops (fail-soft).
 5. **Connector-level gate** — pass **`min_citations:1`** (or higher) to keep only results carrying
    at least that many citation ids. This is a retrieval-side filter ("every result sourced"); it is
    *not* the report-level no-hallucinations gate, which lives in the engine
@@ -281,10 +298,12 @@ the live end-to-end (SearXNG must be up).
 ## Test
 
 ```bash
-# Offline unit tests (no network, no SearXNG):
+# Offline unit tests (no network, no SearXNG; fake servers on real sockets under /tmp):
 npm run test:unit
-# SearXNG must be running first.
+# The launcher's tests (claim rules, browser guard, an HTTP round trip over a socket; the venv's Python):
+npm run test:launcher
+# SearXNG must be running first (on its socket).
 npm run smoke
-# Live docs_search / map / guard / canary check (network + SearXNG; NODE_EXTRA_CA_CERTS set):
+# Live docs_search / map / guard / canary check (network + SearXNG):
 npm run smoke:docs
 ```

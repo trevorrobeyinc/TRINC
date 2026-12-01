@@ -22,6 +22,7 @@
 
 const { CONFIG } = require("./config.js");
 const { fetchSearxngOnce, normalizeRow } = require("./searxng.js");
+const { searxngSocketPath } = require("./searxng-socket.js");
 const { queryTerms, assessRow, junkKind } = require("./relevance.js");
 const { hostOf, hostMatchesDomain } = require("./url-util.js");
 const { TTLCache } = require("./robust.js");
@@ -100,7 +101,8 @@ function engineStatus(probes) {
  * @param {string} [args.engines]  comma-separated engine names (default: the instance's enabled general
  *                                 web engines plus the configured fallback engines)
  * @param {boolean} [args.refresh] ignore the 10-minute reuse
- * @param {object} [deps]          test seams: { fetchJson(url), enabledEngines() }
+ * @param {object} [deps]          test seams: { fetchJson(path), enabledEngines() }; fetchJson takes a path
+ *                                 such as "/config" (SearXNG is reached over its socket, never by URL)
  */
 async function searchHealth(args = {}, deps = {}) {
   const started = Date.now();
@@ -109,7 +111,7 @@ async function searchHealth(args = {}, deps = {}) {
   let reachable = true;
   let configError = null;
   try {
-    config = deps.config || (await fetchJson(`${CONFIG.searxngBaseUrl}/config`));
+    config = deps.config || (await fetchJson("/config"));
   } catch (err) {
     reachable = false;
     configError = String((err && err.message) || err);
@@ -135,7 +137,7 @@ async function searchHealth(args = {}, deps = {}) {
       for (const probe of PROBES) {
         const qs = new URLSearchParams({ q: probe.query, format: "json", engines: engine });
         try {
-          const data = await fetchJson(`${CONFIG.searxngBaseUrl}/search?${qs}`);
+          const data = await fetchJson(`/search?${qs}`);
           probes[probe.id] = classifyProbe(data, engine, probe);
         } catch (err) {
           probes[probe.id] = { verdict: "error", reason: String((err && err.message) || err).slice(0, 200) };
@@ -168,7 +170,7 @@ async function searchHealth(args = {}, deps = {}) {
     (general_web !== "ok" ? ". For vendor documentation use docs_search." : ".");
 
   const out = {
-    searxng: { base_url: CONFIG.searxngBaseUrl, reachable, version: (config && config.version) || null, ...(configError ? { error: configError } : {}) },
+    searxng: { socket: searxngSocketPath(), reachable, version: (config && config.version) || null, ...(configError ? { error: configError } : {}) },
     general_web,
     summary,
     engines,

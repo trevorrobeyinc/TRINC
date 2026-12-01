@@ -47,8 +47,8 @@ test("engineStatus: the worst probe wins; all-silent is silent_zero", () => {
 });
 
 test("searchHealth: an engine that answers one probe gets 'none', not 'silent_zero', for the other", async () => {
-  const fetchJson = async (url) => {
-    const u = new URL(url);
+  const fetchJson = async (target) => {
+    const u = new URL(target, "http://searxng.test"); // fetchJson takes a path; SearXNG is reached over its socket
     if (u.pathname === "/config") return { engines: [] };
     return u.searchParams.get("q") === common.query
       ? { results: [{ title: "asyncio gather return_exceptions in Python", url: "https://docs.python.org/3/x", content: "" }] }
@@ -61,8 +61,9 @@ test("searchHealth: an engine that answers one probe gets 'none', not 'silent_ze
 
 test("searchHealth: probes the enabled web engines plus the fallback list and summarizes", async () => {
   const asked = [];
-  const fetchJson = async (url) => {
-    const u = new URL(url);
+  const fetchJson = async (target) => {
+    assert.ok(target.startsWith("/"), `a path, never a URL: ${target}`);
+    const u = new URL(target, "http://searxng.test");
     if (u.pathname === "/config") {
       return { version: "2026.7.3", engines: [
         { name: "bing", enabled: true, categories: ["general"] },
@@ -89,6 +90,8 @@ test("searchHealth: probes the enabled web engines plus the fallback list and su
   assert.match(out.summary, /junk from bing \(first_word\)/);
   assert.match(out.summary, /use docs_search/);
   assert.equal(out.searxng.version, "2026.7.3");
+  assert.match(out.searxng.socket, /\/\.local\/state\/trinc\/run\/searxng\.sock$/);
+  assert.equal(out.searxng.base_url, undefined, "no address to report: SearXNG listens on no port");
   assert.equal(asked.length, 6);
 });
 

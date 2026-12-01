@@ -451,7 +451,7 @@
     "searxng-search": {
       "tool_prefix": "mcp__searxng-search__",
       "execution_surface": "subprocess-mcp",
-      "auth": "none (local, key-free \u2014 private SearXNG reached over HTTPS via the in-monorepo TLS proxy https://127.0.0.1:8891, launchd com.trevorrobey.searxng-tls-proxy \u2192 plaintext upstream :8890 launchd com.trevorrobey.searxng; process needs NODE_EXTRA_CA_CERTS at the mkcert root CA)",
+      "auth": "none (local, key-free \u2014 private SearXNG reached only over its Unix socket <home>/.local/state/trinc/run/searxng.sock, launchd com.trevorrobey.searxng running searxng-uds.py, since 2026-12-01; no address, no CA, no TCP: the :8891 TLS proxy and the :8890 upstream are retired)",
       "tools": [
         "search",
         "extract",
@@ -1632,7 +1632,7 @@
       "lane": "research",
       "research_profile": "business",
       "prefetch_map": "config/tool-prefetch-map.business.json",
-      "auth": "none (local: searches through the in-house searxng-search connector over the :8891 TLS proxy and reads pages through its SSRF-guarded extract)",
+      "auth": "none (local: searches through the in-house searxng-search connector over SearXNG's Unix socket searxng.sock and reads pages through its SSRF-guarded extract)",
       "tools": [
         "web_evidence"
       ],
@@ -1976,7 +1976,7 @@
         "id": "searxng-search",
         "lane": "infra",
         "auth": "none (local)",
-        "purpose": "Private metasearch over the :8891 TLS proxy. Already a first-class research connector too \u2014 see connectors.searxng-search."
+        "purpose": "Private metasearch over its Unix socket searxng.sock (no TCP since 2026-12-01). Already a first-class research connector too \u2014 see connectors.searxng-search."
       },
       {
         "id": "Claude_Browser",

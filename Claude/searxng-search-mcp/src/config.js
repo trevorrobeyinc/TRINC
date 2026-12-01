@@ -3,20 +3,22 @@
 /**
  * Runtime configuration for the SearXNG search connector.
  *
- * The connector talks to the local SearXNG instance through the in-monorepo
- * HTTPS TLS proxy at https://127.0.0.1:8891 (launchd
- * `com.trevorrobey.searxng-tls-proxy` → plaintext upstream on port 8890), the same
- * treatment as Miyo/Qdrant/Ollama/LM Studio. The 2026-07-06 hardening removed
- * the previous "port-8890 plaintext loopback" carve-out. The process must run
- * with NODE_EXTRA_CA_CERTS pointing at the mkcert root CA so `fetch` trusts
- * the proxy; this stdio MCP server still binds no TCP port of its own.
+ * Since 2026-12-01 the connector reaches the local SearXNG instance only over its Unix socket,
+ * <home>/.local/state/trinc/run/searxng.sock (src/searxng-socket.js), which needs no address and no CA. The
+ * HTTPS proxy on :8891 and the plaintext upstream on the port behind it are gone
+ * (record: ops/security/searxng-uds-2026-12-01.md), so SEARXNG_BASE_URL no longer exists: it is ignored,
+ * with one warning on stderr, because a leftover value names an address nothing serves. This stdio MCP
+ * server binds no port and no socket of its own.
  *
  * @module config
  */
 
-/** Trim a trailing slash so we can join paths predictably. */
-function stripTrailingSlash(u) {
-  return u.replace(/\/+$/, "");
+if (process.env.SEARXNG_BASE_URL) {
+  // stderr only: stdout is the MCP JSON-RPC stream.
+  process.stderr.write(
+    "[searxng-search] SEARXNG_BASE_URL is ignored since 2026-12-01: SearXNG answers only on " +
+      "<home>/.local/state/trinc/run/searxng.sock. Remove it from this server's registration.\n"
+  );
 }
 
 /**
@@ -35,11 +37,6 @@ function numEnv(raw, def, { allowZero = false } = {}) {
 }
 
 const CONFIG = Object.freeze({
-  /** Base URL of the local SearXNG HTTPS proxy. Override with SEARXNG_BASE_URL. */
-  searxngBaseUrl: stripTrailingSlash(
-    process.env.SEARXNG_BASE_URL || "https://127.0.0.1:8891"
-  ),
-
   /** Per-request timeout (ms) when calling the SearXNG JSON API. */
   searchTimeoutMs: numEnv(process.env.SEARXNG_SEARCH_TIMEOUT_MS, 15000),
 

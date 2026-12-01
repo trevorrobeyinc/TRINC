@@ -299,6 +299,24 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-01T14:05Z · Desktop Claude Code (TRINC, side session of the 12:46Z session) · **SearXNG left TCP: it answers only on `searxng.sock`; 8890 and 8891 are closed and its TLS proxy is retired**
+- **SCOPE NOTE:** infra (SearXNG, the searxng-search MCP, the engine's web-search path). Current focus is unchanged. Record: `ops/security/searxng-uds-2026-12-01.md`.
+- **What:**
+  - launchd `com.trevorrobey.searxng` now runs `Claude/searxng-search-mcp/searxng/searxng-uds.py`. It claims the socket by the bridges' rules, ported to Python, and hands it to Werkzeug, so the upstream itself left TCP (today's vault-search lesson).
+  - The connector's `src/searxng-socket.js`, the fifth `bridges-uds client v1` copy, is its only client. The engine gets it through the repo copy.
+  - The proxy unit and its staged copy went to the Trash. `searxng-tls-proxy.mjs` and `install-tls-proxies.sh` are deleted, unstaged; the TCP-listener pattern of record is `git show 057ad85:…`.
+  - `.mcp.json` and the user-level registration dropped `SEARXNG_BASE_URL` and the CA.
+  - Operator's yes: four auto-mode strings in `~/.claude/settings.json` no longer name the dead proxies.
+- **Verified:**
+  - Connector tests 117/117 and launcher tests 12/12. A complete scratch SearXNG passed the probe before the cutover.
+  - Live: socket 0600, `uds-health.mjs searxng` UP, `netstat -anv` empty on 8890 and 8891. The staged MCP server's `search` and `search_health` and the engine's `searchFn` all went over the socket.
+  - Lint `--strict` found 0. verify.sh: every SearXNG check passes; only its 3 known deploy-drift FAILs remain.
+- **Next (operator):**
+  - Sessions started before 13:50Z must restart or reconnect MCP: their searxng-search still holds the old TCP client.
+  - Review and commit. Nothing is committed, and the two deletions are unstaged.
+  - Security Everything proposals a-e are in the record (exposure audit, obsidianwatch, Loopback Upstream Watch, pathwatch, Perseus).
+  - Follow-ups: the trinc-engineering skills still name 8891 and the proxy, root CLAUDE.md's 8801 row, and the orphan `ollama-tls-proxy.mjs`.
+
 ### 2026-12-01T12:46Z · Desktop Claude Code (TRINC, same session as the 12:06Z entry) · **The research engine is on vault-search: read-back over its socket, and research memory in a node:sqlite store (8 packs re-ingested, parity PASS)**
 - **SCOPE NOTE:** infra (engine read-back, research memory, the vault bridge, the Copilot fork's Miyo client). Current focus is unchanged. Command Center and Zettelkasten are the merge session's (entry below), coordinated by message.
 - **Engine:** `obsidian-bridge-mcp` reads prior research over `vault-search.sock` through a new `vaultSearchSocketRequest` in `base-mcp.js`, beside the bridges-uds block (the four byte-identical copies did not change). No fetch, URL or CA is left. Tests 50/50, including 2 new real-socket tests; MCP policy and restricted globals pass. A live call returned the semaglutide run's notes, all context_only.

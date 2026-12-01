@@ -5,7 +5,9 @@
 # MCP registrations resolve, no nested repos, no secrets tracked, and the three
 # bridges' Unix-socket pieces in step (bridges-uds, 2026-11-24): helper and
 # client-block copies identical, one socket path rule in every client, a
-# bridges-uds build of the vault bridge, an executable deployed stdio proxy.
+# bridges-uds build of the vault bridge, an executable deployed stdio proxy;
+# and SearXNG's socket pieces (2026-12-01): a launcher that binds only AF_UNIX,
+# a unit that runs it, staged and live copies equal to the repo, no TCP proxy.
 #
 # Read-only. Safe to run any time, from any directory:
 #   bash /Users/myhome/TRINC/ops/tr-suite/verify.sh
@@ -154,13 +156,16 @@ if not missing:
         "socket helper copies are byte-identical" if same else "socket helper copies DIFFER — keep the three in step")
 
 # (b) The JavaScript clients carry one block, "bridges-uds client v1": the text between its BEGIN and END lines
-# must be byte-identical in all four files. A file without the block is named.
+# must be byte-identical in every file below. A file without the block is named. The SearXNG connector joined on
+# 2026-12-01 as the fifth copy; the block's own header still names the first four (it changes, in every copy at
+# once, only when the block itself changes), so this list is the authority.
 BLOCK_BEGIN, BLOCK_END = b"// BEGIN bridges-uds client v1", b"// END bridges-uds client v1"
 block_files = [
     "Copilot-Everything/bridges/openclaw-stdio-proxy/index.mjs",
     "Copilot-Everything/bridges/obsidian-stdio-adapter/index.mjs",
     "Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/base-mcp.js",
     "Copilot-Everything/scripts/mcp-health-check.js",
+    "Claude/searxng-search-mcp/src/searxng-socket.js",
 ]
 blocks = {}
 for rel in block_files:
@@ -208,6 +213,8 @@ path_rule = [
     ("engine base-mcp.js", [f"{engine_mcp}/base-mcp.js", f"{engine_mcp}/obsidian-bridge-mcp/index.js"],
      ["vault-bridge.sock"], []),
     (f"bridge launcher ({launcher_src})", launcher_files, ["vault-bridge.sock"], []),
+    ("SearXNG connector", ["Claude/searxng-search-mcp/src/searxng-socket.js"],
+     ["searxng.sock"], ["vault-bridge.sock", "command-center.sock", "viz-studio.sock"]),
 ]
 for label, rels, names, forbidden in path_rule:
     present = [r for r in rels if os.path.isfile(os.path.join(repo, r))]
@@ -267,6 +274,71 @@ else:
         say("PASS" if ok else "FAIL", f"copilot: deployed {xd['to']} " + (
             f"is executable ({mode:04o})" if ok
             else f"is NOT executable ({mode:04o}; source {src_mode}): opencode execs it directly — redeploy with deploy.sh, which keeps the source's executable bit"))
+
+print("== SearXNG socket (2026-12-01)")
+# SearXNG answers only on <home>/.local/state/trinc/run/searxng.sock (record: ops/security/searxng-uds-2026-12-01.md).
+# launchd runs searxng-uds.py, which binds AF_UNIX and nothing else; the TCP upstream (8890) and its HTTPS proxy
+# (8891) are retired. Live health is `node ops/tr-suite/uds-health.mjs searxng`; nothing here reads the run directory.
+import plistlib
+sx = "Claude/searxng-search-mcp/searxng"
+launcher = os.path.join(repo, sx, "searxng-uds.py")
+if not os.path.isfile(launcher):
+    say("FAIL", f"SearXNG launcher missing: {sx}/searxng-uds.py")
+else:
+    text = open(launcher, encoding="utf-8").read()
+    problems = []
+    if "socket.AF_UNIX" not in text:
+        problems.append("does not bind socket.AF_UNIX")
+    if "AF_INET" in text:
+        problems.append("names AF_INET")
+    lacking = [w for w in SEGMENTS + ["searxng.sock"] if not literal(text, w)]
+    if lacking:
+        problems.append("lacks the literal(s) " + ", ".join(f'"{w}"' for w in lacking))
+    if "fd=" not in text or "make_server(" not in text:
+        problems.append("does not hand its bound socket to make_server(fd=...)")
+    say("FAIL" if problems else "PASS",
+        "SearXNG launcher: " + ("; ".join(problems) if problems else "binds only AF_UNIX at <run>/searxng.sock and hands Werkzeug the bound socket"))
+tpl = os.path.join(repo, sx, "com.trevorrobey.searxng.plist.template")
+try:
+    unit = plistlib.loads(open(tpl, "rb").read())
+    want = ["__HOME__/.local/share/searxng/venv/bin/python", "-I", "-u", "__HOME__/.local/share/searxng/searxng-uds.py"]
+    ok = unit.get("ProgramArguments") == want and unit.get("Umask") == 63
+    say("PASS" if ok else "FAIL", "SearXNG unit template " + (
+        "runs the staged launcher (-I -u) with Umask 63" if ok
+        else f"is not the socket launcher: ProgramArguments={unit.get('ProgramArguments')} Umask={unit.get('Umask')}"))
+except Exception as e:
+    unit = None
+    say("FAIL", f"SearXNG unit template unreadable: {e}")
+ex = open(os.path.join(repo, sx, "settings.example.yml"), encoding="utf-8").read()
+server = re.search(r"^server:\n((?:[ #].*\n|\n)+)", ex, re.M)
+block = server.group(1) if server else ""
+ok = re.search(r'^  bind_address: "unix://__HOME__/\.local/state/trinc/run/searxng\.sock"$', block, re.M) and not re.search(r"^  port:", block, re.M)
+say("PASS" if ok else "FAIL", "settings.example.yml " + ("binds the socket and names no port" if ok else "server block is not socket-only (bind_address unix://…/searxng.sock, no port)"))
+gone = [p for p in ("Copilot-Everything/scripts/searxng-tls-proxy.mjs", "Copilot-Everything/scripts/install-tls-proxies.sh")
+        if os.path.exists(os.path.join(repo, p))]
+say("FAIL" if gone else "PASS", "retired SearXNG TCP proxy " + (f"is back: {', '.join(gone)}" if gone else "and its installer are gone from the repo"))
+stale = []
+for d, _, files in os.walk(os.path.join(repo, "Claude/searxng-search-mcp/src")):
+    for fn in files:
+        t = open(os.path.join(d, fn), encoding="utf-8", errors="replace").read()
+        if re.search(r"searxngBaseUrl|127\.0\.0\.1:889[01]|localhost:889[01]", t):
+            stale.append(fn)
+say("FAIL" if stale else "PASS", "SearXNG connector src " + (f"still names a TCP address: {', '.join(stale)}" if stale else "names no TCP address (socket client only)"))
+if not on_mac:
+    say("SKIP", "SearXNG staged launcher and live unit not checked (run on the Mac)")
+else:
+    staged = os.path.join(home, ".local/share/searxng/searxng-uds.py")
+    if os.path.isfile(launcher):
+        same = os.path.isfile(staged) and sha(staged) == sha(launcher)
+        say("PASS" if same else "FAIL", "SearXNG staged launcher " + ("matches the repo" if same else f"DRIFTED or missing at {staged} — re-run {sx}/install-service.sh"))
+    live = os.path.join(home, "Library/LaunchAgents/com.trevorrobey.searxng.plist")
+    if unit is not None and os.path.isfile(live):
+        rendered = open(tpl, encoding="utf-8").read().replace("__HOME__", home)
+        same = open(live, encoding="utf-8").read() == rendered
+        say("PASS" if same else "FAIL", "SearXNG live unit " + ("matches the rendered template" if same else f"DRIFTED from the template — re-run {sx}/install-service.sh"))
+    left = [p for p in (os.path.join(home, "Library/LaunchAgents/com.trevorrobey.searxng-tls-proxy.plist"),
+                        os.path.join(home, ".local/share/trevclaw-tls-proxies/searxng-tls-proxy.mjs")) if os.path.lexists(p)]
+    say("FAIL" if left else "PASS", "SearXNG TLS proxy " + (f"left behind on this Mac: {', '.join(left)}" if left else "unit and staged script are gone from this Mac"))
 
 print("== MCP registrations")
 for cfg in [".mcp.json", "Copilot-Everything/.mcp.json"]:

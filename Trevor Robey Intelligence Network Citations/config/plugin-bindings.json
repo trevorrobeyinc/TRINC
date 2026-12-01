@@ -246,7 +246,7 @@
     },
     "~~competitive intelligence": {
       "bound": true,
-      "resolves_to": "searxng-search (self-hosted, :8891 HTTPS) + ClinicalTrials.gov sponsor queries + PubMed",
+      "resolves_to": "searxng-search (self-hosted, Unix socket searxng.sock) + ClinicalTrials.gov sponsor queries + PubMed",
       "registry_ids": [
         "searxng-search",
         "clinicaltrials-gov",
@@ -474,7 +474,7 @@
       "business_binding": "Resolves ~~design / ~~design tool for the design and marketing plugins, since there is no Figma. Applies to the landing page in workspace/collateral/landing-page/ and the four Obsidian plugin UIs.",
       "guardrails": [
         "Visual direction only — it does not override the brand canon in REVENUE_PLAYBOOK.md / OFFERINGS.md.",
-        "Any UI it produces that talks to a local service uses the HTTPS proxies (:8743, :6433, :8891), never a plaintext port. It never talks to the Obsidian bridges: they answer only on Unix sockets, which no page can dial."
+        "Any UI it produces talks to no local service: since 2026-12-01 every one (the Obsidian bridges, vault-search, SearXNG) answers only on a Unix socket, which no page can dial, and no HTTPS proxy is left. Never a plaintext port."
       ]
     },
     "ralph-loop": {

@@ -12,8 +12,9 @@ export function resolveNodeBin(settingsNodePath: string): string {
  * spawns — single source of truth. Obsidian launched from Finder/Spotlight
  * inherits a minimal PATH (/usr/bin:/bin) that lacks ~/.local/bin (claude) and
  * the nvm node bin dir, and Electron's Node does not pass NODE_EXTRA_CA_CERTS —
- * without the mkcert root CA, the HTTPS loopback services (Miyo :8743, Qdrant
- * :6433, SearXNG :8891) fail TLS validation. The workflow runner and the
+ * without the mkcert root CA, the HTTPS loopback services (LLM Guard :8000; Miyo
+ * :8743, Qdrant :6433 and SearXNG :8891 until they left TCP on 2026-12-01) fail
+ * TLS validation. The workflow runner and the
  * research-memory ingest previously diverged here: the ingest lane spawned with
  * NO env at all, which is why it could never have reached Qdrant from a GUI
  * launch (fixed 2026-08-20).

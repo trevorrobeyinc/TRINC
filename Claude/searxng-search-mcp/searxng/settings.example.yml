@@ -1,4 +1,4 @@
-# Template for the private, loopback-only SearXNG instance behind this connector.
+# Template for the private, socket-only SearXNG instance behind this connector.
 # The REAL file lives on the INTERNAL volume at ~/.config/searxng/settings.yml
 # (mode 600, with a generated secret) so a launchd user-agent can read it.
 # Generate a secret with:  openssl rand -hex 32
@@ -10,9 +10,13 @@ general:
   enable_metrics: false
 
 server:
-  base_url: "http://127.0.0.1:8890/"
-  port: 8890
-  bind_address: "127.0.0.1"
+  # Unix socket only since 2026-12-01 (ops/security/searxng-uds-2026-12-01.md). The launchd unit runs
+  # searxng-uds.py, which always serves on <home>/.local/state/trinc/run/searxng.sock and ignores
+  # bind_address and port. bind_address names the same socket (replace __HOME__ with the home path) so
+  # that even a hand-run `python -m searx.webapp` never opens a TCP port; never hand-run it while the unit
+  # runs (Werkzeug removes the socket's name before it binds). No port: nothing listens on 8890 or 8891.
+  base_url: false           # no address to advertise; SearXNG builds its own links from the Host header
+  bind_address: "unix://__HOME__/.local/state/trinc/run/searxng.sock"
   secret_key: "REPLACE_WITH_openssl_rand_-hex_32"
   limiter: false            # no Valkey/Redis; no bot-detection gate on local JSON calls
   public_instance: false

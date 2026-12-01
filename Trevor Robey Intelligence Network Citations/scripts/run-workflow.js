@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 "use strict";
 
-// The engine reaches in-monorepo mkcert TLS proxies (SearXNG :8891; the Qdrant :6433 and Miyo :8743 proxies went
-// with Miyo on 2026-12-01, and vault-search and the vault bridge are Unix sockets that need no CA), and LLM Guard
-// on :8000, so it needs the mkcert root CA trusted via NODE_EXTRA_CA_CERTS. Node
+// The engine reaches LLM Guard over HTTPS on :8000, a mkcert-signed loopback service, so it needs the mkcert root
+// CA trusted via NODE_EXTRA_CA_CERTS. (No in-monorepo TLS proxy is left: SearXNG's :8891 went on 2026-12-01 when
+// SearXNG moved to its Unix socket, the Qdrant :6433 and Miyo :8743 proxies went with Miyo the same day, and
+// vault-search, SearXNG and the vault bridge are Unix sockets that need no CA.) Node
 // reads that env var only at process startup, so it can't be set after the fact. If it's not
 // already set (e.g. a direct `node scripts/run-workflow.js` rather than via run-workflow.sh or
 // the Command Center plugin, which both set it), re-exec ourselves ONCE with it set. Guarded by

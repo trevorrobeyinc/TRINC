@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // uds-health.mjs — the health check of the three TRINC bridges since they moved to Unix sockets (bridges-uds,
-// 2026-11-24). For each bridge: GET /healthz over its socket in <home>/.local/state/trinc/run (home = os.homedir()),
-// then one status line. Read-only: /healthz needs no token, and none is read or sent.
+// 2026-11-24), and of SearXNG since it did the same (2026-12-01; record ops/security/searxng-uds-2026-12-01.md).
+// For each: GET /healthz over its socket in <home>/.local/state/trinc/run (home = os.homedir()), then one status
+// line. Read-only: /healthz needs no token, and none is read or sent. SearXNG is not a bridge (launchd runs it, and
+// it answers with Obsidian closed), but its socket follows the same rules and its /healthz answers "OK".
 //
-//   node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                  # all three bridges
-//   node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs vault-bridge     # only the bridges named
+//   node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                  # all four
+//   node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs vault-bridge     # only the ones named
 //
-// Names: vault-bridge, command-center, viz-studio (a ".sock" suffix is accepted). A socket that a bridge client
+// Names: vault-bridge, command-center, viz-studio, searxng (a ".sock" suffix is accepted). A socket that a bridge client
 // would refuse is reported as UNTRUSTED and not connected to: the clients' rules are that every level from home
 // down is a real directory owned by this uid that group and others cannot write, the run directory and the socket
 // grant them nothing, and no level carries an ACL allow entry. Every request is pinned to the socket: socketPath
 // plus createConnection, never an agent (Node turns an empty socketPath into TCP to localhost:80, and agent: false
 // ignores a createConnection pin).
-// Exit 0 = every bridge asked about answered 200; 1 = at least one did not; 2 = an unknown name.
+// Exit 0 = every socket asked about answered 200; 1 = at least one did not; 2 = an unknown name.
 // Docs give this script as the health check; they never put a socket path or a one-liner on a command line.
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -25,6 +27,7 @@ const BRIDGES = [
   { name: "vault-bridge", label: "vault bridge (obsidian-copilot-bridge)" },
   { name: "command-center", label: "Command Center" },
   { name: "viz-studio", label: "Viz Studio" },
+  { name: "searxng", label: "SearXNG (launchd com.trevorrobey.searxng)" },
 ];
 const TIMEOUT_MS = 3000;
 const MAX_BODY_BYTES = 65536;
@@ -134,6 +137,7 @@ function healthz(socketPath) {
 
 /** A few fields of the health payload; never the payload itself. */
 function summary(body) {
+  if (body.trim() === "OK") return "OK"; // SearXNG's /healthz is plain text
   let j;
   try {
     j = JSON.parse(body);
@@ -151,7 +155,7 @@ function summary(body) {
 
 const ERRORS = {
   ENOENT: "not running (no socket)",
-  ECONNREFUSED: "not running (stale socket: nothing accepts on it; the bridge's next start replaces it)",
+  ECONNREFUSED: "not running (stale socket: nothing accepts on it; its owner's next start replaces it)",
   EACCES: "permission denied on the socket or its directory",
   ETIMEDOUT: `no answer within ${TIMEOUT_MS} ms`,
 };
