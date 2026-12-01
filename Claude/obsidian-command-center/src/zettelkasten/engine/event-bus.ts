@@ -1,5 +1,7 @@
 import type { App, EventRef } from "obsidian";
 
+// Moved from vault-zettelkasten on 2026-12-01. The workspace event names keep their `vaultZK:` prefix on purpose:
+// they are a cross-plugin contract, and the retired plugin, while it is still enabled, fires the same names.
 /**
  * Workspace event bus for VaultZK cross-plugin communication.
  *
@@ -47,7 +49,7 @@ export class EventBus {
         try {
           cb(data);
         } catch (e) {
-          console.error(`[VaultZK:EventBus] Error in listener for ${event}:`, e);
+          console.error(`[OpenClaw:ZK] Error in listener for ${event}:`, e);
         }
       }
     }

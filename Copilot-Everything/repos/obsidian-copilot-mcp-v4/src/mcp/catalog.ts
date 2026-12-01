@@ -1073,15 +1073,16 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  // ── Vault Zettelkasten (Command Center bridge on command-center.sock → in-process
-  // vault-zettelkasten plugin api) ─────────────────────────────────────
+  // ── Zettelkasten (Command Center bridge on command-center.sock → Command Center's
+  // own in-process engine) ─────────────────────────────────────────────
   // Added 2026-08-20. The Command Center bridge dispatches by full tool name
-  // to app.plugins["vault-zettelkasten"].api — the contract of record is
+  // to its Zettelkasten engine (moved into Command Center from the retired
+  // vault-zettelkasten plugin on 2026-12-01) — the contract of record is
   // Claude/obsidian-command-center/src/bridge/mcp-bridge-server.ts (keep in
   // sync). Like miyo_search_context / viz_*: NO `operation` field (the vault
   // bridge's strict enum does not apply here, and sending one 400s); args pass through
   // with vault context added. Analyses run synchronously against the local
-  // Miyo/Qdrant services plus the model gateway: single analyses take seconds
+  // semantic search (vault-search.sock) plus the model gateway: single analyses take seconds
   // to ~a minute, zk_full_pipeline can take minutes — set the command-center.sock
   // server's timeoutMs accordingly. Results come back as JSON; NOTHING is written to
   // the vault (save results explicitly with obsidian_create_note).
@@ -1090,7 +1091,7 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     displayName: "Vault ZK Serendipity",
     description:
       "Surface unexpected, cross-cutting connections between a note and the rest of the vault " +
-      "(vault-zettelkasten graph engine). Provide notePath or noteContent. Returns markdown " +
+      "(Command Center's Zettelkasten engine). Provide notePath or noteContent. Returns markdown " +
       "plus [[wikilink]] suggestions with rationales; writes nothing to the vault.",
     isMutating: false,
     schema: zkAnalysisSchema,

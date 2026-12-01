@@ -65,7 +65,8 @@ Obsidian — owns four bridges (three on Unix sockets, the Security Bridge on HT
 │       agent mode: Copilot's claude backend (since 2026-11-28; opencode and its :4096 server are gone);
 │       its one Copilot-built server, copilot-video (2026-11-29), is openclaw-stdio-proxy.mjs on
 │       command-center.sock limited to the 2 video_pipeline_* tools, the token file read at every call
-├── vault-zettelkasten ── in-process ZettelkastenService (LLM linking, scheduled vault scans)
+│   (vault-zettelkasten retired 2026-12-01: its ZettelkastenService, LLM linking and scheduled vault scans
+│    run inside command-center, api at plugins["command-center"].zk; related notes from vault-search.sock)
 └── personal plugins (sources outside this repo, in ~/Code): origin-nest,
     contextual-wiki-definitions, claude-console-mirror
 
@@ -229,16 +230,17 @@ linking. No visuals are produced automatically.
 
 ## 4. Obsidian side
 
-**Plugin IDs are frozen**: `command-center`, `vault-zettelkasten`, `obsidian-bridge-launcher`,
-`trinc-viz-studio`, `contextual-wiki-definitions`. Copilot's MCP tool ids, server ids, the 0600 token paths
+**Plugin IDs are frozen**: `command-center`, `obsidian-bridge-launcher`, `trinc-viz-studio`,
+`contextual-wiki-definitions`. Copilot's MCP tool ids, server ids, the 0600 token paths
 and the folders under `.obsidian/plugins/` all key on them. Display names are free to change.
+`vault-zettelkasten` is retired (2026-12-01, merged into `command-center`; see [Retired](#retired--do-not-reintroduce)):
+its id stays reserved.
 
 | Plugin | Source | Role |
 |---|---|---|
 | `obsidian-bridge-launcher` | `Claude/obsidian-bridge-launcher` | spawns the canonical vault bridge (`dist/index.js --transport=uds`, socket `vault-bridge.sock`); owns the fd-3 IPC: console capture and, since 2026-11-25, the bridge's six vault operations (`src/vaultIpc.ts`; commands only from `src/commandPolicy.ts`'s exact ids); `console.eval` is a denied, audited stub |
-| `command-center` | `Claude/obsidian-command-center` | dispatches runs, owns `command-center.sock`, runs the post-run enrichment |
+| `command-center` | `Claude/obsidian-command-center` | dispatches runs, owns `command-center.sock`, runs the post-run enrichment; since 2026-12-01 also the in-process Zettelkasten analyses on hosted `copilot-plus-flash` (merged from `vault-zettelkasten`; api at `.zk`) and the one semantic-search client (`vault-search.sock`) |
 | `trinc-viz-studio` | `Claude/obsidian-viz-studio` | owns `viz-studio.sock`; diagrams, charts, canvases, explainer cards, stat tiles, mockups, interactive HTML |
-| `vault-zettelkasten` | `Claude/obsidian-vault-zettelkasten` | in-process Zettelkasten analyses on hosted `copilot-plus-flash` |
 | `copilot` | `Copilot-Everything/repos/obsidian-copilot-mcp-v4` | chat + agent mode; MCP client for tools only |
 | `trinc-security-bridge` | `~/Security Everything/obsidian-security-bridge` | owns `:8801`; security control plane, no vault access |
 | `origin-nest`, `contextual-wiki-definitions`, `claude-console-mirror` | `~/Code/<name>` (personal) | vault tooling, deployed copies |
@@ -327,6 +329,7 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
 
 | Thing | Status |
 |---|---|
+| **The `vault-zettelkasten` plugin** (`Claude/obsidian-vault-zettelkasten`, its own Miyo and Qdrant clients and its `miyoBaseUrl` / `qdrantBaseUrl` settings) | Retired 2026-12-01 by operator work order ("Merge Vault Zettelkasten into Command Center"): two plugins that only worked as a pair. The engine moved with git history into `Claude/obsidian-command-center/src/zettelkasten/engine/`; Command Center exposes the same api as `app.plugins.plugins["command-center"].zk`, runs the scheduled reports, and has one semantic-search client (`src/semantic-search/`, vault-search on `vault-search.sock`). The vault copy stays enabled only while Contextual Wiki Definitions still looks up the old id (D2, deferred); Command Center holds its scheduled jobs while it is loaded. Never redeploy it, never reuse the id, and never give a plugin its own search client again: a new backend implements `SemanticSearch`. Tombstone: `retired_plugins` in `ops/tr-suite/manifest.json` (checked by `verify.sh`). |
 | **The vault bridge's Local REST API backend** (`RestApiBackend`, `src/config/envLocal.ts` and the bridge's `.env.local` loading; its calls to `https://127.0.0.1:27124`) | Retired 2026-11-25 by operator decision (decision record `ops/security/vault-ipc-2026-11-25.md`). The six vault operations run in Obsidian's renderer behind obsidian-bridge-launcher 0.2.0's private fd-3 pipe (`src/vaultIpc.ts`), and commands run only from the launcher's exact-id list (`src/commandPolicy.ts`). The plugin itself was permanently deleted on 2026-11-28 by operator decision, ending the soak early: its API key and its CA private key (the certificate is CA:TRUE) had reached model providers. There is no rollback to it: never route vault operations back through a TCP plugin, and never add a silent fallback to one. |
 | **TCP and mkcert TLS for the three bridges** (`:8798`, `:8799`, `:8800`; `httpTransport.ts`, `start:https` and `--transport=https`, the bridges' TLS env, the `bridgePort` settings, the clients' CA trust, `official-plugin-direct-mcp-cutover.sh` and `official-plugin-enable-write-mcp.sh`) | Retired 2026-11-24 (bridges-uds; decision record `ops/security/bridges-uds-2026-11-24.md`). The bridges serve the same routes on Unix sockets in `~/.local/state/trinc/run/`. Never re-add a TCP listener or a TCP fallback for them: a client that dials the freed ports hands its token to whatever holds them. The two official-plugin scripts refuse to run: they overwrote Copilot's MCP config with one `http://` server and printed the token. Back out only through the record's cold rollback, never piecemeal. |
 | **Ollama model warmer** (`Copilot-Everything/scripts/ollama-preload.sh`, launchd label `com.trevorrobey.ollama-preload`) | Removed 2026-11-04 by operator decision: no plist was installed, nothing called it, and its model is not installed. The `:11435` TLS proxy is separate and stays. |

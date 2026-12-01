@@ -1,13 +1,22 @@
+/**
+ * The Zettelkasten engine's public api (moved from vault-zettelkasten's src/types.ts on 2026-12-01).
+ *
+ * Command Center exposes this object as `app.plugins.plugins["command-center"].zk`, the same shape
+ * vault-zettelkasten exposed as `.api`, so an outside caller (Contextual Wiki Definitions) changes only its
+ * lookup. Inside Command Center the linker, the catch-up sweep, the zk_* bridge tools and the commands all
+ * call the same object.
+ */
 import type {
+  ZettelkastenCommand,
   ZettelkastenCommandRequest,
   ZettelkastenCommandResponse,
   ZettelkastenPipelineResponse,
-} from "./types/zettelkasten";
+} from "./zettelkasten-types.ts";
 
-export type { ZettelkastenCommandRequest, ZettelkastenCommandResponse };
+export type { ZettelkastenCommandRequest, ZettelkastenCommandResponse, ZettelkastenPipelineResponse };
 
 export interface PipelineStep {
-  command: "serendipity" | "cross-domain" | "echo-chamber" | "semantic-linker" | "orphan-rescue" | "health";
+  command: ZettelkastenCommand;
   options?: { limit?: number; batchMode?: boolean };
 }
 

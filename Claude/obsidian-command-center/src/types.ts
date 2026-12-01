@@ -258,15 +258,31 @@ export interface OpenClawSettings {
   // linking; on load, link up to N synthesizer notes that lack the section.
   zkCatchUpOnLoad: boolean;
   zkCatchUpMaxPerLoad: number;
+  // The Zettelkasten engine (moved in from vault-zettelkasten, 2026-12-01). The model's licence key is never a
+  // setting: it is read from ~/.config/trevclaw/brevilabs-key at call time (src/zettelkasten/engine/model-config.ts).
+  zkLlmBaseUrl: string;
+  zkLlmModelName: string;
+  zkLlmTemperature: number;
+  zkLlmMaxTokens: number;
+  // Scheduled jobs (local time, while Obsidian is open): orphan scan daily 02:00, health digest Sundays 09:00,
+  // serendipity digest Wednesdays 09:00. Held while the retired vault-zettelkasten plugin is still enabled.
+  zkEnableOrphanScan: boolean;
+  zkEnableHealthDigest: boolean;
+  zkEnableSerendipityDigest: boolean;
+  zkReportsFolder: string;
+  // Set once vault-zettelkasten's data.json was read (or found missing), so the import never runs twice.
+  zkLegacySettingsImported: boolean;
   pollIntervalMs: number;
   workflowTimeoutMs: number;
-  miyoEnabled: boolean;
-  miyoPort: number;
-  miyoSimilarityThreshold: number;
-  miyoMaxResults: number;
-  miyoIndexWaitMs: number;
-  miyoIndexPollIntervalMs: number;
-  miyoSearchRetries: number;
+  // Semantic search (2026-12-01): one SemanticSearch backend, vault-search on its Unix socket
+  // (src/semantic-search/). These replaced the miyo* keys; loadSettings migrates stored values once
+  // (src/semantic-search/settings-migration.ts). There is no port: the backend is a socket.
+  semanticSearchEnabled: boolean;
+  semanticSimilarityThreshold: number;
+  semanticMaxResults: number;
+  semanticIndexWaitMs: number;
+  semanticIndexPollIntervalMs: number;
+  semanticSearchRetries: number;
   enableCopilotBridge: boolean;
   // (bridgePort removed 2026-11-24, bridges-uds: the bridge serves the Unix socket
   // ~/.local/state/trinc/run/command-center.sock and never a TCP port. A value still
@@ -275,8 +291,8 @@ export interface OpenClawSettings {
   // (bridgeToken removed 2026-08-20: the bearer token lives ONLY in the 0600
   // file ~/.config/openclaw-command-center/bridge-token — it must never return
   // to data.json, which Obsidian persists world-readably with .bak copies.
-  // vaultZKPreferPlugin removed same day: the vault-zettelkasten plugin api is
-  // the only Zettelkasten lane; the stdio subprocess was retired.)
+  // vaultZKPreferPlugin removed same day; since 2026-12-01 the engine runs inside
+  // this plugin, so there is no other plugin to prefer.)
   // Trevorobeyinc Research Memory MCP — auto-ingest synthesizer output as a vector
   // memory of every shipped pack (added 2026-04-26).
   autoIngestToResearchMemory: boolean;

@@ -109,11 +109,15 @@ folder, never a workspace root. The vendored fork
 `99.4.0`, above any plausible upstream; a pin **equal** to upstream let Obsidian overwrite the fork on
 2026-08-12.
 
-**Plugin IDs are frozen**: `command-center`, `vault-zettelkasten`, `obsidian-bridge-launcher`,
-`trinc-viz-studio`, `contextual-wiki-definitions`. Copilot's `mcp_command-center_*` / `mcp_viz-studio_*`
+**Plugin IDs are frozen**: `command-center`, `obsidian-bridge-launcher`, `trinc-viz-studio`,
+`contextual-wiki-definitions`. Copilot's `mcp_command-center_*` / `mcp_viz-studio_*`
 tool ids and server ids, the 0600 token paths, cross-plugin api lookups and the folders under
 `.obsidian/plugins/` all key on them. Display names (the "TR-Obsidian Intelligence Network Citations"
-suite) may change.
+suite) may change. **`vault-zettelkasten` is retired** (2026-12-01, operator work order): its engine merged into
+Command Center (`Claude/obsidian-command-center/src/zettelkasten/engine/`), which exposes the same api as
+`app.plugins.plugins["command-center"].zk`. The id stays reserved, never reused or redeployed; its vault copy stays
+enabled only while Contextual Wiki Definitions still looks it up (D2, deferred). Tombstone and exit steps: the
+`retired_plugins` entry in `ops/tr-suite/manifest.json`, which `verify.sh` checks.
 
 ## Ports and sockets
 
@@ -225,7 +229,7 @@ Which parts work with Obsidian **closed** (headless or terminal runs) and which 
 | Research-memory ingest and priors | ✅ (`researchMemory.enabled`) | engine → pack store CLI | Qdrant `:6433`; embedder offline, a cache miss fails loudly |
 | Chat bubble (`research_notify`) | ❌ | Command Center | the vault bridge (`vault-bridge.sock`) |
 | Miyo indexing of new notes | ✅ | Miyo's own watcher | Miyo running |
-| Zettelkasten linking | ❌, with a catch-up sweep on load | Command Center + `vault-zettelkasten` | hosted `copilot-plus-flash` |
+| Zettelkasten linking | ❌, with a catch-up sweep on load | Command Center (its own engine since 2026-12-01) | hosted `copilot-plus-flash`; related notes from `vault-search.sock`, empty while it is down |
 | Backfill of runs finished while closed | ✅ `scripts/publish-workflow-to-vault.js --all` | engine CLI | idempotent on `workflow_id` |
 | Claude's door (`openclaw-obsidian`) | ❌ (tools answer `obsidian_not_running`) | adapter + Command Center + Viz Studio | operator's token for a real run |
 | Viz Studio renders | ❌, on request only | `trinc-viz-studio` | no run produces visuals automatically |

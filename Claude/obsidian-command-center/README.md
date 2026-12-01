@@ -8,8 +8,8 @@ An Obsidian plugin that turns your vault into the command center for **trevor-ro
 
 - **Run workflows from Obsidian** -- pick a template, fill in inputs, click Run. The plugin spawns `run-workflow.js` as a child process and streams progress to a sidebar.
 - **Auto-generate vault notes** -- each completed workflow produces 6 interlinked notes (Overview, Scout, Analyst, Synthesizer, Quality Audit, Dataset Card) with full YAML frontmatter for Dataview queries.
-- **Zettelkasten graph analysis** -- automatically discovers cross-domain connections, blind spots, semantic relationships, and orphan rescue proposals via the Medical Zettelkasten MCP server.
-- **Miyo semantic search** -- finds related vault notes by meaning (not just keywords) using a local Qdrant-backed vector search backend.
+- **Zettelkasten graph analysis** -- automatically discovers cross-domain connections, blind spots, semantic relationships, and orphan rescue proposals with its own in-process engine (merged in from the retired vault-zettelkasten plugin on 2026-12-01), plus scheduled orphan, health and serendipity reports.
+- **Semantic search** -- finds related vault notes by meaning (not just keywords) through vault-search, the local Miyo replacement on a private Unix socket. Without it, everything still runs with empty related-note lists.
 - **In-plugin MCP bridge** -- runs an HTTP bridge server inside the plugin process, on a private Unix socket (no TCP port), so Copilot and other MCP clients can read/write vault notes and execute commands without a standalone bridge process.
 - **Start/Stop bridge controls** -- manual Start and Stop buttons in settings with a live status indicator, plus an "Enable on startup" toggle for auto-start.
 
@@ -20,8 +20,10 @@ An Obsidian plugin that turns your vault into the command center for **trevor-ro
 | Obsidian | 1.4.0+ | Plugin host |
 | Node.js | 22.13.1 | Subprocess runtime (nvm recommended) |
 | [trevor-robey-inc-agents](https://github.com/trevorrobey/trevor-robey-inc-agents) (powered by OpenClaw) | Phase 30+ | Workflow engine, agent roles, quality auditor |
-| vault-zettelkasten plugin (in-vault) | Latest | Graph intelligence, in-process (the stdio Medical-Zettelkasten server was retired 2026-08-20) |
-| Miyo | Latest | Semantic search backend (optional) |
+| vault-search (`Claude/trinc-vault-search`, socket `vault-search.sock`) | 0.1.0+ | Semantic search backend (optional; without it the Zettelkasten analyses run with empty related-note lists). Replaced Miyo on 2026-12-01 |
+
+Graph intelligence needs no other plugin: the Zettelkasten engine runs inside Command Center since 2026-12-01
+(merged from the retired `vault-zettelkasten` plugin; the stdio Medical-Zettelkasten server was retired 2026-08-20).
 
 ## Installation
 
@@ -67,12 +69,17 @@ An Obsidian plugin that turns your vault into the command center for **trevor-ro
 - **Auto-generate notes** -- create vault notes when a workflow completes
 - **Auto-run Zettelkasten** -- append graph analysis after note generation
 
-### Miyo Semantic Search
+### Semantic search
 
-- **Enable Miyo** -- use vector search to find related notes during auto-linking
-- **Miyo port** -- default `8743` (the HTTPS TLS-proxy port, never Miyo's plaintext upstream)
-- **Similarity threshold** -- minimum score (0-1) for matches
+- **Enable semantic search** -- related-note lookups and post-run indexing through vault-search on `~/.local/state/trinc/run/vault-search.sock` (no port; the status line says whether it is running)
+- **Similarity threshold** -- minimum score (0-1) for the linker's Semantic Connections list
 - **Max results** -- cap on semantic matches per query
+
+### Zettelkasten engine
+
+- **Model base URL / Model name / Temperature / Max tokens** -- the hosted OpenAI-compatible model (default Copilot Plus `copilot-plus-flash`); the licence key is read from `~/.config/trevclaw/brevilabs-key`, never stored in settings
+- **Orphan scan / Health digest / Serendipity digest** -- scheduled reports (daily 02:00, Sundays 09:00, Wednesdays 09:00, while Obsidian is open)
+- **Reports folder** -- default `Zettelkasten/Reports`
 
 ### Copilot Bridge
 
@@ -186,7 +193,6 @@ src/
   subprocess/
     openclaw-runner.ts       -- spawns run-workflow.js
     research-notify.ts       -- research_notify to the vault bridge over vault-bridge.sock
-    zettelkasten-client.ts   -- MCP JSON-RPC 2.0 client
   workflow/
     workflow-modal.ts        -- template picker + input form
     workflow-tracker.ts      -- polls workflow.json for progress
@@ -197,10 +203,15 @@ src/
     content-builder.ts       -- markdown body builders
   views/
     workflow-sidebar.ts      -- pipeline progress sidebar
-  copilot-integration/
-    miyo-client.ts           -- HTTP client for Miyo semantic search
+  semantic-search/
+    semantic-search.ts       -- the one SemanticSearch interface (never rejects; empty when down)
+    vault-search-client.ts   -- its implementation: vault-search's routes over vault-search.sock
+    settings-migration.ts    -- one-time miyo* -> semantic* settings move
   zettelkasten/
-    linker.ts                -- runs 5 ZK commands + Miyo, appends to notes
+    engine/                  -- the Zettelkasten engine (merged from vault-zettelkasten, 2026-12-01)
+    linker.ts                -- runs 5 ZK analyses + a semantic search, appends to notes
+    commands.ts              -- the seven zk-* palette commands
+    settings-import.ts       -- one-time import of vault-zettelkasten's settings
   util/
     json-reader.ts           -- safe JSON file reading
     path-resolver.ts         -- OpenClaw workspace path resolution

@@ -80,7 +80,7 @@ export class OpenClawSettingTab extends PluginSettingTab {
       text:
         "Post-workflow stages are independent: turning one off never disables the others. " +
         "The chat notification and Research Memory ingest always run on their own toggles; " +
-        "Miyo indexing and Zettelkasten linking operate on the generated notes, so they " +
+        "Semantic-search indexing and Zettelkasten linking operate on the generated notes, so they " +
         "additionally need note generation to have produced output.",
     });
 
@@ -115,7 +115,7 @@ export class OpenClawSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("Auto-run Zettelkasten")
       .setDesc(
-        "Run graph analysis on the synthesizer note after note generation — in-process via the vault-zettelkasten plugin (the old subprocess server was retired 2026-08-20)."
+        "Run graph analysis on the synthesizer note after note generation — in-process, by this plugin's own Zettelkasten engine (moved in from the retired vault-zettelkasten plugin on 2026-12-01)."
       )
       .addToggle((toggle) =>
         toggle
@@ -156,52 +156,48 @@ export class OpenClawSettingTab extends PluginSettingTab {
           })
       );
 
-    // --- Miyo Semantic Search ---
-    containerEl.createEl("h3", { text: "Miyo Semantic Search" });
+    // --- Semantic search (2026-12-01: one backend, vault-search on its Unix socket; Miyo is gone) ---
+    containerEl.createEl("h3", { text: "Semantic search" });
 
-    new Setting(containerEl)
-      .setName("Enable Miyo")
+    const searchSetting = new Setting(containerEl)
+      .setName("Enable semantic search")
       .setDesc(
-        "Use Miyo semantic search to find related vault notes during auto-linking, and index freshly generated notes."
+        "Find related vault notes for the Zettelkasten analyses and the linker, and index freshly generated notes. " +
+          "Backend: vault-search, on the private Unix socket ~/.local/state/trinc/run/vault-search.sock (no port, no TCP). " +
+          "While it is off or not running, analyses still run, with empty related-note lists."
       )
       .addToggle((toggle) =>
         toggle
-          .setValue(this.plugin.settings.miyoEnabled)
+          .setValue(this.plugin.settings.semanticSearchEnabled)
           .onChange(async (value) => {
-            this.plugin.settings.miyoEnabled = value;
+            this.plugin.settings.semanticSearchEnabled = value;
             await this.plugin.saveSettings();
+            void refreshSearchStatus();
           })
       );
+    const searchStatusEl = searchSetting.descEl.createDiv({ cls: "oc-search-status" });
+    const refreshSearchStatus = async (): Promise<void> => {
+      if (!this.plugin.settings.semanticSearchEnabled) {
+        searchStatusEl.setText("Status: off");
+        return;
+      }
+      searchStatusEl.setText("Status: checking…");
+      const healthy = await this.plugin.semanticSearch.isHealthy();
+      searchStatusEl.setText(healthy ? "Status: vault-search is running" : "Status: vault-search is not running");
+    };
+    void refreshSearchStatus();
 
     new Setting(containerEl)
-      .setName("Miyo port")
-      .setDesc(
-        "HTTPS port for the Miyo TLS proxy (default 8743). Always point this at the HTTPS proxy port, not Miyo's plaintext upstream — per the monorepo HTTPS-only invariant."
-      )
-      .addText((text) =>
-        text
-          .setPlaceholder("8743")
-          .setValue(String(this.plugin.settings.miyoPort))
-          .onChange(async (value) => {
-            const n = parseInt(value, 10);
-            if (!isNaN(n) && n > 0) {
-              this.plugin.settings.miyoPort = n;
-              await this.plugin.saveSettings();
-            }
-          })
-      );
-
-    new Setting(containerEl)
-      .setName("Similarity threshold")
-      .setDesc("Minimum score (0-1) for Miyo results to be included")
+      .setName("Relevance threshold")
+      .setDesc("Minimum relevance (0-1) for a hit to enter the linker's Semantic Connections list. That search is reranked by vault-search, which takes a few seconds, so the score is a real relevance score; its unreranked scores are only ranks (1, 1/2, 1/3, ...).")
       .addText((text) =>
         text
           .setPlaceholder("0.5")
-          .setValue(String(this.plugin.settings.miyoSimilarityThreshold))
+          .setValue(String(this.plugin.settings.semanticSimilarityThreshold))
           .onChange(async (value) => {
             const n = parseFloat(value);
             if (!isNaN(n) && n >= 0 && n <= 1) {
-              this.plugin.settings.miyoSimilarityThreshold = n;
+              this.plugin.settings.semanticSimilarityThreshold = n;
               await this.plugin.saveSettings();
             }
           })
@@ -209,15 +205,15 @@ export class OpenClawSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Max results")
-      .setDesc("Maximum number of Miyo semantic matches to include")
+      .setDesc("Maximum number of hits in the linker's Semantic Connections list")
       .addText((text) =>
         text
           .setPlaceholder("10")
-          .setValue(String(this.plugin.settings.miyoMaxResults))
+          .setValue(String(this.plugin.settings.semanticMaxResults))
           .onChange(async (value) => {
             const n = parseInt(value, 10);
             if (!isNaN(n) && n > 0) {
-              this.plugin.settings.miyoMaxResults = n;
+              this.plugin.settings.semanticMaxResults = n;
               await this.plugin.saveSettings();
             }
           })
@@ -225,15 +221,15 @@ export class OpenClawSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Index wait timeout (ms)")
-      .setDesc("Max time to wait for Miyo to index new notes before searching")
+      .setDesc("Max time the post-run chain waits for vault-search to index the new notes")
       .addText((text) =>
         text
           .setPlaceholder("15000")
-          .setValue(String(this.plugin.settings.miyoIndexWaitMs))
+          .setValue(String(this.plugin.settings.semanticIndexWaitMs))
           .onChange(async (value) => {
             const n = parseInt(value, 10);
             if (!isNaN(n) && n >= 0) {
-              this.plugin.settings.miyoIndexWaitMs = n;
+              this.plugin.settings.semanticIndexWaitMs = n;
               await this.plugin.saveSettings();
             }
           })
@@ -241,15 +237,15 @@ export class OpenClawSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Index poll interval (ms)")
-      .setDesc("How often to check if Miyo has finished indexing new notes")
+      .setDesc("How often to check whether vault-search has indexed the new notes")
       .addText((text) =>
         text
           .setPlaceholder("1000")
-          .setValue(String(this.plugin.settings.miyoIndexPollIntervalMs))
+          .setValue(String(this.plugin.settings.semanticIndexPollIntervalMs))
           .onChange(async (value) => {
             const n = parseInt(value, 10);
             if (!isNaN(n) && n >= 200) {
-              this.plugin.settings.miyoIndexPollIntervalMs = n;
+              this.plugin.settings.semanticIndexPollIntervalMs = n;
               await this.plugin.saveSettings();
             }
           })
@@ -257,17 +253,126 @@ export class OpenClawSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Search retries")
-      .setDesc("Number of retry attempts if Miyo search returns empty results")
+      .setDesc("Retries when a search for the linker comes back empty (new notes may not be embedded yet)")
       .addText((text) =>
         text
           .setPlaceholder("3")
-          .setValue(String(this.plugin.settings.miyoSearchRetries))
+          .setValue(String(this.plugin.settings.semanticSearchRetries))
           .onChange(async (value) => {
             const n = parseInt(value, 10);
             if (!isNaN(n) && n >= 0 && n <= 10) {
-              this.plugin.settings.miyoSearchRetries = n;
+              this.plugin.settings.semanticSearchRetries = n;
               await this.plugin.saveSettings();
             }
+          })
+      );
+
+    // --- Zettelkasten engine (moved in from the retired vault-zettelkasten plugin, 2026-12-01) ---
+    containerEl.createEl("h3", { text: "Zettelkasten engine" });
+    containerEl.createEl("p", {
+      cls: "setting-item-description",
+      text:
+        "The model that writes the analyses (serendipity, cross-domain, echo chamber, semantic linker, orphan rescue). " +
+        "Its licence key is never stored here: it is read from ~/.config/trevclaw/brevilabs-key at call time.",
+    });
+
+    new Setting(containerEl)
+      .setName("Model base URL")
+      .setDesc("OpenAI-compatible endpoint, HTTPS only (default https://models.brevilabs.com/v1, hosted Copilot Plus). The note text and the licence key go here.")
+      .addText((text) =>
+        text
+          .setPlaceholder("https://models.brevilabs.com/v1")
+          .setValue(this.plugin.settings.zkLlmBaseUrl)
+          .onChange(async (value) => {
+            const v = value.trim();
+            if (/^https:\/\/[^\s/]+/.test(v)) {
+              this.plugin.settings.zkLlmBaseUrl = v;
+              await this.plugin.saveSettings();
+            }
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("Model name")
+      .setDesc("Model identifier sent with each request (default copilot-plus-flash).")
+      .addText((text) =>
+        text
+          .setPlaceholder("copilot-plus-flash")
+          .setValue(this.plugin.settings.zkLlmModelName)
+          .onChange(async (value) => {
+            if (value.trim()) {
+              this.plugin.settings.zkLlmModelName = value.trim();
+              await this.plugin.saveSettings();
+            }
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("Temperature")
+      .setDesc("0.0 = deterministic, 1.0 = creative")
+      .addSlider((slider) =>
+        slider
+          .setLimits(0, 1.5, 0.1)
+          .setValue(this.plugin.settings.zkLlmTemperature)
+          .setDynamicTooltip()
+          .onChange(async (value) => {
+            this.plugin.settings.zkLlmTemperature = value;
+            await this.plugin.saveSettings();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("Max tokens")
+      .setDesc("Maximum output tokens per model call")
+      .addText((text) =>
+        text
+          .setPlaceholder("2048")
+          .setValue(String(this.plugin.settings.zkLlmMaxTokens))
+          .onChange(async (value) => {
+            const n = parseInt(value, 10);
+            if (Number.isFinite(n) && n > 0) {
+              this.plugin.settings.zkLlmMaxTokens = n;
+              await this.plugin.saveSettings();
+            }
+          })
+      );
+
+    containerEl.createEl("p", {
+      cls: "setting-item-description",
+      text:
+        "Scheduled jobs run while Obsidian is open, at local time, and write reports to the folder below. " +
+        "They hold while the retired vault-zettelkasten plugin is still enabled, because that plugin runs the same jobs.",
+    });
+
+    const scheduleToggle = (
+      name: string,
+      desc: string,
+      key: "zkEnableOrphanScan" | "zkEnableHealthDigest" | "zkEnableSerendipityDigest"
+    ): void => {
+      new Setting(containerEl)
+        .setName(name)
+        .setDesc(desc)
+        .addToggle((toggle) =>
+          toggle.setValue(this.plugin.settings[key]).onChange(async (value) => {
+            this.plugin.settings[key] = value;
+            await this.plugin.saveSettings();
+          })
+        );
+    };
+    scheduleToggle("Orphan scan", "Daily 2:00 AM — batch orphan rescue analysis", "zkEnableOrphanScan");
+    scheduleToggle("Health digest", "Weekly Sunday 9:00 AM — vault health report", "zkEnableHealthDigest");
+    scheduleToggle("Serendipity digest", "Weekly Wednesday 9:00 AM — serendipity on a random recent note", "zkEnableSerendipityDigest");
+
+    new Setting(containerEl)
+      .setName("Reports folder")
+      .setDesc("Vault folder for scheduled reports and the Zettelkasten commands' report notes")
+      .addText((text) =>
+        text
+          .setPlaceholder("Zettelkasten/Reports")
+          .setValue(this.plugin.settings.zkReportsFolder)
+          .onChange(async (value) => {
+            this.plugin.settings.zkReportsFolder = value.trim().replace(/\/+$/, "") || "Zettelkasten/Reports";
+            await this.plugin.saveSettings();
           })
       );
 

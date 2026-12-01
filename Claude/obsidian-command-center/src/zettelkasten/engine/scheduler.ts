@@ -1,37 +1,51 @@
-import type { App } from "obsidian";
-import type { VaultZKSettings } from "../constants";
-import type { ZettelkastenService } from "./zettelkasten-service";
-import type { EventBus } from "./event-bus";
+import type { App, TFile } from "obsidian";
+import type { ZettelkastenService } from "./zettelkasten-service.ts";
+import type { EventBus } from "./event-bus.ts";
+
+/** The scheduler's settings, as Command Center stores them (moved from vault-zettelkasten on 2026-12-01). */
+export interface ZkScheduleSettings {
+  zkEnableOrphanScan: boolean;
+  zkEnableHealthDigest: boolean;
+  zkEnableSerendipityDigest: boolean;
+  zkReportsFolder: string;
+}
 
 /**
  * Replaces 3 PM2 cron jobs with in-process setInterval + time-of-day checks.
  *
- * Schedules:
+ * Schedules (local time, while Obsidian is open):
  *   - Daily 2:00 AM:  orphan scan (orphanRescue batchMode)
  *   - Weekly Sun 9 AM: health digest (vaultHealth → write report)
  *   - Weekly Wed 9 AM: serendipity on random recent note
+ *
+ * `deferTo` (2026-12-01): while the retired vault-zettelkasten plugin is still enabled, its own copy of this
+ * scheduler runs the same three jobs. Two would double the model calls, and the second report would overwrite the
+ * first (same file name). So each tick asks `deferTo()`; a non-null answer skips the tick, logged once per change.
  */
 export class Scheduler {
   private intervalId: ReturnType<typeof setInterval> | null = null;
+  private startTimer: ReturnType<typeof setTimeout> | null = null;
   private isRunning = false;
   private lastOrphanRun = "";
   private lastHealthRun = "";
   private lastSerendipityRun = "";
+  private lastDeferral: string | null = null;
 
   constructor(
     private readonly app: App,
     private readonly service: ZettelkastenService,
     private readonly eventBus: EventBus,
-    private readonly getSettings: () => VaultZKSettings
+    private readonly getSettings: () => ZkScheduleSettings,
+    private readonly deferTo: () => string | null = () => null
   ) {}
 
   start(): void {
     if (this.intervalId) return;
     // Check every 15 minutes
-    this.intervalId = setInterval(() => this.tick(), 15 * 60 * 1000);
-    // Initial check after 60s (let plugin settle)
-    setTimeout(() => this.tick(), 60_000);
-    console.log("[VaultZK] Scheduler started");
+    this.intervalId = setInterval(() => void this.tick(), 15 * 60 * 1000);
+    // Initial check after 60s (let the plugin settle)
+    this.startTimer = setTimeout(() => void this.tick(), 60_000);
+    console.log("[OpenClaw:ZK] Scheduler started");
   }
 
   stop(): void {
@@ -39,11 +53,25 @@ export class Scheduler {
       clearInterval(this.intervalId);
       this.intervalId = null;
     }
-    console.log("[VaultZK] Scheduler stopped");
+    if (this.startTimer) {
+      clearTimeout(this.startTimer);
+      this.startTimer = null;
+    }
+    console.log("[OpenClaw:ZK] Scheduler stopped");
   }
 
   private async tick(): Promise<void> {
     if (this.isRunning) return;
+    const deferral = this.deferTo();
+    if (deferral !== this.lastDeferral) {
+      console.log(
+        deferral
+          ? `[OpenClaw:ZK] Scheduled jobs held: ${deferral}`
+          : "[OpenClaw:ZK] Scheduled jobs resumed: Command Center runs them"
+      );
+      this.lastDeferral = deferral;
+    }
+    if (deferral) return;
     this.isRunning = true;
     try {
       await this.tickInner();
@@ -61,39 +89,39 @@ export class Scheduler {
     const settings = this.getSettings();
 
     // Daily 2 AM: orphan scan
-    if (settings.enableOrphanScan && hour >= 2 && hour < 3 && this.lastOrphanRun !== dateKey) {
+    if (settings.zkEnableOrphanScan && hour >= 2 && hour < 3 && this.lastOrphanRun !== dateKey) {
       this.lastOrphanRun = dateKey;
       this.runOrphanScan(settings).catch((e) =>
-        console.error("[VaultZK] Scheduled orphan scan failed:", e)
+        console.error("[OpenClaw:ZK] Scheduled orphan scan failed:", e)
       );
     }
 
     // Sunday 9 AM: health digest
-    if (settings.enableHealthDigest && day === 0 && hour >= 9 && hour < 10 && this.lastHealthRun !== dateKey) {
+    if (settings.zkEnableHealthDigest && day === 0 && hour >= 9 && hour < 10 && this.lastHealthRun !== dateKey) {
       this.lastHealthRun = dateKey;
       this.runHealthDigest(settings).catch((e) =>
-        console.error("[VaultZK] Scheduled health digest failed:", e)
+        console.error("[OpenClaw:ZK] Scheduled health digest failed:", e)
       );
     }
 
     // Wednesday 9 AM: serendipity digest
-    if (settings.enableSerendipityDigest && day === 3 && hour >= 9 && hour < 10 && this.lastSerendipityRun !== dateKey) {
+    if (settings.zkEnableSerendipityDigest && day === 3 && hour >= 9 && hour < 10 && this.lastSerendipityRun !== dateKey) {
       this.lastSerendipityRun = dateKey;
       this.runSerendipityDigest().catch((e) =>
-        console.error("[VaultZK] Scheduled serendipity digest failed:", e)
+        console.error("[OpenClaw:ZK] Scheduled serendipity digest failed:", e)
       );
     }
   }
 
-  private async runOrphanScan(settings: VaultZKSettings): Promise<void> {
-    console.log("[VaultZK] Running scheduled orphan scan...");
+  private async runOrphanScan(settings: ZkScheduleSettings): Promise<void> {
+    console.log("[OpenClaw:ZK] Running scheduled orphan scan...");
     const result = await this.service.orphanRescue({
       options: { batchMode: true, limit: 10, writeReport: false },
     });
 
-    if (settings.reportsFolder) {
+    if (settings.zkReportsFolder) {
       await this.writeReport(
-        settings.reportsFolder,
+        settings.zkReportsFolder,
         `Orphan Scan ${new Date().toISOString().slice(0, 10)}`,
         result.content
       );
@@ -106,15 +134,15 @@ export class Scheduler {
     });
   }
 
-  private async runHealthDigest(settings: VaultZKSettings): Promise<void> {
-    console.log("[VaultZK] Running scheduled health digest...");
+  private async runHealthDigest(settings: ZkScheduleSettings): Promise<void> {
+    console.log("[OpenClaw:ZK] Running scheduled health digest...");
     const result = await this.service.vaultHealth({
       options: { limit: 10, batchMode: false, writeReport: false },
     });
 
-    if (settings.reportsFolder) {
+    if (settings.zkReportsFolder) {
       await this.writeReport(
-        settings.reportsFolder,
+        settings.zkReportsFolder,
         `Health Report ${new Date().toISOString().slice(0, 10)}`,
         result.content
       );
@@ -124,7 +152,7 @@ export class Scheduler {
   }
 
   private async runSerendipityDigest(): Promise<void> {
-    console.log("[VaultZK] Running scheduled serendipity digest...");
+    console.log("[OpenClaw:ZK] Running scheduled serendipity digest...");
     // Pick a random recent file
     const files = this.app.vault.getMarkdownFiles();
     if (files.length === 0) return;
@@ -157,11 +185,11 @@ export class Scheduler {
 
     const existing = this.app.vault.getAbstractFileByPath(path);
     if (existing && "extension" in existing) {
-      await this.app.vault.modify(existing as any, content);
+      await this.app.vault.modify(existing as TFile, content);
     } else {
       await this.app.vault.create(path, content);
     }
 
-    console.log(`[VaultZK] Report written: ${path}`);
+    console.log(`[OpenClaw:ZK] Report written: ${path}`);
   }
 }

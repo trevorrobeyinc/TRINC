@@ -1,13 +1,17 @@
-import { Vault } from "obsidian";
-import type { App } from "obsidian";
-import type { MiyoClient, MiyoSearchResult } from "../copilot-integration/miyo-client";
+import type { Vault } from "obsidian";
+import {
+  searchWithRetry,
+  type SemanticHit,
+  type SemanticSearch,
+} from "../semantic-search/semantic-search.ts";
+import type { VaultZettelkastenAPI } from "./engine/api.ts";
 
 interface ZkToolResult {
   content?: Array<{ type: string; text: string }>;
   [key: string]: unknown;
 }
 
-interface LinkingResults {
+export interface LinkingResults {
   crossDomain: ZkToolResult | null;
   echoChamber: ZkToolResult | null;
   semantic: ZkToolResult | null;
@@ -15,61 +19,34 @@ interface LinkingResults {
   serendipity: ZkToolResult | null;
 }
 
-export interface MiyoLinkingOptions {
-  enabled: boolean;
+/** No new attempt of the linker's search starts after this much time (one reranked attempt may take up to 45 s). */
+export const SEARCH_BUDGET_MS = 90_000;
+
+export interface SemanticLinkingOptions {
+  /** The vault's display name, which scopes the search. */
+  vault: string;
   threshold: number;
   maxResults: number;
   searchRetries: number;
 }
 
 // NOTE (2026-08-20): the stdio-subprocess linking lane (runZettelkastenLinking +
-// subprocess/zettelkasten-client.ts) was RETIRED — it had been unreachable since
-// the vault-zettelkasten plugin became the lane of record, and the bridge's
-// zk_* tools never had a subprocess fallback. runVaultZKLinking below is the
-// only linking path.
+// subprocess/zettelkasten-client.ts) was RETIRED. Since 2026-12-01 the engine runs
+// inside Command Center (src/zettelkasten/engine/), so there is no other plugin to
+// find: the caller passes its own engine api. runVaultZKLinking is the only linking path.
 
 /**
- * VaultZK plugin API type (matches vault-zettelkasten's VaultZettelkastenAPI).
- * Declared here to avoid a hard dependency on the VaultZK plugin package.
- */
-export interface VaultZKApi {
-  serendipity(req: Record<string, unknown>): Promise<{ ok: boolean; content: string; suggestions?: unknown[] }>;
-  crossDomain(req: Record<string, unknown>): Promise<{ ok: boolean; content: string; suggestions?: unknown[] }>;
-  echoChamber(req: Record<string, unknown>): Promise<{ ok: boolean; content: string; suggestions?: unknown[] }>;
-  semanticLinker(req: Record<string, unknown>): Promise<{ ok: boolean; content: string; suggestions?: unknown[] }>;
-  orphanRescue(req: Record<string, unknown>): Promise<{ ok: boolean; content: string; suggestions?: unknown[] }>;
-  // Bridge additions (zk_* MCP tools, 2026-08-20): vault-wide health + the
-  // multi-step pipeline. Same VaultZettelkastenAPI object; kept loose here to
-  // preserve the no-hard-dependency stance above.
-  vaultHealth(
-    req: Record<string, unknown>
-  ): Promise<{ ok: boolean; content: string; healthScore?: unknown }>;
-  pipeline(
-    steps: Array<{ command: string; options?: Record<string, unknown> }>,
-    baseRequest: Record<string, unknown>
-  ): Promise<{ ok: boolean; combinedContent: string; steps?: unknown[] }>;
-}
-
-/**
- * Detect the VaultZK plugin and return its API, or null if not available.
- */
-export function getVaultZKApi(app: App): VaultZKApi | null {
-  const plugin = (app as any).plugins?.plugins?.["vault-zettelkasten"];
-  return plugin?.api ?? null;
-}
-
-/**
- * Run Zettelkasten analysis via the in-process VaultZK plugin API.
- * Same 5 commands as runZettelkastenLinking, but zero subprocess overhead.
- * Miyo search runs concurrently (same pattern as the subprocess path).
+ * Run the five Zettelkasten analyses on one note and append the "Zettelkasten Graph Intelligence" section to it.
+ * The plain semantic-search list ("Semantic Connections") runs concurrently. With search switched off or down it is
+ * simply empty, and so are the analyses' related-note lists; the section still lands with whatever the model wrote.
  */
 export async function runVaultZKLinking(
-  vaultZK: VaultZKApi,
+  zk: VaultZettelkastenAPI,
   synthesizerText: string,
   synthesizerNotePath: string,
   vault: Vault,
-  miyoClient?: MiyoClient | null,
-  miyoOptions?: MiyoLinkingOptions
+  search: SemanticSearch,
+  searchOptions: SemanticLinkingOptions
 ): Promise<void> {
   const req = {
     noteContent: synthesizerText,
@@ -77,31 +54,32 @@ export async function runVaultZKLinking(
     options: { limit: 10, batchMode: false, writeReport: false },
   };
 
-  // Start Miyo search concurrently
-  const miyoPromise: Promise<MiyoSearchResult[]> = (async () => {
-    if (!miyoClient || !miyoOptions?.enabled) return [];
-    try {
-      const healthy = await miyoClient.healthCheck();
-      if (!healthy) return [];
-      return await miyoClient.searchWithRetry(
-        synthesizerText.slice(0, 2000),
-        miyoOptions.maxResults,
-        miyoOptions.threshold,
-        miyoOptions.searchRetries
-      );
-    } catch {
-      return [];
-    }
-  })();
+  // Start the semantic search concurrently. It is reranked because it is the one search here that applies a score
+  // threshold: vault-search's default scores are 1/rank, so "score >= 0.5" would just keep the top two hits
+  // (measured 2026-12-01). A reranked search is slow during a full re-index, so all retries share one budget
+  // (SEARCH_BUDGET_MS). The note itself is dropped: its own text finds it first once it is indexed.
+  const searchPromise: Promise<SemanticHit[]> = (async () => {
+    if (!(await search.isHealthy())) return [];
+    const hits = await searchWithRetry(
+      search,
+      synthesizerText.slice(0, 2000),
+      { vault: searchOptions.vault, limit: searchOptions.maxResults + 1, rerank: true },
+      searchOptions.threshold,
+      searchOptions.searchRetries,
+      undefined,
+      SEARCH_BUDGET_MS
+    );
+    return hits.filter((h) => h.path !== synthesizerNotePath).slice(0, searchOptions.maxResults);
+  })().catch(() => []);
 
-  // Run all 5 VaultZK commands in parallel
+  // Run all 5 analyses in parallel
   const [crossDomain, echoChamber, semantic, orphans, serendipity] =
     await Promise.allSettled([
-      vaultZK.crossDomain(req),
-      vaultZK.echoChamber(req),
-      vaultZK.semanticLinker(req),
-      vaultZK.orphanRescue(req),
-      vaultZK.serendipity(req),
+      zk.crossDomain(req),
+      zk.echoChamber(req),
+      zk.semanticLinker(req),
+      zk.orphanRescue(req),
+      zk.serendipity(req),
     ]);
 
   const results: LinkingResults = {
@@ -112,20 +90,20 @@ export async function runVaultZKLinking(
     serendipity: wrapVaultZKResult(serendipity),
   };
 
-  const miyoResults = await miyoPromise;
+  const searchHits = await searchPromise;
 
   const note = vault.getAbstractFileByPath(synthesizerNotePath);
   if (!note) return;
 
   const existingContent = await vault.read(note as any);
-  const appendix = buildLinkingAppendix(results, miyoResults);
+  const appendix = buildLinkingAppendix(results, searchHits);
   if (appendix) {
     await vault.modify(note as any, existingContent + "\n" + appendix);
   }
 }
 
 /**
- * Convert a VaultZK API result (Promise.allSettled) into the ZkToolResult shape
+ * Convert an engine result (Promise.allSettled) into the ZkToolResult shape
  * that buildLinkingAppendix expects.
  */
 function wrapVaultZKResult(
@@ -137,9 +115,9 @@ function wrapVaultZKResult(
   return null;
 }
 
-function buildLinkingAppendix(
+export function buildLinkingAppendix(
   results: LinkingResults,
-  miyoResults: MiyoSearchResult[]
+  searchHits: SemanticHit[]
 ): string {
   const sections: string[] = [];
 
@@ -176,20 +154,23 @@ function buildLinkingAppendix(
     sections.push("");
   }
 
-  // Miyo semantic connections
-  if (miyoResults.length > 0) {
-    sections.push("### Semantic Connections (Miyo)\n");
+  // Plain semantic-search connections
+  if (searchHits.length > 0) {
+    sections.push("### Semantic Connections\n");
     sections.push(
-      `> ${miyoResults.length} vault notes found via semantic similarity\n`
+      `> ${searchHits.length} vault notes found via semantic similarity\n`
     );
-    for (const r of miyoResults) {
-      const title = r.title || r.file_name || noteNameFromPath(r.path);
+    for (const r of searchHits) {
+      // Link by path, not title: a backend's title can be a heading that names no file (2026-12-01).
+      const target = r.path.replace(/\.md$/, "");
+      const title = r.title?.trim();
+      const link = title && title !== noteNameFromPath(r.path) ? `[[${target}|${title}]]` : `[[${target}]]`;
       const excerpt = r.chunk_text
         ? r.chunk_text.trim().slice(0, 120).replace(/\n/g, " ")
         : "";
       const excerptSuffix = excerpt ? ` — "${excerpt}..."` : "";
       sections.push(
-        `- [[${title}]] (similarity: ${(r.score ?? 0).toFixed(2)})${excerptSuffix}`
+        `- ${link} (similarity: ${(r.score ?? 0).toFixed(2)})${excerptSuffix}`
       );
     }
     sections.push("");
@@ -203,9 +184,9 @@ function buildLinkingAppendix(
     results.orphans,
     results.serendipity,
   ].some((r) => r !== null);
-  const hasMiyo = miyoResults.length > 0;
+  const hasSearch = searchHits.length > 0;
 
-  return hasZk || hasMiyo ? sections.join("\n") : "";
+  return hasZk || hasSearch ? sections.join("\n") : "";
 }
 
 /**

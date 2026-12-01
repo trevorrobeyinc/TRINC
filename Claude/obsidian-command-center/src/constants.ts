@@ -14,18 +14,25 @@ export const DEFAULT_SETTINGS: OpenClawSettings = {
   autoRunZettelkasten: true,
   zkCatchUpOnLoad: true,
   zkCatchUpMaxPerLoad: 2,
+  // Zettelkasten engine (moved from vault-zettelkasten 2026-12-01; same defaults it had).
+  zkLlmBaseUrl: "https://models.brevilabs.com/v1",
+  zkLlmModelName: "copilot-plus-flash",
+  zkLlmTemperature: 0.7,
+  zkLlmMaxTokens: 2048,
+  zkEnableOrphanScan: true,
+  zkEnableHealthDigest: true,
+  zkEnableSerendipityDigest: true,
+  zkReportsFolder: "Zettelkasten/Reports",
+  zkLegacySettingsImported: false,
   pollIntervalMs: 2000,
   workflowTimeoutMs: 1800000,
-  miyoEnabled: true,
-  // Default points at the in-monorepo TLS-terminating proxy (`miyo-tls-proxy`),
-  // NOT Miyo's raw plaintext port (8742). See TRINC/CLAUDE.md
-  // HTTPS-only invariant.
-  miyoPort: 8743,
-  miyoSimilarityThreshold: 0.5,
-  miyoMaxResults: 10,
-  miyoIndexWaitMs: 15000,
-  miyoIndexPollIntervalMs: 1000,
-  miyoSearchRetries: 3,
+  // Semantic search over vault-search.sock (2026-12-01; no port, no TCP).
+  semanticSearchEnabled: true,
+  semanticSimilarityThreshold: 0.5,
+  semanticMaxResults: 10,
+  semanticIndexWaitMs: 15000,
+  semanticIndexPollIntervalMs: 1000,
+  semanticSearchRetries: 3,
   enableCopilotBridge: true,
   // (No bridgePort since bridges-uds, 2026-11-24: the bridge serves a Unix socket; see types.ts.)
   // Trevorobeyinc Research Memory MCP — auto-ingest hook (added 2026-04-26).
@@ -61,5 +68,5 @@ export const STEP_STATUS_ICONS: Record<string, string> = {
 };
 
 // (The Zettelkasten stdio-subprocess lane — MCP_PROTOCOL_VERSION +
-// ZK_LINKING_TOOLS — was retired 2026-08-20; linking runs in-process via the
-// vault-zettelkasten plugin api.)
+// ZK_LINKING_TOOLS — was retired 2026-08-20. Since 2026-12-01 the engine runs
+// in-process inside this plugin: src/zettelkasten/engine/.)

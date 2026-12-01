@@ -33,3 +33,8 @@ export interface TextGenerationResult {
   usage?: TokenUsage;
   finishReason?: string | null;
 }
+
+/** What the engine needs from a model: ModelGateway in Obsidian, a fake in tests. */
+export interface TextGenerator {
+  generateText(request: TextGenerationRequest): Promise<TextGenerationResult>;
+}

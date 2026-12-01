@@ -964,10 +964,10 @@
             "~~project tracker",
             "~~user feedback"
           ],
-          "business_binding": "No Figma. The only real design surfaces are the landing page in workspace/collateral/landing-page/ (Cloudflare worker shy-grass-fccd), the Obsidian plugin UIs (Command Center, Zettelkasten, Bridge Launcher, Wiki Definitions), and the rendered report deliverables. accessibility-review and ux-copy apply to those directly; design-handoff has no recipient.",
+          "business_binding": "No Figma. The only real design surfaces are the landing page in workspace/collateral/landing-page/ (Cloudflare worker shy-grass-fccd), the Obsidian plugin UIs (Command Center, which holds the Zettelkasten engine since 2026-12-01, Bridge Launcher, Wiki Definitions), and the rendered report deliverables. accessibility-review and ux-copy apply to those directly; design-handoff has no recipient.",
           "guardrails": [
             "user-research has no users and no feedback tool — do not synthesize interviews that did not happen.",
-            "Plugin display names are branded but plugin IDs are FROZEN — never rename command-center, vault-zettelkasten, obsidian-bridge-launcher, contextual-wiki-definitions."
+            "Plugin display names are branded but plugin IDs are FROZEN — never rename command-center, obsidian-bridge-launcher, contextual-wiki-definitions. vault-zettelkasten was retired 2026-12-01 (merged into command-center); its id is reserved, never reused."
           ]
         }
       }

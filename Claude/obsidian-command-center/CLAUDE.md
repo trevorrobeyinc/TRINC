@@ -174,21 +174,63 @@ The canonical Obsidian MCP bridge (with auth, replay protection, idempotency) li
 
 ### OpenClaw Integration
 
-Spawns `scripts/run-workflow.js` in `/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/` via `child_process.spawn()`. The tracker polls `workflow.json` every 2s for progress and completion detection. On completion (since 2026-09-22) it **rehydrates** the vault notes the engine already wrote — `waitForEngineVaultNotes` + `rehydrateEngineNotes` in `src/notes/note-generator.ts` read `artifacts.vault_notes` from `workflow.json` — and runs only its enrichment stages (chat bubble, Miyo index, LLM Zettelkasten linking, research-memory ingest); `generateWorkflowNotes` is the fallback for runs the engine did not write. On load it backfills (`scripts/publish-workflow-to-vault.js --all`, setting `backfillVaultNotesOnLoad`) and links up to `zkCatchUpMaxPerLoad` synthesizer notes that lack the Zettelkasten section (`zkCatchUpOnLoad`). The single "Open Pipeline" ribbon icon opens the pipeline status sidebar; no automatic visualization handoff. (InfraNodus integration was fully removed 2026-05-06 — no local clone, no webview handoff, no MCP server.)
+Spawns `scripts/run-workflow.js` in `/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/` via `child_process.spawn()`. The tracker polls `workflow.json` every 2s for progress and completion detection. On completion (since 2026-09-22) it **rehydrates** the vault notes the engine already wrote — `waitForEngineVaultNotes` + `rehydrateEngineNotes` in `src/notes/note-generator.ts` read `artifacts.vault_notes` from `workflow.json` — and runs only its enrichment stages (chat bubble, semantic-search index, LLM Zettelkasten linking, research-memory ingest); `generateWorkflowNotes` is the fallback for runs the engine did not write. On load it backfills (`scripts/publish-workflow-to-vault.js --all`, setting `backfillVaultNotesOnLoad`) and links up to `zkCatchUpMaxPerLoad` synthesizer notes that lack the Zettelkasten section (`zkCatchUpOnLoad`). The single "Open Pipeline" ribbon icon opens the pipeline status sidebar; no automatic visualization handoff. (InfraNodus integration was fully removed 2026-05-06 — no local clone, no webview handoff, no MCP server.)
 
 - **PATH enrichment**: `src/subprocess/openclaw-runner.ts:73-89` enriches the spawned subprocess PATH to include `~/.local/bin` (claude CLI), nvm node bin, `/opt/homebrew/bin`, and `/usr/local/bin`. Without this, Obsidian launched from Finder/Spotlight inherits a minimal PATH that breaks `claude -p` spawning.
 
-### Zettelkasten (in-process via vault-zettelkasten)
+### Zettelkasten (this plugin's own engine since 2026-12-01)
 
-Graph analysis of research output runs in-process through the `vault-zettelkasten`
-plugin's api (5 analyses: cross-domain, echo-chamber, semantic linker, orphan rescue,
-serendipity). **The Medical Zettelkasten stdio-subprocess lane was RETIRED 2026-08-20**
-(it had been unreachable since the plugin lane became preferred; the server files remain
-on disk, unused).
+The Zettelkasten engine was merged in from the retired `vault-zettelkasten` plugin on 2026-12-01 (operator work
+order; the files moved with `git mv`, so `git log --follow` reaches their history). It lives in
+`src/zettelkasten/engine/`: `zettelkasten-service.ts` (the six analyses: serendipity, cross-domain, echo chamber,
+semantic linker, orphan rescue, vault health, plus the pipeline), `scheduler.ts`, `event-bus.ts`, `vault-fs.ts`,
+`model-gateway.ts` (the only engine file that imports `obsidian`, for `requestUrl`), `model-config.ts`, and
+`engine.ts`, which `main.ts` builds in `onload` and stops in `onunload`.
 
-### Miyo
+- **One api, three callers inside, one outside.** `engine.api` is the same `VaultZettelkastenAPI` shape the old
+  plugin exposed as `.api`. The linker (post-run stage 4, the catch-up sweep and "Run Zettelkasten Analysis on
+  Current Note"), the 7 `zk_*` bridge tools (through `PluginActions.zettelkasten()`) and the 7 `zk-*` palette
+  commands (`src/zettelkasten/commands.ts`, report notes in `zkReportsFolder`) call it in-process. Outside callers
+  find it at `app.plugins.plugins["command-center"].zk`.
+- **The old plugin is retired, not gone yet.** Its vault copy stays enabled while Contextual Wiki Definitions still
+  looks up `plugins["vault-zettelkasten"].api` (D2, deferred by the operator). While it is loaded, this plugin's
+  scheduler holds the three scheduled jobs (`Scheduler.deferTo`) so they do not run twice, and logs that once.
+  The workspace events keep their `vaultZK:` names. Never redeploy the old plugin or reuse its id
+  (tombstone: `retired_plugins` in `ops/tr-suite/manifest.json`).
+- **Settings.** `zkLlm*` (model; the licence key is never a setting, it is read from
+  `~/.config/trevclaw/brevilabs-key` at call time), `zkEnable*` (the 02:00 orphan scan, the Sunday health digest, the
+  Wednesday serendipity digest), `zkReportsFolder`. On first load `importVaultZkSettings`
+  (`src/zettelkasten/settings-import.ts`) reads the old plugin's `data.json` once (never writes it) and
+  `zkLegacySettingsImported` stops it from running twice.
+- **Known gap (left as it was, `todo` test):** `buildLinkGraph` resolves a `[[Note]]` link only to a root-level note
+  or a full path, so notes in folders that are linked by basename count as orphans, and vault health and the orphan
+  scan overstate orphans.
+- **The Medical Zettelkasten stdio-subprocess lane was RETIRED 2026-08-20** (the server files remain on disk,
+  unused).
 
-Queries Miyo semantic search via TLS proxy at `https://127.0.0.1:8743` (upstream `http://127.0.0.1:8742`) for related vault notes during workflow processing.
+### Semantic search (one interface since 2026-12-01)
+
+Miyo was uninstalled on 2026-12-01. `src/semantic-search/semantic-search.ts` defines the one `SemanticSearch`
+interface (health, search, related notes, optional chunks and indexing) that the engine, the linker's "Semantic
+Connections" list and post-run stage 3 use. Its contract is **no method rejects**: a backend that is down answers
+`false` / `[]`, so analyses degrade to empty related-note lists. `vault-search-client.ts` is the one implementation:
+the Miyo-compatible routes of vault-search (`Claude/trinc-vault-search`) on `vault-search.sock`, through the socket
+helper's `requestOverSocket` (no token, no TCP, never an `Origin` header). `semanticSearchEnabled` off swaps in
+`NO_SEMANTIC_SEARCH`. The old `miyo*` settings were migrated once to `semantic*` (`settings-migration.ts`, values
+kept, `miyoPort` dropped); the post-run ledger keeps the stage key `miyo` because `post_run` is a contract. A new
+backend is a new class that implements the interface; never give a caller its own search client again.
+
+- **Scores are not Miyo's (measured 2026-12-01).** vault-search's plain `/v0/search` scores are 1/rank (1, ½, ⅓…),
+  so a score threshold on them just keeps the top N. Only `SearchScope.rerank` gives relevance 0–1, at about 2 s once
+  vault-search is idle and 28.5 s measured during a full index; reranked searches get their own 45 s timeout.
+  The linker's "Semantic Connections" search is the one that applies `semanticSimilarityThreshold`, so it alone is
+  reranked, with all retries sharing a 90 s budget (`SEARCH_BUDGET_MS`), and it drops the note itself. The engine's
+  own searches stay plain and fast: the echo-chamber "distant" band (strictly between 0.1 and 0.5) now selects ranks 3 to 9, the rest
+  ignore scores. Related-note scores are similarity-like (about 0.3–0.6).
+- **PDFs come back too** (vault-search indexes their text layer). `VaultFS.readFile` reads markdown only, so the
+  engine uses a PDF hit's own `chunk_text` instead of reading its bytes into a prompt.
+- **Health:** `status` is "ok" whenever vault-search serves; `ready` (not used here) is false until its first full
+  index completes. An unknown vault is a 404 and a bad path a 422; both read as no results.
 
 ## Integration Points
 
@@ -196,8 +238,9 @@ Queries Miyo semantic search via TLS proxy at `https://127.0.0.1:8743` (upstream
 |--------|-----------|----------|---------|
 | OpenClaw Agents | subprocess | child_process.spawn() | Workflow execution |
 | Obsidian MCP Bridge (canonical vault bridge) | HTTP over a Unix socket (since 2026-11-24) | `vault-bridge.sock` | research_notify chat bubble |
-| vault-zettelkasten plugin | in-process api | N/A | Graph analysis |
-| Miyo (via TLS proxy) | HTTPS | :8743 → upstream :8742 | Semantic search |
+| Zettelkasten engine (in this plugin since 2026-12-01) | in-process | N/A | Graph analysis; api at `plugins["command-center"].zk` |
+| vault-search (Miyo replacement) | HTTP over a Unix socket (since 2026-12-01) | `vault-search.sock` | Semantic search and post-run indexing |
+| Hosted model (Copilot Plus) | HTTPS (`requestUrl`) | `https://models.brevilabs.com/v1` | The Zettelkasten analyses' text |
 
 ## manifest.json version is pinned at 9.9.9 on purpose (2026-07-26)
 
@@ -234,7 +277,10 @@ vault plugin directory manually (see repo `README.md` → Installation).
 | `src/video/pipeline.ts` | Built-in video pipeline: one video, folder mode, the run's start and end, the one-run controller |
 | `src/video/obsidian-host.ts` | The pipeline's only `obsidian` import: vault writes, the active note, the Copilot command |
 | `src/subprocess/openclaw-runner.ts` | OpenClaw subprocess spawner |
-| `src/subprocess/zettelkasten-client.ts` | Zettelkasten MCP stdio client |
+| `src/zettelkasten/engine/` | The Zettelkasten engine merged in from vault-zettelkasten (2026-12-01); `engine.ts` is its entry |
+| `src/zettelkasten/linker.ts` | Five analyses on one note, appended as "Zettelkasten Graph Intelligence" |
+| `src/zettelkasten/commands.ts` | The seven `zk-*` palette commands (report notes) |
+| `src/semantic-search/` | The one `SemanticSearch` interface and its vault-search socket client |
 | `src/notes/note-generator.ts` | Vault note generation with YAML frontmatter |
 | `src/settings.ts` | Settings UI (paths, vault, behavior, bridge, advanced) |
 | `src/constants.ts` | Default settings values |
