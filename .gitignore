@@ -170,3 +170,33 @@ Copilot-Everything/configs/validation/*-nohup.log
 # The ignore stays so a stray copy can never be committed here by accident.
 # -----------------------------------------------------------------------------
 /pva-loan-closet/
+
+# -----------------------------------------------------------------------------
+# Obsidian vault at the repo root (opened 2026-11-30, for Copilot Agent Mode on the
+# claude backend). .obsidian/ holds the vault's config, including plugin settings
+# files that carry API keys (Copilot's data.json), so it must never be committed.
+# Copilot also writes its vault folders under copilot/: chat logs (full transcripts),
+# custom and system prompts, memory, projects and seeded skills; and .copilot/ holds
+# its model catalog cache. All are anchored to the repo root; nested test vaults and
+# Copilot-Everything/ are untouched.
+# -----------------------------------------------------------------------------
+/.obsidian/
+/.copilot/
+/copilot/
+# Copilot links its managed skills into the project skills folder; the link targets
+# live in the ignored copilot/skills/. Symlinks are files to git: no trailing slash.
+/.claude/skills/copilot-fetch-x
+/.claude/skills/copilot-read-pdf
+/.claude/skills/copilot-web-fetch
+/.claude/skills/copilot-web-search
+/.claude/skills/copilot-youtube-transcript
+/.claude/skills/json-canvas
+/.claude/skills/miyo-search
+/.claude/skills/obsidian-bases
+/.claude/skills/obsidian-cli
+/.claude/skills/obsidian-markdown
+/.claude/skills/symposium-publish
+# The fork links the same skills for its other agent backends; these two folders hold
+# nothing but those links.
+/.agents/
+/.opencode/
