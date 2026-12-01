@@ -384,7 +384,8 @@ hand off to.
 **Guardrails**
 - `user-research` has no users and no feedback tool. Do not synthesize interviews that never happened.
 - Plugin **display names** are branded, but plugin **IDs are frozen**: never rename
-  `command-center`, `vault-zettelkasten`, `obsidian-bridge-launcher`, `contextual-wiki-definitions`.
+  `command-center`, `obsidian-bridge-launcher`, `contextual-wiki-definitions`. `vault-zettelkasten` was
+  retired on 2026-12-01 (merged into `command-center`); its id is reserved, never reused.
 
 ---
 

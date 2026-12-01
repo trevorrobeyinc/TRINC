@@ -1,43 +1,53 @@
-import type { MiyoClient, MiyoSearchResult } from "../adapters/miyo-client";
-import type { VaultFS } from "../adapters/vault-fs";
-import type { QdrantClient } from "../adapters/qdrant-client";
-import { ModelGateway } from "../adapters/model-gateway";
-import type { VaultZKSettings } from "../constants";
-import type { ResolvedModelConfig, CanonicalChatMessage } from "../types/model";
+import type { SemanticHit, SemanticSearch } from "../../semantic-search/semantic-search.ts";
+import type { ResolvedModelConfig, CanonicalChatMessage, TextGenerator } from "./model-types.ts";
 import type {
   ZettelkastenCommandRequest,
   ZettelkastenCommandResponse,
   ActionableSuggestion,
   TypedRelationship,
   VaultHealthScore,
-} from "../types/zettelkasten";
+} from "./zettelkasten-types.ts";
+
+/** The vault reads the engine needs: VaultFS in Obsidian, a fake in tests. Paths are vault-relative. */
+export interface VaultReader {
+  listFiles(): Promise<string[]>;
+  readFile(relativePath: string): Promise<string>;
+  stat(relativePath: string): Promise<{ mtime: Date; size: number }>;
+  extractWikilinks(content: string): string[];
+}
 
 /**
  * Obsidian-native ZettelkastenService.
  *
- * Ported from copilot-backend-emulator's ZettelkastenService.ts with 6 key adaptations:
- *   1. resolveNoteContent → VaultFS.readFile (was mcpOrchestrator.executeToolCall)
- *   2. vaultFs.listFiles   → VaultFS wrapping app.vault.getMarkdownFiles() (was node:fs)
- *   3. vaultFs.readFile     → VaultFS wrapping app.vault.read() (was node:fs)
- *   4. vaultFs.stat         → VaultFS wrapping app.vault.adapter.stat() (was node:fs)
- *   5. miyoClient.forward   → MiyoClient.search() / .searchRelated() (was generic proxy)
- *   6. modelGateway         → uses requestUrl instead of fetch (same interface)
+ * Ported from copilot-backend-emulator's ZettelkastenService.ts (2026-04-11) into the vault-zettelkasten plugin,
+ * and moved into Command Center on 2026-12-01. Its collaborators are interfaces, so node --test can run it:
+ *   - VaultReader     → VaultFS over app.vault (was node:fs in the emulator)
+ *   - SemanticSearch  → one backend for related-note lookups (was a Miyo client plus a Qdrant client; Miyo was
+ *                       uninstalled 2026-12-01). Every lookup resolves, [] when search is down, so an analysis
+ *                       degrades to "no related notes" and never fails because search is gone.
+ *   - TextGenerator   → ModelGateway (requestUrl to the hosted OpenAI-compatible model)
+ *   - getDefaultModel → Command Center's zk* model settings, used when a request brings no model
  */
 export class ZettelkastenService {
+  // Plain fields, not constructor parameter properties: node's type stripping (npm test) refuses the latter.
   private readonly vault: string;
-  private readonly vaultRoot: string;
+  private readonly vaultFs: VaultReader;
+  private readonly search: SemanticSearch;
+  private readonly modelGateway: TextGenerator;
+  private readonly getDefaultModel: () => ResolvedModelConfig;
 
   constructor(
-    private readonly vaultFs: VaultFS,
-    private readonly miyoClient: MiyoClient,
-    private readonly qdrantClient: QdrantClient,
-    private readonly modelGateway: ModelGateway,
-    private readonly getSettings: () => VaultZKSettings,
-    vaultName: string,
-    vaultRoot: string
+    vaultFs: VaultReader,
+    search: SemanticSearch,
+    modelGateway: TextGenerator,
+    getDefaultModel: () => ResolvedModelConfig,
+    vaultName: string
   ) {
+    this.vaultFs = vaultFs;
+    this.search = search;
+    this.modelGateway = modelGateway;
+    this.getDefaultModel = getDefaultModel;
     this.vault = vaultName;
-    this.vaultRoot = vaultRoot;
   }
 
   /* ── Serendipity Generator ───────────────────────────────────────── */
@@ -54,7 +64,7 @@ export class ZettelkastenService {
     const concepts = await this.extractConcepts(noteContent, model);
     llmCalls++;
 
-    const conceptResults: MiyoSearchResult[] = [];
+    const conceptResults: SemanticHit[] = [];
     for (const concept of concepts.slice(0, 3)) {
       const results = await this.miyoSearch(concept, vault, 5);
       miyoQueries++;
@@ -114,14 +124,14 @@ export class ZettelkastenService {
     ]);
     llmCalls++;
 
-    const searchResults: MiyoSearchResult[] = [];
+    const searchResults: SemanticHit[] = [];
     for (const concept of (analysis?.concepts ?? []).slice(0, 5)) {
       const results = await this.miyoSearch(concept, vault, 5);
       miyoQueries++;
       searchResults.push(...results);
     }
 
-    let relatedResults: MiyoSearchResult[] = [];
+    let relatedResults: SemanticHit[] = [];
     if (request.notePath) {
       relatedResults = await this.miyoSearchRelated(request.notePath, vault, 10);
       miyoQueries++;
@@ -175,7 +185,7 @@ export class ZettelkastenService {
     ]);
     llmCalls++;
 
-    const contradictions: Array<{ assumption: string; evidence: MiyoSearchResult[] }> = [];
+    const contradictions: Array<{ assumption: string; evidence: SemanticHit[] }> = [];
     for (const assumption of (assumptions?.assumptions ?? []).slice(0, 5)) {
       const invertedQuery = `contradicts OR challenges OR opposes: ${assumption}`;
       const results = await this.miyoSearch(invertedQuery, vault, 5);
@@ -224,7 +234,7 @@ export class ZettelkastenService {
     const sourcePath = request.notePath ?? "unknown";
 
     const limit = request.options?.limit ?? 15;
-    let neighbors: MiyoSearchResult[] = [];
+    let neighbors: SemanticHit[] = [];
     if (request.notePath) {
       neighbors = await this.miyoSearchRelated(request.notePath, vault, limit);
       miyoQueries++;
@@ -240,7 +250,7 @@ export class ZettelkastenService {
       neighbors = deduplicateByPath(neighbors);
     }
 
-    // Fetch content snippets for each neighbor (VaultFS read, Qdrant fallback)
+    // Fetch content snippets for each neighbor (vault read first, the backend's indexed chunks as a fallback)
     const neighborSnippets: Array<{ path: string; snippet: string }> = [];
     for (const n of neighbors.slice(0, 12)) {
       let snippet = n.chunk_text ?? "";
@@ -249,8 +259,7 @@ export class ZettelkastenService {
         snippet = content.slice(0, 500);
       } catch {
         try {
-          const absolutePath = `${this.vaultRoot}/${n.path}`;
-          const chunks = await this.qdrantClient.getChunksForFile(absolutePath);
+          const chunks = (await this.search.chunksForFile?.(n.path)) ?? [];
           snippet = chunks[0]?.slice(0, 500) ?? snippet;
         } catch {
           // Use whatever we have from the search result
@@ -370,7 +379,7 @@ export class ZettelkastenService {
     const noteContent = await this.resolveNoteContent(request);
     const notePath = request.notePath ?? "unknown";
 
-    let neighbors: MiyoSearchResult[] = [];
+    let neighbors: SemanticHit[] = [];
     if (request.notePath) {
       neighbors = await this.miyoSearchRelated(request.notePath, vault, 10);
       miyoQueries++;
@@ -531,24 +540,24 @@ export class ZettelkastenService {
     return result?.concepts ?? [];
   }
 
-  /* ── Miyo wrappers ─────────────────────────────────────────────────── */
+  /* ── Semantic-search wrappers ──────────────────────────────────────── */
+  // The SemanticSearch contract already says "never reject"; the catch keeps a backend that breaks it from
+  // failing a whole analysis. (The method names keep their Miyo-era names to keep this diff readable.)
 
-  /**
-   * Adaptation #5a: replaces miyoClient.forward({routePath: "/v0/search", body})
-   */
-  private async miyoSearch(query: string, vault: string, limit: number): Promise<MiyoSearchResult[]> {
-    return this.miyoClient.search(query, vault, limit);
+  private async miyoSearch(query: string, vault: string, limit: number): Promise<SemanticHit[]> {
+    try {
+      return await this.search.search(query, { vault, limit });
+    } catch {
+      return [];
+    }
   }
 
-  /**
-   * Adaptation #5b: replaces miyoClient.forward({routePath: "/v0/search/related", body})
-   */
-  private async miyoSearchRelated(
-    filePath: string,
-    vault: string,
-    limit: number
-  ): Promise<MiyoSearchResult[]> {
-    return this.miyoClient.searchRelated(filePath, vault, limit);
+  private async miyoSearchRelated(filePath: string, vault: string, limit: number): Promise<SemanticHit[]> {
+    try {
+      return await this.search.searchRelated(filePath, { vault, limit });
+    } catch {
+      return [];
+    }
   }
 
   /* ── Pipeline composition ─────────────────────────────────────────── */
@@ -693,7 +702,7 @@ export class ZettelkastenService {
 
   private inferTransitiveRelationships(
     direct: TypedRelationship[],
-    _neighbors: MiyoSearchResult[]
+    _neighbors: SemanticHit[]
   ): TypedRelationship[] {
     const transitive: TypedRelationship[] = [];
     const existingPairs = new Set(direct.map((r) => `${r.source}\u2192${r.target}`));
@@ -723,7 +732,7 @@ export class ZettelkastenService {
 
   /* ── Random note selection ─────────────────────────────────────────── */
 
-  private async selectRandomNotes(count: number): Promise<MiyoSearchResult[]> {
+  private async selectRandomNotes(count: number): Promise<SemanticHit[]> {
     const files = await this.vaultFs.listFiles();
     if (files.length === 0) return [];
 
@@ -741,14 +750,14 @@ export class ZettelkastenService {
 
   /* ── "On This Day" ─────────────────────────────────────────────────── */
 
-  private async findOnThisDay(limit: number): Promise<MiyoSearchResult[]> {
+  private async findOnThisDay(limit: number): Promise<SemanticHit[]> {
     const now = new Date();
     const todayMonth = now.getMonth();
     const todayDay = now.getDate();
     const currentYear = now.getFullYear();
 
     const files = await this.vaultFs.listFiles();
-    const results: MiyoSearchResult[] = [];
+    const results: SemanticHit[] = [];
 
     for (const filePath of files) {
       if (results.length >= limit) break;
@@ -771,8 +780,8 @@ export class ZettelkastenService {
 
   /* ── Domain classification (folder path heuristic) ─────────────────── */
 
-  private classifyByDomain(results: MiyoSearchResult[]): Map<string, MiyoSearchResult[]> {
-    const domains = new Map<string, MiyoSearchResult[]>();
+  private classifyByDomain(results: SemanticHit[]): Map<string, SemanticHit[]> {
+    const domains = new Map<string, SemanticHit[]>();
 
     for (const result of results) {
       const parts = result.path.split("/");
@@ -787,7 +796,7 @@ export class ZettelkastenService {
 
   /* ── Suggestion extraction ─────────────────────────────────────────── */
 
-  private extractSuggestions(...resultSets: MiyoSearchResult[][]): ActionableSuggestion[] {
+  private extractSuggestions(...resultSets: SemanticHit[][]): ActionableSuggestion[] {
     const all = deduplicateByPath(resultSets.flat());
     return all.slice(0, 10).map((r) => ({
       targetNote: r.path,
@@ -803,7 +812,7 @@ export class ZettelkastenService {
     if (request.model) {
       return request.model as ResolvedModelConfig;
     }
-    return ModelGateway.fromSettings(this.getSettings());
+    return this.getDefaultModel();
   }
 
   private async llmGenerate(
@@ -857,9 +866,9 @@ export class ZettelkastenService {
 
   private buildSerendipityPrompt(
     noteContent: string,
-    conceptResults: MiyoSearchResult[],
-    randomNotes: MiyoSearchResult[],
-    onThisDay: MiyoSearchResult[]
+    conceptResults: SemanticHit[],
+    randomNotes: SemanticHit[],
+    onThisDay: SemanticHit[]
   ): CanonicalChatMessage[] {
     const vaultContext = this.formatVaultContext("Semantically Related Notes", conceptResults);
     const randomContext = this.formatVaultContext("Random Catalyst Notes", randomNotes);
@@ -896,7 +905,7 @@ export class ZettelkastenService {
   private buildCrossDomainPrompt(
     noteContent: string,
     analysis: { structuralPattern?: string; domain?: string; concepts?: string[] } | null,
-    domainMap: Map<string, MiyoSearchResult[]>
+    domainMap: Map<string, SemanticHit[]>
   ): CanonicalChatMessage[] {
     const domainSections = Array.from(domainMap.entries())
       .map(([domain, results]) => this.formatVaultContext(`Domain: ${domain}`, results))
@@ -934,8 +943,8 @@ export class ZettelkastenService {
 
   private buildEchoChamberPrompt(
     noteContent: string,
-    contradictions: Array<{ assumption: string; evidence: MiyoSearchResult[] }>,
-    distantResults: MiyoSearchResult[]
+    contradictions: Array<{ assumption: string; evidence: SemanticHit[] }>,
+    distantResults: SemanticHit[]
   ): CanonicalChatMessage[] {
     const contradictionSections = contradictions
       .map((c) => {
@@ -1058,7 +1067,7 @@ export class ZettelkastenService {
   private buildOrphanSinglePrompt(
     notePath: string,
     noteContent: string,
-    neighbors: MiyoSearchResult[]
+    neighbors: SemanticHit[]
   ): CanonicalChatMessage[] {
     const vaultContext = this.formatVaultContext("Semantically Related Notes", neighbors);
 
@@ -1135,7 +1144,7 @@ export class ZettelkastenService {
 
   /* ── Format helpers ────────────────────────────────────────────────── */
 
-  private formatVaultContext(heading: string, results: MiyoSearchResult[]): string {
+  private formatVaultContext(heading: string, results: SemanticHit[]): string {
     if (results.length === 0) {
       return `## ${heading}\n\n(No results found)`;
     }
@@ -1156,7 +1165,7 @@ export class ZettelkastenService {
 
 /* ── Utilities ───────────────────────────────────────────────────────── */
 
-function deduplicateByPath(results: MiyoSearchResult[]): MiyoSearchResult[] {
+function deduplicateByPath(results: SemanticHit[]): SemanticHit[] {
   const seen = new Set<string>();
   return results.filter((r) => {
     if (seen.has(r.path)) return false;
@@ -1219,10 +1228,12 @@ const RELATIONSHIP_SUBTYPE_MAP: Record<string, TypedRelationship["subtype"]> = {
   "depends-on": "depends-on",
 };
 
-function normalizeRelationshipType(raw: string): TypedRelationship["type"] {
-  return RELATIONSHIP_TYPE_MAP[raw.toLowerCase()] ?? "logical";
+// The model's JSON can omit `type` (only target and subtype are filtered for), and undefined.toLowerCase() used to
+// throw away the whole semantic-linker result; a missing value now falls back like an unknown one.
+function normalizeRelationshipType(raw: unknown): TypedRelationship["type"] {
+  return RELATIONSHIP_TYPE_MAP[String(raw ?? "").toLowerCase()] ?? "logical";
 }
 
-function normalizeRelationshipSubtype(raw: string): TypedRelationship["subtype"] {
-  return RELATIONSHIP_SUBTYPE_MAP[raw.toLowerCase()] ?? "supports";
+function normalizeRelationshipSubtype(raw: unknown): TypedRelationship["subtype"] {
+  return RELATIONSHIP_SUBTYPE_MAP[String(raw ?? "").toLowerCase()] ?? "supports";
 }

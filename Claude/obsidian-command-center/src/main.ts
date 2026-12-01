@@ -1,5 +1,4 @@
 import { FileSystemAdapter, Notice, Plugin } from "obsidian";
-import { basename } from "path";
 import type {
   OpenClawSettings,
   WorkflowResult,
@@ -27,8 +26,18 @@ import {
   stripNoteScaffolding,
   type GeneratedNotes,
 } from "./notes/note-generator";
-import { runVaultZKLinking, getVaultZKApi } from "./zettelkasten/linker";
-import { MiyoClient } from "./copilot-integration/miyo-client";
+import { runVaultZKLinking, type SemanticLinkingOptions } from "./zettelkasten/linker";
+import { ZettelkastenEngine } from "./zettelkasten/engine/engine";
+import type { VaultZettelkastenAPI } from "./zettelkasten/engine/api";
+import { registerZettelkastenCommands } from "./zettelkasten/commands";
+import { importVaultZkSettings } from "./zettelkasten/settings-import";
+import {
+  delegatingSearch,
+  NO_SEMANTIC_SEARCH,
+  type SemanticSearch,
+} from "./semantic-search/semantic-search";
+import { VaultSearchClient } from "./semantic-search/vault-search-client";
+import { migrateMiyoSettings } from "./semantic-search/settings-migration";
 import { McpBridgeServer } from "./bridge/mcp-bridge-server";
 import type { PluginActions } from "./bridge/mcp-bridge-server";
 import { socketPathFor, SOCKET_NAMES } from "./bridge/uds-listener";
@@ -79,9 +88,47 @@ export default class OpenClawPlugin extends Plugin {
    * here, not by the bridge, which is rebuilt whenever it restarts, so a restart cannot lose track of a run.
    */
   private videoPipeline = new VideoPipelineController(() => this.videoRunContext());
+  /**
+   * The one semantic-search backend (2026-12-01): vault-search on its Unix socket, or nothing when the setting is
+   * off. A delegating object, so the settings toggle applies to the engine and the post-run chain at once.
+   */
+  private readonly vaultSearch = new VaultSearchClient();
+  readonly semanticSearch: SemanticSearch = delegatingSearch(() =>
+    this.settings.semanticSearchEnabled ? this.vaultSearch : NO_SEMANTIC_SEARCH
+  );
+  /** The Zettelkasten engine, moved in from vault-zettelkasten on 2026-12-01. Built in onload. */
+  private zkEngine: ZettelkastenEngine | null = null;
+
+  /**
+   * The engine's public api, the same shape vault-zettelkasten exposed as `.api`. Outside callers find it at
+   * `app.plugins.plugins["command-center"].zk` (Contextual Wiki Definitions, once it moves off the old id).
+   */
+  get zk(): VaultZettelkastenAPI | null {
+    return this.zkEngine?.api ?? null;
+  }
 
   async onload(): Promise<void> {
     await this.loadSettings();
+    await this.importLegacyZettelkastenSettings();
+
+    // Zettelkasten engine (2026-12-01). Its scheduled jobs hold while the retired plugin is still enabled,
+    // because that plugin's own scheduler runs the same jobs (see Scheduler.deferTo).
+    this.zkEngine = new ZettelkastenEngine(this.app, {
+      getSettings: () => this.settings,
+      search: this.semanticSearch,
+      deferScheduleTo: () =>
+        (this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins?.plugins?.[
+          "vault-zettelkasten"
+        ]
+          ? "the retired vault-zettelkasten plugin is still enabled and runs them"
+          : null,
+    });
+    this.zkEngine.start();
+    const invalidate = () => this.zkEngine?.invalidateCache();
+    this.registerEvent(this.app.vault.on("create", invalidate));
+    this.registerEvent(this.app.vault.on("delete", invalidate));
+    this.registerEvent(this.app.vault.on("rename", invalidate));
+    registerZettelkastenCommands(this, this.zkEngine, () => this.settings.zkReportsFolder);
 
     // Register sidebar view
     this.registerView(
@@ -188,13 +235,14 @@ export default class OpenClawPlugin extends Plugin {
       }
     });
 
-    // Listen for VaultZK cross-plugin events
+    // Zettelkasten analysis events: fired by this plugin's engine and, while it is still enabled, by the retired
+    // vault-zettelkasten plugin (same workspace event name, kept as a cross-plugin contract).
     this.registerEvent(
       (this.app.workspace as any).on(
         "vaultZK:analysis:complete",
         (data: { command: string; notePath: string | null; durationMs: number }) => {
           console.log(
-            `[OpenClaw] VaultZK analysis complete: ${data.command} (${(data.durationMs / 1000).toFixed(1)}s)`
+            `[OpenClaw:ZK] analysis complete: ${data.command} (${(data.durationMs / 1000).toFixed(1)}s)`
           );
           if (this.statusBarItem) {
             this.statusBarItem.setText(
@@ -252,6 +300,9 @@ export default class OpenClawPlugin extends Plugin {
     this.videoPipeline.abort(
       "Command Center was unloaded (a plugin reload, or Obsidian quitting) while the run was going"
     );
+    // The engine's scheduler timers and workspace event refs would outlive the plugin otherwise.
+    this.zkEngine?.stop();
+    this.zkEngine = null;
   }
 
   /** The built-in video pipeline's settings, from this plugin's own. */
@@ -278,10 +329,43 @@ export default class OpenClawPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign(
-      {},
-      DEFAULT_SETTINGS,
-      await this.loadData()
+    const stored = ((await this.loadData()) ?? {}) as Record<string, unknown>;
+    // 2026-12-01: the miyo* keys became semantic* (values kept), and miyoPort went (the backend is a socket).
+    const migrated = migrateMiyoSettings(stored);
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, stored);
+    if (migrated) await this.saveSettings();
+  }
+
+  /**
+   * One-time import of the retired vault-zettelkasten plugin's settings (2026-12-01). Reads its data.json and never
+   * writes or moves it: that plugin keeps running from it until it is switched off. importVaultZkSettings decides
+   * what carries over; only zk* keys it returns are applied. Runs once: the marker is set whether or not the file
+   * was there, and an unreadable file means the defaults stand.
+   */
+  private async importLegacyZettelkastenSettings(): Promise<void> {
+    if (this.settings.zkLegacySettingsImported) return;
+    const file = `${this.app.vault.configDir}/plugins/vault-zettelkasten/data.json`;
+    let adopted: string[] = [];
+    try {
+      if (await this.app.vault.adapter.exists(file)) {
+        const imported = importVaultZkSettings(JSON.parse(await this.app.vault.adapter.read(file)) as unknown);
+        for (const [key, value] of Object.entries(imported)) {
+          if (!key.startsWith("zk") || !(key in DEFAULT_SETTINGS) || value === undefined) continue;
+          (this.settings as unknown as Record<string, unknown>)[key] = value;
+          adopted.push(key);
+        }
+      }
+    } catch (err: unknown) {
+      adopted = [];
+      console.warn(
+        "[OpenClaw:ZK] vault-zettelkasten's settings could not be read; the defaults stand:",
+        err instanceof Error ? err.message : String(err)
+      );
+    }
+    this.settings.zkLegacySettingsImported = true;
+    await this.saveSettings();
+    console.log(
+      `[OpenClaw:ZK] settings imported from vault-zettelkasten: ${adopted.length ? adopted.join(", ") : "none"}`
     );
   }
 
@@ -541,51 +625,50 @@ export default class OpenClawPlugin extends Plugin {
       markStage(ledger, "notify", "failed", notifyMsg);
     }
 
-    // ── Stage 3: Miyo index scan (operates on the new notes) ──
-    if (this.settings.miyoEnabled && notes) {
+    // ── Stage 3: semantic-search index (operates on the new notes) ──
+    // The ledger key stays "miyo": post_run's stage names are a contract (adapter, tests, CLAUDE.md). Since
+    // 2026-12-01 the backend is vault-search on its socket; paths are vault-relative.
+    if (this.settings.semanticSearchEnabled && notes) {
       markStage(ledger, "miyo", "running");
       try {
-        const miyoScan = new MiyoClient(this.settings.miyoPort);
-        const vaultBase = this.getVaultBasePath();
-        if (!vaultBase) markStage(ledger, "miyo", "skipped", "vault base path unavailable");
-        if (vaultBase) {
-          const vaultName = basename(vaultBase);
-          await miyoScan.scanFolder(vaultBase, false);
-          const miyoPaths = [
+        if (!(await this.semanticSearch.isHealthy())) {
+          console.log("[OpenClaw:Main] Stage 3 index: skipped — vault-search is not running");
+          markStage(ledger, "miyo", "skipped", "vault-search not running (no socket or no health answer)");
+        } else {
+          const notePaths = [
             notes.overviewPath,
             ...notes.agentPaths.map((a) => a.path),
             ...(notes.qualityPath ? [notes.qualityPath] : []),
             ...(notes.datasetPath ? [notes.datasetPath] : []),
-          ].map((p) => `${vaultName}/${p}`);
-          console.log("[OpenClaw:Main] Stage 3 Miyo: waiting to index", miyoPaths.length, "notes...");
-          const indexResult = await miyoScan.waitForFilesIndexed(
-            vaultBase,
-            miyoPaths,
-            this.settings.miyoIndexWaitMs,
-            this.settings.miyoIndexPollIntervalMs
-          );
+          ];
+          console.log("[OpenClaw:Main] Stage 3 index: waiting for", notePaths.length, "notes...");
+          const indexResult = await this.semanticSearch.indexNotes!(notePaths, {
+            vault: this.app.vault.getName(),
+            waitMs: this.settings.semanticIndexWaitMs,
+            pollMs: this.settings.semanticIndexPollIntervalMs,
+          });
           console.log(
-            `[OpenClaw:Main] Stage 3 Miyo: indexed ${indexResult.indexed.length}/${miyoPaths.length}` +
+            `[OpenClaw:Main] Stage 3 index: indexed ${indexResult.indexed.length}/${notePaths.length}` +
               (indexResult.missing.length > 0 ? ` (${indexResult.missing.length} still pending)` : "")
           );
-          // Notes not yet indexed when the wait expires are not a failure: Miyo's own watcher keeps
+          // Notes not yet indexed when the wait expires are not a failure: the backend's own indexer keeps
           // going. The detail says how many were confirmed so a caller can tell the difference.
           markStage(
             ledger,
             "miyo",
             "ok",
-            `indexed ${indexResult.indexed.length}/${miyoPaths.length}` +
+            `indexed ${indexResult.indexed.length}/${notePaths.length}` +
               (indexResult.missing.length > 0 ? `, ${indexResult.missing.length} still pending` : "")
           );
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.warn("[OpenClaw:Main] Stage 3 Miyo FAILED (non-fatal):", msg);
+        console.warn("[OpenClaw:Main] Stage 3 index FAILED (non-fatal):", msg);
         markStage(ledger, "miyo", "failed", msg);
       }
     } else {
-      const why = !this.settings.miyoEnabled ? "disabled" : "no notes generated";
-      console.log("[OpenClaw:Main] Stage 3 Miyo: skipped —", why);
+      const why = !this.settings.semanticSearchEnabled ? "disabled" : "no notes generated";
+      console.log("[OpenClaw:Main] Stage 3 index: skipped —", why);
       markStage(ledger, "miyo", "skipped", why);
     }
 
@@ -674,17 +757,12 @@ export default class OpenClawPlugin extends Plugin {
   /**
    * Zettelkasten catch-up: find synthesizer notes under the output folder that
    * lack the "Zettelkasten Graph Intelligence" section (engine-written runs,
-   * or runs linked while the vault-zettelkasten plugin was off) and link up to
+   * or runs linked while the engine was unavailable) and link up to
    * `zkCatchUpMaxPerLoad` of them. Each is a hosted-model call, hence the cap.
    */
   private async zkCatchUp(): Promise<void> {
     const max = Math.max(0, this.settings.zkCatchUpMaxPerLoad);
-    if (max === 0 || this.runner.isRunning) return;
-    const vaultZK = getVaultZKApi(this.app);
-    if (!vaultZK) {
-      console.log("[OpenClaw:Main] zk catch-up: vault-zettelkasten plugin not available — skipped");
-      return;
-    }
+    if (max === 0 || this.runner.isRunning || !this.zk) return;
     const prefix = `${this.settings.vaultOutputFolder.replace(/\/+$/, "")}/`;
     const marker = "## Zettelkasten Graph Intelligence";
     const candidates = this.app.vault
@@ -789,32 +867,16 @@ export default class OpenClawPlugin extends Plugin {
       )?.path;
       if (!synthPath) return { outcome: "skipped", detail: "no synthesizer note path" };
 
-      const miyoClient = this.settings.miyoEnabled
-        ? new MiyoClient(this.settings.miyoPort)
-        : null;
-      const miyoOptions = {
-        enabled: this.settings.miyoEnabled,
-        threshold: this.settings.miyoSimilarityThreshold,
-        maxResults: this.settings.miyoMaxResults,
-        searchRetries: this.settings.miyoSearchRetries,
-      };
-
-      // In-process vault-zettelkasten plugin api is the ONLY lane (the stdio
-      // subprocess fallback was retired 2026-08-20 — it had been unreachable).
-      const vaultZK = getVaultZKApi(this.app);
-      if (!vaultZK) {
-        new Notice(
-          "Zettelkasten analysis skipped: enable the vault-zettelkasten plugin under Community plugins."
-        );
-        return { outcome: "skipped", detail: "vault-zettelkasten plugin not available" };
-      }
+      // The engine runs in this plugin since 2026-12-01 (the stdio subprocess lane was retired 2026-08-20).
+      const zk = this.zk;
+      if (!zk) return { outcome: "skipped", detail: "Zettelkasten engine not built (plugin unloading)" };
       await runVaultZKLinking(
-        vaultZK,
+        zk,
         notes.synthesizerContent,
         synthPath,
         this.app.vault,
-        miyoClient,
-        miyoOptions
+        this.semanticSearch,
+        this.semanticLinkingOptions()
       );
 
       new Notice("Zettelkasten analysis complete.");
@@ -825,6 +887,16 @@ export default class OpenClawPlugin extends Plugin {
       new Notice(`Zettelkasten analysis failed: ${msg}`);
       return { outcome: "failed", detail: msg };
     }
+  }
+
+  /** The linker's plain semantic-search list: this vault, the configured threshold, cap and retries. */
+  private semanticLinkingOptions(): SemanticLinkingOptions {
+    return {
+      vault: this.app.vault.getName(),
+      threshold: this.settings.semanticSimilarityThreshold,
+      maxResults: this.settings.semanticMaxResults,
+      searchRetries: this.settings.semanticSearchRetries,
+    };
   }
 
   /**
@@ -844,34 +916,22 @@ export default class OpenClawPlugin extends Plugin {
         return;
       }
 
+      const zk = this.zk;
+      if (!zk) {
+        new Notice("Zettelkasten analysis unavailable: Command Center is still loading. Try again in a moment.");
+        return;
+      }
+
       this.updateStatusBar("analyzing note...");
       new Notice("Running Zettelkasten analysis...");
 
-      const miyoClient = this.settings.miyoEnabled
-        ? new MiyoClient(this.settings.miyoPort)
-        : null;
-      const miyoOptions = {
-        enabled: this.settings.miyoEnabled,
-        threshold: this.settings.miyoSimilarityThreshold,
-        maxResults: this.settings.miyoMaxResults,
-        searchRetries: this.settings.miyoSearchRetries,
-      };
-
-      const vaultZK = getVaultZKApi(this.app);
-      if (!vaultZK) {
-        new Notice(
-          "Zettelkasten analysis unavailable: enable the vault-zettelkasten plugin under Community plugins."
-        );
-        this.updateStatusBar("idle");
-        return;
-      }
       await runVaultZKLinking(
-        vaultZK,
+        zk,
         content,
         file.path,
         this.app.vault,
-        miyoClient,
-        miyoOptions
+        this.semanticSearch,
+        this.semanticLinkingOptions()
       );
 
       new Notice("Zettelkasten analysis appended to note.");
@@ -977,6 +1037,7 @@ export default class OpenClawPlugin extends Plugin {
       activeVideoRun: () => this.videoPipeline.activeRun(),
       previewVideoRun: (input) =>
         previewVideoRun(input, this.videoPipelineSettings(), createObsidianVideoHost(this.app).vaultPath),
+      zettelkasten: () => this.zk,
     };
   }
 

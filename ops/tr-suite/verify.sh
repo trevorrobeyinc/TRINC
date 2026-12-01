@@ -103,6 +103,21 @@ for p in m["obsidian_plugins"]:
         if os.path.isfile(a) and os.path.isfile(b):
             say("PASS" if sha(a) == sha(b) else "FAIL", f"{pid}: {x['to']} {'matches' if sha(a) == sha(b) else 'DRIFTED from'} {x['from']}")
 
+print("== Retired plugins")
+# Tombstones (manifest "retired_plugins", 2026-12-01): a retired id must not come back as a registered plugin or
+# as a source folder, and a copy still installed in the vault is reported with the reason it may still be there.
+active_ids = {p["id"] for p in m["obsidian_plugins"]}
+for r in m.get("retired_plugins", []):
+    rid = r["id"]
+    if rid in active_ids:
+        say("FAIL", f"{rid}: retired {r['retired']} (merged into {r['merged_into']}) but listed again under obsidian_plugins")
+    elif os.path.isdir(os.path.join(repo, r["former_source"])):
+        say("FAIL", f"{rid}: retired {r['retired']}, but its old source folder {r['former_source']} is back")
+    elif vault_ok and os.path.exists(os.path.join(plugins_dir, rid)):
+        say("WARN", f"{rid}: retired {r['retired']} (merged into {r['merged_into']}), still installed in the vault: {r['until']}")
+    else:
+        say("PASS", f"{rid}: retired {r['retired']} (merged into {r['merged_into']}), absent")
+
 print("== Bridges")
 for b in m["bridges"]:
     src = os.path.join(repo, b["source"])

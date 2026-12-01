@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync, mkdirSync, chmodSync } from "fs";
 import { createHash, timingSafeEqual, randomBytes } from "crypto";
 import { App, Notice, TFile, normalizePath } from "obsidian";
 import type { OpenClawSettings } from "../types";
-import { getVaultZKApi, type VaultZKApi } from "../zettelkasten/linker";
+import type { PipelineStep, VaultZettelkastenAPI } from "../zettelkasten/engine/api";
+import type { ZettelkastenCommandRequest } from "../zettelkasten/engine/zettelkasten-types";
 import {
   isGateRefusal,
   gateNotArmedError,
@@ -113,15 +114,16 @@ function videoDispatchMessage(
   );
 }
 
-// Vault Zettelkasten tools: expose the vault-zettelkasten plugin's in-process
-// graph-analysis api (serendipity, cross-domain, echo-chamber, semantic-linker,
-// orphan-rescue, vault health, pipeline) to MCP clients — the Copilot agent
-// chat reaches this bridge through its MCP catalog. This reuses the same
-// in-renderer api that zettelkasten/linker.ts already consumes
-// (vaultZKPreferPlugin): zero subprocess, zero new network surface. Analyses
-// call the local Miyo/Qdrant services plus the configured model gateway and
-// return JSON; NOTHING here writes the vault (writeReport is pinned false —
-// the model saves results explicitly via obsidian_create_note if asked).
+// Zettelkasten tools: expose this plugin's in-process graph-analysis engine
+// (serendipity, cross-domain, echo-chamber, semantic-linker, orphan-rescue,
+// vault health, pipeline) to MCP clients — the Copilot agent chat reaches this
+// bridge through its MCP catalog. Since 2026-12-01 the engine lives in this
+// plugin (src/zettelkasten/engine/, moved in from vault-zettelkasten) and comes
+// in through PluginActions.zettelkasten(): zero subprocess, zero new network
+// surface. Analyses call the semantic-search backend (vault-search.sock; empty
+// lists while it is down) plus the configured model gateway and return JSON;
+// NOTHING here writes the vault (writeReport is pinned false — the model saves
+// results explicitly via obsidian_create_note if asked).
 const ZK_NOTE_COMMANDS: Record<
   string,
   "serendipity" | "crossDomain" | "echoChamber" | "semanticLinker" | "orphanRescue"
@@ -132,7 +134,7 @@ const ZK_NOTE_COMMANDS: Record<
   zk_semantic_linker: "semanticLinker",
   zk_orphan_rescue: "orphanRescue",
 };
-const ZK_PIPELINE_STEPS = [
+const ZK_PIPELINE_STEPS: ReadonlyArray<PipelineStep["command"]> = [
   "serendipity",
   "cross-domain",
   "echo-chamber",
@@ -140,7 +142,7 @@ const ZK_PIPELINE_STEPS = [
   "orphan-rescue",
   "health",
 ];
-const ZK_DEFAULT_PIPELINE: Array<{ command: string }> = [
+const ZK_DEFAULT_PIPELINE: PipelineStep[] = [
   { command: "serendipity" },
   { command: "cross-domain" },
   { command: "semantic-linker" },
@@ -252,6 +254,11 @@ export interface PluginActions {
   activeVideoRun(): ActiveVideoRun | null;
   /** What a run of `input` would do, for a dry run: summary note(s), skips, video deletion. */
   previewVideoRun(input: VideoRunInput): Promise<Record<string, unknown>>;
+  /**
+   * The plugin's own Zettelkasten engine (2026-12-01: moved in from vault-zettelkasten), or null before onload
+   * built it. The zk_* tools call it in-process.
+   */
+  zettelkasten(): VaultZettelkastenAPI | null;
 }
 
 /**
@@ -1490,14 +1497,12 @@ export class McpBridgeServer {
     return summarizeVideoPipelineLog(text);
   }
 
-  // ─── Vault Zettelkasten Tools ───────────────────────────────
+  // ─── Zettelkasten Tools ─────────────────────────────────────
 
-  private requireVaultZK(): VaultZKApi {
-    const api = getVaultZKApi(this.app);
+  private requireZettelkasten(): VaultZettelkastenAPI {
+    const api = this.pluginActions?.zettelkasten() ?? null;
     if (!api) {
-      throw new Error(
-        "The vault-zettelkasten plugin is not loaded. Enable it under Settings → Community plugins, then retry."
-      );
+      throw new Error("Command Center's Zettelkasten engine is not ready yet. Retry in a few seconds.");
     }
     return api;
   }
@@ -1505,7 +1510,7 @@ export class McpBridgeServer {
   private buildZkRequest(
     input: Record<string, unknown>,
     requireNote: boolean
-  ): Record<string, unknown> {
+  ): ZettelkastenCommandRequest {
     const notePath =
       typeof input.notePath === "string" && input.notePath.trim()
         ? this.safePath(input.notePath.trim())
@@ -1538,26 +1543,26 @@ export class McpBridgeServer {
     };
   }
 
-  /** Unwrap a VaultZK api response; surface its error variant as a thrown Error. */
-  private zkResult(result: { ok: boolean } & Record<string, unknown>): Record<string, unknown> {
+  /** Unwrap an engine response; surface an error variant as a thrown Error. */
+  private zkResult(result: { ok: boolean }): Record<string, unknown> {
     if (!result || result.ok !== true) {
       const err = (result as { error?: { code?: string; message?: string } } | null)?.error;
       throw new Error(
         err?.message
-          ? `VaultZK ${err.code ?? "error"}: ${err.message}`
-          : "VaultZK analysis failed without an error message."
+          ? `Zettelkasten ${err.code ?? "error"}: ${err.message}`
+          : "Zettelkasten analysis failed without an error message."
       );
     }
-    return result as Record<string, unknown>;
+    return result as unknown as Record<string, unknown>;
   }
 
   private async handleZkAnalysis(
     toolName: string,
     input: Record<string, unknown>
   ): Promise<Record<string, unknown>> {
-    const api = this.requireVaultZK();
+    const api = this.requireZettelkasten();
     const method = ZK_NOTE_COMMANDS[toolName];
-    if (!method) throw new Error(`Unknown VaultZK tool: ${toolName}`);
+    if (!method) throw new Error(`Unknown Zettelkasten tool: ${toolName}`);
     const request = this.buildZkRequest(input, true);
     const result = await api[method](request);
     return this.zkResult(result);
@@ -1566,7 +1571,7 @@ export class McpBridgeServer {
   private async handleZkVaultHealth(
     input: Record<string, unknown>
   ): Promise<Record<string, unknown>> {
-    const api = this.requireVaultZK();
+    const api = this.requireZettelkasten();
     const request = this.buildZkRequest(input, false);
     const result = await api.vaultHealth(request);
     return this.zkResult(result);
@@ -1575,13 +1580,13 @@ export class McpBridgeServer {
   private async handleZkPipeline(
     input: Record<string, unknown>
   ): Promise<Record<string, unknown>> {
-    const api = this.requireVaultZK();
+    const api = this.requireZettelkasten();
     const request = this.buildZkRequest(input, true);
 
-    let steps: Array<{ command: string }>;
+    let steps: PipelineStep[];
     if (Array.isArray(input.steps) && input.steps.length > 0) {
       const requested = input.steps.map((s) => String(s));
-      const invalid = requested.filter((s) => !ZK_PIPELINE_STEPS.includes(s));
+      const invalid = requested.filter((s) => !(ZK_PIPELINE_STEPS as readonly string[]).includes(s));
       if (invalid.length > 0) {
         throw new Error(
           `Unknown pipeline step(s): ${invalid.join(", ")}. Valid: ${ZK_PIPELINE_STEPS.join(", ")}.`
@@ -1590,7 +1595,7 @@ export class McpBridgeServer {
       if (requested.length > 5) {
         throw new Error("Pipeline supports at most 5 steps.");
       }
-      steps = requested.map((command) => ({ command }));
+      steps = requested.map((command) => ({ command: command as PipelineStep["command"] }));
     } else {
       steps = ZK_DEFAULT_PIPELINE.map((s) => ({ ...s }));
     }
@@ -1925,7 +1930,7 @@ export class McpBridgeServer {
         {
           name: "zk_serendipity",
           description:
-            "Surface unexpected, cross-cutting connections between a note and the rest of the vault (vault-zettelkasten engine). Returns markdown plus wikilink suggestions with rationales; writes nothing.",
+            "Surface unexpected, cross-cutting connections between a note and the rest of the vault (Command Center's Zettelkasten engine). Returns markdown plus wikilink suggestions with rationales; writes nothing.",
           inputSchema: {
             type: "object",
             properties: {

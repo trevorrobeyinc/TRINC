@@ -22,9 +22,11 @@
 #   5. re-reads every copied file and checks its sha256 and executable bit against the source
 #
 # Every protected plugin (copilot, command-center, trinc-viz-studio, obsidian-bridge-launcher,
-# vault-zettelkasten, contextual-wiki-definitions, ...) raises a CRITICAL obsidianwatch
+# contextual-wiki-definitions, ...) raises a CRITICAL obsidianwatch
 # `protected_plugin_changed` after a real change. That is expected; clearing it is the
 # operator's baseline decision (commands are printed at the end). Batch fixes into one deploy.
+# (vault-zettelkasten was retired 2026-12-01, merged into command-center: it is no longer in
+# the registry, so this script refuses it. See the manifest's "retired_plugins".)
 #
 # Env overrides: VAULT (default "$HOME/My Digital Garden").
 
