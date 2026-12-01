@@ -73,9 +73,10 @@ before asserting how the engine behaves.
   (`stillPending:xattrs`); for a file that must stay in place, prove the upload from a copy of DriveFS's
   database and fileproviderd's log instead. The Drive's `TRINC/` also holds `Skills-Integrations/trinc-local/`,
   the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins live outside the repo, so no bundle
-  covers them; refreshed by hand after skill changes, last on 2026-11-28 for `trinc-engineering` 2.1.9's
-  deploy-surface skill, with the folder's own `README.md` and `SHA256SUMS.txt` rewritten as new files; 33 of 33
-  files identical, checked again on 2026-11-29),
+  covers them; refreshed by hand after skill changes, last on 2026-12-01 in three rounds for `trinc-engineering`
+  2.1.10, 2.1.11 and 2.1.12 (the last for SearXNG's move to `searxng.sock`), the changed files overwritten in place
+  with `cp -X` and the folder's own `README.md` and `SHA256SUMS.txt` rewritten as new files after each round; 33 of
+  33 files identical),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16 and last refreshed in
@@ -138,6 +139,22 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 helper and browser guard as the bridges (bundled from the vault bridge's source, not copied), has no TCP listener,
 refuses every outbound connection in-process, and never downloads a model: its two GGUF files are pinned in
 `Claude/trinc-vault-search/models.lock.json`. It runs on Homebrew's Node (N-API 10), not nvm's 22.13.1.
+
+**What vault-search is, and what "Miyo" means now.** The engine inside is qmd (`@tobilu/qmd` 2.9.0: SQLite FTS5
+keyword search plus sqlite-vec vectors). It uses two local models: EmbeddingGemma-300M
+(`embeddinggemma-300M-Q8_0.gguf`) makes the embeddings, and Qwen3-Reranker-0.6B (`qwen3-reranker-0.6b-q8_0.gguf`)
+reranks only when a request sends `rerank: true`. No query-expansion model is installed. Where the name Miyo
+survives, it is an alias for vault-search, never the removed app:
+- vault-search's own Miyo API (`src/miyo-api.ts`, the routes in `Copilot-Everything/docs/OFFICIAL_MIYO_CONTRACT.md`);
+- Command Center's post-run stage `miyo` (the vault-search index wait) and the `zk_*` replies' `miyoQueries` /
+  `totalMiyoQueries`;
+- the vault bridge's `miyo_search_context`, and the engine's `miyoSearchContext` (the semantic step of
+  `obsidian_prior_research`);
+- the Copilot fork's upstream Miyo integration (`MiyoClient`, **Enable Miyo**), whose socket path to vault-search is
+  built but not yet deployed.
+
+Keep those names: callers key on them. Research memory is separate: it has its own offline nomic embedder and a
+node:sqlite pack store, and only its old Qdrant store went with Miyo.
 
 **SearXNG left TCP on 2026-12-01** (operator decision; record:
 [`ops/security/searxng-uds-2026-12-01.md`](ops/security/searxng-uds-2026-12-01.md)). Its own server (Werkzeug)

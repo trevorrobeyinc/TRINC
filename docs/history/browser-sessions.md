@@ -14,6 +14,12 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-11-29 · Claude-in-Chrome · revoke the old opencode Zen API key at opencode.ai (OpenCode Console) · Not revocable from
+  here. The key's account used a since-dead email address. The GitHub sign-in did not reach it: it CREATED a new, empty
+  Console account for trevor@trevorobeyinc.com (audit "Created … just now"; "Personal API keys: No API keys yet"). The
+  operator deleted that new account and chose to leave the old key; only OpenCode support (Account → Contact support,
+  replies by email) could revoke it. No local copy remains. Gotcha: `opencode.ai/auth` redirects to `/console/login`, and
+  any sign-in there creates a Console account.
 - 2026-11-06 · Claude-Browser · LLC standing and agency-mail check for master checklist item 3 (bizfile public
   search, then the operator's own bizfile sign-in; read-only Gmail searches in `trevorrobeyinc@gmail.com`; one `cb`
   arm, ~22:31–22:55 PST) · **DONE, read-only, nothing submitted** — B20260217250 Active, Standing SOS/FTB/Agent/VCFCF

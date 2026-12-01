@@ -215,7 +215,8 @@ Run state (citation verification, seed input, interaction log) stays in `workspa
   OpenAlex, SEC filings, World Bank, BLS, Eurostat, Census, EIA), the citation re-resolver, the Crossref
   and PubMed retraction screens, and `ctgov-supplemental` (stop reasons and change history). PubMed and
   ClinicalTrials.gov searches run through ToolUniverse.
-- **Context-only lanes:** vault read-back (`obsidian-bridge-mcp`, Miyo over `:8743`) and research-memory
+- **Context-only lanes:** vault read-back (`obsidian-bridge-mcp`, vault-search over `vault-search.sock` since
+  2026-12-01; its `miyoSearchContext` name is an alias kept from Miyo, which used `:8743`) and research-memory
   priors (`research-memory-mcp`) are rendered with identifiers withheld and never count as citations.
 - **The registry:** `config/connector-registry.json` is the source of truth for every connector; run
   `npm run audit:connectors` after any change.
@@ -227,8 +228,9 @@ On a completed, citation-PASS, non-mock run, `run-workflow.js` writes the notes 
 (path-guarded, headless, `config/vault-publish.json` `enabled: true`), adds a deterministic
 `Graph Analysis.md` (Medical Zettelkasten in-process), and ingests the run into research memory
 (`researchMemory.enabled: true`, offline embedder). The Command Center plugin then **rehydrates** from
-`artifacts.vault_notes` and adds only its enrichment: the chat bubble, Miyo indexing and Zettelkasten
-linking. No visuals are produced automatically.
+`artifacts.vault_notes` and adds only its enrichment: the chat bubble, vault-search indexing (its post-run
+stage keeps the name `miyo`, an alias from before 2026-12-01) and Zettelkasten linking. No visuals are produced
+automatically.
 
 ---
 

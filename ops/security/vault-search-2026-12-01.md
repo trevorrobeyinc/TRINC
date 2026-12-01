@@ -14,6 +14,17 @@ SQLite FTS5 keyword search + sqlite-vec vectors + local reranking, models in-pro
 **the same HTTP API shapes Miyo served** (`Copilot-Everything/docs/OFFICIAL_MIYO_CONTRACT.md`). It listens **only**
 on `<home>/.local/state/trinc/run/vault-search.sock` (socket 0600, run directory 0700). It has no TCP listener.
 
+**Names (added 2026-12-01).** The two local models are EmbeddingGemma-300M (embeddings) and Qwen3-Reranker-0.6B
+(reranking, only on `rerank: true`). No query-expansion model is installed (`models.lock.json`). Wherever "Miyo"
+survives in code or settings, it is an alias for vault-search, kept because callers key on it:
+- vault-search's `src/miyo-api.ts`;
+- Command Center's post-run stage `miyo` and the `zk_*` replies' `miyoQueries`;
+- the vault bridge's `miyo_search_context` and the engine's `miyoSearchContext`;
+- the Copilot fork's `MiyoClient` and **Enable Miyo**.
+
+It never means the removed Miyo app. Research memory is separate: it has its own nomic embedder and a node:sqlite
+store.
+
 ## Why
 
 Miyo could not join the bridges-uds posture. Its service binds only `MIYO_HOST`/`MIYO_PORT` (read from its bundled
@@ -33,8 +44,9 @@ Candidates were checked against their own documentation:
 ## What was removed (2026-12-01)
 
 The operator had already uninstalled Miyo.app and its claude.ai/Claude Desktop extension and signed out. Claude
-then removed everything else. **Every item went to `~/.Trash` with a `.removed-20261201` suffix; nothing was
-deleted.**
+then removed everything else. Every item went to `~/.Trash` with a `.removed-20261201` suffix first. **Later the
+same day the operator chose "Delete all permanently"**, after research memory passed parity on its new store. That
+deleted those Trash items and the Qdrant backup below for good; there is no file-level copy of any of it left.
 
 - `launchctl bootout` of `com.trevorrobey.miyo-tls-proxy` (`:8743`) and `com.trevorrobey.qdrant-tls-proxy`
   (`:6433`). Their plists, staged scripts (`~/.local/share/trevclaw-tls-proxies/{miyo,qdrant}-tls-proxy.mjs`) and
@@ -58,7 +70,8 @@ deleted.**
 
 **Before anything moved**, research memory's Qdrant data (`trevorobeyinc-packs`, 8 packs) was copied cold, with
 the Qdrant binary that can read it, to `~/.local/share/trinc/research-memory/qdrant-backup-20261201/` (0700). The
-copy was checked with `diff -rq`: 358 files, and the binary is byte-identical, sha256 `5f49d08a…bc805d`.
+copy was checked with `diff -rq`: 358 files, and the binary is byte-identical, sha256 `5f49d08a…bc805d`. It was
+deleted permanently later that day, at the operator's request, once the packs had been re-ingested and passed parity.
 
 Miyo's own remote features were off before removal: `connectEnabled=false`, no connections or grants, and one
 remote-access event (a local search by Copilot's agent).
@@ -153,8 +166,10 @@ remote-access event (a local search by Copilot's agent).
 
 - Run `bash /Users/myhome/TRINC/Claude/trinc-vault-search/install-service.sh --uninstall --apply`. This boots out
   the unit and trashes its plist; data is kept.
-- Miyo's files are in `~/.Trash` under their `.removed-20261201` names. The proxy scripts are in git history
-  (`git show HEAD:Copilot-Everything/scripts/miyo-tls-proxy.mjs`).
+- Miyo's files and the Qdrant backup were deleted permanently on 2026-12-01 at the operator's request, so there is
+  no file-level rollback for them. The proxy scripts are in git history
+  (`git show 9b179f9:Copilot-Everything/scripts/miyo-tls-proxy.mjs`). The research-memory packs can be rebuilt
+  from their runs (`scripts/research-memory.js ingest --workflow-id <id> --force`).
 - Restoring Miyo itself means reinstalling the app, which brings back the open `:8742` this change exists to
   remove.
 

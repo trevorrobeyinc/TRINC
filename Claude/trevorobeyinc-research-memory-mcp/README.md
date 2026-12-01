@@ -8,8 +8,9 @@ file (`src/store.ts`) and in-process `nomic-embed-text-v1` ONNX embeddings (via 
 WAL mode so the engine, Command Center and the MCP server can share it. No listener and no port; node:sqlite
 ships with Node 22.13+, so there is no native module to build. Until 2026-12-01 the packs lived in the Qdrant
 collection `trevorobeyinc-packs` behind the `:6433` TLS proxy. That Qdrant was Miyo's child process and was
-removed with Miyo (`ops/security/vault-search-2026-12-01.md`). The packs were re-ingested from their source runs,
-and the old Qdrant data is backed up in `~/.local/share/trinc/research-memory/qdrant-backup-20261201/`.
+removed with Miyo (`ops/security/vault-search-2026-12-01.md`). The packs were re-ingested from their source runs
+and pass parity; the old Qdrant data was then deleted permanently at the operator's request. To rebuild the store, run
+`scripts/research-memory.js ingest --workflow-id <id> --force` from the engine folder for each run.
 
 ## Architecture
 
