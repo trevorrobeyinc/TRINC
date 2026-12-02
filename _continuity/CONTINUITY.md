@@ -299,6 +299,30 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-02T00:36Z · Desktop Claude Code (TRINC, side session of the 00:14Z backup session) · **The NotebookLM manual matches `a7a74c7`: the ARCHITECTURE copy and chapters 00, 02, 03, 05 and 06 refreshed in place**
+- **SCOPE NOTE:** infra (the business Drive's `TRINC/NotebookLM/`). Current focus is unchanged.
+- **Did:** six Drive files overwritten in place (same inodes and Drive items, so every NotebookLM source stays bound):
+  - `Source-documents/TRINC-ARCHITECTURE.docx`, re-exported at `a7a74c7` (banner "exported 2026-12-01");
+  - 65 paragraph edits in chapters 00, 02, 03, 05 and 06, each "As of" line now ending at `a7a74c7`: vault-search
+    for Miyo and its Qdrant, research memory's node:sqlite file, `searxng.sock` for `:8891`, no TLS proxy, and
+    `vault-zettelkasten` retired (its seven `Zettelkasten:` commands are Command Center's). Chapter 05 also drops the
+    11-29 leftovers: plugins reload from Community plugins (the Obsidian CLI stays off), rule 55 is gone (the Drive
+    canary is the alert to expect), the restore commands name the 12-01 bundle, and the health checks use no `curl`;
+  - unchanged: chapters 01 and 04, and the five other canon copies (their files are the same blobs at `a7a74c7` as at
+    their export commits).
+- **Verified:** the converter rebuilt the `2e6f822` copy with identical text; XML well-formed; secret scan 0 HIGH, 0 to
+  review. Upload proof at 00:33Z: each file's own id at its new size in a copy of DriveFS's DB, operations 0
+  (`local_stable_ids` still the known 63), and fileproviderd's `ul:uploaded` with an empty `stillPending:`.
+- **State:** done.
+- **Next:** canon still carries Miyo-era lines that its NotebookLM copies mirror verbatim: `SYSTEM-REALITY.md` (5 lines,
+  e.g. its run diagram's "bubble, Miyo, LLM ZK"), `HOW-IT-WORKS.md` (the agent "on an opencode backend"), `STATUS.md`
+  (Qdrant's 6334) and `ENGINE-CODEBASE-MAP.md` (`vault-zettelkasten`). Fixing canon, then re-exporting those copies, is
+  its own task.
+- **Touches:** Drive `TRINC/NotebookLM/` (6 files); root `CLAUDE.md` (the NotebookLM line). Kit
+  `~/.local/share/trinc-rollback/nlm-refresh-20261201/` (the 13 originals in `orig/`).
+- **For whoever's next:** quote a paragraph as `marked/` renders it: chapter 03 writes commit ids as code spans, while
+  02, 05 and 06 use plain text. If NotebookLM shows an old copy, use "Click to sync with Google Drive".
+
 ### 2026-12-02T00:14Z · Desktop Claude Code (TRINC, side session of the 12:30Z merge session) · **The 2026-12-01 work is committed and backed up: SearXNG, the docs, the merge with main, the linker fix and D2; fresh bundle and Drive snapshot**
 - **SCOPE NOTE:** infra (repo history, Obsidian plugins, backups). Current focus is unchanged.
 - **Did, on `claude/board-2026-12-01` (all signed; local `main` fast-forwarded to each):**

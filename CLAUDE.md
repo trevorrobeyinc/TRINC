@@ -82,7 +82,7 @@ before asserting how the engine behaves.
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16 and last refreshed in
-  place on 2026-11-29 for `2e6f822`; each file's banner or "As of" line names the commit it reflects).
+  place on 2026-12-01 for `a7a74c7`; each file's banner or "As of" line names the commit it reflects).
   **Refresh `NotebookLM/` in place**, overwriting each file at its own path: NotebookLM binds a source to one
   Drive file, so a trashed-and-recreated file leaves a dead source in the operator's notebook. Keep one bundle
   version only (two copies of it): superseded bundles go to the Trash once the new one is verified and mirrored.
