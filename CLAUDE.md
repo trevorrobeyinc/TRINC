@@ -309,8 +309,8 @@ The deep dive is `Trevor Robey Intelligence Network Citations/CLAUDE.md`.
   From Claude Code, prefer the door: a plugin-dispatched run also gets the post-run chain.
   **A paying client's run is the exception (2026-11-06):** CLI only, with `--customer-run`, so no prior-run
   context goes in and nothing is published or ingested out. Deliver it with `scripts/build-buyer-zip.js`.
-- **100% Claude:** scout, analyst and synthesizer on `claude-opus-4-8`, everything else on
-  `claude-sonnet-4-6`, every fallback empty. Ollama is not an engine provider.
+- **100% Claude:** analyst and synthesizer on `claude-opus-4-8`; scout (since 2026-12-01, operator decision)
+  and everything else on `claude-sonnet-4-6`; every fallback empty. Ollama is not an engine provider.
 - **Ten templates** (seven biomedical, three business with `research_profile: business`), one pipeline:
   research → quality check → dataset → package → approve → export. The business lane has **zero live
   runs**; its five tiers are priced in `OFFERINGS.md` (approved 2026-10-23), and booking opens only after

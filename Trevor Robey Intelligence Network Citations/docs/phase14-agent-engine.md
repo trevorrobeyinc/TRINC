@@ -37,10 +37,12 @@ Local override (gitignored):
 
 Supported providers:
 - `mock` (default, deterministic)
-- `local` (Ollama)
+- `claude-code` (the primary since Phase 33; `claude -p`)
 - `openai`
 - `anthropic`
 - `openrouter`
+
+(`local`, the Ollama lane, was deleted on 2026-12-01: no Ollama or LM Studio is used.)
 
 Network calls are isolated to `openclaw-bridge/core/llm-adapter.js`.
 

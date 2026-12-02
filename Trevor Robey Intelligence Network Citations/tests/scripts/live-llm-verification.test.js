@@ -11,10 +11,17 @@ const {
 } = require("../../scripts/run-live-llm-verification.js");
 
 test("live LLM harness parses provider CLI options deterministically", () => {
-  const args = parseArgs(["--providers", "local,openai", "--timeout-ms", "1234", "--max-attempts", "3"]);
-  assert.deepEqual(args.providers, ["local", "openai"]);
+  const args = parseArgs(["--providers", "anthropic,openai", "--timeout-ms", "1234", "--max-attempts", "3"]);
+  assert.deepEqual(args.providers, ["anthropic", "openai"]);
   assert.equal(args.timeoutMs, 1234);
   assert.equal(args.maxAttempts, 3);
+});
+
+test("live LLM harness refuses the removed local provider (2026-12-01)", () => {
+  const args = parseArgs(["--providers", "local,openai"]);
+  assert.deepEqual(args.providers, ["openai"]);
+  assert.deepEqual(args.invalidProviders, ["local"]);
+  assert.ok(!parseArgs([]).providers.includes("local"), "local is not a default probe target");
 });
 
 test("live LLM harness blocks cloud providers when credentials are missing", async () => {

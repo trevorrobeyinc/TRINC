@@ -345,7 +345,8 @@ flowchart TD
    ClinicalTrials.gov stop-reason fetcher, and others). Every identifier fetched is remembered: this list is
    what the gate later checks against. [src: `ENGINE/CLAUDE.md` → "ToolUniverse Live Pre-Fetch", "Citation Integrity Layer"]
 4. **Three Claude roles do the research.** The *scout* gathers, the *analyst* weighs, the *synthesizer*
-   writes. All three run on Claude Opus (`claude-opus-4-8`); every other role runs on Claude Sonnet. Claude is
+   writes. The analyst and synthesizer run on Claude Opus (`claude-opus-4-8`); the scout and every other role run on
+   Claude Sonnet (`claude-sonnet-4-6`). Claude is
    the only model in the engine. Each role is told never to invent an identifier and to write
    `[no verifiable citation found]` instead. [src: `CLAUDE.md` → engine rules; `ENGINE/CLAUDE.md` → Citation gate]
 5. **The citation gate checks the report.** Every identifier the report cites is compared with the list of
@@ -612,7 +613,7 @@ agent mode runs on an opencode backend. Raycast, which once had a separate door 
 
 ## The engine's parts
 
-- **Models:** Claude only. Scout, analyst and synthesizer on `claude-opus-4-8`; every other role on
+- **Models:** Claude only. Analyst and synthesizer on `claude-opus-4-8`; scout and every other role on
   `claude-sonnet-4-6`; no fallback to any other model. [src: `CLAUDE.md` → engine rules]
 - **Evidence tools:** Harvard ToolUniverse (about 2,116 tools, which is also how PubMed and
   ClinicalTrials.gov are searched) plus the engine's own adapters: Europe PMC, NIH RePORTER, arXiv,
@@ -741,7 +742,7 @@ back **on hold** on 2026-10-21. They must not appear on any slide. [src: `ENGINE
 | Research REST API, scheduled runs, usage metering | **Code and tests exist; not deployed** | `HOW-IT-WORKS.md` §8 |
 | Obsidian pipeline (engine writes the vault, plugin enriches) | **Works headless** | `CLAUDE.md` → Obsidian |
 | Claude's one door | **Live** (27 tools), first real runs through it 2026-10-08 | `ARCHITECTURE.md` §4 |
-| Local Ollama model for Copilot | **Ollama runs, no model installed** | `ARCHITECTURE.md` §7 |
+| Local Ollama model for Copilot | **Retired**: Ollama removed 2026-11-12, its last code paths 2026-12-01 | `ARCHITECTURE.md`, Retired |
 | Visuals in a run | **None automatic**; Viz Studio draws only on request | `ARCHITECTURE.md` §3.7 |
 | CI | **None runs**; the local gates are the pipeline | `ENGINE/CLAUDE.md` → Tech Stack |
 

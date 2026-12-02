@@ -72,7 +72,7 @@ agent mode runs on an opencode backend. Raycast, which once had a separate door 
 
 ## The engine's parts
 
-- **Models:** Claude only. Scout, analyst and synthesizer on `claude-opus-4-8`; every other role on
+- **Models:** Claude only. Analyst and synthesizer on `claude-opus-4-8`; scout and every other role on
   `claude-sonnet-4-6`; no fallback to any other model. [src: `CLAUDE.md` → engine rules]
 - **Evidence tools:** Harvard ToolUniverse (about 2,116 tools, which is also how PubMed and
   ClinicalTrials.gov are searched) plus the engine's own adapters: Europe PMC, NIH RePORTER, arXiv,

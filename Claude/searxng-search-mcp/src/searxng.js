@@ -17,7 +17,6 @@ const { CONFIG } = require("./config.js");
 const { requestSearxng, searxngSocketPath } = require("./searxng-socket.js");
 const { TTLCache, retry, dedupe } = require("./robust.js");
 const { extractCitations, normalizeDoi, classifyDoi } = require("./citation-grammar.js");
-const { rerank } = require("./rerank.js");
 const { hostOf, hostMatchesDomain } = require("./url-util.js");
 const { queryTerms, assessRow, assessQuality, compactOffTopic } = require("./relevance.js");
 const { resolveSites } = require("./doc-sites.js");
@@ -238,7 +237,6 @@ async function search(params, deps = {}) {
     include_domains = [],
     exclude_domains = [],
     engines,
-    rerank: rerankOverride,
     min_citations = 0,
     fallback,
   } = params;
@@ -336,13 +334,10 @@ async function search(params, deps = {}) {
     }
   }
 
-  let results = kept.slice(0, limit);
-  // fail-soft: returns `results` unchanged if disabled/anomalous. Per-call `rerank` overrides the env default.
-  results = await rerank(
-    query,
-    results,
-    rerankOverride === undefined ? {} : { enabled: rerankOverride }
-  );
+  // Native SearXNG `score` order. (The optional local-LLM reranker that could reorder this list was
+  // removed on 2026-12-01 with the last Ollama / LM Studio code paths: it could only target a local
+  // LLM runtime such as Ollama or LM Studio, and neither is used.)
+  const results = kept.slice(0, limit);
 
   const finalStatus = !partition
     ? initial.status

@@ -94,13 +94,6 @@ const TOOLS = [
             "Advanced: comma-separated SearXNG engine names (e.g. 'bing,seznam'). Naming engines turns " +
             "the fallback off.",
         },
-        rerank: {
-          type: "boolean",
-          description:
-            "Opt in/out of local-LLM listwise reranking for this call (overrides the server " +
-            "default). Requires a local model reachable via the HTTPS proxy; fail-soft to native " +
-            "score ordering on any error.",
-        },
         min_citations: {
           type: "integer",
           minimum: 0,
@@ -264,7 +257,6 @@ const searchArgs = z.object({
   exclude_domains: z.array(z.string()).optional(),
   include_raw_content: z.boolean().optional(),
   engines: z.string().optional(),
-  rerank: z.boolean().optional(),
   min_citations: z.number().int().min(0).optional(),
   fallback: z.boolean().optional(),
 });

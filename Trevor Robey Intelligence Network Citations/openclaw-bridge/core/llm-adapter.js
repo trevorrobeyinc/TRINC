@@ -4,7 +4,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { canonicalize, safeString, sha256 } = require("../../workflows/governance-automation/common.js");
-const { throwWithDiagnostic } = require("./tls-diagnostic.js");
 const { resolveGuardConfig, scanPrompt } = require("./prompt-guard.js");
 
 function isPlainObject(value) {
@@ -57,6 +56,34 @@ function makeError(code, message, details) {
   return error;
 }
 
+// Provider names deleted from this adapter. A stale config that still names one (an old
+// gitignored llm-providers.local.json, a role route copied from a pre-2026-12-01 map) is
+// refused through unsupportedProviderError() below rather than silently accepted.
+const REMOVED_PROVIDERS = Object.freeze({
+  local: "the Ollama / LM Studio lane, deleted 2026-12-01 (operator decision: neither is used)"
+});
+
+/**
+ * The error a call gets when it names a provider this adapter does not serve: a typo, a
+ * provider that never existed, or one in REMOVED_PROVIDERS. Return an Error built with
+ * makeError(code, message, details). Setting details.skipRoleFallback = true stops the
+ * role-level fallback in complete() from retrying the call on the route's fallbackProvider.
+ */
+function unsupportedProviderError(name) {
+  // A wrong provider name is a configuration error, not an outage: both cases skip the role-level
+  // fallback, so a stale or mistyped route fails loudly instead of quietly running on another
+  // backend (fail-closed, operator choice 2026-12-01). A removed name gets its own code and reason.
+  const provider = safeString(name);
+  if (Object.prototype.hasOwnProperty.call(REMOVED_PROVIDERS, provider)) {
+    return makeError(
+      "PHASE14_LLM_PROVIDER_REMOVED",
+      `Provider '${provider}' was removed: ${REMOVED_PROVIDERS[provider]}. Remove it from the config that names it.`,
+      { provider, skipRoleFallback: true }
+    );
+  }
+  return makeError("PHASE14_LLM_PROVIDER_UNSUPPORTED", `Unsupported provider '${provider}'`, { provider, skipRoleFallback: true });
+}
+
 function buildMockResponse(prompt, model) {
   const source = String(prompt || "");
   const digest = sha256(`mock-llm-v1|${source}`);
@@ -71,47 +98,6 @@ function buildMockResponse(prompt, model) {
     ].join("\n"),
     tokenCount: Math.max(8, estimateTokenCount(source) / 2),
     raw: { digest }
-  };
-}
-
-async function callLocalOllama(prompt, providerConfig) {
-  // HTTPS-only invariant: default is the in-monorepo TLS proxy at :11435,
-  // which terminates TLS and forwards to Ollama's plaintext upstream. If
-  // the call fails, surface a structured diagnostic via tls-diagnostic.js —
-  // NEVER fall back to http://.
-  const endpoint = safeString(providerConfig.endpoint) || "https://127.0.0.1:11435/api/generate";
-  const model = safeString(providerConfig.model) || "llama3.1";
-
-  let response;
-  try {
-    response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        model,
-        prompt: String(prompt || ""),
-        stream: false
-      })
-    });
-  } catch (err) {
-    throwWithDiagnostic("ollama", {
-      proxyPort: 11435,
-      upstreamPort: 11434,
-      launchdLabel: "com.trevorrobey.ollama-tls-proxy",
-      error: err,
-    });
-  }
-
-  if (!response.ok) {
-    throw makeError("PHASE14_LLM_LOCAL_HTTP_ERROR", `Local provider request failed (${response.status})`);
-  }
-
-  const payload = await response.json();
-  return {
-    text: safeString(payload.response),
-    tokenCount: estimateTokenCount(safeString(payload.response)),
-    raw: payload,
-    model
   };
 }
 
@@ -496,8 +482,6 @@ function createLLMAdapter(options = {}) {
     if (callProvider === "mock") {
       const mock = buildMockResponse(promptText, model);
       result = { text: mock.text, tokenCount: Math.floor(mock.tokenCount), raw: mock.raw, model };
-    } else if (callProvider === "local") {
-      result = await callLocalOllama(promptText, { ...callConfig, model });
     } else if (callProvider === "openai") {
       result = await callOpenAi(promptText, { ...callConfig, model });
     } else if (callProvider === "anthropic") {
@@ -527,15 +511,16 @@ function createLLMAdapter(options = {}) {
         }
       }
     } else {
-      throw makeError("PHASE14_LLM_PROVIDER_UNSUPPORTED", `Unsupported provider '${callProvider}'`);
+      throw unsupportedProviderError(callProvider);
     }
     } catch (dispatchErr) {
-      // Role-level fallback: if a routed backend (e.g. a restored local/Ollama route) errors and
-      // the caller supplied a fallbackProvider, retry once on it. Keeps a per-role local route
-      // resilient — a down local backend degrades to claude-code instead of failing the run.
-      // (Under Option B the engine is 100% Claude with empty fallbacks, so this is currently inert.)
+      // Role-level fallback: if a routed backend errors and the caller supplied a fallbackProvider,
+      // retry once on it. (Under Option B the engine is 100% Claude with empty fallbacks, so this
+      // is currently inert. The local Ollama/LM Studio lane it was written for was deleted from
+      // this adapter on 2026-12-01: the operator uses neither Ollama nor LM Studio.)
       const fb = safeString(completionOptions.fallbackProvider);
-      if (fb && fb !== callProvider) {
+      const skipFallback = Boolean(dispatchErr && dispatchErr.details && dispatchErr.details.skipRoleFallback);
+      if (fb && fb !== callProvider && !skipFallback) {
         logger.warn({ event: "provider_role_fallback", from: callProvider, to: fb, error: dispatchErr && dispatchErr.message });
         return complete(prompt, { ...completionOptions, provider: fb, fallbackProvider: "" });
       }

@@ -25,7 +25,7 @@
 | Research REST API, scheduled runs, usage metering | **Code and tests exist; not deployed** | `HOW-IT-WORKS.md` §8 |
 | Obsidian pipeline (engine writes the vault, plugin enriches) | **Works headless** | `CLAUDE.md` → Obsidian |
 | Claude's one door | **Live** (27 tools), first real runs through it 2026-10-08 | `ARCHITECTURE.md` §4 |
-| Local Ollama model for Copilot | **Ollama runs, no model installed** | `ARCHITECTURE.md` §7 |
+| Local Ollama model for Copilot | **Retired**: Ollama removed 2026-11-12, its last code paths 2026-12-01 | `ARCHITECTURE.md`, Retired |
 | Visuals in a run | **None automatic**; Viz Studio draws only on request | `ARCHITECTURE.md` §3.7 |
 | CI | **None runs**; the local gates are the pipeline | `ENGINE/CLAUDE.md` → Tech Stack |
 

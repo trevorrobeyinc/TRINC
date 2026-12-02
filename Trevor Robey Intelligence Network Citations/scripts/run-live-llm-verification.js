@@ -19,7 +19,9 @@ const {
 } = require("./_live-verification-common.js");
 const { enforceOperatorGate } = require("./_operator-gate-cli.js");
 
-const DEFAULT_PROVIDERS = Object.freeze(["local", "openai", "anthropic", "openrouter"]);
+// "local" (Ollama/LM Studio) was dropped on 2026-12-01 with the adapter's local lane; asking for it
+// now lands in invalidProviders and is refused like any other unknown name.
+const DEFAULT_PROVIDERS = Object.freeze(["openai", "anthropic", "openrouter"]);
 const DEFAULT_PROMPT = [
   "Live provider verification probe.",
   "Return a concise acknowledgement that includes the provider model name.",

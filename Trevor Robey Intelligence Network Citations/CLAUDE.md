@@ -19,7 +19,7 @@ A governed, local-first biomedical research and dataset packaging system. Archit
 - **Validation**: Zod 4.6.7 (from 3.24.1 on 2026-11-01; `CHANGELOG.md`. Under zod 4, `.default()` on an object skips its inner defaults and only shallow-copies a value default: use `.prefault({})` or a function default)
 - **Testing**: Node's native `--test` runner (no external framework)
 - **CI**: none runs. `.github/workflows/ci-enforcement.yml` sits in this subfolder, where GitHub never runs it; the policy-gate scripts read it, so it stays. The local gates below are the pipeline.
-- **LLM**: Claude Code (primary, active — scout/analyst/synthesizer on claude-opus-4-8, default on claude-sonnet-4-6), Mock (testing). The engine is 100% Claude; local models were removed from the engine (restorable).
+- **LLM**: Claude Code (primary, active — analyst/synthesizer on claude-opus-4-8; scout (since 2026-12-01) and default on claude-sonnet-4-6), Mock (testing). The engine is 100% Claude. Ollama and LM Studio are not used (operator decision, 2026-12-01): the adapter's `local` (Ollama) lane and its TLS diagnostic were deleted, so a local route cannot be restored by configuration.
 - **Biomedical Tools**: Harvard ToolUniverse via MCP (2,719 tools, vendor/tooluniverse v1.5.7, Phase 29 active)
 
 ## Quick Reference
@@ -348,7 +348,7 @@ inputs are in the lane doc. What the pre-flight found and fixed:
 
 | Provider | Config Key | Status | Endpoint |
 |----------|-----------|--------|----------|
-| Claude Code | `claude-code` | **Active** (default) | `claude -p` stdin pipe (scout, analyst, synthesizer on `claude-opus-4-8`; everything else `claude-sonnet-4-6`) |
+| Claude Code | `claude-code` | **Active** (default) | `claude -p` stdin pipe (analyst, synthesizer on `claude-opus-4-8`; scout and everything else `claude-sonnet-4-6`) |
 | Mock | `mock` | Active (CI/testing) | N/A |
 | Anthropic API | `anthropic` | Available (disabled) | `https://api.anthropic.com/v1/messages` |
 
@@ -383,12 +383,13 @@ Recognize that Claude Max Pro token burn is becoming a problem when:
 
 #### Solution: Hybrid Provider Routing (4 escalation phases)
 
-**Phase 1 — Route scout to a local model (Ollama, restorable)** (saves ~33% of Claude tokens):
-- The scout role performs tool discovery and initial data collection. It does NOT require Claude-level reasoning — it reads seed documents and ToolUniverse pre-fetch results, then produces a structured summary
-- Change: re-enable the removed-but-restorable local lane — restore a `helper` block, set the `scout` role's `fallback` to `local`, and set `providers.local.enabled=true` in `config/llm-providers.json` (providers.local = Ollama at :11435) so scout runs on the local model instead of `claude-code`. As of 2026-10-23 Ollama runs but has **no model installed**, so this phase would first need one pulled — the operator's call
-- The tool-prefetch module (`openclaw-bridge/core/tool-prefetch.js`) still runs before the scout prompt (it's independent of the LLM provider), so the scout still gets live ToolUniverse data
-- Only the `analyst` and `synthesizer` roles continue using Claude Code
-- Expected savings: ~33% reduction in Claude token usage per workflow
+**Phase 1 — Route scout to Sonnet** (lowers the scout's draw on the Claude Max usage limit). **LIVE since 2026-12-01** (operator decision, made ahead of any detected rate limit): `roles.scout.model` is `claude-sonnet-4-6`. Escalate to Phase 3 next if limits still bite:
+- The scout role performs tool discovery and initial data collection — it reads seed documents and ToolUniverse pre-fetch results, then produces a structured summary — so it is the role that loses least on a lighter model
+- Change: in `config/role-provider-map.json`, set `roles.scout.model` to `claude-sonnet-4-6` (provider stays `claude-code`, `fallback` stays `""`). Config only, no code; the shipped-map test in `tests/core/multi-agent-routing.test.js` pins each core role's model and changed with it
+- The tool-prefetch module (`openclaw-bridge/core/tool-prefetch.js`) still runs before the scout prompt (it's independent of the model), so the scout still gets live ToolUniverse data
+- `analyst` and `synthesizer` stay on Opus 4.8
+- Expected effect: the token count is unchanged; what drops is how fast the scout's calls use up the subscription's limit (Opus counts against it faster than Sonnet). Measure it in the usage meter rather than assume a figure
+- Not an option (operator decision, 2026-12-01): a local LLM runtime (Ollama, LM Studio). Neither is used, and the engine's local lane was deleted
 
 **Phase 2 — Context compression** (implement if Phase 1 insufficient):
 - After the scout completes, summarize its output to the top 20% most citation-dense paragraphs before passing to the analyst
@@ -421,7 +422,7 @@ Recognize that Claude Max Pro token burn is becoming a problem when:
 #### Implementation Priority
 
 When rate limiting is detected, implement in this order:
-1. **Phase 1** (scout to local model / Ollama, restorable) — 30 minutes, biggest immediate impact
+1. **Phase 1** (scout to Sonnet) — 15 minutes, a config change
 2. **Phase 3** (response caching) — 1-2 hours, prevents duplicate work
 3. **Phase 2** (context compression) — 1-2 hours, reduces per-call cost
 4. **Phase 4** (batch scheduling) — 30 minutes, distributes load over time
@@ -433,10 +434,10 @@ Phase 1 alone should be sufficient for normal usage patterns. Only escalate to P
 After implementing any phase, verify:
 - Workflow still completes with quality confidence >= 1.0
 - Quality gate still passes on all biomedical templates
-- Scout output from the local model (Ollama) is still substantive enough for the analyst to synthesize (if Phase 1 active)
+- Scout output on Sonnet is still substantive enough for the analyst to synthesize (if Phase 1 active)
 - Cache hit rate is meaningful (if Phase 3 active)
 
-If scout quality drops below acceptable levels after routing to the local model (Ollama), consider upgrading to a larger parameter count (e.g., 14B+ instruction-tuned model with biomedical knowledge) rather than routing back to Claude Code.
+If scout quality drops below acceptable levels on Sonnet, move it back to Opus 4.8 and escalate to Phase 3 instead.
 
 #### Current Token Usage Baseline
 

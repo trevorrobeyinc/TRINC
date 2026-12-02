@@ -19,8 +19,8 @@
   Home is `/Users/myhome`. **`/Users/trevorrobey/…` is a wiped-Mac path — obsolete; ignore it.**
 - **Model drift:** `config/agent-config.json` still declares `defaultModel: "claude-sonnet-4-6"`, but
   the **live** per-role routing (`config/role-provider-map.json`, updated 2026-06-22) runs **Claude
-  Opus 4.8 (`claude-opus-4-8`, 1M context)** for scout/analyst/synthesizer. The OSS models
-  (Ollama, LM Studio) were **removed from the engine** (2026-07-16, Option B; restorable): LM Studio is **decommissioned**, and Ollama, kept for the **Obsidian side only** after that (Copilot + vault-zettelkasten), was removed from the Mac on 2026-11-12; the `vault-zettelkasten` plugin was retired into Command Center on 2026-12-01. Every engine role's `fallback` is now empty (`""`).
+  Opus 4.8 (`claude-opus-4-8`, 1M context)** for analyst/synthesizer and Claude Sonnet 4.6 for scout (since 2026-12-01). The OSS models
+  (Ollama, LM Studio) were **removed from the engine** (2026-07-16, Option B; the adapter's `local` lane itself was deleted on 2026-12-01, so no longer restorable): LM Studio is **decommissioned**, and Ollama, kept for the **Obsidian side only** after that (Copilot + vault-zettelkasten), was removed from the Mac on 2026-11-12; the `vault-zettelkasten` plugin was retired into Command Center on 2026-12-01. Every engine role's `fallback` is now empty (`""`).
   SoT for who-runs-what = `role-provider-map.json`, not the `defaultModel` field.
 - **Stale docs:** the repo-root `README.md` and this subfolder's `README.md` still use the old folder
   names (`trevor-robey-inc/`, `trevor-robey-inc-agents/`) from before the 2026-05-19 flat-merge.
@@ -107,7 +107,7 @@ Paths are under `openclaw-bridge/` unless noted. Confirm with `grep -rn <symbol>
 | Module | Responsibility | Key symbols / notes |
 |---|---|---|
 | `core/tool-prefetch.js` | Pulls live evidence before prompt construction; the ground-truth source for grounding. | `createToolPrefetch({ localFetchers })`; role→tool map in `config/tool-prefetch-map.json`; injects `tooluniverse://` docs; **graceful degradation** if ToolUniverse down. |
-| `core/agent-engine.js` | Runs each role's LLM call; persists what was fetched. | Records `fetched_citation_ids` + per-task `citation_verification`; `buildPrompt` carries the ABSOLUTE-RULE **ZERO FABRICATION** clause; The `runHelperPrePass` OSS pre-pass was **removed** 2026-07-16 (engine is 100% Claude; restorable). |
+| `core/agent-engine.js` | Runs each role's LLM call; persists what was fetched. | Records `fetched_citation_ids` + per-task `citation_verification`; `buildPrompt` carries the ABSOLUTE-RULE **ZERO FABRICATION** clause; The `runHelperPrePass` seam is **dormant**: no role declares a helper (the engine is 100% Claude since 2026-07-16), and its first targets, Ollama and LM Studio, are gone (the adapter's local lane was deleted 2026-12-01). |
 | `core/workflow-engine.js` | Orchestrates the mission chain and wires the integrity layer. | `executeMissionStep` (runs the citation gate; builds both integrity deliverables), `executeOfferStep` (threads memos into `source_context`). |
 | `core/role-provider-router.js` | Per-role LLM selection. | Precedence: `roles[role]` → template `provider_preference` → `default = claude-code`; every non-claude route falls back to claude-code. |
 | `core/role-router.js` | **Fail-closed human-approval gate.** | Requires `context.operatorApproved === true` for every research role; else `PHASE15_HUMAN_APPROVAL_REQUIRED`. `run-workflow.js --operator-approve` is the only production path that sets it. |
@@ -150,7 +150,7 @@ contract; the code that produces each file is in `dataset/` and `monetization/`.
 |---|---|
 | `config/agent-config.json` | `defaultProvider` (claude-code), `defaultModel` (⚠️ stale sonnet — see §0), dirs, `taskTimeoutMs`, `maxTokensPerRequest`, `requireSupervisorApproval`, `minGroundedCitationRatio` (**0.75** — `config/agent-config.json`; required, read fail-closed → strict `0.75` default + warning if missing/invalid; the citation-gate threshold / B-grade floor). |
 | `config/role-provider-map.json` | **Live** per-role LLM routing (SoT for who runs what). |
-| `config/llm-providers.json` | Provider endpoints — engine is 100% `claude-code` as of 2026-07-16 (Option B); `local`/ollama `:11435`, `mock`, `anthropic`, `openai`, `openrouter` are present but disabled. LM Studio was decommissioned 2026-07-16 (removed from this file). Plus cache TTL. |
+| `config/llm-providers.json` | Provider endpoints — engine is 100% `claude-code` as of 2026-07-16 (Option B); `mock`, `anthropic`, `openai`, `openrouter` are present (all but `mock` disabled). The `local`/Ollama block was deleted 2026-07-23 and its adapter branch 2026-12-01. LM Studio was decommissioned 2026-07-16 (removed from this file). Plus cache TTL. |
 | `config/tool-prefetch-map.json` | Role → which tools/connectors are prefetched. Defers to the connector registry for binding intent. |
 | `config/connector-registry.json` | **Authoritative connector map** (schema `connector-registry-v1`, 39 entries): `execution_surface`, `bound_roles`, `bound_workflow_steps`, `adapter_status`, `purpose`. |
 | `config/workflow-templates/` | The 6 workflow template definitions (+ `mission-templates.json`). |

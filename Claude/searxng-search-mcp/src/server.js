@@ -24,7 +24,7 @@ const { TOOLS, dispatch } = require("./tools.js");
  */
 function createMcpServer() {
   const server = new Server(
-    { name: "searxng-search", version: "1.1.0" },
+    { name: "searxng-search", version: "1.2.0" },
     { capabilities: { tools: {} } }
   );
 

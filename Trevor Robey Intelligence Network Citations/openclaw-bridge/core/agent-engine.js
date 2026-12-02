@@ -250,8 +250,11 @@ function buildPrompt(taskDefinition, inputDocs, context = {}) {
   return `${header}\n${docs.join("\n")}${closing}`.trim();
 }
 
-// Optional active-assist pre-pass: a small OSS "helper" model (Ollama/LM Studio) triages and
-// compresses the prefetched evidence into a compact digest the primary (Opus) reads first.
+// Optional active-assist pre-pass: a cheaper "helper" model on any configured provider (for
+// example a smaller Claude model through claude-code) triages and compresses the prefetched
+// evidence into a compact digest the role's primary model reads first. Inert today: no role in
+// config/role-provider-map.json declares a helper. (Its first targets, Ollama and LM Studio,
+// are gone; the adapter's local lane was deleted on 2026-12-01.)
 // HARD invariant: the digest is advisory only — it is injected into the PROMPT but is NEVER
 // added to the grounded-citation set, so a hallucinated identifier in the digest is still
 // caught as ungrounded by the citation gate. Fail-soft: any error returns "" and the primary
@@ -505,7 +508,7 @@ function createAgentEngine(options = {}) {
         }
       }
 
-      // Optional helper pre-pass (active assist): a small OSS model triages/compresses the
+      // Optional helper pre-pass (active assist): a cheaper helper model triages/compresses the
       // evidence for the primary backend. Advisory only — groundedCitationIds above is computed
       // from inputDocs BEFORE this runs and is NOT expanded by the digest, so the helper can
       // never launder a fabricated citation past the gate. Fail-soft (returns "" on any error).

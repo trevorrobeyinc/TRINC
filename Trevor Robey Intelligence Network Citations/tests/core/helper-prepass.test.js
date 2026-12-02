@@ -1,11 +1,13 @@
 "use strict";
 
-// Multi-agent helper pre-pass (2026-06-22). scout/analyst/synthesizer now run on Opus 4.8; the
-// open-source models (Ollama / LM Studio) are demoted to a small per-role "helper" that triages
-// the prefetched evidence BEFORE the primary backend. Invariants tested here:
+// Multi-agent helper pre-pass (2026-06-22). The core roles run on Claude (scout on Sonnet 4.6, analyst
+// and synthesizer on Opus 4.8, since 2026-12-01); a role may
+// declare a cheaper per-role "helper" model (any configured provider; its first targets, Ollama and
+// LM Studio, are gone, and the adapter's local lane was deleted 2026-12-01) that triages the
+// prefetched evidence BEFORE the primary backend. No shipped role declares one. Invariants tested here:
 //   (1) buildPrompt renders the helper digest as advisory / non-authoritative, after the
 //       ZERO-FABRICATION rule and before the evidence;
-//   (2) runHelperPrePass is fail-soft — a helper error (e.g. Ollama down) yields "" and the
+//   (2) runHelperPrePass is fail-soft — a helper error (e.g. its backend is down) yields "" and the
 //       primary runs alone, and it routes to the helper provider/model with no fallback;
 //   (3) THE LOAD-BEARING SAFETY INVARIANT — a fabricated identifier present only in the helper
 //       digest never enters the grounded-citation set, so the deterministic citation gate still
@@ -44,23 +46,23 @@ describe("runHelperPrePass — active assist, fail-soft", () => {
     const llmAdapter = { complete: async (_prompt, opts) => { calls.push(opts); return { text: "DIGEST OK" }; } };
     const digest = await runHelperPrePass({
       taskDefinition: TASK, inputDocs: docs,
-      helper: { provider: "local", model: "qwen2.5:7b-instruct", maxTokens: 512 },
+      helper: { provider: "claude-code", model: "claude-haiku-4-5", maxTokens: 512 },
       llmAdapter, logger, taskId: "t1", role: "scout"
     });
     assert.equal(digest, "DIGEST OK");
     assert.equal(calls.length, 1);
-    assert.equal(calls[0].provider, "local");
-    assert.equal(calls[0].model, "qwen2.5:7b-instruct");
+    assert.equal(calls[0].provider, "claude-code");
+    assert.equal(calls[0].model, "claude-haiku-4-5");
     assert.equal(calls[0].maxTokens, 512);
     assert.equal(calls[0].taskId, "t1:helper");
     assert.equal(calls[0].fallbackProvider, undefined, "helper must not carry a fallback — it is optional");
   });
 
   it("is fail-soft: a helper error returns \"\" so the primary still runs", async () => {
-    const llmAdapter = { complete: async () => { throw new Error("ollama down"); } };
+    const llmAdapter = { complete: async () => { throw new Error("helper backend down"); } };
     const digest = await runHelperPrePass({
       taskDefinition: TASK, inputDocs: docs,
-      helper: { provider: "local", model: "qwen2.5:7b-instruct" },
+      helper: { provider: "claude-code", model: "claude-haiku-4-5" },
       llmAdapter, logger, taskId: "t2", role: "scout"
     });
     assert.equal(digest, "");
@@ -70,7 +72,7 @@ describe("runHelperPrePass — active assist, fail-soft", () => {
     let called = 0;
     const llmAdapter = { complete: async () => { called++; return { text: "x" }; } };
     assert.equal(await runHelperPrePass({ taskDefinition: TASK, inputDocs: docs, helper: null, llmAdapter, logger, taskId: "t3", role: "scout" }), "");
-    assert.equal(await runHelperPrePass({ taskDefinition: TASK, inputDocs: [], helper: { provider: "local" }, llmAdapter, logger, taskId: "t4", role: "scout" }), "");
+    assert.equal(await runHelperPrePass({ taskDefinition: TASK, inputDocs: [], helper: { provider: "claude-code" }, llmAdapter, logger, taskId: "t4", role: "scout" }), "");
     assert.equal(called, 0, "helper must not be called with no helper / no evidence");
   });
 });

@@ -299,6 +299,27 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-02T06:56Z · Copilot agent in the TRINC vault (continuing the 04:05Z session) · **Scout on Sonnet is committed; the business-context note says so everywhere**
+- **SCOPE NOTE:** engine infra. Current focus is unchanged.
+- **Operator: "do the remaining pieces and then test it."**
+  - The business-context note's hand-written routing table (§ "The engine is 100% Claude") now lists scout on `claude-sonnet-4-6` (since 2026-12-01; Opus 4.8 before). The operator's `--apply` had already fixed the derived block, and `--check` is OK.
+  - The 04:05Z and 06:25Z work goes into one signed commit together with this entry, on `claude/board-2026-12-01`. The push is the operator's.
+- **Gates re-run before the commit:** engine suite 1785/1785, policy phases 14, 16, 18 and 29 PASS, transport lint `--strict` PASS, verify.sh PASS, and searxng-search 1.2.0 111/111 plus its smoke test.
+- **Next (operator):** push, and read the scout's output on the next real run (its first on Sonnet; the last scout run was 2026-11-16, on Opus 4.8).
+
+### 2026-12-02T06:25Z · Copilot agent in the TRINC vault (continuing the 04:05Z session) · **The Miyo replacement checks out; its loose ends are closed or handed off**
+- **SCOPE NOTE:** infra. Current focus is unchanged.
+- **Verified live (operator asked):** the "Miyo socket configuration parity" session met its work order. vault-search answers on its socket (1,427 files, both vaults), nothing listens on 8742, 8743, 6333, 6334 or 6433, verify.sh shows 0 FAIL, and `057ad85`, `e9c8e23` and `1093fd5` are signed and pushed.
+- **Done (operator: "do the ones that are still open"):**
+  - `~/.zshenv` loses Miyo's PATH block, the one remnant that session missed.
+  - The TRINC vault's agent now also excludes `perseus-vault` (operator: business memory goes only to `perseus-business`).
+  - `agentMode.debugFullFrames` is off in the TRINC vault, and the existing frame log is tightened to 0600.
+  - Copilot-Everything's `CLAUDE.md` records both changes.
+- **Handed off:** two work orders in My Digital Garden's `Zettelkasten/Handoffs/`: "Remove Miyo gate exemptions from Security Everything" (run from an SE session) and "Add OCR to vault-search" (macOS Vision, no download).
+- **Next (operator):**
+  - After this chat, quit Obsidian (Cmd-Q) and run `/usr/bin/python3 -I /Users/myhome/.local/share/trinc-rollback/apply-trinc-vault-copilot-settings.py`, which re-applies both settings, then reopen. Copilot holds the old values in memory until it reloads.
+  - Then the obsidianwatch blesses for both vaults.
+
 ### 2026-12-02T04:42Z · Desktop Claude Code (TRINC, same session as the 12:06Z entry) · **The TRINC vault is business-only: its agent drops Security Everything's operations tools, and a vault-search skill replaces Miyo's**
 - **SCOPE NOTE:** infra (the Copilot fork, vault-search, the TRINC vault). Current focus is unchanged.
 - **Copilot fork:**
@@ -315,6 +336,28 @@ stays first.
   - Approve obsidianwatch: the TRINC instance now, My Digital Garden's when that vault reopens.
   - Consider turning off Copilot's full frame log (`debugFullFrames`). It is on by default and writes whole agent conversations to `$TMPDIR` at mode 0644.
 - Nothing is committed.
+
+### 2026-12-02T04:05Z · Desktop Claude Code (TRINC) · **The last Ollama / LM Studio code paths are gone, and the scout now really runs on Sonnet 4.6**
+- **SCOPE NOTE:** engine infra (the work order `Zettelkasten/Handoffs/2026-12-01 Remove Ollama and LM Studio code paths work order.md`). Current focus is unchanged.
+- **Removed (operator's dialog answers: delete tls-diagnostic, scout to Sonnet, every live claim, the reranker too):**
+  - From `llm-adapter.js`: `callLocalOllama`, its dispatch and the `:11435` default.
+  - Deleted: `core/tls-diagnostic.js`, Copilot-Everything's `official-plugin-add-ollama-model.sh`, and the searxng-search connector's local-LLM reranker. The connector is now 1.2.0 and restaged.
+  - The live-LLM verifier's `local` default is gone.
+  - The helper pre-pass stays as a dormant, provider-agnostic seam.
+- **Error path (operator: "you choose"):** a removed or unknown provider name now fails loudly and skips the role-level fallback (`PHASE14_LLM_PROVIDER_REMOVED` / `_UNSUPPORTED`, `skipRoleFallback`). A stale `local` route can no longer slide quietly onto another backend. A missing key still falls back as before.
+- **Scout on Sonnet (operator: "implement it, not just written down"):** `roles.scout.model` is `claude-sonnet-4-6` in `config/role-provider-map.json`, which is contingency Phase 1 made live. Analyst and synthesizer stay on Opus 4.8. The shipped-map test pins all three roles. The router resolves scout to Sonnet even when the context asks for Opus.
+- **Docs:** the scout and the Ollama/LM Studio removal are updated in the scout's `AGENTS.md`, CLAUDE.md (root and engine), ARCHITECTURE, SYSTEM-REALITY, README, REVENUE_PLAYBOOK, WORKFLOW_CATALOG, ENGINE-CODEBASE-MAP, HOW-IT-WORKS and learn-and-pitch parts 03, 05 and 07 (pack rebuilt). vault-search and research memory keep their local retrieval models; only Ollama and LM Studio are gone.
+- **Verified:**
+  - Engine suite 1785/1785; the connector 111/111.
+  - Phase 14/16/18 and operator-gate policies pass; the 16/18 pins on `llm-adapter.js` were re-pinned after a line review (4 → 3 `fetch()` calls).
+  - Restricted-globals and transport lints OK; verify.sh 0 FAIL / 1 WARN (vault-zettelkasten).
+- **Next (operator):**
+  - The signed commit.
+  - `render-business-context.js --apply`: `--check` shows one drifted row (scout).
+  - Delete the LM Studio model in Copilot's settings.
+  - Watch the scout's output quality on the next real run.
+  - Restart sessions to load searxng-search 1.2.0.
+  - The note's hand-written routing table (§ "The engine is 100% Claude") still says scout on Opus.
 
 ### 2026-12-02T02:46Z · Desktop Claude Code (TRINC, same session as the 12:06Z entry) · **Nothing in Obsidian runs on TCP, and the docs catch up with the Security Bridge's socket (`:8801` retired 2026-11-26)**
 - **SCOPE NOTE:** infra docs only. Current focus is unchanged.

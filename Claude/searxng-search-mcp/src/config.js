@@ -87,26 +87,9 @@ const CONFIG = Object.freeze({
   retryBaseMs: numEnv(process.env.SEARXNG_RETRY_BASE_MS, 400),
   retryCapMs: numEnv(process.env.SEARXNG_RETRY_CAP_MS, 8000),
 
-  /* -------- Optional listwise reranking (OFF by default) -------- */
-
-  /**
-   * Enable listwise rerank. Default off, and there is no longer any default
-   * endpoint: the local runtimes this used to target are gone (LM Studio
-   * decommissioned 2026-07-16, Ollama removed 2026-07-23). To use rerank you
-   * must now set BOTH SEARXNG_RERANK_ENDPOINT and SEARXNG_RERANK_MODEL
-   * explicitly — that way the feature can never silently point at a dead or
-   * reinstated local daemon.
-   */
-  rerankEnabled: /^(1|true|yes|on)$/i.test(String(process.env.SEARXNG_RERANK_ENABLED ?? "")),
-
-  /** Rerank endpoint — no default; MUST be an explicit HTTPS endpoint. */
-  rerankEndpoint: process.env.SEARXNG_RERANK_ENDPOINT || "",
-
-  /** Rerank model id — no default; MUST be set explicitly. */
-  rerankModel: process.env.SEARXNG_RERANK_MODEL || "",
-
-  /** Hard timeout (ms) for a rerank call; on expiry we keep native ordering. */
-  rerankTimeoutMs: numEnv(process.env.SEARXNG_RERANK_TIMEOUT_MS, 4000),
+  /* The optional local-LLM listwise reranker (SEARXNG_RERANK_*) was removed on 2026-12-01 with
+   * the last Ollama / LM Studio code paths (operator decision: neither is used). Those
+   * variables are no longer read. */
 
   /* -------- Relevance guard + engine fallback (2026-11-24) -------- */
 

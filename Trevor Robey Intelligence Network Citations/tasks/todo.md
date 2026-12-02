@@ -72,7 +72,7 @@ Audited 2026-03-30. Every pipeline was tested with real commands. Nothing was fi
 
 ### LLM Provider Readiness
 
-**Supported providers**: Anthropic (Claude 3.5 Sonnet), OpenAI (GPT-4.1-mini), OpenRouter (GPT-4o-mini), Local (Ollama/llama3.1)
+**Supported providers**: Anthropic (Claude 3.5 Sonnet), OpenAI (GPT-4.1-mini), OpenRouter (GPT-4o-mini) (the Local/Ollama provider was deleted 2026-12-01)
 
 **To enable live mode**:
 1. Set `ANTHROPIC_API_KEY` env var (or create `config/llm-providers.local.json`)

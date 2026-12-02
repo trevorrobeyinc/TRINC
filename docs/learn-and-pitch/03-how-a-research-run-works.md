@@ -39,7 +39,8 @@ flowchart TD
    ClinicalTrials.gov stop-reason fetcher, and others). Every identifier fetched is remembered: this list is
    what the gate later checks against. [src: `ENGINE/CLAUDE.md` → "ToolUniverse Live Pre-Fetch", "Citation Integrity Layer"]
 4. **Three Claude roles do the research.** The *scout* gathers, the *analyst* weighs, the *synthesizer*
-   writes. All three run on Claude Opus (`claude-opus-4-8`); every other role runs on Claude Sonnet. Claude is
+   writes. The analyst and synthesizer run on Claude Opus (`claude-opus-4-8`); the scout and every other role run on
+   Claude Sonnet (`claude-sonnet-4-6`). Claude is
    the only model in the engine. Each role is told never to invent an identifier and to write
    `[no verifiable citation found]` instead. [src: `CLAUDE.md` → engine rules; `ENGINE/CLAUDE.md` → Citation gate]
 5. **The citation gate checks the report.** Every identifier the report cites is compared with the list of

@@ -160,7 +160,7 @@ are the operator's and are deferred. Details:
 | Research REST API, scheduled runs, usage metering | Code and tests exist; **not deployed**. |
 | Trial Graveyard Feed | Refresh reviewed; **not uploaded**. |
 | Entity compliance (EIN, LLC-12, franchise tax) | **Behind** — see `STATUS.md`. |
-| Local Ollama model for Copilot | Ollama runs, but **no model is installed**. |
+| Local Ollama model for Copilot | Retired: Ollama was removed on 2026-11-12, and its last code paths on 2026-12-01 (operator decision). |
 
 ## 9. Glossary
 

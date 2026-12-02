@@ -1,6 +1,6 @@
 {
   "schema_version": "phase34-role-provider-map-v1",
-  "_comment": "Authoritative role->backend routing for the multi-agent layer. Each role declares a PRIMARY backend (provider+model) and an emergency `fallback` provider. provider `claude-code` == Claude (CLI, Claude Max subscription). 2026-07-16 (Option B): the engine went 100% Claude \u2014 scout/analyst/synthesizer + default all run on the claude-code CLI (Opus 4.8 for the three roles, Sonnet for default). 2026-07-23: ALL local model runtimes are now GONE from this machine \u2014 LM Studio was decommissioned 2026-07-16 and Ollama was fully uninstalled 2026-07-23 (binaries, LaunchAgents, TLS proxy :11435 and 9.2GB of models). The `local` provider block was deleted from llm-providers.json. All fallbacks are \"\" (empty) so a primary claude-code failure surfaces the real error instead of chasing a removed backend.",
+  "_comment": "Authoritative role->backend routing for the multi-agent layer. Each role declares a PRIMARY backend (provider+model) and an emergency `fallback` provider. provider `claude-code` == Claude (CLI, Claude Max subscription). 2026-07-16 (Option B): the engine went 100% Claude \u2014 scout/analyst/synthesizer + default all run on the claude-code CLI (Opus 4.8 for the three roles, Sonnet for default). 2026-07-23: ALL local model runtimes are now GONE from this machine \u2014 LM Studio was decommissioned 2026-07-16 and Ollama was fully uninstalled 2026-07-23 (binaries, LaunchAgents, TLS proxy :11435 and 9.2GB of models). The `local` provider block was deleted from llm-providers.json. All fallbacks are \"\" (empty) so a primary claude-code failure surfaces the real error instead of chasing a removed backend. 2026-12-01 (operator decision: no Ollama or LM Studio, and nothing tied to them): the adapter's `local` dispatch (callLocalOllama, default https://127.0.0.1:11435) and its TLS diagnostic were deleted from the engine, so a local route can no longer be restored by configuration; a `local` provider now fails as unsupported. 2026-12-01 (operator decision, the token contingency plan's Phase 1 made live): scout runs on claude-sonnet-4-6 instead of Opus 4.8, to lower its draw on the Claude Max usage limit; analyst and synthesizer stay on claude-opus-4-8.",
   "default": {
     "provider": "claude-code",
     "model": "claude-sonnet-4-6",
@@ -9,7 +9,7 @@
   "roles": {
     "scout": {
       "provider": "claude-code",
-      "model": "claude-opus-4-8",
+      "model": "claude-sonnet-4-6",
       "fallback": ""
     },
     "analyst": {
@@ -23,5 +23,5 @@
       "fallback": ""
     }
   },
-  "_memory_note": "All three core roles run on Claude Opus 4.8 via the claude-code CLI (flat-rate Claude Max subscription, no API key, 1M context); unmapped roles + `default` stay on claude-code/claude-sonnet-4-6. The engine uses NO local models, and as of 2026-07-23 none exist on the machine at all \u2014 the Obsidian side (Copilot chat + vault-zettelkasten + wiki definitions) also moved to the hosted copilot-plus-flash model."
+  "_memory_note": "analyst and synthesizer run on Claude Opus 4.8 and scout on Claude Sonnet 4.6 (since 2026-12-01), all via the claude-code CLI (flat-rate Claude Max subscription, no API key, 1M context); unmapped roles + `default` stay on claude-code/claude-sonnet-4-6. The engine uses NO local models, and as of 2026-07-23 none exist on the machine at all \u2014 the Obsidian side (Copilot chat + vault-zettelkasten + wiki definitions) also moved to the hosted copilot-plus-flash model."
 }

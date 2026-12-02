@@ -38,8 +38,8 @@ flight, [`_continuity/CONTINUITY.md`](_continuity/CONTINUITY.md).
 - **Claude reaches Obsidian through one door**, the stdio adapter's `openclaw` profile (server
   `openclaw-obsidian`). Copilot keeps its own door; Raycast's was retired on 2026-11-21.
 - **Models.** The engine is **100% Claude**. Obsidian's Copilot chat defaults to hosted
-  `copilot-plus-flash`; its agent mode runs on Copilot's claude backend (opencode was removed on 2026-11-28). Ollama is running behind its HTTPS
-  proxy but **has no model installed** (see §7).
+  `copilot-plus-flash`; its agent mode runs on Copilot's claude backend (opencode was removed on 2026-11-28). No local LLM runtime
+  remains: Ollama was removed on 2026-11-12, and its last code paths on 2026-12-01 (see Retired).
 
 ---
 
@@ -138,7 +138,8 @@ research (mission) → quality_check (quality_audit) → build_dataset (dataset)
 
 | Role | Provider | Model | Fallback |
 |---|---|---|---|
-| `scout`, `analyst`, `synthesizer` | `claude-code` | `claude-opus-4-8` | `""` |
+| `analyst`, `synthesizer` | `claude-code` | `claude-opus-4-8` | `""` |
+| `scout` (since 2026-12-01; Opus 4.8 before) | `claude-code` | `claude-sonnet-4-6` | `""` |
 | `default` (every other role) | `claude-code` | `claude-sonnet-4-6` | `""` |
 
 Every fallback is empty on purpose: a failure surfaces the real error instead of chasing a backend that no
@@ -327,8 +328,8 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
   it is not installed now. Either reinstall a model or retire the proxy: the operator's call.
   **Operator decision 2026-11-04:** the model warmer `Copilot-Everything/scripts/ollama-preload.sh` was removed.
   No `com.trevorrobey.ollama-preload` plist existed in `~/Library/LaunchAgents`, nothing called the script, and
-  its default `granite4.1:8b` is not installed. The `:11435` TLS proxy is separate and stays; the model
-  question above is still open.
+  its default `granite4.1:8b` is not installed. **Closed:** the operator retired Ollama instead. It and its
+  `:11435` proxy were removed from the Mac on 2026-11-12, and its last code paths on 2026-12-01 (see Retired).
 - **The amendment-risk band is unavailable** while ClinicalTrials.gov's history endpoint answers HTTP 403
   (since 2026-10-08). The memo says so; sales copy that advertises the band needs checking.
 - **The business lane has never run live.** It is built and unit-tested; the first run needs the
@@ -346,7 +347,8 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
 | **The `vault-zettelkasten` plugin** (`Claude/obsidian-vault-zettelkasten`, its own Miyo and Qdrant clients and its `miyoBaseUrl` / `qdrantBaseUrl` settings) | Retired 2026-12-01 by operator work order ("Merge Vault Zettelkasten into Command Center"): two plugins that only worked as a pair. The engine moved with git history into `Claude/obsidian-command-center/src/zettelkasten/engine/`; Command Center exposes the same api as `app.plugins.plugins["command-center"].zk`, runs the scheduled reports, and has one semantic-search client (`src/semantic-search/`, vault-search on `vault-search.sock`). D2 was done the same day: Contextual Wiki Definitions reads `plugins["command-center"].zk` since its v1.7.1, and the vault copy is switched off, so Command Center runs the scheduled jobs; its folder goes after about a week of clean runs. Never redeploy it, never reuse the id, and never give a plugin its own search client again: a new backend implements `SemanticSearch`. Tombstone: `retired_plugins` in `ops/tr-suite/manifest.json` (checked by `verify.sh`). |
 | **The vault bridge's Local REST API backend** (`RestApiBackend`, `src/config/envLocal.ts` and the bridge's `.env.local` loading; its calls to `https://127.0.0.1:27124`) | Retired 2026-11-25 by operator decision (decision record `ops/security/vault-ipc-2026-11-25.md`). The six vault operations run in Obsidian's renderer behind obsidian-bridge-launcher 0.2.0's private fd-3 pipe (`src/vaultIpc.ts`), and commands run only from the launcher's exact-id list (`src/commandPolicy.ts`). The plugin itself was permanently deleted on 2026-11-28 by operator decision, ending the soak early: its API key and its CA private key (the certificate is CA:TRUE) had reached model providers. There is no rollback to it: never route vault operations back through a TCP plugin, and never add a silent fallback to one. |
 | **TCP and mkcert TLS for the three bridges** (`:8798`, `:8799`, `:8800`; `httpTransport.ts`, `start:https` and `--transport=https`, the bridges' TLS env, the `bridgePort` settings, the clients' CA trust, `official-plugin-direct-mcp-cutover.sh` and `official-plugin-enable-write-mcp.sh`) | Retired 2026-11-24 (bridges-uds; decision record `ops/security/bridges-uds-2026-11-24.md`). The bridges serve the same routes on Unix sockets in `~/.local/state/trinc/run/`. Never re-add a TCP listener or a TCP fallback for them: a client that dials the freed ports hands its token to whatever holds them. The two official-plugin scripts refuse to run: they overwrote Copilot's MCP config with one `http://` server and printed the token. Back out only through the record's cold rollback, never piecemeal. |
-| **Ollama model warmer** (`Copilot-Everything/scripts/ollama-preload.sh`, launchd label `com.trevorrobey.ollama-preload`) | Removed 2026-11-04 by operator decision: no plist was installed, nothing called it, and its model is not installed. The `:11435` TLS proxy is separate and stays. |
+| **Ollama model warmer** (`Copilot-Everything/scripts/ollama-preload.sh`, launchd label `com.trevorrobey.ollama-preload`) | Removed 2026-11-04 by operator decision: no plist was installed, nothing called it, and its model is not installed. (The `:11435` TLS proxy went with Ollama on 2026-11-12.) |
+| **Ollama, and the last Ollama / LM Studio code paths** (Ollama itself: the Homebrew service on `:11434` and its `:11435` TLS proxy; then the engine adapter's `local` lane (`callLocalOllama` in `openclaw-bridge/core/llm-adapter.js`) with its only helper `openclaw-bridge/core/tls-diagnostic.js`; `Copilot-Everything/scripts/official-plugin-add-ollama-model.sh`; and the searxng-search connector's local-LLM reranker, `src/rerank.js` with `SEARXNG_RERANK_*` and the search tool's `rerank` option) | Ollama was removed from the Mac on 2026-11-12. The code paths were deleted on 2026-12-01 by operator decision (no Ollama or LM Studio, and nothing tied to them; connector 1.2.0). Kept on purpose: the tripwires (the transport lint's port bans, Security Everything's exposure audit, Falcon's Loopback Upstream Watch) and the brand watch on both names. Never reinstall either runtime or restore an engine `local` provider; a listener on 11434, 11435, 1234 or 1235 is a finding. The engine's local retrieval models (research memory's embedder, vault-search's) are a separate, deliberate choice and stay. |
 | **Claude → opencode delegation worker** (`opencode-mcp`, `_opencode-bridge/`, the repo `AGENTS.md` mirrors) | Retired 2026-10-23. opencode itself was removed on 2026-11-28 (next row). |
 | **opencode, entirely** (the Homebrew CLI and `OpenCode.app`, Copilot's opencode backend, `~/.config/opencode` with the se-parity loader, `~/.local/share/opencode`, the vault's `.opencode/`, `opencode serve` on `:4096`) | Removed 2026-11-28 by operator decision (no longer needed at all), after that day's Copilot-agent incident (Security Everything `docs/copilot-agent-audit-2026-11-28.md`): the agent, on opencode with `copilot-plus/deepseek-v4-pro` in auto mode, read the Local REST API key. Copilot's Agent Mode runs on its claude backend. Everything was permanently deleted the same night (Homebrew's records through the `_brew` account). Never reinstall it or re-add an opencode backend; an opencode binary, folder or `:4096` listener reappearing is a finding. |
 | **Stdio adapter `claude` profile** and `Copilot-Everything/.mcp.json` `obsidian-bridge` | Retired 2026-10-23 (unused; was an ungated write lane). |
@@ -358,7 +360,7 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
 | **Raycast extension** (Obsidian Bridge Fork) and three personal plugins inside the repo | Moved to `~/Code` 2026-10-23. The extension was then retired with Raycast on 2026-11-21: nothing in this repo starts it, and the operator archives its source and uninstalls Raycast. The three personal plugins' installed builds still work. |
 | **Copilot fork 3.3.3** (`repos/obsidian-copilot-mcp`) | Retired 2026-10-21; the live fork is the 4.0.0 port. |
 | **term-bridge** (`mcp__term-bridge__*`, `tb-gate`) | Retired 2026-07-28. |
-| **LM Studio** (`:1234`, proxy `:1235`) | Decommissioned 2026-07-16. |
+| **LM Studio** (`:1234`, proxy `:1235`) | Decommissioned 2026-07-16. Its last code paths went on 2026-12-01 (see the Ollama row). |
 | **scholar-sidekick, courtlistener, Tavily, Zoho** connectors | Removed 2026-08-27, 2026-09-15, 2026-07-04 (superseded by `searxng-search`), 2026-10-21 respectively. |
 | **Traefik `:11480/:11481`, Prometheus `:9090`, Grafana `:3001`, PM2** | Dead; no scrape target or app ever existed. |
 | **InfraNodus / TrevNodus** | Removed 2026-05-06. |

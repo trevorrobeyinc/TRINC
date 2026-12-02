@@ -26,9 +26,9 @@ function tmpRoot(map) {
 
 describe("role-provider-router — precedence", () => {
   it("uses the per-role map entry when present", () => {
-    const root = tmpRoot({ default: { provider: "claude-code", model: "claude-sonnet-4-6" }, roles: { scout: { provider: "local", model: "qwen", fallback: "claude-code" } } });
+    const root = tmpRoot({ default: { provider: "claude-code", model: "claude-sonnet-4-6" }, roles: { scout: { provider: "anthropic", model: "claude-sonnet-4-6", fallback: "claude-code" } } });
     const r = createRoleProviderRouter({ rootDir: root }).resolveRoute("scout", {});
-    assert.equal(r.provider, "local"); assert.equal(r.model, "qwen"); assert.equal(r.fallback, "claude-code");
+    assert.equal(r.provider, "anthropic"); assert.equal(r.model, "claude-sonnet-4-6"); assert.equal(r.fallback, "claude-code");
   });
   it("passes through context provider/model when no role entry (template/global default)", () => {
     const root = tmpRoot({ default: { provider: "claude-code", model: "claude-sonnet-4-6" }, roles: {} });
@@ -36,8 +36,8 @@ describe("role-provider-router — precedence", () => {
     assert.equal(r.provider, "claude-code"); assert.equal(r.model, "claude-sonnet-4-6");
   });
   it("falls back to map default, then hard claude-code", () => {
-    const root = tmpRoot({ default: { provider: "lm-studio", model: "x" }, roles: {} });
-    assert.equal(createRoleProviderRouter({ rootDir: root }).resolveRoute("zzz", {}).provider, "lm-studio");
+    const root = tmpRoot({ default: { provider: "openrouter", model: "x" }, roles: {} });
+    assert.equal(createRoleProviderRouter({ rootDir: root }).resolveRoute("zzz", {}).provider, "openrouter");
     const root2 = tmpRoot({ default: {}, roles: {} });
     assert.equal(createRoleProviderRouter({ rootDir: root2 }).resolveRoute("zzz", {}).provider, "claude-code");
   });
@@ -49,25 +49,28 @@ describe("role-provider-router — precedence", () => {
     const root = tmpRoot({
       default: { provider: "claude-code", model: "claude-opus-4-8" },
       roles: {
-        scout: { provider: "claude-code", model: "claude-opus-4-8", helper: { provider: "local", model: "qwen2.5:7b-instruct", maxTokens: 512 }, fallback: "local" },
+        scout: { provider: "claude-code", model: "claude-opus-4-8", helper: { provider: "claude-code", model: "claude-haiku-4-5", maxTokens: 512 }, fallback: "anthropic" },
         plain: { provider: "claude-code", model: "claude-opus-4-8" }
       }
     });
     const router = createRoleProviderRouter({ rootDir: root });
-    assert.deepEqual(router.resolveRoute("scout", {}).helper, { provider: "local", model: "qwen2.5:7b-instruct", maxTokens: 512 });
+    assert.deepEqual(router.resolveRoute("scout", {}).helper, { provider: "claude-code", model: "claude-haiku-4-5", maxTokens: 512 });
     assert.equal(router.resolveRoute("plain", {}).helper, null, "role without helper → null");
     assert.equal(router.resolveRoute("unmapped", {}).helper, null, "unmapped role → null");
   });
-  it("SHIPPED repo map (Option B, 2026-07-16): scout/analyst/synthesizer → claude-code/Opus 4.8, no helper, empty fallback; unmapped → claude-code", () => {
+  it("SHIPPED repo map: scout → claude-code/Sonnet 4.6 (2026-12-01), analyst/synthesizer → Opus 4.8, no helper, empty fallback; unmapped → claude-code", () => {
     const router = createRoleProviderRouter({ rootDir: REPO_ROOT });
-    // Option B: the engine is 100% Claude — every core role runs on Opus 4.8 with NO OSS helper
-    // pre-pass and an empty fallback (LM Studio decommissioned; Ollama is Obsidian-side only).
-    for (const role of ["scout", "analyst", "synthesizer"]) {
-      const r = router.resolveRoute(role, { provider: "claude-code", model: "claude-sonnet-4-6" });
+    // Option B (2026-07-16): the engine is 100% Claude, with NO helper pre-pass and an empty
+    // fallback (Ollama and LM Studio are gone; the local lane was deleted 2026-12-01). Since
+    // 2026-12-01 (operator decision, the token plan's Phase 1) the scout runs on Sonnet 4.6.
+    const expected = { scout: "claude-sonnet-4-6", analyst: "claude-opus-4-8", synthesizer: "claude-opus-4-8" };
+    for (const [role, model] of Object.entries(expected)) {
+      // The context asks for Opus on purpose: the role map must win for every core role.
+      const r = router.resolveRoute(role, { provider: "claude-code", model: "claude-opus-4-8" });
       assert.equal(r.provider, "claude-code", `${role} on claude-code`);
-      assert.equal(r.model, "claude-opus-4-8", `${role} on Opus 4.8`);
+      assert.equal(r.model, model, `${role} on ${model}`);
       assert.equal(r.fallback, "", `${role} has no engine fallback`);
-      assert.equal(r.helper, null, `${role} has no OSS helper`);
+      assert.equal(r.helper, null, `${role} has no helper`);
     }
     // Unmapped roles fall through to default (claude-code/sonnet, no helper).
     const lit = router.resolveRoute("literature_reviewer", { provider: "claude-code", model: "claude-sonnet-4-6" });
@@ -97,7 +100,7 @@ describe("agent-session-recorder — session persistence (fail-soft)", () => {
   it("writes a session record and updates the rolling summary", () => {
     const root = tmpRoot(null);
     const rec = createAgentSessionRecorder({ rootDir: root });
-    const out = rec.recordSession("scout", { mission_id: "m1", subtask_id: "m1:scout:1", status: "completed", model: "qwen", provider: "local", topic: "aspirin", completed_at: "2026-06-11T00:00:00.000Z" });
+    const out = rec.recordSession("scout", { mission_id: "m1", subtask_id: "m1:scout:1", status: "completed", model: "claude-opus-4-8", provider: "claude-code", topic: "aspirin", completed_at: "2026-06-11T00:00:00.000Z" });
     assert.equal(out.ok, true);
     const sessFile = path.join(root, "config", "agents", "scout", "sessions", "m1:scout:1.json");
     assert.ok(fs.existsSync(sessFile));

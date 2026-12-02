@@ -16,8 +16,8 @@
 //     ALLOWED (research must not break because an interim security control hiccuped).
 //     failOpen:false flips this to fail-closed for operators who want hard denial.
 //   * HTTPS-only — endpoint is https; there is no http fallback and TLS verification
-//     is NOT disabled (Node verifies via NODE_EXTRA_CA_CERTS, same mkcert root the
-//     engine already uses for the LM Studio / Ollama TLS proxies).
+//     is NOT disabled (Node verifies via NODE_EXTRA_CA_CERTS, the operator's mkcert
+//     root, which signs the loopback LLM Guard service's certificate on :8000).
 //   * NEVER logs the prompt — only sha256(prompt) + the scanner score map.
 //
 // Restricted-globals safe: no Date.now / new Date / Math.random / randomUUID.
@@ -27,7 +27,7 @@ const path = require("node:path");
 const https = require("node:https");
 const { safeString } = require("../../workflows/governance-automation/common.js");
 
-// Same mkcert root the engine already uses for its LM Studio / Ollama TLS proxies.
+// The operator's mkcert root, which signs LLM Guard's loopback certificate.
 const MKCERT_CA_DEFAULT = path.join(process.env.HOME || "", "Library", "Application Support", "mkcert", "rootCA.pem");
 
 // Resolve the CA explicitly (NODE_EXTRA_CA_CERTS, else the mkcert default) so the

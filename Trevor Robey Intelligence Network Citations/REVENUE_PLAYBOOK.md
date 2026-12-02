@@ -92,9 +92,9 @@ Research Input  ──>  Mission (Phase 18)  ──>  Dataset (Phase 19-20)  ─
 
 | Provider | Role | Status | Notes |
 |----------|------|--------|-------|
-| **Claude Code** (MCP bridge) | All engine roles (scout, analyst, synthesizer + default) | **Active** | `claude -p` stdin pipe, claude-opus-4-8 for scout/analyst/synthesizer, claude-sonnet-4-6 default; flat Claude Max 20× subscription. Every role's fallback is empty (no local backend chased) |
-| **Ollama** (local) | Obsidian side only — NOT an engine role | **Running, no model installed** (2026-10-23) | the Homebrew service (`homebrew.mxcl.ollama`) serves :11434 behind the :11435 TLS proxy, but `ollama list` is empty; installing a model for the Copilot BYOK lane is the operator's call. Never an engine provider or fallback |
-| ~~**LM Studio** (local)~~ | — | **Decommissioned 2026-07-16** | Proxy (:1235), launchd unit `com.trevorrobey.lm-studio-tls-proxy`, provider entry, and role route all removed; app + ~/.lmstudio moved to Trash. Local models removed from the engine (restorable) |
+| **Claude Code** (MCP bridge) | All engine roles (scout, analyst, synthesizer + default) | **Active** | `claude -p` stdin pipe, claude-opus-4-8 for analyst/synthesizer, claude-sonnet-4-6 for scout (since 2026-12-01) and the default; flat Claude Max 20× subscription. Every role's fallback is empty (no local backend chased) |
+| ~~**Ollama** (local)~~ | — | **Removed 2026-11-12** | The Homebrew service, its :11435 TLS proxy and its models are gone from the Mac; the engine's `local` adapter branch was deleted 2026-12-01 (operator decision: no Ollama or LM Studio). Never an engine provider or fallback |
+| ~~**LM Studio** (local)~~ | — | **Decommissioned 2026-07-16** | Proxy (:1235), launchd unit `com.trevorrobey.lm-studio-tls-proxy`, provider entry, and role route all removed; app + ~/.lmstudio moved to Trash. The engine's local lane was deleted 2026-12-01 |
 | **Mock** | Testing | Active | Used for CI and deterministic tests |
 | **ToolUniverse** (MCP) | Biomedical tools | **Active** | ~2,719 tools (v1.5.7) via Harvard MIMS, Phase 29 verified |
 
@@ -258,13 +258,13 @@ The pipeline reads all `.txt` files recursively and combines them into agent pro
 
 ## 5. Model Recommendations
 
-Provider: **Claude Code** only (`claude -p` stdin pipe): `claude-opus-4-8` for scout, analyst and synthesizer, `claude-sonnet-4-6` for every other role
+Provider: **Claude Code** only (`claude -p` stdin pipe): `claude-opus-4-8` for analyst and synthesizer, `claude-sonnet-4-6` for scout (since 2026-12-01) and every other role
 
 | Provider | Strength | Recommended For |
 |----------|----------|-----------------|
 | **Claude Code** (Sonnet/Opus) | Best reasoning, domain knowledge, synthesis quality | All production tiers, especially Premium/Enterprise |
-| Ollama | — | Running but no model installed (2026-10-23); it was the Obsidian-side local lane, never an engine role |
-| ~~LM Studio (qwen/qwen3.5-9b)~~ | Decommissioned 2026-07-16 | Removed from the engine (restorable: restore a `helper` block, set the role's `fallback` to `local`, set providers.local.enabled=true) |
+| ~~Ollama~~ | — | Removed 2026-11-12; it was the Obsidian-side local lane, never an engine role. The engine's local lane was deleted 2026-12-01 |
+| ~~LM Studio (qwen/qwen3.5-9b)~~ | Decommissioned 2026-07-16 | Removed from the engine; the local lane itself was deleted 2026-12-01 |
 
 Claude Code is the single highest-impact quality driver. Enterprise buyers require the synthesis depth that only large frontier models deliver.
 
@@ -281,14 +281,14 @@ Before submitting any product to a marketplace:
 - [ ] **Check store copy** — store-copy.md should read like buyer-facing marketing
 - [ ] **Validate schema** — All rows pass `dataset-validator.js` without errors
 - [ ] **Export and inspect ZIP** — Open the release ZIP, verify all expected files present
-- [ ] **Match tier to quality** — the engine runs on Claude only (Opus for scout/analyst/synthesizer, Sonnet default); local models were removed 2026-07-16 (restorable). If a local model is ever restored, don't sell local-7B output as Premium or Enterprise
+- [ ] **Match tier to quality** — the engine runs on Claude only (Opus for analyst/synthesizer, Sonnet for scout and the default); local models were removed 2026-07-16, and the engine's local lane was deleted 2026-12-01 (operator decision: no Ollama or LM Studio). Every tier is Claude output
 
 ### Quality tiers by provider
 
 | Provider | Max Recommended Tier | Notes |
 |----------|---------------------|-------|
-| ~~LM Studio 7B~~ | — | Decommissioned 2026-07-16 — local models removed from the engine (restorable) |
-| ~~LM Studio 12-14B~~ | — | Decommissioned 2026-07-16 — local models removed from the engine (restorable) |
+| ~~LM Studio 7B~~ | — | Decommissioned 2026-07-16; the engine's local lane was deleted 2026-12-01 |
+| ~~LM Studio 12-14B~~ | — | Decommissioned 2026-07-16; the engine's local lane was deleted 2026-12-01 |
 | Claude Code (Sonnet) | Premium | Strong synthesis, reliable citations |
 | Claude Code (Opus) | Enterprise | Required for drug_discovery_intelligence, enterprise private delivery |
 

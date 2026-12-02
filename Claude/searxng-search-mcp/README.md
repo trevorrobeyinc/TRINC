@@ -8,7 +8,7 @@ exposes three Tavily-compatible tools, plus two added on 2026-11-24 for the rese
 
 | Tool | What it does |
 |------|--------------|
-| `search`  | Web search → ranked results (title, url, snippet, score, engine). Each result additively carries a `citations[]` array of `{type,id}` ids (pmid/doi/nct/pmcid/chembl/drugbank/uniprot) harvested from its text. Pass `topic:"science"` for the tuned scholarly engines. Cache + transient-retry + cross-engine dedup are built in. Optional `include_raw_content` fetches + cleans each page; optional `rerank` reorders via a local model. Tavily-shaped output. **Since 1.1.0 every answer is judged** (`quality`, `relevance` per row): on `general`/`news`, off-topic rows go to `off_topic_results`, and a degraded answer falls back to `docs_search` and other engines (`engines_tried`). |
+| `search`  | Web search → ranked results (title, url, snippet, score, engine). Each result additively carries a `citations[]` array of `{type,id}` ids (pmid/doi/nct/pmcid/chembl/drugbank/uniprot) harvested from its text. Pass `topic:"science"` for the tuned scholarly engines. Cache + transient-retry + cross-engine dedup are built in. Optional `include_raw_content` fetches + cleans each page. Tavily-shaped output. (The `rerank` option, which reordered results through a local LLM runtime such as Ollama or LM Studio, was removed in 1.2.0, 2026-12-01: neither is used.) **Since 1.1.0 every answer is judged** (`quality`, `relevance` per row): on `general`/`news`, off-topic rows go to `off_topic_results`, and a degraded answer falls back to `docs_search` and other engines (`engines_tried`). |
 | `extract` | Fetch URL(s) → clean markdown/text via Mozilla Readability. Returns `results[]` + `failed_results[]`. |
 | `map`     | Enumerate a site's URLs: the page's own same-domain links, then the site's sitemaps (robots.txt, `/sitemap.xml`, or the docs registry's sources), kept under the given url's directory. `query` ranks them locally (no search engine) and adds `ranked[]` with titles. |
 | `docs_search` | **Vendor documentation without a search engine.** Searches the registry in [`src/doc-sites.js`](src/doc-sites.js) (Aruba TechDocs and Developer Hub, CrowdStrike Developer Center, Firewalla Help Center and MSP docs, Samsung Knox docs) from each site's sitemaps, llms.txt, crawl seeds or Zendesk search API; ranks locally (BM25), reads the best pages through `extract`'s SSRF guard, returns the best passage per page. |
@@ -197,10 +197,6 @@ whatever sits at its unix:// bind address first, which would take the live socke
 | `SEARXNG_CACHE_MAX_ENTRIES` | `500` | Max cached responses (FIFO eviction) |
 | `SEARXNG_RETRY_ATTEMPTS` | `3` | Total fetch attempts (transient 429/5xx and connection errors only; timeouts, a missing socket and a socket that fails the trust check are **not** retried) |
 | `SEARXNG_RETRY_BASE_MS` / `SEARXNG_RETRY_CAP_MS` | `400` / `8000` | Backoff base / cap (full jitter) |
-| `SEARXNG_RERANK_ENABLED` | `false` | Enable local-LLM listwise reranking (fail-soft) |
-| `SEARXNG_RERANK_ENDPOINT` | (none; must be set) | An `https://` endpoint on a loopback host for the local model. No default since Ollama and LM Studio were removed; a local mkcert endpoint also needs `NODE_EXTRA_CA_CERTS`, which the registrations no longer set. |
-| `SEARXNG_RERANK_MODEL` | (none; must be set) | Local rerank model id |
-| `SEARXNG_RERANK_TIMEOUT_MS` | `4000` | Hard timeout; on expiry native `score` ordering is kept |
 | `SEARXNG_FALLBACK` | on | `0`/`false` turns the degraded-answer fallback off (a call naming `engines` never falls back) |
 | `SEARXNG_FALLBACK_ENGINES` | `seznam,yandex,mwmbl` | Engines asked one at a time after `docs_search`, skipping any the instance already queries by default |
 | `SEARXNG_HEALTH_CACHE_TTL_MS` | `600000` | How long `search_health` reuses a run (`0` always probes) |
@@ -243,15 +239,7 @@ tool. Each degrades cleanly to the connector's original behavior on any failure.
    latency bounded), and cross-engine dedup by canonical URL + **url-derived** citation id. Dedup
    deliberately does NOT merge on text-derived ids: a review that merely *cites* a paper's PMID in
    its snippet is a distinct source and stays its own row. All dependency-free.
-4. **Optional local-LLM reranking** ([`src/rerank.js`](src/rerank.js), **off by default**). When
-   `SEARXNG_RERANK_ENABLED=true` (or per-call `rerank:true`), the results are listwise-reordered by
-   a **local** model over HTTPS on a loopback host — never a paid API, never plaintext. Any
-   anomaly (timeout, non-2xx, malformed JSON, non-permutation) falls straight back to SearXNG's
-   native `score` ordering. No local model is installed today, so it has no endpoint. **A mkcert
-   endpoint requires `NODE_EXTRA_CA_CERTS`** at the mkcert rootCA in the connector's env (the
-   registrations dropped it on 2026-12-01, when SearXNG left TCP); without it the TLS handshake fails
-   and rerank simply no-ops (fail-soft).
-5. **Connector-level gate** — pass **`min_citations:1`** (or higher) to keep only results carrying
+4. **Connector-level gate** — pass **`min_citations:1`** (or higher) to keep only results carrying
    at least that many citation ids. This is a retrieval-side filter ("every result sourced"); it is
    *not* the report-level no-hallucinations gate, which lives in the engine
    (`workflow-engine` → `PHASE30_CITATION_UNVERIFIED`, fail-closed) and cross-checks a finished

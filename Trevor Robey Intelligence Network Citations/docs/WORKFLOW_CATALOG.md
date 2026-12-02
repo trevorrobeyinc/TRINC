@@ -21,8 +21,8 @@ post-run chain also runs; `dry_run: true` checks a template and its inputs witho
 
 - **One pipeline**: `research` (mission) → `quality_check` (quality audit) → `build_dataset` →
   `package` (offer) → `approve` → `export` (ZIP).
-- **100% Claude**: scout, analyst and synthesizer on `claude-opus-4-8`, every other role on
-  `claude-sonnet-4-6` (`config/role-provider-map.json`); each template sets `provider_preference` to
+- **100% Claude**: analyst and synthesizer on `claude-opus-4-8`; scout (since 2026-12-01) and every other
+  role on `claude-sonnet-4-6` (`config/role-provider-map.json`); each template sets `provider_preference` to
   `claude-code`.
 - **Live evidence first**: before each role writes, the prefetch layer pulls records from ToolUniverse and the
   project adapters (`config/tool-prefetch-map.json`; the business lane uses

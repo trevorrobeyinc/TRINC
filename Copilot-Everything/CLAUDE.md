@@ -95,12 +95,18 @@ vault's Copilot `data.json` hides the named servers from that vault's claude age
 server-wide `mcp__<name>` disallow rule (`ClaudeSdkBackendProcess`), so the server still starts but none of
 its tools reach the model.
 - **TRINC vault:** business-only. It excludes `firewalla`, `klsense-btt`, `phone-gate` and `sudo-gate`
-  (Security Everything's operations tools). The gate hooks, the YubiKey gates and `perseus-vault` stay.
+  (Security Everything's operations tools) and, since the evening of 2026-12-01 (operator decision),
+  `perseus-vault`: the global memory is machine-wide, and business memory goes only to `perseus-business`,
+  which the agent still loads from the repo's `.mcp.json`. The gate hooks and the YubiKey gates stay.
 - **My Digital Garden:** excludes nothing.
 - **Claude Code sessions:** untouched.
 
-The setting has no UI. Write it only while that vault's Copilot is switched off: Copilot never re-reads
-`data.json` while it runs.
+The setting has no UI. Write it only while that vault's Copilot is not loaded: Copilot never re-reads
+`data.json` while it runs, and saves its in-memory copy back over the file. The guarded writer
+`~/.local/share/trinc-rollback/apply-trinc-vault-copilot-settings.py` refuses while Obsidian runs; run it with
+Obsidian quit, then reopen. A "Claude Code" conversation in the TRINC folder can itself be this vault's Copilot
+agent (a child of Obsidian's renderer): switching Copilot off from inside it ends that conversation, and macOS
+`pgrep` cannot see Obsidian from there because it skips its own ancestors.
 
 **TRINC vault skill (2026-12-01, operator decision).** `vault-search` (claude only) replaces Copilot's built-in
 `miyo-search`. Its source is `../Claude/trinc-vault-search/skill/vault-search/`, copied into the vault's
@@ -235,5 +241,6 @@ adapter's `claude` profile and `.mcp.json` `obsidian-bridge` entry, the bridge's
 (2026-11-24, bridges-uds) the bridges' TCP and mkcert TLS transport: `httpTransport.ts`, `start:https`,
 `--transport=https`, the proxy's `OPENCLAW_BRIDGE_URL`, and `scripts/official-plugin-direct-mcp-cutover.sh` and
 `scripts/official-plugin-enable-write-mcp.sh`, which wrote an `http://` server and the token into Copilot's
-`data.json` (they now refuse to run). The full list is the
+`data.json` (they now refuse to run), and (2026-12-01, with the last Ollama / LM Studio code paths)
+`scripts/official-plugin-add-ollama-model.sh`, which wrote an Ollama model on `:11435` into that file. The full list is the
 "Retired" table in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
