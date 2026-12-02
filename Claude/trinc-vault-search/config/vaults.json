@@ -1,5 +1,5 @@
 {
-  "_comment": "vault-search configuration (staged with the app by install-service.sh). Vault roots are relative to the home directory. `ignore` lists folders, relative to the root, that are never indexed; dot-folders and node_modules are always skipped. Miyo indexed only My Digital Garden and excluded its `copilot` folder; this keeps the same scope. Model files live in ~/.local/share/trinc-vault-search/data/models and are never downloaded by the service.",
+  "_comment": "vault-search configuration (staged with the app by install-service.sh). Vault roots are relative to the home directory. `ignore` lists folders, relative to the root, that are never indexed; dot-folders and node_modules are always skipped. Miyo indexed only My Digital Garden and excluded its `copilot` folder. Since 2026-12-01 (operator decision) the TRINC folder's business documents are a second vault, for the TRINC vault's vault-search skill: the engine's generated workspace, vendored code, Copilot's own folder and the Code symlink to personal repos are not indexed. Model files live in ~/.local/share/trinc-vault-search/data/models and are never downloaded by the service.",
   "socketName": "vault-search.sock",
   "vaults": [
     {
@@ -7,6 +7,21 @@
       "name": "My Digital Garden",
       "rootFromHome": "My Digital Garden",
       "ignore": ["copilot"],
+      "pdf": true
+    },
+    {
+      "id": "trinc",
+      "name": "TRINC",
+      "rootFromHome": "TRINC",
+      "ignore": [
+        "copilot",
+        "Copilot-Everything/Code",
+        "Copilot-Everything/repos",
+        "Copilot-Everything/deploy",
+        "Copilot-Everything/dev-vault",
+        "Trevor Robey Intelligence Network Citations/workspace",
+        "Trevor Robey Intelligence Network Citations/vendor"
+      ],
       "pdf": true
     }
   ],

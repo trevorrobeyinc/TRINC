@@ -893,6 +893,31 @@ describe("ClaudeSdkBackendProcess", () => {
       expect(call.options.thinking).toEqual({ type: "adaptive", display: "summarized" });
     });
 
+    it("adds a server-wide disallow rule for each MCP server the vault excludes", async () => {
+      queryMock.mockImplementation(() => makeQuery([resultMessage()]));
+      const proc = new ClaudeSdkBackendProcess({
+        pathToClaudeCodeExecutable: "/usr/local/bin/claude",
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        app: { vault: {} } as any,
+        clientVersion: "1.2.3",
+        descriptor: fakeDescriptor(),
+        getExcludedMcpServers: () => ["firewalla", "sudo-gate"],
+      });
+
+      const { sessionId } = await proc.newSession({ cwd: "/vault" });
+      proc.registerSessionHandler(sessionId, () => {});
+      await proc.prompt({ sessionId, prompt: [{ type: "text", text: "hi" }] });
+
+      const call = getPromptQueryCalls()[0][0] as { options: { disallowedTools?: string[] } };
+      expect(call.options.disallowedTools).toEqual([
+        "TaskOutput",
+        "Workflow",
+        "Monitor",
+        "mcp__firewalla",
+        "mcp__sudo-gate",
+      ]);
+    });
+
     it("does not open a session when Claude Code is unsupported", async () => {
       const checkCompatibility = jest
         .fn()

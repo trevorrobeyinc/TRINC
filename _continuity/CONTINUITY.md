@@ -299,6 +299,23 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-02T04:42Z · Desktop Claude Code (TRINC, same session as the 12:06Z entry) · **The TRINC vault is business-only: its agent drops Security Everything's operations tools, and a vault-search skill replaces Miyo's**
+- **SCOPE NOTE:** infra (the Copilot fork, vault-search, the TRINC vault). Current focus is unchanged.
+- **Copilot fork:**
+  - New per-vault setting `agentMode.backends.claude.excludedMcpServers`. Each name becomes a server-wide `mcp__<name>` disallow rule. Proved before building: the four servers connect but offer 0 tools.
+  - Tests 137/137, build clean. Deployed to both vaults; verify.sh 0 FAIL.
+  - Operator decision: the TRINC vault excludes `firewalla`, `klsense-btt`, `phone-gate` and `sudo-gate`. The gate hooks, the YubiKey gates and `perseus-vault` stay. My Digital Garden excludes nothing.
+- **Miyo skill out, vault-search skill in:**
+  - Copilot's built-in `miyo-search` was seeded with codex/opencode links when the TRINC vault opened at 19:25. It is now switched off and removed.
+  - The new `vault-search` skill (source `Claude/trinc-vault-search/skill/vault-search/`) searches the vault it runs in, or the other vault by name.
+  - vault-search now also indexes the TRINC folder's business documents: 312 docs plus 1 PDF, with no workspace, vendored code or Copilot folder.
+  - Fixed: the CLI could exit before flushing, which cut pipe reads at 64 KB.
+  - Record: the addendum in `ops/security/vault-search-2026-12-01.md`.
+- **Left (operator):**
+  - Approve obsidianwatch: the TRINC instance now, My Digital Garden's when that vault reopens.
+  - Consider turning off Copilot's full frame log (`debugFullFrames`). It is on by default and writes whole agent conversations to `$TMPDIR` at mode 0644.
+- Nothing is committed.
+
 ### 2026-12-02T02:46Z · Desktop Claude Code (TRINC, same session as the 12:06Z entry) · **Nothing in Obsidian runs on TCP, and the docs catch up with the Security Bridge's socket (`:8801` retired 2026-11-26)**
 - **SCOPE NOTE:** infra docs only. Current focus is unchanged.
 - **Checked (read-only, the operator's question):** no Obsidian process holds a TCP listener or dials a local TCP service. The only TCP is outbound internet HTTPS: Copilot Plus (`api.` and `models.brevilabs.com`), Anthropic, and the bio-research `mcp-remote` connectors in Copilot's agent. TCP-era values left in plugin settings (`bridgePort`, Copilot's `httpEndpoint`, a disabled `:1235` model, `miyoSyncedExclusions`) are not read by the deployed code.

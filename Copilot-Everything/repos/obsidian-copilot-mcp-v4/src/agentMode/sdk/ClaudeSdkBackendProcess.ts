@@ -173,6 +173,11 @@ export interface ClaudeSdkBackendProcessOptions {
    */
   getEnableThinking?: () => boolean;
   /**
+   * MCP server names this vault's agent may not use, read at the start of every
+   * `prompt()`. Each becomes a server-wide `mcp__<name>` disallow rule.
+   */
+  getExcludedMcpServers?: () => readonly string[] | undefined;
+  /**
    * Predicate identifying plan-mode plan files (e.g. `~/.claude/plans/*.md`).
    * When set, `Write` calls targeting these paths are auto-allowed via
    * `canUseTool`; every other `Write` is routed through the permission
@@ -396,7 +401,12 @@ export class ClaudeSdkBackendProcess implements BackendProcess {
       cwd: session.cwd ?? undefined,
       includePartialMessages: true,
       allowedTools: ["Read", "Write", "Edit", "Glob", "Grep", "LS"],
-      disallowedTools: ["TaskOutput", "Workflow", "Monitor"],
+      disallowedTools: [
+        "TaskOutput",
+        "Workflow",
+        "Monitor",
+        ...(this.opts.getExcludedMcpServers?.() ?? []).map((name) => `mcp__${name}`),
+      ],
       canUseTool: this.bridge.canUseTool,
     };
     // Append the composed Copilot system prompt (captured at newSession time)

@@ -77,12 +77,15 @@ async function main(): Promise<void> {
       process.stderr.write("usage: cli.mjs health | stats | files | scan | search <q> | related <path> | parse <abs.pdf>  [--limit N] [--vault NAME] [--no-rerank]\n");
       process.exit(2);
   }
-  process.stdout.write(`${JSON.stringify(r.json, null, 2)}\n`);
-  process.exit(r.status >= 400 ? 1 : 0);
+  // Exit only once the write has drained: a pipe takes 64 KB at a time, and exiting earlier cuts the
+  // JSON short for whoever reads it (a skill reads search results through one).
+  const status = r.status;
+  process.stdout.write(`${JSON.stringify(r.json, null, 2)}\n`, () => process.exit(status >= 400 ? 1 : 0));
 }
 
 main().catch((err) => {
   const code = (err as { code?: string }).code;
-  process.stderr.write(`vault-search: ${code === "ENOENT" ? "not running (no socket)" : String((err as Error).message)}\n`);
-  process.exit(code === "ENOENT" ? 3 : 1);
+  process.stderr.write(`vault-search: ${code === "ENOENT" ? "not running (no socket)" : String((err as Error).message)}\n`, () =>
+    process.exit(code === "ENOENT" ? 3 : 1)
+  );
 });

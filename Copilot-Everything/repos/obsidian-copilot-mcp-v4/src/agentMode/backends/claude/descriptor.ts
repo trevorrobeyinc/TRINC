@@ -331,6 +331,7 @@ export const ClaudeBackendDescriptor: ClaudeDescriptor = {
       clientVersion: args.clientVersion,
       descriptor: args.descriptor,
       getEnableThinking: () => Boolean(getSettings().agentMode?.backends?.claude?.enableThinking),
+      getExcludedMcpServers: () => getSettings().agentMode?.backends?.claude?.excludedMcpServers,
       getEnvOverrides: () => getSettings().agentMode?.backends?.claude?.envOverrides,
       // Plugin-managed runtime paths and credentials for builtin skills.
       // Passed as a callback so `sdk/` need not import `backends/` (lint boundary).

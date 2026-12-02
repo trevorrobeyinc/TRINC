@@ -296,6 +296,29 @@ describe("sanitizeSettings - agentMode shape migration", () => {
     expect(sanitized.agentMode.backends.opencode?.binarySource).toBe("managed");
   });
 
+  it("keeps the Claude slice's valid excludedMcpServers names, trimmed and de-duplicated, and drops the rest", () => {
+    const withList = (value: unknown): CopilotSettings =>
+      ({
+        ...DEFAULT_SETTINGS,
+        agentMode: {
+          byok: {},
+          activeBackend: "claude",
+          backends: { claude: { excludedMcpServers: value } },
+        },
+      }) as unknown as CopilotSettings;
+    const listOf = (s: CopilotSettings): string[] | undefined =>
+      s.agentMode.backends.claude?.excludedMcpServers;
+
+    const saved = JSON.parse(
+      JSON.stringify(
+        sanitizeSettings(withList(["firewalla", " sudo-gate ", "firewalla", "bad name", "a,b", 7]))
+      )
+    ) as CopilotSettings;
+    expect(listOf(sanitizeSettings(saved))).toEqual(["firewalla", "sudo-gate"]);
+    expect(listOf(sanitizeSettings(withList("firewalla")))).toBeUndefined();
+    expect(listOf(sanitizeSettings(withList([" ", 3])))).toBeUndefined();
+  });
+
   it("round-trips the Claude slice's disableBuiltinSystemPrompt and drops a non-boolean", () => {
     const withFlag = (value: unknown): CopilotSettings =>
       ({

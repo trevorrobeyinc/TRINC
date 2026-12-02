@@ -90,6 +90,24 @@ comes from Claude Code's own configuration, which loads because Copilot sets no 
 
 In Copilot's Default mode each of those MCP calls asks first.
 
+**Per-vault exclusions (2026-12-01, operator decision).** `agentMode.backends.claude.excludedMcpServers` in a
+vault's Copilot `data.json` hides the named servers from that vault's claude agent. Each name becomes a
+server-wide `mcp__<name>` disallow rule (`ClaudeSdkBackendProcess`), so the server still starts but none of
+its tools reach the model.
+- **TRINC vault:** business-only. It excludes `firewalla`, `klsense-btt`, `phone-gate` and `sudo-gate`
+  (Security Everything's operations tools). The gate hooks, the YubiKey gates and `perseus-vault` stay.
+- **My Digital Garden:** excludes nothing.
+- **Claude Code sessions:** untouched.
+
+The setting has no UI. Write it only while that vault's Copilot is switched off: Copilot never re-reads
+`data.json` while it runs.
+
+**TRINC vault skill (2026-12-01, operator decision).** `vault-search` (claude only) replaces Copilot's built-in
+`miyo-search`. Its source is `../Claude/trinc-vault-search/skill/vault-search/`, copied into the vault's
+`copilot/skills/`. The built-in Miyo skills stay off in both vaults:
+- `enableMiyoSearchSkill` is false;
+- `docProcessorBackend` is `plus`, so `miyo-parse` is never seeded.
+
 ## Key paths
 
 - Workspace: `/Users/myhome/TRINC/Copilot-Everything/`. Vault: `/Users/myhome/My Digital Garden`; the

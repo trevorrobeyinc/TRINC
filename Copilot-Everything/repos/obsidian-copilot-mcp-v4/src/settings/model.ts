@@ -381,6 +381,12 @@ export interface ClaudeBackendSettings {
    */
   disableBuiltinSystemPrompt?: boolean;
   /**
+   * Per vault: MCP servers (by the name Claude uses in `mcp__<server>__<tool>`)
+   * this vault's agent may not use. The servers still start; none of their tools
+   * reach the model. Unset = every configured server is available.
+   */
+  excludedMcpServers?: string[];
+  /**
    * User-defined environment variables merged on top of `process.env` when
    * spawning the `claude` CLI. Used to redirect config dirs
    * (`CLAUDE_CONFIG_DIR`), set proxies, or toggle vendor flags without
@@ -1369,6 +1375,22 @@ export function sanitizeEnvOverrides(raw: unknown): Record<string, string> | und
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+// Each name becomes one `mcp__<name>` disallow rule; spaces, commas or
+// parentheses would read as rule syntax, so such entries are dropped.
+const MCP_SERVER_NAME_RE = /^[A-Za-z0-9_-]+$/;
+
+function sanitizeMcpServerNames(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const names = new Set<string>();
+  for (const entry of raw) {
+    if (typeof entry !== "string") continue;
+    const name = entry.trim();
+    if (MCP_SERVER_NAME_RE.test(name)) names.add(name);
+    if (names.size >= 64) break;
+  }
+  return names.size > 0 ? [...names] : undefined;
+}
+
 // Closed set mirroring the `ClaudeAutoModePermission` union; an unknown value
 // falls back to the descriptor's default rather than reaching the SDK, which
 // rejects permission modes it doesn't know.
@@ -1394,6 +1416,7 @@ function sanitizeClaudeBackendSettings(raw: unknown): ClaudeBackendSettings {
     enableThinking: typeof r.enableThinking === "boolean" ? r.enableThinking : undefined,
     disableBuiltinSystemPrompt:
       typeof r.disableBuiltinSystemPrompt === "boolean" ? r.disableBuiltinSystemPrompt : undefined,
+    excludedMcpServers: sanitizeMcpServerNames(r.excludedMcpServers),
     envOverrides: sanitizeEnvOverrides(r.envOverrides),
   };
 }

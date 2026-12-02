@@ -191,11 +191,11 @@ Copilot-Everything/configs/validation/*-nohup.log
 /.claude/skills/copilot-web-search
 /.claude/skills/copilot-youtube-transcript
 /.claude/skills/json-canvas
-/.claude/skills/miyo-search
 /.claude/skills/obsidian-bases
 /.claude/skills/obsidian-cli
 /.claude/skills/obsidian-markdown
 /.claude/skills/symposium-publish
+/.claude/skills/vault-search
 # The fork links the same skills for its other agent backends; these two folders hold
 # nothing but those links.
 /.agents/

@@ -148,6 +148,14 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 helper and browser guard as the bridges (bundled from the vault bridge's source, not copied), has no TCP listener,
 refuses every outbound connection in-process, and never downloads a model: its two GGUF files are pinned in
 `Claude/trinc-vault-search/models.lock.json`. It runs on Homebrew's Node (N-API 10), not nvm's 22.13.1.
+Since the evening of 2026-12-01 (operator decision) it indexes two vaults:
+- My Digital Garden;
+- the TRINC folder's business documents, leaving out the engine's `workspace`, vendored code, Copilot's
+  `copilot/` folder and the `Copilot-Everything/Code` symlink.
+
+The TRINC vault's agent searches them through the vault skill `vault-search` (source
+`Claude/trinc-vault-search/skill/vault-search/`). It replaced Copilot's built-in `miyo-search`, which stays off in
+both vaults.
 
 **What vault-search is, and what "Miyo" means now.** The engine inside is qmd (`@tobilu/qmd` 2.9.0: SQLite FTS5
 keyword search plus sqlite-vec vectors). It uses two local models: EmbeddingGemma-300M

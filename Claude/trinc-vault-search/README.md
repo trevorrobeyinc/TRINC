@@ -23,6 +23,22 @@ The installer is a dry run without `--apply`. Re-run it after editing `src/` or 
 the staged copy in `~/.local/share/trinc-vault-search/app`, never this folder. Log:
 `~/Library/Logs/trinc/vault-search.log`. Data (index, PDF sidecars, models): `~/.local/share/trinc-vault-search/data`.
 
+**Vaults.** `config/vaults.json` indexes My Digital Garden and, since 2026-12-01 (operator decision), the TRINC
+folder's business documents. Kept out: dot-folders, `node_modules`, Copilot's `copilot/` folder, the engine's
+`workspace`, vendored code and the `Copilot-Everything/Code` symlink to personal repos.
+
+**The vault skill.** `skill/vault-search/` is the TRINC vault's agent skill, which replaced Copilot's built-in
+`miyo-search`. Its `vault-search.sh` runs the CLI's `search`:
+- by default, scoped to the vault the agent works in;
+- scoped to a vault named as its second argument;
+- across every vault when run from a folder that is not a vault root.
+
+Install or update it by copying the folder into the vault's `copilot/skills/vault-search/`. Copilot then links
+it into `.claude/skills/` for its claude agent.
+
+The CLI exits from its write's callback, so a reader on a pipe always gets the whole JSON. Its `files` command
+ignores `--vault`; to audit one vault, read `index.sqlite`'s `documents` table (`collection` is the vault id).
+
 ## Rules
 
 - No TCP. The socket helper and browser guard are bundled from the vault bridge's source, never copied here;

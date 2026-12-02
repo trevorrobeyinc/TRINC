@@ -224,3 +224,27 @@ verified; the rest is noted per item.
 4. **Claude's access.** Now: `/opt/homebrew/bin/node ~/.local/share/trinc-vault-search/app/dist/cli.mjs search
    "<query>"`. Later, if wanted: a `vault_search` tool on the `openclaw-obsidian` door, which is already gated.
 5. **SE and Falcon.** The items under Known gaps, on SE's side of the split.
+
+## Addendum, the evening of 2026-12-01: a second vault and a vault skill
+
+Operator decisions: the TRINC vault (the repo folder opened in Obsidian) is business-only. Its Copilot agent gets a
+vault-search skill in place of Copilot's built-in `miyo-search`, which needed the Miyo app.
+- **Second vault.** `config/vaults.json` adds `trinc`: the TRINC folder's business documents. It leaves out:
+  - the engine's `workspace` and vendored code;
+  - Copilot's `copilot/` folder;
+  - the `Copilot-Everything/Code` symlink to personal repos;
+  - dot-folders.
+
+  Indexed: 312 documents and 1 PDF. An audit in the index found 0 files from an excluded area.
+- **Skill.** `skill/vault-search/` (`SKILL.md` and `vault-search.sh`), copied into the TRINC vault's
+  `copilot/skills/`. It runs the CLI's `search` in one of three scopes:
+  - the vault the agent works in (the agent's working folder is the vault root);
+  - a vault named as its second argument;
+  - every vault, when run from any other folder.
+
+  Verified in four cases: the TRINC vault root, My Digital Garden by name, a folder that is not a vault root, and
+  an unknown name.
+- **CLI fix.** The CLI exited right after writing, so a reader on a pipe could get JSON cut at 64 KB: a 160 KB
+  listing broke mid-string. It now exits from the write's callback. Tests 13/13; `lint:transport` PASS.
+- **Miyo built-ins.** Copilot's `miyo-search` and `miyo-parse` stay off in both vaults: `enableMiyoSearchSkill` is
+  false, and `docProcessorBackend` is `plus`.
