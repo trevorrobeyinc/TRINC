@@ -295,7 +295,9 @@ async function callBridgeTool(upstream, toolName, args, timeoutMs) {
 //   obsidian_openclaw_research_task   the `real` provider spends the one-shot operator token and
 //                                     duplicates run_workflow
 //   obsidian_openclaw_{research_tasks_list,research_output,feed_stats}   not pipeline-related
-//   zk_*                              model analyses that write nothing; they do not close any gap
+//   zk_*                              model analyses (they spend hosted-model calls, and since 2026-12-01
+//                                     can write a report note); the Copilot agent's lane
+//                                     (copilot-zettelkasten), not this door
 //   video_pipeline_*                  the Copilot agent's lane: it downloads a link with its own
 //                                     skill and then starts the run
 //   obsidian_{open_vault,create_note,append_note,execute_command} and the

@@ -6,6 +6,7 @@ import type {
   ZettelkastenCommandRequest,
   ZettelkastenCommandResponse,
 } from "./engine/zettelkasten-types.ts";
+import { writeZkReport, zkReportPath } from "./reports.ts";
 
 /**
  * The seven palette commands vault-zettelkasten registered, now Command Center's (2026-12-01). Each writes its
@@ -89,9 +90,8 @@ async function executeFullPipeline(plugin: Plugin, engine: ZettelkastenEngine, f
       options: { limit: 10, batchMode: false, writeReport: false },
     });
     new Notice(`Zettelkasten: pipeline complete (${(result.metadata.durationMs / 1000).toFixed(1)}s)`);
-    const reportPath = `${folder}/Pipeline ${file.basename} ${new Date().toISOString().slice(0, 10)}.md`;
-    await ensureFolder(plugin, folder);
-    await writeOrReplace(plugin, reportPath, result.combinedContent);
+    const reportPath = zkReportPath(folder, "Pipeline", file.basename);
+    await writeZkReport(plugin.app, folder, reportPath, result.combinedContent);
     await plugin.app.workspace.openLinkText(reportPath, "", true);
   } catch (e) {
     console.error("[OpenClaw:ZK] Pipeline failed:", e);
@@ -106,26 +106,7 @@ async function showResult(
   sourceFile: TFile | null,
   result: ZettelkastenCommandResponse
 ): Promise<void> {
-  const basename = sourceFile?.basename ?? "vault";
-  const date = new Date().toISOString().slice(0, 10);
-  const reportPath = `${folder}/${command} ${basename} ${date}.md`;
-  await ensureFolder(plugin, folder);
-  await writeOrReplace(plugin, reportPath, result.content);
+  const reportPath = zkReportPath(folder, command, sourceFile?.basename ?? "vault");
+  await writeZkReport(plugin.app, folder, reportPath, result.content);
   await plugin.app.workspace.openLinkText(reportPath, "", true);
-}
-
-/** The old plugin's pipeline report used vault.create and failed on a second run the same day; both paths now replace. */
-async function writeOrReplace(plugin: Plugin, reportPath: string, content: string): Promise<void> {
-  const existing = plugin.app.vault.getAbstractFileByPath(reportPath);
-  if (existing && "extension" in existing) {
-    await plugin.app.vault.modify(existing as TFile, content);
-  } else {
-    await plugin.app.vault.create(reportPath, content);
-  }
-}
-
-async function ensureFolder(plugin: Plugin, folder: string): Promise<void> {
-  if (!(await plugin.app.vault.adapter.exists(folder))) {
-    await plugin.app.vault.createFolder(folder);
-  }
 }

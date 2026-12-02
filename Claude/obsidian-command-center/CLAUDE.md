@@ -192,6 +192,14 @@ semantic linker, orphan rescue, vault health, plus the pipeline), `scheduler.ts`
   Current Note"), the 7 `zk_*` bridge tools (through `PluginActions.zettelkasten()`) and the 7 `zk-*` palette
   commands (`src/zettelkasten/commands.ts`, report notes in `zkReportsFolder`) call it in-process. Outside callers
   find it at `app.plugins.plugins["command-center"].zk`.
+- **Report notes from the bridge (2026-12-01, operator decision "Allow report notes").** Every `zk_*` tool takes
+  `writeReport: true` (default false): one report note in `zkReportsFolder`, named exactly as the palette names its
+  own (`<analysis> <note> <date>.md`, `Pipeline <note> <date>.md`, `health vault <date>.md`; a same-day rerun
+  replaces it), through the one writer both share, `src/zettelkasten/reports.ts`. The bridge refuses `writeReport`
+  without `notePath` before any model call, and a failed write returns the analysis with `reportError` (the reply
+  otherwise carries `reportPath`). The engine's own `options.writeReport` stays false and does nothing. Callers:
+  Copilot's Claude agent through its `copilot-zettelkasten` lane (`../../ops/security/copilot-zettelkasten-2026-12-01.md`);
+  Copilot chat's catalog leaves the input out on purpose, and the `openclaw-obsidian` door carries no zk tool.
 - **The old plugin is retired and switched off.** D2 was done on 2026-12-01: Contextual Wiki Definitions reads
   `plugins["command-center"].zk` since its v1.7.1, and the old plugin's vault copy is off (its folder goes after about
   a week of clean runs). `Scheduler.deferTo` still holds the three scheduled jobs while the old plugin is loaded, so
@@ -285,6 +293,7 @@ vault plugin directory manually (see repo `README.md` → Installation).
 | `src/zettelkasten/engine/` | The Zettelkasten engine merged in from vault-zettelkasten (2026-12-01); `engine.ts` is its entry |
 | `src/zettelkasten/linker.ts` | Five analyses on one note, appended as "Zettelkasten Graph Intelligence" |
 | `src/zettelkasten/commands.ts` | The seven `zk-*` palette commands (report notes) |
+| `src/zettelkasten/reports.ts` | Report-note naming and writer, shared by the palette and the bridge's `writeReport` |
 | `src/semantic-search/` | The one `SemanticSearch` interface and its vault-search socket client |
 | `src/notes/note-generator.ts` | Vault note generation with YAML frontmatter |
 | `src/settings.ts` | Settings UI (paths, vault, behavior, bridge, advanced) |

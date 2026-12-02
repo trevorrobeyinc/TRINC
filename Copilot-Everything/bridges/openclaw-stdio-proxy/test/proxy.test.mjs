@@ -583,3 +583,84 @@ test("an empty OPENCLAW_BRIDGE_TOOLS allows no tool at all", TIMEOUT, async (t) 
   assert.deepEqual(await proxy.end(), { code: 0, signal: null });
   assert.equal(proxy.stderr(), `openclaw-stdio-proxy: forwarding to unix:${socketPath} (tools: none)\n`);
 });
+
+// tools/call timeout (2026-12-01). The bridge answers a call only when the tool has finished, and a Zettelkasten
+// analysis waits on a hosted model, so Copilot's Claude backend gives that lane Copilot's own command-center timeout.
+
+const OK_REPLY = (id) => ({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text: "ok" }] } });
+
+test("with OPENCLAW_BRIDGE_CALL_TIMEOUT_MS, a tools/call may stay silent past 8 s", { timeout: 40_000 }, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  const bridge = await startBridge(defer, home, "command-center.sock", (record, res) => {
+    setTimeout(() => answerJsonRpc(record, res), 9_000);
+  });
+  const socketPath = path.join(runDirOf(home), "command-center.sock");
+  const proxy = startProxy(defer, proxyEnv(home, { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: "20000" }));
+  const started = Date.now();
+  proxy.send({ jsonrpc: "2.0", id: 41, method: "tools/call", params: { name: "zk_serendipity", arguments: {} } });
+  assert.deepEqual(await proxy.next(), OK_REPLY(41));
+  const elapsed = Date.now() - started;
+  assert.ok(elapsed >= 9_000 && elapsed < 15_000, `answered after ${elapsed} ms`);
+  assert.equal(bridge.requests.length, 1);
+  assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+  assert.equal(proxy.stderr(), `openclaw-stdio-proxy: forwarding to unix:${socketPath} (tools/call timeout: 20000 ms)\n`);
+});
+
+test("a tools/call still times out at its own limit, and is never retried", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  const bridge = await startBridge(defer, home, "command-center.sock", () => {}); // never answers
+  const proxy = startProxy(defer, proxyEnv(home, { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: "2000" }));
+  const started = Date.now();
+  proxy.send({ jsonrpc: "2.0", id: 42, method: "tools/call", params: { name: "zk_full_pipeline", arguments: {} } });
+  assert.deepEqual(await proxy.next(), {
+    jsonrpc: "2.0",
+    id: 42,
+    error: { code: -32603, message: "proxy: bridge request timed out" },
+  });
+  const elapsed = Date.now() - started;
+  assert.ok(elapsed >= 2_000 && elapsed < 6_000, `refused after ${elapsed} ms`);
+  assert.equal(bridge.requests.length, 1, "a timed-out call is never sent twice");
+  assert.doesNotMatch(proxy.stderr(), /retrying/);
+  assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+});
+
+test("tools/list keeps its own 8 s timeout when a call timeout is set", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  // Slower than the 1 s call timeout and quicker than tools/list's 8 s: a list held to the call timeout would retry.
+  const bridge = await startBridge(defer, home, "command-center.sock", (record, res) => {
+    setTimeout(() => answerJsonRpc(record, res), 2_000);
+  });
+  const proxy = startProxy(defer, proxyEnv(home, { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: "1000" }));
+  proxy.send({ jsonrpc: "2.0", id: 43, method: "tools/list" });
+  assert.deepEqual(await proxy.next(), { jsonrpc: "2.0", id: 43, result: { tools: [TOOL] } });
+  assert.equal(bridge.requests.length, 1);
+  assert.doesNotMatch(proxy.stderr(), /retrying/);
+  assert.deepEqual(await proxy.end(), { code: 0, signal: null });
+});
+
+test("exits 1 with one stderr line on a call timeout that is not whole milliseconds in bounds", TIMEOUT, async (t) => {
+  const defer = cleanup(t);
+  const home = makeHome(defer);
+  makeRunDir(home);
+  const expected = "openclaw-stdio-proxy: OPENCLAW_BRIDGE_CALL_TIMEOUT_MS must be whole milliseconds from 1000 to 1800000 (got ";
+  for (const value of ["", "abc", "0", "999", "1800001", "12.5", "5e3", " 5000", "-5000", "18000000"]) {
+    const proxy = startProxy(defer, proxyEnv(home, { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: value }));
+    const { code } = await proxy.end();
+    const stderr = proxy.stderr();
+    assert.equal(code, 1, JSON.stringify(value));
+    assert.match(stderr, /^[^\n]+\n$/, `${JSON.stringify(value)}: exactly one stderr line`);
+    assert.equal(stderr, `${expected}${JSON.stringify(value)})\n`);
+    assert.deepEqual(proxy.unread(), [], `${JSON.stringify(value)}: nothing on stdout`);
+  }
+  for (const value of ["1000", "1800000"]) {
+    const proxy = startProxy(defer, proxyEnv(home, { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: value }));
+    await proxy.waitForStderr(/forwarding to unix:/);
+    assert.deepEqual(await proxy.end(), { code: 0, signal: null }, `${value} is inside the bounds`);
+  }
+});

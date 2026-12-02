@@ -33,7 +33,13 @@
 //   OPENCLAW_BRIDGE_TOOLS       optional (2026-11-29): the tool names this proxy may expose. When set,
 //                               tools/list answers only those tools and tools/call refuses any other
 //                               here, never forwarding it. Unset keeps the pass-through. Copilot's Claude
-//                               backend sets it to the two video tools.
+//                               backend sets it to the two video tools, or to the seven zk_* analyses.
+//   OPENCLAW_BRIDGE_CALL_TIMEOUT_MS  optional (2026-12-01): how long a tools/call may stay silent, in whole
+//                               milliseconds from 1000 to 1800000 (30 min, Claude Code's own idle cut for a
+//                               stdio server); anything else stops the proxy at spawn. The bridge answers a
+//                               call only when the tool has finished, and a Zettelkasten analysis waits on a
+//                               hosted model for longer than 8 s. tools/list keeps REQUEST_TIMEOUT_MS, so its
+//                               "bridge not up yet" retries are unchanged. Unset keeps 8 s for every call.
 // The bridges serve plain HTTP/1.1 on those sockets inside a private 0700 run directory, so
 // there is no TCP, TLS or CA here and no code path that can dial TCP: every request goes through
 // bridgesUdsRequest (the bridges-uds client block below), which checks the exact path it then
@@ -175,8 +181,35 @@ const BRIDGE_TOKEN_FILES = {
   "viz-studio.sock": path.join(os.homedir(), ".config", "trinc-viz-studio", "bridge-token"),
 };
 const REQUEST_TIMEOUT_MS = 8_000;
-/** Error code of a request the bridge left silent for REQUEST_TIMEOUT_MS. */
+/** Error code of a request the bridge left silent for its timeout. */
 const REQUEST_TIMEOUT_CODE = "BRIDGE_TIMEOUT";
+/** The bounds of OPENCLAW_BRIDGE_CALL_TIMEOUT_MS; the upper one is Claude Code's idle cut for a stdio server. */
+const CALL_TIMEOUT_MIN_MS = 1_000;
+const CALL_TIMEOUT_MAX_MS = 1_800_000;
+
+/**
+ * Parse OPENCLAW_BRIDGE_CALL_TIMEOUT_MS into the silence a tools/call may last.
+ *
+ * Fail-closed like the other env checks: a value that is not a whole number of milliseconds inside
+ * the bounds stops the proxy at spawn, so a garbled launcher fails loudly instead of quietly cutting
+ * every analysis at 8 s or letting a hung bridge hold a call for hours.
+ *
+ * @param {string | undefined} raw - The variable as the environment holds it; undefined when unset.
+ * @returns {number} The tools/call timeout in milliseconds; REQUEST_TIMEOUT_MS when unset.
+ */
+function parseCallTimeout(raw) {
+  if (raw === undefined) return REQUEST_TIMEOUT_MS;
+  const ms = /^[0-9]{1,7}$/.test(raw) ? Number(raw) : NaN;
+  if (!(ms >= CALL_TIMEOUT_MIN_MS && ms <= CALL_TIMEOUT_MAX_MS)) {
+    process.stderr.write(
+      `openclaw-stdio-proxy: OPENCLAW_BRIDGE_CALL_TIMEOUT_MS must be whole milliseconds from ${CALL_TIMEOUT_MIN_MS} to ${CALL_TIMEOUT_MAX_MS} (got ${JSON.stringify(raw)})\n`
+    );
+    process.exit(1);
+  }
+  return ms;
+}
+
+const CALL_TIMEOUT_MS = parseCallTimeout(process.env.OPENCLAW_BRIDGE_CALL_TIMEOUT_MS);
 
 if (!BRIDGE_TOKEN && !BRIDGE_TOKEN_FILE) {
   process.stderr.write(
@@ -283,6 +316,8 @@ function narrowToolsList(response) {
 /** POST one JSON-RPC frame to the bridge socket and resolve its parsed response. */
 function forward(frame) {
   const body = JSON.stringify(frame);
+  // Only a tools/call waits on the tool itself; everything else answers at once or means the bridge is down.
+  const timeout = frame.method === "tools/call" ? CALL_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
   return new Promise((resolvePromise, rejectPromise) => {
     // Read per call, so a rotated token file needs no restart; a throw here rejects this promise.
     const token = currentToken();
@@ -292,7 +327,7 @@ function forward(frame) {
     const req = bridgesUdsRequest(deps, BRIDGE_SOCKET, BRIDGE_SOCKET_NAME, {
       method: "POST",
       path: "/",
-      timeout: REQUEST_TIMEOUT_MS,
+      timeout,
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -300,10 +335,10 @@ function forward(frame) {
         "Content-Length": Buffer.byteLength(body),
       },
     });
-    // The block passes the `timeout` option to the socket it connects, which arms the 8 s timer;
+    // The block passes the `timeout` option to the socket it connects, which arms the timer;
     // this req.setTimeout re-arms the same socket timer, belt and braces. It is a socket-inactivity
     // timer, not a deadline.
-    req.setTimeout(REQUEST_TIMEOUT_MS);
+    req.setTimeout(timeout);
     req.on("response", (res) => {
       const chunks = [];
       res.on("data", (c) => chunks.push(c));
@@ -462,5 +497,6 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
 process.stderr.write(
   `openclaw-stdio-proxy: forwarding to unix:${BRIDGE_SOCKET}` +
     (TOOL_ALLOWLIST === null ? "" : ` (tools: ${[...TOOL_ALLOWLIST].join(",") || "none"})`) +
+    (process.env.OPENCLAW_BRIDGE_CALL_TIMEOUT_MS === undefined ? "" : ` (tools/call timeout: ${CALL_TIMEOUT_MS} ms)`) +
     "\n"
 );

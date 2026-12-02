@@ -63,8 +63,9 @@ Obsidian — owns four bridges (three on Unix sockets, the Security Bridge on HT
 ├── copilot (vendored fork)
 │       chat: hosted copilot-plus-flash; MCP client for TOOLS only -> the three bridge sockets (src/mcp/udsClient.ts)
 │       agent mode: Copilot's claude backend (since 2026-11-28; opencode and its :4096 server are gone);
-│       its one Copilot-built server, copilot-video (2026-11-29), is openclaw-stdio-proxy.mjs on
-│       command-center.sock limited to the 2 video_pipeline_* tools, the token file read at every call
+│       its two Copilot-built servers are openclaw-stdio-proxy.mjs on command-center.sock, the token file
+│       read at every call: copilot-video (2026-11-29), limited to the 2 video_pipeline_* tools, and
+│       copilot-zettelkasten (2026-12-01), limited to the 7 zk_* analyses, with chat's timeout per call
 │   (vault-zettelkasten retired 2026-12-01: its ZettelkastenService, LLM linking and scheduled vault scans
 │    run inside command-center, api at plugins["command-center"].zk; related notes from vault-search.sock)
 └── personal plugins (sources outside this repo, in ~/Code): origin-nest,

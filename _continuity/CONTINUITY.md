@@ -340,6 +340,22 @@ stays first.
 - **For whoever's next:** quote a paragraph as `marked/` renders it: chapter 03 writes commit ids as code spans, while
   02, 05 and 06 use plain text. If NotebookLM shows an old copy, use "Click to sync with Google Drive".
 
+### 2026-12-02T00:33Z · Desktop Claude Code (TRINC, side session of the merge session) · **Copilot's Claude agent gets the seven `zk_*` tools: a `copilot-zettelkasten` lane, Command Center's `writeReport` and the vault skill `zettelkasten-analysis`; built and tested, the gate staged in Security Everything, deploy pending**
+- **SCOPE NOTE:** infra (the Copilot fork and its proxy, Command Center's bridge, one vault skill; the gate is Security Everything's). Current focus is unchanged. Record: `ops/security/copilot-zettelkasten-2026-12-01.md`.
+- **Operator decisions (dialog):** "Allow report notes", "Gate + ask on big runs", the call timeout "Follow chat's setting", "Deploy after gate lands".
+- **What:**
+  - The fork attaches a second Copilot-built server, `copilot-zettelkasten`: the proxy on `command-center.sock` limited to the seven zk tools. Both lanes come from one builder, `commandCenterLane.ts`, and the video lane's tests are unchanged.
+  - The proxy gained `OPENCLAW_BRIDGE_CALL_TIMEOUT_MS` (`tools/call` only; the 07:00 serendipity took 7.8 s against its fixed 8 s).
+  - Command Center's zk tools take `writeReport` (the palette's naming, through one shared `reports.ts`).
+  - Chat's catalog leaves `writeReport` out on purpose, and the door stays zk-free.
+  - The skill says suggestion scores are search ranks (1/rank), not confidence.
+- **Verified:** proxy 22/22; Command Center 320 pass, 1 todo; fork suites 74/74 and build OK; connector audit clean; transport lint OK; `test:profiles` green. Security Everything's worktree (`worktree-copilot-zk-gate`): selftests 376/0 and 279/0/9, mutation 0 survived at both caps, checker 109/0.
+- **Gate:** Security Everything `cdf1207b` (signed G) is landed and `install-hook` refreshed the matcher; gatewatch shows exactly the hook and matcher changes.
+- **Next (operator):**
+  - the gatewatch reseal (`gatewatch baseline --reseal` chained with a kickstart of `com.trevorobey.gatewatch.watch`);
+  - deploy Command Center and Copilot with Obsidian open, bless obsidianwatch, then a test agent chat runs `zk_serendipity`;
+  - a fresh bundle after the commits.
+
 ### 2026-12-02T00:14Z · Desktop Claude Code (TRINC, side session of the 12:30Z merge session) · **The 2026-12-01 work is committed and backed up: SearXNG, the docs, the merge with main, the linker fix and D2; fresh bundle and Drive snapshot**
 - **SCOPE NOTE:** infra (repo history, Obsidian plugins, backups). Current focus is unchanged.
 - **Did, on `claude/board-2026-12-01` (all signed; local `main` fast-forwarded to each):**

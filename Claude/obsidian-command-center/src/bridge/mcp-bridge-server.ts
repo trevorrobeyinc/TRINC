@@ -15,6 +15,8 @@ import {
 import { gateCodeFromMessage, gateDenialAction } from "../subprocess/gate-denial";
 import type { LedgerSummary } from "../workflow/post-run-ledger";
 import { compactWorkflowState } from "../workflow/status-compaction";
+import { DEFAULT_SETTINGS } from "../constants";
+import { writeZkReport, zkReportPath } from "../zettelkasten/reports";
 import { resolveVideoPipelineSource, type VideoPipelineSource } from "./video-pipeline-source";
 import { summarizeVideoPipelineLog } from "./video-pipeline-status";
 import { refuseBrowserRequest } from "./browser-guard";
@@ -121,9 +123,12 @@ function videoDispatchMessage(
 // plugin (src/zettelkasten/engine/, moved in from vault-zettelkasten) and comes
 // in through PluginActions.zettelkasten(): zero subprocess, zero new network
 // surface. Analyses call the semantic-search backend (vault-search.sock; empty
-// lists while it is down) plus the configured model gateway and return JSON;
-// NOTHING here writes the vault (writeReport is pinned false — the model saves
-// results explicitly via obsidian_create_note if asked).
+// lists while it is down) plus the configured model gateway and return JSON.
+// The engine itself writes nothing (its own writeReport stays false). Since
+// 2026-12-01 (operator decision: Copilot's agent may save reports) a caller that
+// passes writeReport:true gets one report note in zkReportsFolder, written here
+// through src/zettelkasten/reports.ts with the palette commands' naming, so both
+// write the same note for the same analysis, note and day.
 const ZK_NOTE_COMMANDS: Record<
   string,
   "serendipity" | "crossDomain" | "echoChamber" | "semanticLinker" | "orphanRescue"
@@ -149,6 +154,22 @@ const ZK_DEFAULT_PIPELINE: PipelineStep[] = [
   { command: "echo-chamber" },
 ];
 const ZK_LIMIT_MAX = 50;
+// The writeReport input every zk tool takes (2026-12-01).
+const ZK_WRITE_REPORT_PROP = {
+  type: "boolean",
+  description:
+    "Also save the result as a report note in Command Center's Zettelkasten reports folder (Zettelkasten/Reports by default), named '<analysis> <note> <date>.md'; a second run of the same analysis on the same note that day replaces it. Default false. Needs notePath (vault health needs nothing). The reply then carries reportPath, or reportError when only the save failed.",
+};
+// The analysis name in each zk tool's report note: the palette commands' names (src/zettelkasten/commands.ts).
+const ZK_REPORT_NAMES: Record<string, string> = {
+  zk_serendipity: "serendipity",
+  zk_cross_domain: "cross-domain",
+  zk_echo_chamber: "echo-chamber",
+  zk_semantic_linker: "semantic-linker",
+  zk_orphan_rescue: "orphan-rescue",
+  zk_vault_health: "health",
+  zk_full_pipeline: "Pipeline",
+};
 
 // Security (audit P0): the bridge bearer token must NOT live in Obsidian's
 // data.json — Obsidian persists it world-readably and auto-creates .bak copies,
@@ -1556,6 +1577,48 @@ export class McpBridgeServer {
     return result as unknown as Record<string, unknown>;
   }
 
+  /**
+   * Where a zk tool's report note goes, or null when the caller did not ask for one (writeReport must be exactly
+   * true). Decided BEFORE the analysis runs, so a report that cannot be named costs no model call: it is named
+   * after the analysed note, so a note-based tool needs notePath (vault health's report is named "vault").
+   */
+  private zkReportTarget(
+    toolName: string,
+    input: Record<string, unknown>,
+    request: ZettelkastenCommandRequest
+  ): { folder: string; path: string } | null {
+    if (input.writeReport !== true) return null;
+    let noteName = "vault";
+    if (toolName !== "zk_vault_health") {
+      const file = request.notePath ? this.app.vault.getAbstractFileByPath(request.notePath) : null;
+      if (!(file instanceof TFile)) {
+        throw new Error("writeReport needs notePath: the report note is named after the note it analyses.");
+      }
+      noteName = file.basename;
+    }
+    const folder = normalizePath(this.settings.zkReportsFolder?.trim() || DEFAULT_SETTINGS.zkReportsFolder);
+    return { folder, path: zkReportPath(folder, ZK_REPORT_NAMES[toolName], noteName) };
+  }
+
+  /** Write the asked-for report note and say where it went; a failed write keeps the analysis and says why. */
+  private async withZkReport(
+    result: Record<string, unknown>,
+    report: { folder: string; path: string } | null,
+    content: unknown
+  ): Promise<Record<string, unknown>> {
+    if (!report) return result;
+    if (typeof content !== "string" || !content) {
+      return { ...result, reportError: "report note not written: the analysis returned no markdown" };
+    }
+    try {
+      await writeZkReport(this.app, report.folder, report.path, content);
+      return { ...result, reportPath: report.path };
+    } catch (e) {
+      // The analysis has already run and spent its model calls, so its result still goes back.
+      return { ...result, reportError: `report note not written: ${(e as Error).message}` };
+    }
+  }
+
   private async handleZkAnalysis(
     toolName: string,
     input: Record<string, unknown>
@@ -1564,8 +1627,9 @@ export class McpBridgeServer {
     const method = ZK_NOTE_COMMANDS[toolName];
     if (!method) throw new Error(`Unknown Zettelkasten tool: ${toolName}`);
     const request = this.buildZkRequest(input, true);
-    const result = await api[method](request);
-    return this.zkResult(result);
+    const report = this.zkReportTarget(toolName, input, request);
+    const result = this.zkResult(await api[method](request));
+    return this.withZkReport(result, report, result.content);
   }
 
   private async handleZkVaultHealth(
@@ -1573,8 +1637,9 @@ export class McpBridgeServer {
   ): Promise<Record<string, unknown>> {
     const api = this.requireZettelkasten();
     const request = this.buildZkRequest(input, false);
-    const result = await api.vaultHealth(request);
-    return this.zkResult(result);
+    const report = this.zkReportTarget("zk_vault_health", input, request);
+    const result = this.zkResult(await api.vaultHealth(request));
+    return this.withZkReport(result, report, result.content);
   }
 
   private async handleZkPipeline(
@@ -1600,8 +1665,9 @@ export class McpBridgeServer {
       steps = ZK_DEFAULT_PIPELINE.map((s) => ({ ...s }));
     }
 
-    const result = await api.pipeline(steps, request);
-    return this.zkResult(result);
+    const report = this.zkReportTarget("zk_full_pipeline", input, request);
+    const result = this.zkResult(await api.pipeline(steps, request));
+    return this.withZkReport(result, report, result.combinedContent);
   }
 
   // ─── tools/list ─────────────────────────────────────────────
@@ -1930,84 +1996,90 @@ export class McpBridgeServer {
         {
           name: "zk_serendipity",
           description:
-            "Surface unexpected, cross-cutting connections between a note and the rest of the vault (Command Center's Zettelkasten engine). Returns markdown plus wikilink suggestions with rationales; writes nothing.",
+            "Surface unexpected, cross-cutting connections between a note and the rest of the vault (Command Center's Zettelkasten engine). Returns markdown plus wikilink suggestions with rationales; writes nothing unless writeReport is true.",
           inputSchema: {
             type: "object",
             properties: {
               notePath: { type: "string", description: "Vault-relative note path" },
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
+              writeReport: ZK_WRITE_REPORT_PROP,
             },
           },
         },
         {
           name: "zk_cross_domain",
           description:
-            "Identify structural isomorphisms — patterns in this note that mirror structures in other knowledge domains across the vault. Returns markdown plus suggestions; writes nothing.",
+            "Identify structural isomorphisms — patterns in this note that mirror structures in other knowledge domains across the vault. Returns markdown plus suggestions; writes nothing unless writeReport is true.",
           inputSchema: {
             type: "object",
             properties: {
               notePath: { type: "string", description: "Vault-relative note path" },
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
+              writeReport: ZK_WRITE_REPORT_PROP,
             },
           },
         },
         {
           name: "zk_echo_chamber",
           description:
-            "Challenge a note's assumptions with vault-grounded counterarguments and missing perspectives. Returns markdown plus suggestions; writes nothing.",
+            "Challenge a note's assumptions with vault-grounded counterarguments and missing perspectives. Returns markdown plus suggestions; writes nothing unless writeReport is true.",
           inputSchema: {
             type: "object",
             properties: {
               notePath: { type: "string", description: "Vault-relative note path" },
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
+              writeReport: ZK_WRITE_REPORT_PROP,
             },
           },
         },
         {
           name: "zk_semantic_linker",
           description:
-            "Propose semantically related notes and TYPED relationships (supports/contradicts/extends/…) for a note. Returns markdown, suggestions, and typed relationships; writes nothing.",
+            "Propose semantically related notes and TYPED relationships (supports/contradicts/extends/…) for a note. Returns markdown, suggestions, and typed relationships; writes nothing unless writeReport is true.",
           inputSchema: {
             type: "object",
             properties: {
               notePath: { type: "string", description: "Vault-relative note path" },
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
+              writeReport: ZK_WRITE_REPORT_PROP,
             },
           },
         },
         {
           name: "zk_orphan_rescue",
           description:
-            "Reconnect a note into the vault's link graph: concrete [[wikilink]] suggestions with rationales, plus the vault's top orphan notes. Writes nothing.",
+            "Reconnect a note into the vault's link graph: concrete [[wikilink]] suggestions with rationales, plus the vault's top orphan notes. Writes nothing unless writeReport is true.",
           inputSchema: {
             type: "object",
             properties: {
               notePath: { type: "string", description: "Vault-relative note path" },
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
+              writeReport: ZK_WRITE_REPORT_PROP,
             },
           },
         },
         {
           name: "zk_vault_health",
           description:
-            "Vault-wide Zettelkasten health score: totals, orphan count/ratio, average connectivity, staleness, tag coverage. No inputs; writes nothing.",
-          inputSchema: { type: "object", properties: {} },
+            "Vault-wide Zettelkasten health score: totals, orphan count/ratio, average connectivity, staleness, tag coverage. Graph statistics only, no model call; writes nothing unless writeReport is true.",
+          inputSchema: { type: "object", properties: { writeReport: ZK_WRITE_REPORT_PROP } },
         },
         {
           name: "zk_full_pipeline",
           description:
-            "Run several Zettelkasten analyses in sequence on one note and get combined markdown plus per-step results. Slowest zk tool — can take minutes. Default steps: serendipity, cross-domain, semantic-linker, echo-chamber.",
+            "Run several Zettelkasten analyses in sequence on one note and get combined markdown plus per-step results. Slowest zk tool — can take minutes. Default steps: serendipity, cross-domain, semantic-linker, echo-chamber. Writes nothing unless writeReport is true (one combined 'Pipeline' report note).",
           inputSchema: {
             type: "object",
             properties: {
               notePath: { type: "string", description: "Vault-relative note path" },
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions per step (default 10, max 50)" },
+              writeReport: ZK_WRITE_REPORT_PROP,
               steps: {
                 type: "array",
                 items: {

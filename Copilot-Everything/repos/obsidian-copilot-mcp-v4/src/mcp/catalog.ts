@@ -1085,7 +1085,11 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
   // semantic search (vault-search.sock) plus the model gateway: single analyses take seconds
   // to ~a minute, zk_full_pipeline can take minutes — set the command-center.sock
   // server's timeoutMs accordingly. Results come back as JSON; NOTHING is written to
-  // the vault (save results explicitly with obsidian_create_note).
+  // the vault (save results explicitly with obsidian_create_note). Since 2026-12-01 the
+  // bridge also takes writeReport:true (a report note in Zettelkasten/Reports/) for the
+  // Claude agent's copilot-zettelkasten lane. This catalog leaves it out ON PURPOSE: zod
+  // strips the key, so chat's zk calls stay read-only and isMutating:false stays true
+  // under every confirmationPolicy. Adding it means marking these entries mutating.
   zk_serendipity: {
     toolName: "zk_serendipity",
     displayName: "Vault ZK Serendipity",
