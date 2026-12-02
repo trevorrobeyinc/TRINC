@@ -299,6 +299,35 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-02T00:14Z · Desktop Claude Code (TRINC, side session of the 12:30Z merge session) · **The 2026-12-01 work is committed and backed up: SearXNG, the docs, the merge with main, the linker fix and D2; fresh bundle and Drive snapshot**
+- **SCOPE NOTE:** infra (repo history, Obsidian plugins, backups). Current focus is unchanged.
+- **Did, on `claude/board-2026-12-01` (all signed; local `main` fast-forwarded to each):**
+  - `9c83e51`: SearXNG leaves TCP;
+  - `f9592e2`: the vault-search follow-ups, the Miyo alias and logs, plus removal of the orphaned `ollama-tls-proxy.mjs`;
+  - `1e4ea64`: merge of main `8eba6a2`, with three doc conflicts resolved from both sides' lines;
+  - `d8f5f2f`: Semantic Connections links are labelled with the note's name, not vault-search's first-heading "title";
+  - `a7a74c7`: the D2 docs;
+  - this entry's commit: the backup line.
+- **Did, in Contextual Wiki Definitions' own repo (both deployed by hand):** 1.7.1 (`d855e14`) reads
+  `plugins['command-center'].zk`, and 1.7.2 (`362df9e`) skips the upgrade pass when a note has no lens headings
+  (operator: "skip the step").
+- **Did, by the operator in Obsidian:** switched Vault Zettelkasten off, turned semantic search on, ran
+  "Run Zettelkasten Analysis on Current Note" and `zk_serendipity` from Copilot chat (both worked), and blessed
+  obsidianwatch twice. Its baseline is ok; two medium `uds_holder_foreign` strays remain (SearXNG's and
+  vault-search's own sockets, Security Everything proposal b).
+- **Backups:** bundle `TRINC-FULL-backup-20261201-0740.bundle` (HEAD `a7a74c7`, 44 refs, both copies identical). Drive
+  `Monorepo/` is `a7a74c7` (3,337 entries, 0 differences, every file and folder accepted; the 11-29 snapshot trashed with
+  one `mv`), and `Backups/` notes were rewritten as new files with fresh ids.
+- **State:** done, except the operator's push.
+- **Next:**
+  - push: `git -C /Users/myhome/TRINC push origin main claude/board-2026-12-01`;
+  - delete `.obsidian/plugins/vault-zettelkasten/` not before 2026-12-08, then Security Everything drops it from
+    obsidianwatch's protected list;
+  - NotebookLM's ARCHITECTURE copy still reflects `2e6f822`;
+  - Copilot's agent getting the `zk_*` tools is its own session.
+- **For whoever's next:** a bless pins *everything* observed, so read `--status` first. The wiki plugin is external, so
+  `deploy.sh` skips it: hand-copy `main.js` and `manifest.json` with a backup.
+
 ### 2026-12-01T14:05Z · Desktop Claude Code (TRINC, side session of the 12:46Z session) · **SearXNG left TCP: it answers only on `searxng.sock`; 8890 and 8891 are closed and its TLS proxy is retired**
 - **SCOPE NOTE:** infra (SearXNG, the searxng-search MCP, the engine's web-search path). Current focus is unchanged. Record: `ops/security/searxng-uds-2026-12-01.md`.
 - **What:**
