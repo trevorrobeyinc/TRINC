@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // uds-health.mjs — the health check of the three TRINC bridges since they moved to Unix sockets (bridges-uds,
-// 2026-11-24), and of SearXNG since it did the same (2026-12-01; record ops/security/searxng-uds-2026-12-01.md).
-// For each: GET /healthz over its socket in <home>/.local/state/trinc/run (home = os.homedir()), then one status
-// line. Read-only: /healthz needs no token, and none is read or sent. SearXNG is not a bridge (launchd runs it, and
-// it answers with Obsidian closed), but its socket follows the same rules and its /healthz answers "OK".
+// 2026-11-24), of SearXNG since it did the same (2026-12-01; record ops/security/searxng-uds-2026-12-01.md), and of
+// vault-search (2026-12-01; record ops/security/vault-search-2026-12-01.md). For each: GET its health route over its
+// socket in <home>/.local/state/trinc/run (home = os.homedir()), then one status line. Read-only: the health routes
+// need no token, and none is read or sent. SearXNG and vault-search are not bridges (launchd runs them, and they
+// answer with Obsidian closed), but their sockets follow the same rules. SearXNG's /healthz answers "OK";
+// vault-search answers GET /v0/health with JSON.
 //
-//   node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                  # all four
+//   node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                  # all five
 //   node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs vault-bridge     # only the ones named
 //
-// Names: vault-bridge, command-center, viz-studio, searxng (a ".sock" suffix is accepted). A socket that a bridge client
+// Names: vault-bridge, command-center, viz-studio, searxng, vault-search (a ".sock" suffix is accepted). A socket that a bridge client
 // would refuse is reported as UNTRUSTED and not connected to: the clients' rules are that every level from home
 // down is a real directory owned by this uid that group and others cannot write, the run directory and the socket
 // grant them nothing, and no level carries an ACL allow entry. Every request is pinned to the socket: socketPath
@@ -28,6 +30,7 @@ const BRIDGES = [
   { name: "command-center", label: "Command Center" },
   { name: "viz-studio", label: "Viz Studio" },
   { name: "searxng", label: "SearXNG (launchd com.trevorrobey.searxng)" },
+  { name: "vault-search", label: "vault-search (launchd com.trevorrobey.vault-search)", path: "/v0/health" },
 ];
 const TIMEOUT_MS = 3000;
 const MAX_BODY_BYTES = 65536;
@@ -101,7 +104,7 @@ function posture(home, socketPath) {
   return null;
 }
 
-function healthz(socketPath) {
+function healthz(socketPath, urlPath) {
   return new Promise((resolve) => {
     const started = Date.now();
     let settled = false;
@@ -116,7 +119,7 @@ function healthz(socketPath) {
         // The pin ignores the options Node hands createConnection, so it passes the timeout on, or it never arms.
         createConnection: () => net.connect({ path: socketPath, timeout: TIMEOUT_MS }),
         method: "GET",
-        path: "/healthz",
+        path: urlPath,
         timeout: TIMEOUT_MS,
       },
       (res) => {
@@ -150,6 +153,10 @@ function summary(body) {
   if (typeof j.service === "string") parts.push(`service=${clip(j.service)}`);
   if (Array.isArray(j.tools)) parts.push(`tools=${j.tools.length}`);
   if (typeof j.uptime === "number") parts.push(`uptime=${Math.round(j.uptime)}s`);
+  // vault-search's /v0/health: whether its index is ready, its size, and the backlog while embedding runs.
+  if (typeof j.ready === "boolean") parts.push(`ready=${j.ready}`);
+  if (typeof j.indexed_files === "number") parts.push(`files=${j.indexed_files}`);
+  if (typeof j.needs_embedding === "number" && j.needs_embedding > 0) parts.push(`needs_embedding=${j.needs_embedding}`);
   return parts.join(" ");
 }
 
@@ -172,12 +179,13 @@ async function check(bridge, home) {
   }
   if (p !== null && p.down) return { ok: false, text: line("DOWN", p.down) };
   if (p !== null) return { ok: false, text: line("UNTRUSTED", `${p.untrusted}; not connected`) };
-  const r = await healthz(socketPath);
+  const healthPath = bridge.path ?? "/healthz";
+  const r = await healthz(socketPath, healthPath);
   if (r.error) {
     const known = ERRORS[r.error];
     return { ok: false, text: line(known && r.error !== "EACCES" ? "DOWN" : "ERROR", known ?? r.error) };
   }
-  if (r.status !== 200) return { ok: false, text: line("ERROR", `/healthz answered HTTP ${r.status}`) };
+  if (r.status !== 200) return { ok: false, text: line("ERROR", `${healthPath} answered HTTP ${r.status}`) };
   return { ok: true, text: line("UP", `HTTP 200 ${summary(r.body)} (${r.ms} ms)`.replace(/\s+/g, " ")) };
 }
 

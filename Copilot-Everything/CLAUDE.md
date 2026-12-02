@@ -194,7 +194,7 @@ cd /Users/myhome/TRINC/Copilot-Everything/repos/obsidian-copilot-mcp-v4 && npm r
 cd /Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-copilot-bridge && npm run build   # bridge build
 cd /Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-copilot-bridge && npm test && npm run lint:transport
 cd /Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-stdio-adapter && npm run test:profiles
-node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                  # GET /healthz over the three bridge sockets; one line each, never a token
+node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                  # the three bridge sockets, searxng.sock and vault-search.sock; one line each, never a token
 node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs     # browser guard and the TCP tripwire, Obsidian open
 bash /Users/myhome/TRINC/Copilot-Everything/scripts/bridge-start.sh    # dev start only (--transport=uds): no launcher pipe, so the six vault tools fail; rebuilds the main checkout's dist/ first; refused while the launcher's bridge holds the socket
 ```

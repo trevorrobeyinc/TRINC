@@ -453,7 +453,7 @@ needs no CA; the launcher's `caCertPath` setting is now unused by it.)
 ## Health checks
 
 ```bash
-node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs     # GET /healthz over the three bridge sockets and searxng.sock; one line each, never a token
+node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs     # the three bridge sockets, searxng.sock and vault-search.sock (its /v0/health); one line each, never a token
 /opt/homebrew/bin/node /Users/myhome/.local/share/trinc-vault-search/app/dist/cli.mjs health   # vault-search over its socket
 bash /Users/myhome/TRINC/ops/tr-suite/verify.sh
 cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && bash scripts/verify-phase29-policy.sh

@@ -314,7 +314,7 @@ bash /Users/myhome/TRINC/ops/tr-suite/verify.sh                               # 
 cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && npm test   # 1331/1331 on 2026-10-23
 cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && node scripts/audit-connector-coverage.js
 cd /Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-stdio-adapter && npm run test:profiles   # 52 PASS with Obsidian open
-node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                          # the three bridge sockets, Obsidian open
+node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                          # the three bridge sockets (Obsidian open), searxng.sock, vault-search.sock
 node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # guard cases + TCP tripwire, Obsidian open
 ```
 
