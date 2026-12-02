@@ -299,6 +299,23 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-02T00:52Z · Desktop Claude Code (TRINC, side session of the 00:14Z backup session) · **Four canon files lose their outdated claims (`6ea7ff2`), and their NotebookLM copies are re-exported in place**
+- **SCOPE NOTE:** infra (canon docs and the business Drive's `TRINC/NotebookLM/`). Current focus is unchanged.
+- **Did (operator: "Yes, fix here"):** `6ea7ff2` corrects `SYSTEM-REALITY.md` (vault-search for Miyo in the
+  enrichment stage, the run diagram and the read-back; the local retrieval models; Ollama gone since 2026-11-12),
+  `HOW-IT-WORKS.md` (Copilot's agent runs on its claude backend), `STATUS.md` (the Qdrant 6334 item struck as moot)
+  and `ENGINE-CODEBASE-MAP.md` (Ollama gone, `vault-zettelkasten` retired, the CA comment). The four copies were then
+  re-exported from `6ea7ff2`, and chapter 00's 12-01 note says so: five Drive files overwritten in place.
+- **Verified:** the converter rebuilt all four old copies with identical text (the oldest from 11-16); secret scan
+  0 HIGH (SYSTEM-REALITY's two review items are the old copy's own). Upload proof at 00:51Z: the same ids at the new
+  sizes, operations 0, and `ul:uploaded` with an empty `stillPending:`.
+- **State:** done.
+- **Next:** `ARCHITECTURE.md` still says Ollama runs behind `:11435` (lines 41 and 321, against its own line 87), and
+  so does its NotebookLM copy from `a7a74c7`. The zk session is editing that file now: fix it once that session
+  lands, then re-export the copy.
+- **Touches:** the four canon files; Drive `TRINC/NotebookLM/` (5 files); root `CLAUDE.md` (the NotebookLM line).
+  Kit `~/.local/share/trinc-rollback/nlm-refresh-20261201b/`.
+
 ### 2026-12-02T00:36Z · Desktop Claude Code (TRINC, side session of the 00:14Z backup session) · **The NotebookLM manual matches `a7a74c7`: the ARCHITECTURE copy and chapters 00, 02, 03, 05 and 06 refreshed in place**
 - **SCOPE NOTE:** infra (the business Drive's `TRINC/NotebookLM/`). Current focus is unchanged.
 - **Did:** six Drive files overwritten in place (same inodes and Drive items, so every NotebookLM source stays bound):
