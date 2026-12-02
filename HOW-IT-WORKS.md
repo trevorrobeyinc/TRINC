@@ -131,8 +131,9 @@ no web page, can reach them.
   search notes (read-only), and draw visuals, which land only in `Visualizations/`. It cannot create,
   edit or run anything else.
 - **Copilot keeps its own door.** Copilot chat runs on hosted `copilot-plus-flash`; its
-  agent mode runs on an opencode backend. *(Raycast had a door of its own until 2026-11-21, when it was removed from
-  the Mac. The two video workflows it carried run from the Copilot agent now.)*
+  agent mode runs on Copilot's claude backend (opencode was removed from the Mac on 2026-11-28). *(Raycast had a
+  door of its own until 2026-11-21, when it was removed from the Mac. The two video workflows it carried run from
+  the Copilot agent now.)*
 - **Security is layered on top**: every network service on the Mac is HTTPS-only, the Obsidian bridges
   take no network connections at all, real runs and privileged actions need a YubiKey touch, and
   CrowdStrike Falcon watches the machine. The security stack

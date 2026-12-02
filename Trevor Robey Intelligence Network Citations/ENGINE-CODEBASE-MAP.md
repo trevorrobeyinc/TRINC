@@ -20,7 +20,7 @@
 - **Model drift:** `config/agent-config.json` still declares `defaultModel: "claude-sonnet-4-6"`, but
   the **live** per-role routing (`config/role-provider-map.json`, updated 2026-06-22) runs **Claude
   Opus 4.8 (`claude-opus-4-8`, 1M context)** for scout/analyst/synthesizer. The OSS models
-  (Ollama, LM Studio) were **removed from the engine** (2026-07-16, Option B; restorable): LM Studio is **decommissioned**, and Ollama is retained for the **Obsidian side only** (Copilot + vault-zettelkasten), not an engine helper or fallback. Every engine role's `fallback` is now empty (`""`).
+  (Ollama, LM Studio) were **removed from the engine** (2026-07-16, Option B; restorable): LM Studio is **decommissioned**, and Ollama, kept for the **Obsidian side only** after that (Copilot + vault-zettelkasten), was removed from the Mac on 2026-11-12; the `vault-zettelkasten` plugin was retired into Command Center on 2026-12-01. Every engine role's `fallback` is now empty (`""`).
   SoT for who-runs-what = `role-provider-map.json`, not the `defaultModel` field.
 - **Stale docs:** the repo-root `README.md` and this subfolder's `README.md` still use the old folder
   names (`trevor-robey-inc/`, `trevor-robey-inc-agents/`) from before the 2026-05-19 flat-merge.
@@ -222,7 +222,7 @@ npm run monetization:verify
 # Run the engine end-to-end (YubiKey-gated)
 operator-approve-gate arm           # PIN + touch → one-shot armed token
 scripts/run-workflow.sh --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --confirm --operator-approve
-#   run-workflow.sh sets NODE_EXTRA_CA_CERTS (mkcert CA) so local TLS proxies are trusted.
+#   run-workflow.sh sets NODE_EXTRA_CA_CERTS (mkcert CA) so loopback HTTPS services are trusted.
 ```
 
 ---

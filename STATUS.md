@@ -122,4 +122,4 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
 - Bless obsidianwatch with Obsidian open. Run `node scripts/render-business-context.js --apply` after the next commit.
 - Dependency work on the Mac: `ops/security/dependency-audit-2026-10.md`, "On the Mac, in this order". Also decide on a Semantic Scholar API key and register the free Census and EIA keys.
 - `ops/paths.env`; the CI decision; the stale `trinc-business:compliance-calendar` skill; revoking the InfraNodus keys. The Zoho and security leftovers are on the Security Everything board (2026-11-04 entry).
-- Qdrant gRPC `127.0.0.1:6334` is plaintext with no proxy and is missing from the root `CLAUDE.md` ports table (see Security Everything `docs/mac-listener-inventory-2026-10-24.md`).
+- ~~Qdrant gRPC `127.0.0.1:6334` is plaintext with no proxy and is missing from the root `CLAUDE.md` ports table (see Security Everything `docs/mac-listener-inventory-2026-10-24.md`).~~ Moot since 2026-12-01: Qdrant was removed with Miyo, and a listener on 6334 is now a finding.
