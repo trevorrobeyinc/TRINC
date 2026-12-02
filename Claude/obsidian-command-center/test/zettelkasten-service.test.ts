@@ -106,6 +106,24 @@ test("related hits from the backend flow into suggestions, deduplicated by path"
   assert.ok(r.metadata.miyoQueries > 0);
 });
 
+test("suggestions never link the analyzed note to itself, and a rationale leaves front matter out (2026-12-01 agent test)", async () => {
+  const search: SemanticSearch = {
+    backend: "fake",
+    isHealthy: async () => true,
+    search: async () => [
+      { path: "Ideas/Graphs.md", score: 1, chunk_text: "# Graphs\nNodes and edges." }, // its own concepts find it first
+      { path: "Ideas/Networks.md", score: 0.5, chunk_text: "---\ntags: [x]\nsource: y\n---\n# Networks\nSmall   worlds." },
+    ],
+    searchRelated: async () => [],
+  };
+  for (const analysis of ["serendipity", "crossDomain"] as const) {
+    const r = await service(search)[analysis](REQ);
+    assert.ok(!r.suggestions.some((s) => s.targetNote === "Ideas/Graphs.md"), `${analysis}: no link to the note itself`);
+    const networks = r.suggestions.find((s) => s.targetNote === "Ideas/Networks.md");
+    assert.equal(networks?.rationale, "# Networks Small worlds.", `${analysis}: the rationale skips the front matter`);
+  }
+});
+
 test("the semantic linker survives a relationship the model returned without a type", async () => {
   const search: SemanticSearch = {
     backend: "fake",

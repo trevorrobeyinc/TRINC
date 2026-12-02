@@ -16,7 +16,14 @@ import { gateCodeFromMessage, gateDenialAction } from "../subprocess/gate-denial
 import type { LedgerSummary } from "../workflow/post-run-ledger";
 import { compactWorkflowState } from "../workflow/status-compaction";
 import { DEFAULT_SETTINGS } from "../constants";
-import { writeZkReport, zkReportPath } from "../zettelkasten/reports";
+import {
+  appendZkSection,
+  writeZkReport,
+  zkNoteSection,
+  zkReportPath,
+  zkSectionLinks,
+  type ZkSectionLink,
+} from "../zettelkasten/reports";
 import { resolveVideoPipelineSource, type VideoPipelineSource } from "./video-pipeline-source";
 import { summarizeVideoPipelineLog } from "./video-pipeline-status";
 import { refuseBrowserRequest } from "./browser-guard";
@@ -128,7 +135,10 @@ function videoDispatchMessage(
 // 2026-12-01 (operator decision: Copilot's agent may save reports) a caller that
 // passes writeReport:true gets one report note in zkReportsFolder, written here
 // through src/zettelkasten/reports.ts with the palette commands' naming, so both
-// write the same note for the same analysis, note and day.
+// write the same note for the same analysis, note and day. The same day (operator:
+// every Copilot agent run appends to the note in context) the six NOTE analyses
+// also append a dated section to the analyzed markdown note unless the caller
+// passes appendToNote:false, which Copilot chat's catalog always does.
 const ZK_NOTE_COMMANDS: Record<
   string,
   "serendipity" | "crossDomain" | "echoChamber" | "semanticLinker" | "orphanRescue"
@@ -159,6 +169,24 @@ const ZK_WRITE_REPORT_PROP = {
   type: "boolean",
   description:
     "Also save the result as a report note in Command Center's Zettelkasten reports folder (Zettelkasten/Reports by default), named '<analysis> <note> <date>.md'; a second run of the same analysis on the same note that day replaces it. Default false. Needs notePath (vault health needs nothing). The reply then carries reportPath, or reportError when only the save failed.",
+};
+// The appendToNote input every zk NOTE analysis takes (2026-12-01, operator: every Copilot agent run appends its
+// result to the note in context). Default on; Copilot chat's catalog sends false, so chat stays read-only.
+// zk_vault_health has no note and takes no such input, which is also why Security Everything's gate needs no change:
+// a Ralph loop is refused all six note analyses already.
+const ZK_APPEND_PROP = {
+  type: "boolean",
+  description:
+    "Append the result to the analyzed note as a dated '## Zettelkasten: <analysis>' section with the suggested links (default true; pass false to leave the note untouched). Needs notePath of a markdown note: with only noteContent, or a PDF, nothing is appended. The reply carries appendedTo, appendSkipped (why nothing was appended) or appendError.",
+};
+// The section title each zk note analysis appends under.
+const ZK_SECTION_TITLES: Record<string, string> = {
+  zk_serendipity: "Serendipity",
+  zk_cross_domain: "Cross-Domain",
+  zk_echo_chamber: "Echo Chamber",
+  zk_semantic_linker: "Semantic Linker",
+  zk_orphan_rescue: "Orphan Rescue",
+  zk_full_pipeline: "Full Pipeline",
 };
 // The analysis name in each zk tool's report note: the palette commands' names (src/zettelkasten/commands.ts).
 const ZK_REPORT_NAMES: Record<string, string> = {
@@ -1619,6 +1647,49 @@ export class McpBridgeServer {
     }
   }
 
+  /**
+   * Where a zk note analysis appends its section, decided BEFORE the analysis runs (2026-12-01, operator: every
+   * agent run appends to the note in context). Default on; `appendToNote: false` turns it off. With only
+   * noteContent, or a file that is not a markdown note, the append is skipped and the reply says why, unless the
+   * caller asked for it explicitly, which is refused before any model call.
+   */
+  private zkAppendTarget(
+    input: Record<string, unknown>,
+    request: ZettelkastenCommandRequest
+  ): { notePath: string } | { skipped: string } | null {
+    if (input.appendToNote === false) return null;
+    const file = request.notePath ? this.app.vault.getAbstractFileByPath(request.notePath) : null;
+    const skipped = !request.notePath
+      ? "the analysis ran on noteContent, so there is no note to append to"
+      : !(file instanceof TFile) || file.extension !== "md"
+        ? "the analyzed file is not a markdown note"
+        : null;
+    if (skipped && input.appendToNote === true) throw new Error(`appendToNote: ${skipped}.`);
+    return skipped ? { skipped } : { notePath: request.notePath as string };
+  }
+
+  /** Append the section and say where it went; a failed append keeps the analysis and says why. */
+  private async withZkAppend(
+    result: Record<string, unknown>,
+    target: { notePath: string } | { skipped: string } | null,
+    title: string,
+    markdown: unknown,
+    links: readonly ZkSectionLink[]
+  ): Promise<Record<string, unknown>> {
+    if (!target) return result;
+    if ("skipped" in target) return { ...result, appendSkipped: target.skipped };
+    if (typeof markdown !== "string" || !markdown.trim()) {
+      return { ...result, appendError: "nothing appended: the analysis returned no markdown" };
+    }
+    try {
+      await appendZkSection(this.app, target.notePath, zkNoteSection(title, markdown, links));
+      return { ...result, appendedTo: target.notePath };
+    } catch (e) {
+      // The analysis has already run and spent its model calls, so its result still goes back.
+      return { ...result, appendError: `nothing appended: ${(e as Error).message}` };
+    }
+  }
+
   private async handleZkAnalysis(
     toolName: string,
     input: Record<string, unknown>
@@ -1628,8 +1699,10 @@ export class McpBridgeServer {
     if (!method) throw new Error(`Unknown Zettelkasten tool: ${toolName}`);
     const request = this.buildZkRequest(input, true);
     const report = this.zkReportTarget(toolName, input, request);
+    const append = this.zkAppendTarget(input, request);
     const result = this.zkResult(await api[method](request));
-    return this.withZkReport(result, report, result.content);
+    const reported = await this.withZkReport(result, report, result.content);
+    return this.withZkAppend(reported, append, ZK_SECTION_TITLES[toolName], result.content, zkSectionLinks(result.suggestions));
   }
 
   private async handleZkVaultHealth(
@@ -1666,8 +1739,19 @@ export class McpBridgeServer {
     }
 
     const report = this.zkReportTarget("zk_full_pipeline", input, request);
+    const append = this.zkAppendTarget(input, request);
     const result = this.zkResult(await api.pipeline(steps, request));
-    return this.withZkReport(result, report, result.combinedContent);
+    const reported = await this.withZkReport(result, report, result.combinedContent);
+    const stepSuggestions = Array.isArray(result.steps)
+      ? (result.steps as Array<{ suggestions?: unknown }>).map((step) => step.suggestions)
+      : [];
+    return this.withZkAppend(
+      reported,
+      append,
+      ZK_SECTION_TITLES.zk_full_pipeline,
+      result.combinedContent,
+      zkSectionLinks(...stepSuggestions)
+    );
   }
 
   // ─── tools/list ─────────────────────────────────────────────
@@ -1996,7 +2080,7 @@ export class McpBridgeServer {
         {
           name: "zk_serendipity",
           description:
-            "Surface unexpected, cross-cutting connections between a note and the rest of the vault (Command Center's Zettelkasten engine). Returns markdown plus wikilink suggestions with rationales; writes nothing unless writeReport is true.",
+            "Surface unexpected, cross-cutting connections between a note and the rest of the vault (Command Center's Zettelkasten engine). Returns markdown plus wikilink suggestions with rationales. Appends a dated section to the analyzed note unless appendToNote is false; saves a report note only with writeReport.",
           inputSchema: {
             type: "object",
             properties: {
@@ -2004,13 +2088,14 @@ export class McpBridgeServer {
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
               writeReport: ZK_WRITE_REPORT_PROP,
+              appendToNote: ZK_APPEND_PROP,
             },
           },
         },
         {
           name: "zk_cross_domain",
           description:
-            "Identify structural isomorphisms — patterns in this note that mirror structures in other knowledge domains across the vault. Returns markdown plus suggestions; writes nothing unless writeReport is true.",
+            "Identify structural isomorphisms — patterns in this note that mirror structures in other knowledge domains across the vault. Returns markdown plus suggestions. Appends a dated section to the analyzed note unless appendToNote is false; saves a report note only with writeReport.",
           inputSchema: {
             type: "object",
             properties: {
@@ -2018,13 +2103,14 @@ export class McpBridgeServer {
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
               writeReport: ZK_WRITE_REPORT_PROP,
+              appendToNote: ZK_APPEND_PROP,
             },
           },
         },
         {
           name: "zk_echo_chamber",
           description:
-            "Challenge a note's assumptions with vault-grounded counterarguments and missing perspectives. Returns markdown plus suggestions; writes nothing unless writeReport is true.",
+            "Challenge a note's assumptions with vault-grounded counterarguments and missing perspectives. Returns markdown plus suggestions. Appends a dated section to the analyzed note unless appendToNote is false; saves a report note only with writeReport.",
           inputSchema: {
             type: "object",
             properties: {
@@ -2032,13 +2118,14 @@ export class McpBridgeServer {
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
               writeReport: ZK_WRITE_REPORT_PROP,
+              appendToNote: ZK_APPEND_PROP,
             },
           },
         },
         {
           name: "zk_semantic_linker",
           description:
-            "Propose semantically related notes and TYPED relationships (supports/contradicts/extends/…) for a note. Returns markdown, suggestions, and typed relationships; writes nothing unless writeReport is true.",
+            "Propose semantically related notes and TYPED relationships (supports/contradicts/extends/…) for a note. Returns markdown, suggestions, and typed relationships. Appends a dated section to the analyzed note unless appendToNote is false; saves a report note only with writeReport.",
           inputSchema: {
             type: "object",
             properties: {
@@ -2046,13 +2133,14 @@ export class McpBridgeServer {
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
               writeReport: ZK_WRITE_REPORT_PROP,
+              appendToNote: ZK_APPEND_PROP,
             },
           },
         },
         {
           name: "zk_orphan_rescue",
           description:
-            "Reconnect a note into the vault's link graph: concrete [[wikilink]] suggestions with rationales, plus the vault's top orphan notes. Writes nothing unless writeReport is true.",
+            "Reconnect a note into the vault's link graph: concrete [[wikilink]] suggestions with rationales, plus the vault's top orphan notes. Appends a dated section to the analyzed note unless appendToNote is false; saves a report note only with writeReport.",
           inputSchema: {
             type: "object",
             properties: {
@@ -2060,6 +2148,7 @@ export class McpBridgeServer {
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions (default 10, max 50)" },
               writeReport: ZK_WRITE_REPORT_PROP,
+              appendToNote: ZK_APPEND_PROP,
             },
           },
         },
@@ -2072,7 +2161,7 @@ export class McpBridgeServer {
         {
           name: "zk_full_pipeline",
           description:
-            "Run several Zettelkasten analyses in sequence on one note and get combined markdown plus per-step results. Slowest zk tool — can take minutes. Default steps: serendipity, cross-domain, semantic-linker, echo-chamber. Writes nothing unless writeReport is true (one combined 'Pipeline' report note).",
+            "Run several Zettelkasten analyses in sequence on one note and get combined markdown plus per-step results. Slowest zk tool — can take minutes. Default steps: serendipity, cross-domain, semantic-linker, echo-chamber. Appends one combined dated section to the analyzed note unless appendToNote is false; saves one combined 'Pipeline' report note only with writeReport.",
           inputSchema: {
             type: "object",
             properties: {
@@ -2080,6 +2169,7 @@ export class McpBridgeServer {
               noteContent: { type: "string", description: "Raw note text instead of a path" },
               limit: { type: "number", description: "Max suggestions per step (default 10, max 50)" },
               writeReport: ZK_WRITE_REPORT_PROP,
+              appendToNote: ZK_APPEND_PROP,
               steps: {
                 type: "array",
                 items: {

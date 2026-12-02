@@ -1,5 +1,6 @@
 import type { SemanticHit, SemanticSearch } from "../../semantic-search/semantic-search.ts";
 import type { ResolvedModelConfig, CanonicalChatMessage, TextGenerator } from "./model-types.ts";
+import { excerptOf } from "./excerpt.ts";
 import type {
   ZettelkastenCommandRequest,
   ZettelkastenCommandResponse,
@@ -80,7 +81,7 @@ export class ZettelkastenService {
     );
     llmCalls++;
 
-    const suggestions = this.extractSuggestions(conceptResults, randomNotes, onThisDay);
+    const suggestions = this.extractSuggestions(request.notePath, conceptResults, randomNotes, onThisDay);
 
     return {
       ok: true,
@@ -146,7 +147,7 @@ export class ZettelkastenService {
     );
     llmCalls++;
 
-    const suggestions = this.extractSuggestions(allResults);
+    const suggestions = this.extractSuggestions(request.notePath, allResults);
 
     return {
       ok: true,
@@ -204,7 +205,7 @@ export class ZettelkastenService {
     llmCalls++;
 
     const allEvidence = contradictions.flatMap((c) => c.evidence);
-    const suggestions = this.extractSuggestions([...allEvidence, ...distantResults]);
+    const suggestions = this.extractSuggestions(request.notePath, [...allEvidence, ...distantResults]);
 
     return {
       ok: true,
@@ -401,7 +402,7 @@ export class ZettelkastenService {
     );
     llmCalls++;
 
-    const suggestions = this.extractSuggestions(neighbors);
+    const suggestions = this.extractSuggestions(notePath, neighbors);
 
     return {
       ok: true,
@@ -796,12 +797,20 @@ export class ZettelkastenService {
 
   /* ── Suggestion extraction ─────────────────────────────────────────── */
 
-  private extractSuggestions(...resultSets: SemanticHit[][]): ActionableSuggestion[] {
-    const all = deduplicateByPath(resultSets.flat());
+  /**
+   * Link suggestions from search hits. The analyzed note is never one (2026-12-01: its own concepts find it first,
+   * so a Copilot agent test got a link from the note to itself), and a rationale is the hit's text without its
+   * front matter (the same test showed raw front matter there).
+   */
+  private extractSuggestions(
+    analyzedPath: string | undefined,
+    ...resultSets: SemanticHit[][]
+  ): ActionableSuggestion[] {
+    const all = deduplicateByPath(resultSets.flat()).filter((r) => r.path !== analyzedPath);
     return all.slice(0, 10).map((r) => ({
       targetNote: r.path,
       wikilink: `[[${r.path.replace(/\.md$/, "")}]]`,
-      rationale: r.chunk_text?.slice(0, 150) ?? "Semantically related",
+      rationale: excerptOf(r.chunk_text, 150) || "Semantically related",
       confidence: r.score,
     }));
   }

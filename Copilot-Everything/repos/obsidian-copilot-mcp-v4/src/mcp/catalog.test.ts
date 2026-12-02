@@ -54,6 +54,36 @@ describe("catalog", () => {
       }
     });
 
+    it("keeps chat's zk analyses read-only: the note analyses send appendToNote false and never writeReport", () => {
+      const commandCenter = { ...vizServer(), id: "command-center", displayName: "Command Center" };
+      const noteAnalyses = [
+        "zk_serendipity",
+        "zk_cross_domain",
+        "zk_echo_chamber",
+        "zk_semantic_linker",
+        "zk_orphan_rescue",
+        "zk_full_pipeline",
+      ];
+      for (const name of noteAnalyses) {
+        const entry = getMcpCatalogEntry(name);
+        const parsed = entry?.schema.parse({
+          notePath: "Ideas/Graphs.md",
+          writeReport: true,
+          appendToNote: true,
+        });
+        expect(parsed).toEqual({ notePath: "Ideas/Graphs.md" });
+        expect(entry?.buildInput(parsed as Record<string, unknown>, commandCenter)).toEqual({
+          vault: "My Digital Garden",
+          notePath: "Ideas/Graphs.md",
+          appendToNote: false,
+        });
+        expect(entry?.isMutating).toBe(false);
+      }
+      expect(getMcpCatalogEntry("zk_vault_health")?.buildInput({}, commandCenter)).toEqual({
+        vault: "My Digital Garden",
+      });
+    });
+
     it("accepts a valid viz_chart spec and passes args through buildInput unchanged", () => {
       const entry = getMcpCatalogEntry("viz_chart");
       const args = {

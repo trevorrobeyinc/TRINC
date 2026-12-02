@@ -5,6 +5,7 @@ import {
   type SemanticSearch,
 } from "../semantic-search/semantic-search.ts";
 import type { VaultZettelkastenAPI } from "./engine/api.ts";
+import { excerptOf } from "./engine/excerpt.ts";
 
 interface ZkToolResult {
   content?: Array<{ type: string; text: string }>;
@@ -211,19 +212,4 @@ function noteNameFromPath(filePath: string): string {
   const parts = filePath.split("/");
   const fileName = parts[parts.length - 1] || "";
   return fileName.replace(/\.md$/, "");
-}
-
-/**
- * The first 120 characters of a search hit's text, with its YAML front matter left out and whitespace collapsed.
- * A note's first chunk starts with its front matter, which reads as noise in the list; a chunk that is nothing
- * but (unclosed) front matter gives "" so the line carries no excerpt at all.
- */
-function excerptOf(chunk: string | null | undefined): string {
-  let text = (chunk ?? "").trim();
-  if (text.startsWith("---")) {
-    const end = text.indexOf("\n---", 3);
-    if (end === -1) return "";
-    text = text.slice(end + 4);
-  }
-  return text.replace(/\s+/g, " ").trim().slice(0, 120);
 }

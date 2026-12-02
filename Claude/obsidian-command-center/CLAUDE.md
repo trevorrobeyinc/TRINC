@@ -200,6 +200,16 @@ semantic linker, orphan rescue, vault health, plus the pipeline), `scheduler.ts`
   otherwise carries `reportPath`). The engine's own `options.writeReport` stays false and does nothing. Callers:
   Copilot's Claude agent through its `copilot-zettelkasten` lane (`../../ops/security/copilot-zettelkasten-2026-12-01.md`);
   Copilot chat's catalog leaves the input out on purpose, and the `openclaw-obsidian` door carries no zk tool.
+- **The note analyses append to the analyzed note (2026-12-01, operator: "Tool appends", "Every run").** The six note
+  tools (not `zk_vault_health`) take `appendToNote`, **default on**: a dated `## Zettelkasten: <analysis>` section
+  (the analysis with its headings two levels down, then its suggested links without score numbers) is appended to the
+  analyzed markdown note in one `vault.process` (`zkNoteSection`, `zkSectionLinks`, `appendZkSection` in `reports.ts`).
+  `appendToNote: false` turns it off; with only `noteContent`, or a PDF, it is skipped with `appendSkipped`, and an
+  explicit `true` there is refused before any model call. Copilot chat's catalog sends `false` on all six, so chat never
+  edits a note; Security Everything's gate needed no change, because a Ralph loop is refused all six already.
+- **Suggestions (2026-12-01 fixes, found by the first agent test).** `extractSuggestions` never suggests the analyzed
+  note itself, and a rationale is the hit's text without its front matter (`engine/excerpt.ts`, shared with the
+  linker's "Semantic Connections" list).
 - **The old plugin is retired and switched off.** D2 was done on 2026-12-01: Contextual Wiki Definitions reads
   `plugins["command-center"].zk` since its v1.7.1, and the old plugin's vault copy is off (its folder goes after about
   a week of clean runs). `Scheduler.deferTo` still holds the three scheduled jobs while the old plugin is loaded, so
@@ -293,7 +303,8 @@ vault plugin directory manually (see repo `README.md` → Installation).
 | `src/zettelkasten/engine/` | The Zettelkasten engine merged in from vault-zettelkasten (2026-12-01); `engine.ts` is its entry |
 | `src/zettelkasten/linker.ts` | Five analyses on one note, appended as "Zettelkasten Graph Intelligence" |
 | `src/zettelkasten/commands.ts` | The seven `zk-*` palette commands (report notes) |
-| `src/zettelkasten/reports.ts` | Report-note naming and writer, shared by the palette and the bridge's `writeReport` |
+| `src/zettelkasten/reports.ts` | Report-note naming and writer (palette and `writeReport`), and the section `appendToNote` adds to the analyzed note |
+| `src/zettelkasten/engine/excerpt.ts` | A hit's text without its front matter: suggestion rationales and the linker's excerpts |
 | `src/semantic-search/` | The one `SemanticSearch` interface and its vault-search socket client |
 | `src/notes/note-generator.ts` | Vault note generation with YAML frontmatter |
 | `src/settings.ts` | Settings UI (paths, vault, behavior, bridge, advanced) |

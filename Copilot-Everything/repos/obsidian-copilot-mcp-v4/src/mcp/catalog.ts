@@ -1090,6 +1090,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
   // Claude agent's copilot-zettelkasten lane. This catalog leaves it out ON PURPOSE: zod
   // strips the key, so chat's zk calls stay read-only and isMutating:false stays true
   // under every confirmationPolicy. Adding it means marking these entries mutating.
+  // The same holds for appendToNote, which the bridge turns ON by default for the six
+  // note analyses (operator, 2026-12-01: every agent run appends to the note in
+  // context): their buildInput sends appendToNote:false, so chat never edits a note.
   zk_serendipity: {
     toolName: "zk_serendipity",
     displayName: "Vault ZK Serendipity",
@@ -1099,7 +1102,7 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
       "plus [[wikilink]] suggestions with rationales; writes nothing to the vault.",
     isMutating: false,
     schema: zkAnalysisSchema,
-    buildInput: (args, server) => ({ vault: server.vaultName, ...args }),
+    buildInput: (args, server) => ({ vault: server.vaultName, ...args, appendToNote: false }),
   },
   zk_cross_domain: {
     toolName: "zk_cross_domain",
@@ -1110,7 +1113,7 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
       "markdown plus suggestions; writes nothing.",
     isMutating: false,
     schema: zkAnalysisSchema,
-    buildInput: (args, server) => ({ vault: server.vaultName, ...args }),
+    buildInput: (args, server) => ({ vault: server.vaultName, ...args, appendToNote: false }),
   },
   zk_echo_chamber: {
     toolName: "zk_echo_chamber",
@@ -1121,7 +1124,7 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
       "writes nothing.",
     isMutating: false,
     schema: zkAnalysisSchema,
-    buildInput: (args, server) => ({ vault: server.vaultName, ...args }),
+    buildInput: (args, server) => ({ vault: server.vaultName, ...args, appendToNote: false }),
   },
   zk_semantic_linker: {
     toolName: "zk_semantic_linker",
@@ -1133,7 +1136,7 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
       "miyo_search_context for a plain semantic search without relationship analysis.",
     isMutating: false,
     schema: zkAnalysisSchema,
-    buildInput: (args, server) => ({ vault: server.vaultName, ...args }),
+    buildInput: (args, server) => ({ vault: server.vaultName, ...args, appendToNote: false }),
   },
   zk_orphan_rescue: {
     toolName: "zk_orphan_rescue",
@@ -1144,7 +1147,7 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
       "Writes nothing.",
     isMutating: false,
     schema: zkAnalysisSchema,
-    buildInput: (args, server) => ({ vault: server.vaultName, ...args }),
+    buildInput: (args, server) => ({ vault: server.vaultName, ...args, appendToNote: false }),
   },
   zk_vault_health: {
     toolName: "zk_vault_health",
@@ -1184,7 +1187,7 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
           "Analysis steps to run in order (default: serendipity, cross-domain, semantic-linker, echo-chamber)"
         ),
     }),
-    buildInput: (args, server) => ({ vault: server.vaultName, ...args }),
+    buildInput: (args, server) => ({ vault: server.vaultName, ...args, appendToNote: false }),
   },
   // ── Video pipeline (Command Center bridge, built-in since 2026-11-19) ──────────
   // Added 2026-08-20, completing the Command Center surface for agent chat:

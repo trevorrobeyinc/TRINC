@@ -1,6 +1,7 @@
 # Copilot's Claude agent gets the Zettelkasten tools: the `copilot-zettelkasten` lane (2026-12-01)
 
-**Status: BUILT 2026-12-01, not deployed.** Asked by **the operator** in My Digital Garden ("bundle the zk_* tools to be
+**Status: DEPLOYED 2026-12-02T01:14Z and verified in a live agent chat; the append-to-note addendum (below) is built
+and tested, its deploy pending.** Asked by **the operator** in My Digital Garden ("bundle the zk_* tools to be
 used as a skill within copilot agent"), after `zk_serendipity` worked in Copilot chat but not in the agent. Decided by
 the operator the same day, in the approval dialog of the TRINC side session that built it:
 - report notes: **"Allow report notes"** (Command Center's bridge gains `writeReport`);
@@ -98,6 +99,39 @@ way, not a wider door.
 2. Then TRINC deploys Command Center and Copilot with `ops/tr-suite/deploy.sh` (obsidianwatch: two critical
    `protected_plugin_changed` findings until the operator blesses), the operator toggles both plugins, and a new agent
    chat runs `zk_serendipity` on a note.
+
+## Deployed and verified live (2026-12-02T01:14Z deploy, the operator's test chat at 17:23 local)
+
+After the operator's reseal (gatewatch clean), `deploy.sh --build --apply command-center copilot` (backups
+`~/.claude/backups/tr-suite/20261202T011426Z/`), the operator's obsidianwatch bless, and the operator's test: a new
+Agent Mode chat (claude backend) ran `zk_serendipity` on [[Predictive AI]] read-only, 18 notes in about 7 s
+(transcript `copilot/copilot-conversations/agent__run_zk_serendipity_on_the_note_in_context@20261201_172350.md`).
+Before it, the deployed proxy listed exactly the seven tools from the live bridge, each with `writeReport`, and the
+landed hook passed all five live probes. This deploy also shipped Copilot's pending rollout to My Digital Garden
+(`61ad73f`'s per-vault framing switch and the vault-search Miyo client).
+
+## Addendum, same evening: the note analyses append to the analyzed note
+
+Decided by the operator after the test (dialog): **"Tool appends"**, on **"Every run"**, for **"All note analyses"**,
+and fix the three things the test chat found.
+- **`appendToNote`** on the six note analyses (not `zk_vault_health`): Command Center appends a dated
+  `## Zettelkasten: <analysis> (local date time)` section, the analysis with its headings moved two levels down and
+  its suggested links listed without score numbers, to the analyzed MARKDOWN note in one `vault.process`
+  (`zkNoteSection`, `zkSectionLinks`, `appendZkSection` in `reports.ts`). Default on; `appendToNote: false` turns it
+  off; with only `noteContent`, or a PDF, it is skipped and the reply says so (`appendSkipped`), and an explicit
+  `true` there is refused before any model call. The reply carries `appendedTo` or `appendError`.
+- **Copilot chat stays read-only:** the catalog's six note entries send `appendToNote: false` (and zod still strips
+  `writeReport`), pinned by `catalog.test.ts`.
+- **No gate change was needed:** only the six note analyses take `appendToNote`, a Ralph loop is already refused all
+  six, and sub-agents all seven. `zk_vault_health`, the one tool a loop may call, has no note to append to.
+- **Engine fixes** (`zettelkasten-service.ts` `extractSuggestions`): the analyzed note is never suggested as a link to
+  itself, and a rationale is the hit's text without its front matter, through `engine/excerpt.ts`, now shared with the
+  linker's "Semantic Connections" list.
+- **The vault's `AGENTS.md`** lists `copilot-zettelkasten` in "What you can reach", its hard boundary 1 and "Status",
+  and no longer calls the zk tools chat-only (the test chat flagged it). The skill says the note analyses append by
+  default.
+- Verified: Command Center 325 pass, 1 todo, 0 fail (5 new); `tsc` only the 4 known errors; build OK; the fork's MCP
+  and claude suites 160/160.
 
 ## What would reverse it
 

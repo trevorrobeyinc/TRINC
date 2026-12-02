@@ -159,7 +159,7 @@ survives, it is an alias for vault-search, never the removed app:
 - the vault bridge's `miyo_search_context`, and the engine's `miyoSearchContext` (the semantic step of
   `obsidian_prior_research`);
 - the Copilot fork's upstream Miyo integration (`MiyoClient`, **Enable Miyo**), whose socket path to vault-search is
-  built but not yet deployed.
+  deployed in My Digital Garden since 2026-12-02.
 
 Keep those names: callers key on them. Research memory is separate: it has its own offline nomic embedder and a
 node:sqlite pack store, and only its old Qdrant store went with Miyo.
@@ -226,8 +226,9 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
   Agent SDK puts `mcpServers` on the claude command line, so the proxy reads its token from the socket's 0600
   token file at every call (`OPENCLAW_BRIDGE_TOKEN_FILE`), never from env. Both are Copilot's lanes, not tools
   on the adapter (whose `openclaw` profile still forbids every zk tool), and Security Everything's hook gates
-  each by name like this door, so a new lane needs its gate release first. The zk tools take `writeReport: true`
-  (a report note in `Zettelkasten/Reports/`) on the agent lane only; Copilot chat's catalog leaves it out. The
+  each by name like this door, so a new lane needs its gate release first. On the agent lane only, each zk note
+  analysis appends a dated section to the analyzed note by default (`appendToNote`) and `writeReport: true` also
+  saves a report note in `Zettelkasten/Reports/`; Copilot chat's catalog sends neither. The
   adapter's `claude` profile was retired 2026-10-23; the profile variable is required, and `openclaw` is its only
   value.
 - **Aggregate at the client edge, never by merging daemons.** Each bridge stays owned by its own plugin,

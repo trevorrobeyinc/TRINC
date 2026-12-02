@@ -299,6 +299,17 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-02T01:43Z · Desktop Claude Code (TRINC, same session as the 00:33Z entry) · **The zk lane is live and verified in an agent chat; the note analyses now append their result to the analyzed note (built, deploy pending)**
+- **SCOPE NOTE:** infra (Command Center, the Copilot fork's catalog, the vault's skill and `AGENTS.md`). Current focus is unchanged. Record: `ops/security/copilot-zettelkasten-2026-12-01.md` (addendum).
+- **Live:** `722ad81` (signed) and SE `cdf1207b` landed, the operator resealed gatewatch, and `deploy.sh` shipped command-center and copilot at 01:14Z (with Copilot's pending `61ad73f` batch; verify.sh 0 FAIL). The operator blessed obsidianwatch. A new agent chat ran `zk_serendipity` on [[Predictive AI]] (18 notes, about 7 s).
+- **Operator decisions after the test (dialog):** "Tool appends", "Every run", "All note analyses", and fix the self-link, the front-matter rationales and the vault `AGENTS.md`.
+- **What (uncommitted):**
+  - The six note analyses take `appendToNote`, default on: a dated `## Zettelkasten: <analysis>` section goes into the analyzed markdown note (`reports.ts`). Chat's catalog sends `false`. No gate change: a Ralph loop is refused all six already.
+  - `extractSuggestions` drops the note itself and cleans front matter out of rationales (`engine/excerpt.ts`, shared with the linker).
+  - The vault `AGENTS.md` and the skill describe the lane and the append.
+- **Verified:** Command Center 325 pass, 1 todo, 0 fail; fork MCP + claude suites 160/160; builds OK.
+- **Next (operator):** the signed commit, then deploy command-center and copilot, toggle both and bless obsidianwatch (two criticals, plus mediums for the skill and `AGENTS.md`), then rerun `zk_serendipity` in a new agent chat: the note gains the section.
+
 ### 2026-12-02T00:52Z · Desktop Claude Code (TRINC, side session of the 00:14Z backup session) · **Four canon files lose their outdated claims (`6ea7ff2`), and their NotebookLM copies are re-exported in place**
 - **SCOPE NOTE:** infra (canon docs and the business Drive's `TRINC/NotebookLM/`). Current focus is unchanged.
 - **Did (operator: "Yes, fix here"):** `6ea7ff2` corrects `SYSTEM-REALITY.md` (vault-search for Miyo in the

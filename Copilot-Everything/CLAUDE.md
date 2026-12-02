@@ -58,8 +58,9 @@ stats), the 7 `zk_*` analyses and the 2 `video_pipeline_*` tools; through the Vi
 `viz_*` tools. Activation is configuration, not code: list the names in the server's `enabledToolNames` and enable the matching
 `mcp_command-center_*` / `mcp_viz-studio_*` ids for the agent. Through this catalog the `zk_*` analyses write
 nothing to the vault (`zk_full_pipeline` can take minutes, so size the server timeout): Command Center's bridge
-takes `writeReport: true` since 2026-12-01, but `src/mcp/catalog.ts` leaves it out on purpose, so chat's zk entries
-stay read-only and `isMutating: false` under every confirmation policy. Never exposed, by design: dataset
+takes `writeReport: true` since 2026-12-01, but `src/mcp/catalog.ts` leaves it out on purpose, and its six note
+entries send `appendToNote: false` (the bridge appends to the analyzed note by default), so chat's zk entries stay
+read-only and `isMutating: false` under every confirmation policy. Never exposed, by design: dataset
 missions, interaction logs, release and token scripts, feed rebuilds, and the delivery-evidence rebuild
 mode. A real-provider engine call answers `operator_gate_not_armed` unless the operator armed a fresh token.
 
@@ -71,8 +72,10 @@ the proxy on Command Center's socket under its own name and `OPENCLAW_BRIDGE_TOO
   `video_pipeline_status`, the agent seeing `mcp__copilot-video__<tool>` and nothing else;
 - `copilot-zettelkasten` (2026-12-01, operator decision; `claudeZettelkastenMcpServers.ts`; record
   `../ops/security/copilot-zettelkasten-2026-12-01.md`): the seven `zk_*` analyses, with
-  `OPENCLAW_BRIDGE_CALL_TIMEOUT_MS` from the command-center server's `timeoutMs`. Here the zk tools take
-  `writeReport: true` (one report note in `Zettelkasten/Reports/`); the vault skill
+  `OPENCLAW_BRIDGE_CALL_TIMEOUT_MS` from the command-center server's `timeoutMs`. Deployed 2026-12-02 and verified in
+  a live agent chat. Here each note analysis appends a dated section to the analyzed note by default
+  (`appendToNote`, operator decision the same evening), and `writeReport: true` also saves a report note in
+  `Zettelkasten/Reports/`; the vault skill
   `copilot/skills/zettelkasten-analysis` tells the agent when to call which tool, to ask before the pipeline or a
   run over several notes, and that serendipity, cross-domain and echo-chamber scores are search ranks (1/rank).
 
@@ -142,9 +145,9 @@ search now runs as `vault-search` (`../Claude/trinc-vault-search`), which serves
 (`docs/OFFICIAL_MIYO_CONTRACT.md` stays the contract it follows) on the Unix socket `vault-search.sock`, with no
 TCP port. The fork's Miyo integration is upstream code and stays. Since 2026-12-01 its discovery falls back to
 `unix:vault-search.sock` instead of plaintext `:8742`, and `MiyoClient` sends that base URL over the socket
-through `udsRequest` (UPSTREAM.md, "Modified upstream files"). The change is built and tested but **not yet
-deployed** to My Digital Garden, whose copilot deploy waits on the `61ad73f` staged rollout. Keep **Enable Miyo**
-off there until it is deployed, and leave **Miyo server URL** empty so discovery picks the socket.
+through `udsRequest` (UPSTREAM.md, "Modified upstream files"). It reached My Digital Garden on 2026-12-02 (01:14Z,
+with the `61ad73f` batch and the zk lane), so **Enable Miyo** may be switched on there; leave **Miyo server URL**
+empty so discovery picks the socket.
 `scripts/official-plugin-miyo-check.sh` and `official-plugin-force-reindex.sh` checked a live Miyo and now
 have nothing to check.
 
