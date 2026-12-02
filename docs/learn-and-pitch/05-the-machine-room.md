@@ -18,7 +18,8 @@
 A *bridge* is a small server inside an Obsidian plugin that lets other software on the Mac talk to that plugin.
 Since 2026-11-24 the three TRINC bridges answer on private sockets, small files in a folder that only Trevor's
 account can open, instead of network ports, so no other account and no web page can reach them. The Security
-Bridge, owned by the security repo, is still an HTTPS port. All of them stop when Obsidian quits.
+Bridge, owned by the security repo, made the same move on 2026-11-26 and still encrypts its traffic (HTTPS) on
+its socket. All of them stop when Obsidian quits.
 
 ```mermaid
 flowchart TB
@@ -26,7 +27,7 @@ flowchart TB
     VB["vault bridge (vault-bridge.sock)<br/>Copilot's way into the notes"]
     CC["Command Center (command-center.sock)<br/>starts runs, receives results"]
     VZ["Viz Studio (viz-studio.sock)<br/>diagrams and charts"]
-    SB[":8801 Security Bridge<br/>owned by the security repo"]
+    SB["Security Bridge (security-bridge.sock)<br/>owned by the security repo"]
     CP["Copilot plugin<br/>chat + agent"]
   end
   CL["Claude (Claude Code)"] -- "one door: openclaw-obsidian" --> CC
@@ -38,12 +39,12 @@ flowchart TB
   CP --> VZ
 ```
 
-| Socket or port | What it does | Owner |
+| Socket | What it does | Owner |
 |---|---|---|
 | `vault-bridge.sock` | The vault bridge: reading and writing notes. Copilot uses it. | `obsidian-bridge-launcher` plugin |
 | `command-center.sock` | Command Center: starts research runs, reports status, receives results (32 tools) | `command-center` plugin |
 | `viz-studio.sock` | Viz Studio: diagrams, charts, canvases, explainer cards, stat tiles, mockups (12 tools); every render lands in `Visualizations/` | `trinc-viz-studio` plugin |
-| `:8801` | Security Bridge: a security control plane with no vault access | the separate Security Everything repo |
+| `security-bridge.sock` | Security Bridge: a security control plane with no vault access, speaking HTTPS over its socket | the separate Security Everything repo |
 
 [src: `ARCHITECTURE.md` §2, §4]
 

@@ -112,7 +112,7 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
 - The `scripts/distribute.js` ADX adapter, the retrieval_qa dataset path, Datarade (deferred 2026-10-24), Outlier or Mindrift (rejected).
 - Working around the CT.gov history 403, or selling the amendment-risk band.
 - Taking money into a personal account, or quoting any price not in `OFFERINGS.md`.
-- Absorbing the Security Bridge (`:8801`); GAM7 (declined).
+- Absorbing the Security Bridge (Security Everything's, on `security-bridge.sock` since 2026-11-26); GAM7 (declined).
 
 ## Also open (housekeeping, after steps 1–2)
 

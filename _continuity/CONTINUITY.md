@@ -299,6 +299,16 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-02T02:46Z · Desktop Claude Code (TRINC, same session as the 12:06Z entry) · **Nothing in Obsidian runs on TCP, and the docs catch up with the Security Bridge's socket (`:8801` retired 2026-11-26)**
+- **SCOPE NOTE:** infra docs only. Current focus is unchanged.
+- **Checked (read-only, the operator's question):** no Obsidian process holds a TCP listener or dials a local TCP service. The only TCP is outbound internet HTTPS: Copilot Plus (`api.` and `models.brevilabs.com`), Anthropic, and the bio-research `mcp-remote` connectors in Copilot's agent. TCP-era values left in plugin settings (`bridgePort`, Copilot's `httpEndpoint`, a disabled `:1235` model, `miyoSyncedExclusions`) are not read by the deployed code.
+- **Fixed (operator: "Yes, fix the docs"; uncommitted):** root `CLAUDE.md` (sockets table, retired ports, the Copilot-channel line), `ARCHITECTURE.md` (topology, plugin table, browser guard, a Retired row), `STATUS.md`, `ops/tr-suite/manifest.json` (`socket` replaces `port`) and its README, learn-and-pitch parts 05 and 10 with the pack rebuilt, and the SearXNG record's follow-up 2. verify.sh 0 FAIL / 1 WARN (vault-zettelkasten), transport lint OK, business-context `--check` OK.
+- **Then (operator: "Yes, fix both"), 02:55Z:**
+  - `trinc-engineering` 2.1.13 is installed. Its invariant-check skill now names `security-bridge.sock` and retires 8801, and the cache copy is identical to the source.
+  - Its Drive copy is refreshed. The skill and `plugin.json` were overwritten in place with `cp -X` (same ids and inodes), and each upload is proven by DriveFS's database and fileproviderd's log. All 33 files are identical. The README and `SHA256SUMS.txt` were written as new files with new ids, and the old pair went to the Trash.
+  - Root `CLAUDE.md`'s TLS line now names the leaf pair's actual users: Security Everything's Wazuh indexer TLS proxy on `:9243`, obsidianwatch, and the engine's bridge server. It no longer names the `:8893` proxy, which Security Everything retired today (`c5702b96`).
+- **Left:** the NotebookLM copies of ARCHITECTURE and STATUS lag until their next refresh. Nothing is committed. Sessions load the 2.1.13 skill after a restart.
+
 ### 2026-12-02T01:43Z · Desktop Claude Code (TRINC, same session as the 00:33Z entry) · **The zk lane is live and verified in an agent chat; the note analyses now append their result to the analyzed note (built, deploy pending)**
 - **SCOPE NOTE:** infra (Command Center, the Copilot fork's catalog, the vault's skill and `AGENTS.md`). Current focus is unchanged. Record: `ops/security/copilot-zettelkasten-2026-12-01.md` (addendum).
 - **Live:** `722ad81` (signed) and SE `cdf1207b` landed, the operator resealed gatewatch, and `deploy.sh` shipped command-center and copilot at 01:14Z (with Copilot's pending `61ad73f` batch; verify.sh 0 FAIL). The operator blessed obsidianwatch. A new agent chat ran `zk_serendipity` on [[Predictive AI]] (18 notes, about 7 s).

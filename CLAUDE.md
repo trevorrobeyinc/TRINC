@@ -141,6 +141,7 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 | `viz-studio.sock` | Viz Studio bridge | `trinc-viz-studio` plugin |
 | `vault-search.sock` | Vault semantic search, Miyo-compatible API (qmd + local models; not a bridge, no vault writes) | launchd `com.trevorrobey.vault-search` (`Claude/trinc-vault-search`; runs with Obsidian closed) |
 | `searxng.sock` | SearXNG, the private metasearch behind the searxng-search MCP and the engine's business lane (not a bridge, no token) | launchd `com.trevorrobey.searxng` (`Claude/searxng-search-mcp/searxng/searxng-uds.py`; runs with Obsidian closed) |
+| `security-bridge.sock`, in its own run directory `<home>/.local/state/trinc-security-bridge/run/` (0700, socket 0600) | Security Bridge: HTTPS over the socket (pinned certificate, signed requests, protocol OBW2; the only Host it accepts is `security-bridge.sock`); the security control plane, no vault access | `trinc-security-bridge` plugin (source and record in `~/Security Everything`; on the socket since its release OBW-4, 2026-11-26) |
 
 **vault-search replaced Miyo on 2026-12-01** (operator decision; record:
 [`ops/security/vault-search-2026-12-01.md`](ops/security/vault-search-2026-12-01.md)). It uses the same socket
@@ -174,16 +175,19 @@ client is the searxng-search connector's `src/searxng-socket.js` (the fifth `bri
 engine's business lane and section gate load from the repo. The HTTPS proxy on `:8891`, the plaintext upstream on
 `:8890`, the proxy's unit and `install-tls-proxies.sh` are gone.
 
-| Port | Service | Owner |
-|---|---|---|
-| 8801 | Security Bridge (HTTPS) | `trinc-security-bridge` plugin (source in `~/Security Everything`) |
+**The Security Bridge left TCP on 2026-11-26** (the operator's choice of 2026-11-25; Security Everything's release
+OBW-4, record `~/Security Everything/docs/obsidian-security-bridge.md`). It kept TLS, its pinned certificate and its
+signed requests and serves them on its own socket; its broker checks the socket and every directory above it before
+connecting, and neither side has a TCP path. Nothing in Obsidian listens on a TCP port any more (checked 2026-12-01
+with `netstat -anv`).
 
-Retired ports: `:27124` (the Local REST API: the vault bridge has run on the launcher's fd-3 pipe since
-2026-11-25, and the plugin was permanently deleted on 2026-11-28), `:4096` (`opencode serve`, removed with opencode on
-2026-11-28), `:8743` / `:8742` (Miyo and its HTTPS proxy) with `:6433` / `:6333` / `:6334` (Qdrant, Miyo's child
-process and research memory's store), all removed with Miyo on 2026-12-01, and `:8891` / `:8890` (SearXNG's HTTPS
-proxy and plaintext upstream, retired the same day when SearXNG moved to `searxng.sock`). A listener on any of them
-is a finding.
+Retired ports: `:8801` (the Security Bridge, on `security-bridge.sock` since 2026-11-26; Security Everything's
+obsidianwatch reports a listener there as `retired_port_listener`), `:27124` (the Local REST API: the vault bridge has
+run on the launcher's fd-3 pipe since 2026-11-25, and the plugin was permanently deleted on 2026-11-28), `:4096`
+(`opencode serve`, removed with opencode on 2026-11-28), `:8743` / `:8742` (Miyo and its HTTPS proxy) with `:6433` /
+`:6333` / `:6334` (Qdrant, Miyo's child process and research memory's store), all removed with Miyo on 2026-12-01,
+and `:8891` / `:8890` (SearXNG's HTTPS proxy and plaintext upstream, retired the same day when SearXNG moved to
+`searxng.sock`). A listener on any of them is a finding.
 
 All four Obsidian bridges die when Obsidian quits, so vault tools answer "not running" while it is
 closed (a socket client sees `ENOENT`, or `ECONNREFUSED` for a stale socket a crash left behind, which the
@@ -249,8 +253,8 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
     - a new server in either `.mcp.json` must also go into that agent's rules there, and its checker FAILs until it does;
     - this repo's machine-local `.claude/settings.local.json` keeps `enableAllProjectMcpServers` false.
 - **There is no channel from Claude into the Copilot agent, on purpose**: the agent's backend is driven only
-  by the Obsidian renderer, and the `:8801` bridge has no text-carrying operation. If one is ever built, the
-  route chosen is a schema-validated vault inbox, never a network listener.
+  by the Obsidian renderer, and the Security Bridge (`security-bridge.sock`) has no text-carrying operation. If
+  one is ever built, the route chosen is a schema-validated vault inbox, never a network listener.
 - **opencode is REMOVED from this Mac (2026-11-28, operator decision: no longer needed at all).** The
   Claude → opencode delegation lane was retired 2026-10-23. On 2026-11-28, after that day's Copilot-agent
   incident (Security Everything `docs/copilot-agent-audit-2026-11-28.md`), Copilot's Agent Mode moved to its
@@ -430,9 +434,13 @@ mkcert certificates at `~/.local/share/mkcert/localhost.pem` (valid for `localho
 2028-07-07); the CA root is `~/Library/Application Support/mkcert/rootCA.pem`, trusted in the System
 Keychain. Every Node process that dials an HTTPS loopback service (LLM Guard on `:8000`) needs
 `NODE_EXTRA_CA_CERTS` pointing at that root. A client of the bridge sockets, `vault-search.sock` or `searxng.sock`
-needs none: there is no TLS on a socket (the searxng-search registrations dropped the variable on 2026-12-01). Never delete the leaf pair: Security Everything's registry proxy on `:8893`
-loads it. (The vault bridge's `miyo_search_context` asks `vault-search.sock` since 2026-12-01 and needs no CA;
-the launcher's `caCertPath` setting is now unused by it.)
+needs none: there is no TLS on a socket (the searxng-search registrations dropped the variable on 2026-12-01).
+Never delete the leaf pair. Security Everything's Wazuh indexer TLS proxy
+(`~/.local/share/trevclaw-tls-proxies/wazuh-indexer-tls-proxy.mjs`, on `127.0.0.1:9243`) loads it, Security
+Everything's obsidianwatch watches both files, and the engine's bridge server (`openclaw-bridge/bridge/server.ts`)
+defaults to it when started. Security Everything's registry proxy on `:8893` loaded it too, until its retirement on
+2026-12-01 (SE `c5702b96`). (The vault bridge's `miyo_search_context` asks `vault-search.sock` since 2026-12-01 and
+needs no CA; the launcher's `caCertPath` setting is now unused by it.)
 
 ## Health checks
 

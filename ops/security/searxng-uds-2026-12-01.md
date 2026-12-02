@@ -182,7 +182,9 @@ Then come forward again: the old shape is the reason for this record.
 
    Fixing them is a version bump, `claude plugin update` and the Drive refresh.
 2. **Root `CLAUDE.md`'s 8801 row** still lists the Security Bridge as an HTTPS port, while Security Everything's
-   exposure audit records it moving to a socket on 2026-11-26 (OBW-4).
+   exposure audit records it moving to a socket on 2026-11-26 (OBW-4). **Done 2026-12-01:** root `CLAUDE.md`,
+   `ARCHITECTURE.md`, `STATUS.md`, the tr-suite registry and the learn-and-pitch parts name `security-bridge.sock`,
+   and `:8801` is on the retired-port list.
 3. **`Copilot-Everything/scripts/ollama-tls-proxy.mjs`** is still in the repo and on the lint's
    `LEGITIMATE_OUTBOUND_PLAINTEXT`, although Ollama is gone (nothing listens on 11434 or 11435, and no unit exists).
 4. The operator's signed commit and push, then the usual bundle and Drive refresh.
