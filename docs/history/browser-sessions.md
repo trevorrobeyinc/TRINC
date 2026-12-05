@@ -14,6 +14,22 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-05 · Claude-in-Chrome · Galaxy Z Flip firewall + Bluetooth allowlist through Samsung's Knox Service Plugin
+  (KSP, OEMConfig) in admin.google.com (Apps → Android → KSP, Force install, managed configuration "Z Flip firewall")
+  · **Saved without the key, NOT assigned** (operator's choice: "Save now, key later", then "wait for the knox key"):
+  a fresh load lists Configurations (1) "Z Flip firewall", while KSP Settings → Managed configuration for the top OU
+  still reads Default. The KPE Premium key waits on Samsung approving the new Samsung account for Business (company
+  registration + Knox application); until then central.samsungknox.com shows `/not-authorized` "You don't have
+  access". Google Admin never checks the key; the phone's KSP does. Contents: Enable device policy controls ON; Bluetooth allowlist A2DP_ADVAUDIODIST/A2DP_AUDIOSINK/
+  AVRCP_CONTROLLER/AVRCP_TARGET/HFP/HSP, blocklist ALL; firewall "ZFlip-block-inbound": allow 1 = system apps (all
+  ports), allow 2-4 = any app on 68 / 500 / 4500 (All, All), allow 5 = the 39 Google-Admin-approved packages (a
+  snapshot: a newly approved app must be added by hand), deny 1 = `*` ports 1-32767 **Local, Wi-Fi** (blocks inbound
+  only; outbound uses local ports ≥ 32768; mobile left alone for carrier NAT and VoLTE's inbound SIP). GOTCHAS: (1)
+  the KSP editor is a cross-origin iframe: `get_page_text`/`find` cannot see it; click the left margin (~200,450),
+  then Home / Page_Down / Page_Up, and read by screenshot. (2) Scrolling animates: a screenshot right after a scroll
+  shows the old position, and batched clicks then miss (three Bluetooth boxes toggled by mistake, fixed); wait 1 s
+  and re-screenshot before each click. (3) A group's "Configured" chip is a toggle, not an edit button: reopen a group
+  by clicking its summary rows. (4) Opening an empty Deny-rules dialog marks it Configured; Cancel reverts it.
 - 2026-11-29 · Claude-in-Chrome · revoke the old opencode Zen API key at opencode.ai (OpenCode Console) · Not revocable from
   here. The key's account used a since-dead email address. The GitHub sign-in did not reach it: it CREATED a new, empty
   Console account for trevor@trevorobeyinc.com (audit "Created … just now"; "Personal API keys: No API keys yet"). The
