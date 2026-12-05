@@ -8,9 +8,9 @@
 # (The original reason for this was the `local` Ollama provider behind the :11435 TLS proxy —
 # Ollama was fully removed from this machine on 2026-07-23, so that lane no longer exists.)
 #
-# Usage (after arming the gate — operator-approve-gate arm):
+# Usage (--confirm is the operator's approval; the YubiKey gate was retired on 2026-12-04):
 #   scripts/run-workflow.sh --template general-research-pack \
-#     --inputs '{"topic":"low-dose aspirin"}' --operator-approve --confirm
+#     --inputs '{"topic":"low-dose aspirin"}' --confirm
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Respect an already-exported CA path; otherwise default to the mkcert root CA.

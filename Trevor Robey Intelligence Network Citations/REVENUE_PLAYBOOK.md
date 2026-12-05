@@ -104,19 +104,19 @@ Research Input  ──>  Mission (Phase 18)  ──>  Dataset (Phase 19-20)  ─
 
 ```bash
 node scripts/run-workflow.js --template drug-discovery-full \
-  --inputs '{"compound_name":"aspirin","indication":"pain"}' --operator-approve --confirm
+  --inputs '{"compound_name":"aspirin","indication":"pain"}' --confirm
 ```
 
-> **Arm the operator gate first:** `operator-approve-gate arm` (YubiKey PIN + physical touch, 300s
-> TTL, one-shot). Since 2026-07-29 every non-mock run requires `--operator-approve` — `--confirm`
-> alone satisfies only the supervisor receipt, not authorization to spend model capacity.
+> `--confirm` is the operator's approval for the run, which spends model capacity. The YubiKey
+> `--operator-approve` gate (2026-07-29 to 2026-12-04) was retired with Security Everything; the flag
+> is accepted and ignored.
 
 Available workflow templates: `drug-discovery-full`, `pharmacovigilance-report`, `clinical-trial-landscape`, `target-validation-pack`, `rare-disease-brief`, `general-research-pack`, `trial-design-benchmark`, and the business lane's `business-research-pack`, `cost-reduction-analysis` and `market-landscape` (built, never run live)
 
 **Manual step-by-step (legacy):**
 
 1. **Create input sources** — Drop plain-text seed documents into `workspace/research-input/<domain>/`
-2. **Run a mission** — use the workflow lane: `node scripts/run-workflow.js --template <id> --inputs '{...}' --operator-approve --confirm`. (`run-dataset-mission.js` is **refused as of 2026-07-29** — it never threaded operator approval, so role-router blocked it regardless; it now says so up front instead of consuming a YubiKey touch first.)
+2. **Run a mission** — use the workflow lane: `node scripts/run-workflow.js --template <id> --inputs '{...}' --confirm`. (`run-dataset-mission.js` is **refused as of 2026-07-29** — it never threaded operator approval, so role-router blocked it regardless; it says so up front.)
 3. **Generate offer** — `node scripts/generate-offer.js --source mission-XXX --product-line <line> --tier <tier> --targets datarade --confirm`
 4. **Approve release** — `node scripts/approve-release.js --offer-id offer-XXX --confirm`
 5. **Export ZIP** — `node scripts/export-release.js --offer-id offer-XXX --format zip --confirm`
@@ -207,12 +207,12 @@ Mission templates that no workflow template wraps (for example `genomic_variant_
 ### Running a biomedical workflow
 
 `run-dataset-mission.js` has refused to run since 2026-07-29 (it never threaded operator approval); use the
-workflow lane, after `operator-approve-gate arm`:
+workflow lane:
 
 ```bash
 node scripts/run-workflow.js --template drug-discovery-full \
   --inputs '{"compound_name":"temozolomide","indication":"glioblastoma"}' \
-  --operator-approve --confirm
+  --confirm
 ```
 
 ```bash
@@ -322,7 +322,7 @@ All platforms are **manual submission only**. The system generates submission-re
 
 ### Manual submission steps
 
-1. Arm the gate (`operator-approve-gate arm`), then run the workflow: `node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"immune_checkpoint_inhibitor"}' --operator-approve --confirm`
+1. Run the workflow: `node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"immune_checkpoint_inhibitor"}' --confirm`
 2. Export the release ZIP from `workspace/releases/`
 3. Open ZIP, review report.md quality and citation CSV completeness
 4. Submit to Datarade with generated copy-blocks.json and checklist.md
@@ -358,7 +358,7 @@ Usage records are appended to `state/usage/{api_key}/{yyyy-mm}.jsonl`. Use `expo
 
 ## 9. Revenue Priorities (Ordered)
 
-1. **Ship first Datarade listing** — Proves the pipeline end-to-end with real revenue. Use `node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --operator-approve --confirm` (after `operator-approve-gate arm`).
+1. **Ship first Datarade listing** — Proves the pipeline end-to-end with real revenue. Use `node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --confirm`.
 2. **Enable scheduled workflows** — Set `enabled: true` in `config/scheduled-workflows.json` for recurring pharmacovigilance scans. Recurring revenue from clinical_insights_subscription.
 3. **Offer Research API to enterprise clients** — Pharma R&D teams submit workflows via POST `/api/v1/research`, pay per workflow via usage metering.
 4. **Enterprise private delivery** — AWS Data Exchange, Snowflake, BigQuery for large pharma and hedge fund clients. $60K-$120K+ ARR.

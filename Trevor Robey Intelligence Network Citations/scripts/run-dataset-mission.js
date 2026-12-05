@@ -8,15 +8,15 @@ const { createDatasetBuilder } = require("../openclaw-bridge/dataset/dataset-bui
 const { createDatasetOutputManager } = require("../openclaw-bridge/dataset/dataset-output-manager.js");
 const { safeString } = require("../workflows/governance-automation/common.js");
 // This CLI dispatches through agentSpawner.spawnMission, and NOTHING in that path sets
-// `operatorApproved` — repo-wide it is produced at exactly one place (workflow-engine.js:221, fed
-// only by run-workflow.js). So role-router.js:74 refuses every research role here with
-// PHASE15_HUMAN_APPROVAL_REQUIRED no matter what the operator does: the lane cannot complete and
-// cannot reach a model. It is therefore refused UP FRONT rather than gated — gating it would
-// consume the one-shot YubiKey token (a real PIN + physical touch) for a run that provably fails.
+// `operatorApproved` — repo-wide it is produced at exactly one place (workflow-engine.js
+// executeMissionStep, fed only by run-workflow.js's --confirm). So role-router.js refuses every
+// research role here with PHASE15_HUMAN_APPROVAL_REQUIRED no matter what the operator does: the
+// lane cannot complete and cannot reach a model. It is therefore refused UP FRONT, with the real
+// reason, instead of failing deep in the router after the runtime has started work.
 //
-// To restore this lane: thread operator approval through spawnMission the way run-workflow.js
-// does, wire enforceOperatorGate({ roleRouted: true, ... }) above the dispatch, then flip this to
-// true. Deliberately a single greppable constant so the lane cannot come back ungated by accident.
+// To restore this lane: thread the operator's --confirm through spawnMission as `operatorApproved`
+// the way run-workflow.js does, then flip this to true. Deliberately a single greppable constant so
+// the lane cannot come back half-wired by accident.
 const LANE_IS_AUTHORIZATION_CAPABLE = false;
 
 function parseArgs(argv) {
@@ -31,9 +31,6 @@ function parseArgs(argv) {
     qualityThreshold: "",
     packagingFormats: "jsonl",
     confirm: false,
-    // Parsed but unused while LANE_IS_AUTHORIZATION_CAPABLE is false — accepted so an operator
-    // following older docs gets the real explanation, not an "unknown argument" usage dump.
-    operatorApprove: false,
     operatorId: process.env.OPERATOR_ID || "operator-cli",
     token: "",
     unknown: []
@@ -53,8 +50,9 @@ function parseArgs(argv) {
     if (token === "--token") { out.token = String(argv[index + 1] || "").trim(); index += 1; continue; }
     if (token === "--operator-id") { out.operatorId = String(argv[index + 1] || "").trim() || out.operatorId; index += 1; continue; }
     if (token === "--confirm") { out.confirm = true; continue; }
-    // Operator-initiated human-approval grant — required for any non-mock provider.
-    if (token === "--operator-approve") { out.operatorApprove = true; continue; }
+    // Retired 2026-12-04 with the YubiKey operator-approve gate: accepted and ignored, so an operator
+    // following older docs gets the real explanation, not an "unknown argument" usage dump.
+    if (token === "--operator-approve") { continue; }
     out.unknown.push(token);
   }
 
@@ -68,11 +66,11 @@ function usage() {
     "    [--dataset-id <dataset_id>] [--mission-template dataset_sample]",
     "    [--target-schema <schema_version>] [--quality-threshold <number>]",
     "    [--packaging-formats jsonl,csv] [--created-at <iso8601>] [--token <phase13_token_id>]",
-    "    [--operator-id <operator_id>] [--operator-approve] --confirm",
+    "    [--operator-id <operator_id>] --confirm",
     "",
     "  DISABLED: this lane cannot thread operator approval, so role-router refuses it with",
     "  PHASE15_HUMAN_APPROVAL_REQUIRED regardless of flags. Use run-workflow.js instead:",
-    "    node scripts/run-workflow.js --template <id> --inputs '{...}' --operator-approve --confirm"
+    "    node scripts/run-workflow.js --template <id> --inputs '{...}' --confirm"
   ].join("\n");
 }
 
@@ -92,7 +90,7 @@ async function main() {
       "Dataset mission is not authorization-capable from this CLI: it never threads operator "
         + "approval into the dispatch context, so role-router refuses it with "
         + "PHASE15_HUMAN_APPROVAL_REQUIRED regardless. Use: node scripts/run-workflow.js "
-        + "--template <id> --inputs '{...}' --operator-approve --confirm\n"
+        + "--template <id> --inputs '{...}' --confirm\n"
     );
     process.exit(1);
   }

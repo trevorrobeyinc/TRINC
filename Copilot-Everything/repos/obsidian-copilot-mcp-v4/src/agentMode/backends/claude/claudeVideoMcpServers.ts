@@ -13,7 +13,8 @@ import { commandCenterLaneServers, type ClaudeMcpServers } from "./commandCenter
 
 /**
  * Name of the video server Copilot attaches to a Claude session. Its tools surface as
- * `mcp__copilot-video__<tool>`, the exact names Security Everything's gate hook knows.
+ * `mcp__copilot-video__<tool>` (the exact names Security Everything's gate hook knew until it was
+ * retired on 2026-12-04).
  */
 export const CLAUDE_VIDEO_SERVER_NAME = "copilot-video";
 

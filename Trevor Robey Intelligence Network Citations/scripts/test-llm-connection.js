@@ -2,32 +2,21 @@
 "use strict";
 
 const { buildPhase14Runtime } = require("./_phase14-agent-utils.js");
-const { enforceOperatorGate } = require("./_operator-gate-cli.js");
 
+// A connectivity probe the operator runs by hand: it spawns a REAL `claude -p` on the default
+// provider. `--provider mock` proves the adapter contract without a model call. (--operator-approve
+// was retired on 2026-12-04 with the YubiKey gate; it is ignored like any other unknown token.)
 function parseArgs(argv) {
-  const out = { provider: "", model: "", operatorApprove: false };
+  const out = { provider: "", model: "" };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--provider") { out.provider = String(argv[i + 1] || "").trim(); i += 1; continue; }
     if (argv[i] === "--model") { out.model = String(argv[i + 1] || "").trim(); i += 1; continue; }
-    if (argv[i] === "--operator-approve") { out.operatorApprove = true; continue; }
   }
   return out;
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-
-  // This is a connectivity probe that spawns a REAL `claude -p` on the default provider, so it
-  // needs the same authorization as any other model call. `--provider mock` still runs ungated
-  // and is enough to prove the adapter contract.
-  const gate = enforceOperatorGate({
-    provider: args.provider,
-    operatorApprove: args.operatorApprove
-  });
-  if (!gate.ok) {
-    process.stderr.write(`Operator-approve denied: ${gate.reason}\n`);
-    process.exit(1);
-  }
 
   const runtime = await buildPhase14Runtime({
     config: {

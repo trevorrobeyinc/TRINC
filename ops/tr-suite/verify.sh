@@ -416,8 +416,8 @@ for p in left:
 print("== Xcode")
 # The buyer app's Xcode project and Swift package (business). The Xcode setup's security checks (the rules for
 # Xcode's built-in Claude Agent, TRINC's MCP approvals as that agent sees them, Xcode's unsafe modes, and the buyer
-# app's sandbox, entitlement and networking-API scan) moved to Security Everything on 2026-11-05:
-#   bash "/Users/myhome/Security Everything/xcode-agent/check-trinc-xcode.sh"
+# app's sandbox, entitlement and networking-API scan) moved to Security Everything on 2026-11-05 and were retired
+# with it on 2026-12-04.
 xc = m.get("xcode")
 if not xc:
     say("FAIL", "manifest.json has no xcode entry")

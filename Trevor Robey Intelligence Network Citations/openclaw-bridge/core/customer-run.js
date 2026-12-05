@@ -9,7 +9,7 @@
 //        ingest, now or by any later backfill (workflow.json carries customer_run: true, and the
 //        publisher's shippability check refuses such a run).
 // Started only from the CLI, never through the Obsidian door:
-//   node scripts/run-workflow.js --template <id> --inputs '<json>' --operator-approve --customer-run --confirm
+//   node scripts/run-workflow.js --template <id> --inputs '<json>' --customer-run --confirm
 // The run's own folder (workspace/workflows/<id>/) and its sealed release stay: they are the delivery.
 // They are kept 12 months after delivery (decision #21).
 

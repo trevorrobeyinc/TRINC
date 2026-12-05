@@ -20,9 +20,9 @@ import type { McpSettings } from "@/mcp/types";
 /** The SDK's own `mcpServers` record type. */
 export type ClaudeMcpServers = NonNullable<Options["mcpServers"]>;
 
-/** One lane: the server name the SDK (and Security Everything's gate hook) sees, and what the proxy may do. */
+/** One lane: the server name the SDK sees, and what the proxy may do. */
 export interface CommandCenterLane {
-  /** Its tools surface as `mcp__<name>__<tool>`, the exact names the gate hook pins. */
+  /** Its tools surface as `mcp__<name>__<tool>` (the names Security Everything's gate hook pinned until 2026-12-04). */
   name: string;
   /** The only Command Center tools the proxy lists or calls for this lane. */
   tools: readonly string[];

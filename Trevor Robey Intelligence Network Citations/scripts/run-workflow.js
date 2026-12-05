@@ -28,7 +28,6 @@ const {
   findMissingRequiredInputs,
   formatMissingRequiredInputs
 } = require("../openclaw-bridge/core/workflow-schema.js");
-const { enforceOperatorGate } = require("./_operator-gate-cli.js");
 const { customerRunSkip } = require("../openclaw-bridge/core/customer-run.js");
 
 function parseArgs(argv) {
@@ -37,7 +36,7 @@ function parseArgs(argv) {
     inputs: "",
     operatorId: process.env.OPERATOR_ID || "operator-cli",
     confirm: false,
-    operatorApprove: false,
+    legacyOperatorApprove: false,
     customerRun: false,
     unknown: []
   };
@@ -47,14 +46,12 @@ function parseArgs(argv) {
     if (token === "--template") { out.template = String(argv[index + 1] || "").trim(); index += 1; continue; }
     if (token === "--inputs") { out.inputs = String(argv[index + 1] || "").trim(); index += 1; continue; }
     if (token === "--operator-id") { out.operatorId = String(argv[index + 1] || "").trim() || out.operatorId; index += 1; continue; }
+    // --confirm is the operator's approval for THIS run: role-router's Phase-15 gate
+    // (PHASE15_HUMAN_APPROVAL_REQUIRED) gets it as context.operatorApproved below.
     if (token === "--confirm") { out.confirm = true; continue; }
-    // Operator-initiated human-approval grant for the Phase-15 autonomy gate.
-    // Default OFF (fail-closed): without this flag the gate still blocks every
-    // research mission's execute_task, exactly as before. Setting it is the
-    // explicit, audit-logged human approval that the operator typing the command
-    // IS the human the gate asks for. It does NOT weaken the gate for any other
-    // caller — it only supplies approval through context for THIS run.
-    if (token === "--operator-approve") { out.operatorApprove = true; continue; }
+    // Retired 2026-12-04 with the YubiKey operator-approve gate (Security Everything was retired).
+    // Still accepted, and ignored, so commands copied from older notes keep working.
+    if (token === "--operator-approve") { out.legacyOperatorApprove = true; continue; }
     // A paying client's run (2026-11-06, openclaw-bridge/core/customer-run.js): reads nothing from
     // earlier runs and leaves nothing for later ones. Customer runs start here, never through the door.
     if (token === "--customer-run") { out.customerRun = true; continue; }
@@ -67,20 +64,20 @@ function parseArgs(argv) {
 function usage() {
   return [
     "Usage:",
-    "  node scripts/run-workflow.js --template <template_id> --inputs '{\"key\":\"val\"}' [--operator-id <id>] [--operator-approve] [--customer-run] --confirm",
+    "  node scripts/run-workflow.js --template <template_id> --inputs '{\"key\":\"val\"}' [--operator-id <id>] [--customer-run] --confirm",
     "",
-    "  --operator-approve   Grant the operator's human approval for the Phase-15 autonomy gate so",
-    "                       research missions can execute. Default OFF (fail-closed): without it the",
-    "                       gate blocks every mission's execute_task. Only affects THIS run.",
+    "  --confirm            Required. The operator's approval for THIS run; research missions cannot",
+    "                       execute without it (role-router's Phase-15 human-approval gate).",
+    "  --operator-approve   Retired 2026-12-04 with the YubiKey gate; accepted and ignored.",
     "  --customer-run       A paying client's run: no prior-research read-back, no research-memory",
     "                       priors or ingest, no \"Recent sessions\" digest or session record, no vault",
     "                       publish, now or by any later backfill. Run customer orders this way, from",
     "                       the CLI, never through the Obsidian door.",
     "",
     "Examples:",
-    "  node scripts/run-workflow.js --template drug-discovery-full --inputs '{\"compound_name\":\"aspirin\",\"indication\":\"pain\"}' --operator-approve --confirm",
-    "  node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{\"drug_class\":\"NSAID\"}' --operator-approve --confirm",
-    "  node scripts/run-workflow.js --template general-research-pack --inputs '{\"topic\":\"AI governance\",\"input_dir\":\"workspace/research-input/sample/\"}' --operator-approve --confirm"
+    "  node scripts/run-workflow.js --template drug-discovery-full --inputs '{\"compound_name\":\"aspirin\",\"indication\":\"pain\"}' --confirm",
+    "  node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{\"drug_class\":\"NSAID\"}' --confirm",
+    "  node scripts/run-workflow.js --template general-research-pack --inputs '{\"topic\":\"AI governance\",\"input_dir\":\"workspace/research-input/sample/\"}' --confirm"
   ].join("\n");
 }
 
@@ -116,12 +113,16 @@ async function main() {
     error(data) { process.stderr.write(`[ERROR] ${JSON.stringify(data)}\n`); }
   };
 
-  // Input preflight — ABOVE the gate on purpose (2026-08-20). The operator's armed token is
-  // ONE-SHOT with a 300s TTL, so a bad template id or a missing required input must not
-  // consume it: previously the template was not even loaded until after the ceremony.
-  // loadWorkflowTemplate is filesystem-only (no runtime build, no spawn), which is what makes it
-  // safe to run before the gate. The engine repeats this check
-  // authoritatively for every other caller.
+  if (args.legacyOperatorApprove) {
+    logger.info({
+      event: "operator_approve_flag_ignored",
+      reason: "--operator-approve was retired on 2026-12-04 with the YubiKey gate; --confirm is the approval"
+    });
+  }
+
+  // Input preflight — before the runtime build, so a bad template id or a missing required input
+  // fails in a second, with nothing spawned. loadWorkflowTemplate is filesystem-only (no runtime
+  // build, no spawn). The engine repeats this check authoritatively for every other caller.
   let preflightTemplate;
   try {
     preflightTemplate = loadWorkflowTemplate(process.cwd(), args.template);
@@ -131,43 +132,9 @@ async function main() {
   }
   const missingRequiredInputs = findMissingRequiredInputs(preflightTemplate, inputs);
   if (missingRequiredInputs.length > 0) {
-    process.stderr.write(
-      `${formatMissingRequiredInputs(preflightTemplate, missingRequiredInputs)}\n` +
-      "No operator-approve token was consumed.\n"
-    );
+    process.stderr.write(`${formatMissingRequiredInputs(preflightTemplate, missingRequiredInputs)}\n`);
     process.exit(1);
   }
-
-  // YubiKey consent gate: --operator-approve is only honored if a FRESH armed token
-  // exists (minted by `operator-approve-gate arm` — PIN via pinentry + physical touch).
-  // Fail-closed and one-shot — verify+consume here, before spawning anything.
-  //
-  // This is now REQUIRED rather than opt-in, and it must stay above the runtime build below:
-  // gating only the LLM lane still let real work happen before the operator authorized it. An
-  // unauthorized run previously reached the tool-prefetch pass before failing at the router with
-  // PHASE15_HUMAN_APPROVAL_REQUIRED; it now fails here instead — same outcome, nothing executed. Mock is exempt (see
-  // _operator-gate-cli.js) so CI keeps working.
-  // roleRouted: this is the MOST role-routed lane in the engine — executeWorkflow →
-  // executeMissionStep → spawnMission → spawn-orchestrator → roleRouter.dispatch — and it has no
-  // --provider flag at all. Without this the gate would resolve the provider from
-  // config/agent-config.json defaultProvider, a value this lane never executes on (templates pin
-  // provider_preference.primary=claude-code and role-provider-map pins the roles), so editing that
-  // one config key to "mock" would exempt the ceremony while the run still spent real capacity.
-  const gate = enforceOperatorGate({
-    roleRouted: true,
-    operatorApprove: args.operatorApprove,
-    logger
-  });
-  if (!gate.ok) {
-    process.stderr.write(`Operator-approve denied: ${gate.reason}\n`);
-    process.exit(1);
-  }
-  logger.info({
-    event: "operator_approve_gate_ok",
-    provider: gate.provider,
-    gate_required: gate.required,
-    bypassed: gate.bypassed === true
-  });
 
   const result = await (async () => {
     const runtime = await buildWorkflowRuntime({ logger, customerRun: args.customerRun });
@@ -178,7 +145,6 @@ async function main() {
       template: args.template,
       inputs: Object.keys(inputs),
       auto_approve: workflowDef.auto_approve || false,
-      operator_approve: args.operatorApprove,
       customer_run: args.customerRun,
       pipeline_steps: (workflowDef.pipeline || []).length
     });
@@ -187,11 +153,10 @@ async function main() {
       return await runtime.workflowEngine.executeWorkflow(workflowDef, {
         inputs,
         operatorId: args.operatorId,
-        // gate.ceremonyVerified, NOT args.operatorApprove: the router's
-        // PHASE15_HUMAN_APPROVAL_REQUIRED must only ever be satisfied by a consumed one-shot
-        // token. Threading the raw CLI flag would make the two approval layers dependent on the
-        // same unverified input.
-        operatorApproved: gate.ceremonyVerified,
+        // The operator's --confirm on this command line is the human approval role-router's
+        // PHASE15_HUMAN_APPROVAL_REQUIRED asks for (the YubiKey ceremony that used to sit in front
+        // of it was retired on 2026-12-04). This CLI is the only place repo-wide that supplies it.
+        operatorApproved: args.confirm === true,
         customerRun: args.customerRun
       });
     } finally {
@@ -208,15 +173,16 @@ async function main() {
   // only for runs it dispatched itself while Obsidian is open. The engine now writes the same
   // `OpenClaw/<template>/<date> <label>/` note set itself, after the citation gate passed, and
   // records `artifacts.vault_notes` in workflow.json so the plugin rehydrates instead of writing
-  // twice. Fail-soft and gated inside the publisher (completed + PASS + not mock + vault present);
-  // a mock-provider run never reaches the vault, and no vault problem can fail a research run.
+  // twice. Fail-soft and gated inside the publisher (completed + PASS + not mock + vault present):
+  // its assessShippability reads each agent's provider from the run itself, so a mock run is a
+  // recorded skip, and no vault problem can fail a research run.
   // Config: config/vault-publish.json (or OPENCLAW_VAULT_PUBLISH=0 to switch it off).
   // A customer run skips both post-run steps here; workflow.json's customer_run marker makes the
   // publisher refuse it later too (any backfill, any plugin load).
   if (result && result.ok && args.customerRun) {
     result.vault_publish = customerRunSkip("vault publish");
     result.research_memory_ingest = customerRunSkip("research-memory ingest");
-  } else if (result && result.ok && gate.provider !== "mock") {
+  } else if (result && result.ok) {
     try {
       const { createWorkflowVaultPublisher } = require("../openclaw-bridge/vault/workflow-vault-publisher.js");
       const publisher = createWorkflowVaultPublisher({ rootDir: process.cwd(), logger });
@@ -225,17 +191,15 @@ async function main() {
       logger.warn({ event: "vault_publish_failed", workflow_id: result.workflow_id, error: String(publishError && publishError.message || publishError) });
       result.vault_publish = { ok: false, action: "failed", error: String(publishError && publishError.message || publishError) };
     }
-  } else if (result && result.ok) {
-    result.vault_publish = { ok: true, action: "skipped", reason: "mock provider — mock runs are never published to the vault" };
   }
 
   // Post-run research-memory ingest (2026-09-22, plan D5): a shippable run's synthesizer pack
-  // becomes a cross-run prior. Same gates as the vault write, idempotent on the pack's content
+  // becomes a cross-run prior. Same gates as the vault write (one assessShippability), idempotent on the pack's content
   // hash, fail-soft, and a recorded skip while config/vault-publish.json researchMemory.enabled
   // is false. The spawn runs the store offline (EMBED_ALLOW_REMOTE=0): a run can never download the
   // embedding model — that is the operator's one-time `scripts/research-memory.js ingest
   // --allow-remote-model`.
-  if (result && result.ok && gate.provider !== "mock" && !args.customerRun) {
+  if (result && result.ok && !args.customerRun) {
     try {
       const { createResearchMemory } = require("../openclaw-bridge/mcp/research-memory-mcp/index.js");
       result.research_memory_ingest = await createResearchMemory({ rootDir: process.cwd(), logger }).ingestWorkflow(result.workflow_id);

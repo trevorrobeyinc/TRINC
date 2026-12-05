@@ -69,7 +69,7 @@
     "record:delivery-outcome": "node scripts/record-delivery-outcome.js",
     "verify:delivery-evidence": "node scripts/verify-delivery-evidence.js",
     "phase23:report": "node scripts/generate-phase23-report.js --confirm",
-    "verify:live-llm": "node scripts/run-live-llm-verification.js --operator-approve",
+    "verify:live-llm": "node scripts/run-live-llm-verification.js",
     "verify:live-mcp": "node scripts/run-live-mcp-verification.js",
     "audit:connectors": "node scripts/audit-connector-coverage.js",
     "lifecycle:verify": "bash scripts/verify-no-lifecycle-hooks.sh",

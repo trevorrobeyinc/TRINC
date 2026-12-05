@@ -290,11 +290,12 @@ function createWorkflowEngine(options = {}) {
     const resolvedModel = researchRuntime.config.defaultModel;
 
     // Phase-15 autonomy gate: research roles' execute_task requires an explicit
-    // human (operator) approval (role-router.js). The CLI surfaces this as the
-    // opt-in --operator-approve flag, which arrives here as context.operatorApproved.
-    // Default-off / fail-closed: when false, the gate blocks the mission exactly as
-    // before. We forward it through spawnMission's context (spread into the dispatch
-    // context by agent-spawner → spawn-orchestrator) WITHOUT altering the gate itself.
+    // human (operator) approval (role-router.js). The CLI supplies it from the
+    // operator's --confirm (scripts/run-workflow.js), which arrives here as
+    // context.operatorApproved. Default-off / fail-closed: when false, the gate blocks
+    // the mission exactly as before. We forward it through spawnMission's context
+    // (spread into the dispatch context by agent-spawner → spawn-orchestrator)
+    // WITHOUT altering the gate itself.
     const operatorApproved = context.operatorApproved === true;
     if (operatorApproved) {
       logger.info({
@@ -302,7 +303,7 @@ function createWorkflowEngine(options = {}) {
         workflow_id: context.workflowId,
         mission_id: missionEnvelope.mission_id,
         operator_id: context.operatorId || "workflow-engine",
-        source: "cli_operator_approve_flag"
+        source: "cli_confirm"
       });
     }
 

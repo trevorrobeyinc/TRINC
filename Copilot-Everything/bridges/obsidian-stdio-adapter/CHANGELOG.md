@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 — 2026-12-04 — no operator token
+
+The engine's YubiKey operator-approve gate was retired with Security Everything (operator decision), so a
+real `obsidian_openclaw_run_workflow` starts the run without an armed token. Text only: the descriptions of
+`run_workflow`, its `dry_run` and `cancel` no longer mention the token or the `operator_gate_*` refusals,
+and the README's gating notes are history. Tool names and input schemas are unchanged (27 tools).
+
 ## 0.7.0 — 2026-11-24 — the bridges move to Unix sockets (bridges-uds)
 
 Command Center and Viz Studio stopped listening on TCP (`:8799`, `:8800`) and dropped mkcert TLS. They

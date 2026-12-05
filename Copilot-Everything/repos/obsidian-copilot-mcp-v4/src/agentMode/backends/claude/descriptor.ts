@@ -338,7 +338,7 @@ export const ClaudeBackendDescriptor: ClaudeDescriptor = {
       getManagedEnv: () => buildBuiltinSkillEnv(args.clientVersion, getVaultBase(args.app) ?? ""),
       // Copilot's own lanes into Command Center, attached to this plugin's sessions only: the two
       // video tools (operator decision, 2026-11-29) and the seven zk_* analyses (2026-12-01), each
-      // through the stdio proxy under its own server name, which Security Everything's gate pins.
+      // through the stdio proxy under its own server name.
       getMcpServers: () => {
         const vaultBase = getVaultBase(args.app);
         const pluginDir = vaultBase

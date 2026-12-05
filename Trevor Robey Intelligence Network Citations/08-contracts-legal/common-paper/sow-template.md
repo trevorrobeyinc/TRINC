@@ -252,7 +252,7 @@ refunded (Exhibit A §7.2); publicity none; no expenses.
 3. **Manifest present** and no identifier UNRESOLVED (the manifest is a required file; decided 2026-11-06).
    The builder enforces both.
 4. **Customer-run isolation** (section 7; the operator chose isolation on 2026-11-06): run every customer order
-   from the CLI with `node scripts/run-workflow.js … --operator-approve --customer-run --confirm`, never through
+   from the CLI with `node scripts/run-workflow.js … --customer-run --confirm`, never through
    the Obsidian door. That run never calls the prior-research read-back or the research-memory priors, and
    gets no "Recent sessions" digest. It writes no session record, no vault notes and no memory pack, and
    `workflow.json` carries `customer_run: true`, so no later backfill can publish it (engine

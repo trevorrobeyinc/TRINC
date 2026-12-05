@@ -1,10 +1,11 @@
 "use strict";
 
-// Regression coverage for the operator-approve wire (2026-06-10).
+// Regression coverage for the operator-approval wire (2026-06-10; since 2026-12-04 the CLI
+// supplies it from --confirm, the YubiKey --operator-approve ceremony having been retired).
 // Two halves of the contract:
 //   1. role-router gate: execute_task is blocked unless context.operatorApproved === true.
 //      Default-off / fail-closed must hold; the gate is NOT weakened.
-//   2. workflow-engine threading: the CLI's --operator-approve (context.operatorApproved)
+//   2. workflow-engine threading: the CLI's approval (context.operatorApproved)
 //      is forwarded into spawnMission's options so it reaches the dispatch context.
 
 const { describe, it } = require("node:test");

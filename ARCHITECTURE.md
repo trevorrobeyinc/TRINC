@@ -100,18 +100,21 @@ There is **no persistent engine service**: the engine is a subprocess started pe
 ### 3.1 Invocation
 
 ```bash
-node scripts/run-workflow.js --template <template_id> --inputs '<json>' [--operator-approve] --confirm
+node scripts/run-workflow.js --template <template_id> --inputs '<json>' --confirm
 ```
 
-- `--confirm` is mandatory; the runner exits 1 without it.
-- Every run needs `--operator-approve`, honoured only against a fresh one-shot token minted by
-  `operator-approve-gate arm` (YubiKey PIN plus a physical touch, 300 s, consumed before anything spawns).
-  The runner has no `--provider` flag (an unknown flag prints the usage text and exits 1). Its gate asks
-  `config/role-provider-map.json`, which pins scout, analyst and synthesizer to `claude-code`, so with the
-  shipped configuration every workflow run spends model capacity; only a test configuration that routes every
-  role, and the default provider, to `mock` exempts one (`scripts/_operator-gate-cli.js`). The ungated practice
-  lane is `scripts/run-research-task.js ... --provider mock`, which never reaches the citation gate and cannot
-  be packaged. (Corrected 2026-11-16: this line used to promise an ungated `--provider mock` workflow run.)
+- `--confirm` is mandatory; the runner exits 1 without it. It is the operator's approval for that run: the
+  runner hands the engine `operatorApproved: true`, which role-router's Phase-15 check
+  (`PHASE15_HUMAN_APPROVAL_REQUIRED`, fail-closed) requires before a research role is dispatched.
+- The YubiKey `--operator-approve` gate (a one-shot token from `operator-approve-gate arm`) was retired on
+  2026-12-04 with Security Everything; the flag is still accepted and ignored, and
+  `scripts/verify-operator-gate-policy.sh` (in `phase2:gates`) fails if the gate's files, or code that calls
+  the gate or reads its token state, come back.
+  The runner has no `--provider` flag (an unknown flag prints the usage text and exits 1), and
+  `config/role-provider-map.json` pins scout, analyst and synthesizer to `claude-code`, so every workflow run
+  spends model capacity. The practice lane is `scripts/run-research-task.js ... --provider mock`, which never
+  reaches the citation gate and cannot be packaged. (Corrected 2026-11-16: this line used to promise a
+  `--provider mock` workflow run.)
 - The script re-execs itself once with `NODE_EXTRA_CA_CERTS` set to the mkcert root CA so the HTTPS
   loopback proxies validate.
 - From Claude Code, start runs through the door instead (`obsidian_openclaw_run_workflow`): a
@@ -298,9 +301,10 @@ renders land only in `Visualizations/`. No create, append or command execution. 
   unauthenticated POST 401, `Origin`, `Referer` and cross-site `Sec-Fetch-Site` 403, `OPTIONS` 405, no
   `Access-Control-*` header; then a TCP tripwire: nothing may accept a connection on 8798-8800 at `127.0.0.1`
   or `[::1]`).
-- **YubiKey gates.** Real engine runs, privileged commands, the browser pane and the gated MCP servers all
-  need a physical touch; the touch is the consent and must never be removed. The session-gate hook bars
-  sub-agents from Claude's door entirely, and bars run/cancel/publish during Ralph loops.
+- **Consent.** The YubiKey gates (real engine runs, privileged commands, the browser pane, the gated MCP
+  servers) and the session-gate hook were retired with Security Everything on 2026-12-04, by operator
+  decision. A real engine run now needs the operator's `--confirm` (from Claude Code, the operator's own
+  request for that run); YubiKey commit signing stays.
 - **Secrets never live in plugin `data.json`.** Keys live in the Keychain or 0600 files.
 - **Posture.** Research artifacts only, not validated for clinical decision support. No PHI. No autonomous
   publish, post, login or purchase.
@@ -333,7 +337,7 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
 - **The amendment-risk band is unavailable** while ClinicalTrials.gov's history endpoint answers HTTP 403
   (since 2026-10-08). The memo says so; sales copy that advertises the band needs checking.
 - **The business lane has never run live.** It is built and unit-tested; the first run needs the
-  operator's go and a freshly armed token.
+  operator's go.
 
 ---
 

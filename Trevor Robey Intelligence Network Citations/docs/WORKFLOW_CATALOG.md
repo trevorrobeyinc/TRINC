@@ -7,15 +7,16 @@ version, with its March 2026 7B-model quality matrix, is `git show 2077e79:"Trev
 ## Running one
 
 ```bash
-operator-approve-gate arm      # YubiKey PIN + touch; one run, 300 s
-node scripts/run-workflow.js --template <template-id> --inputs '<json>' --operator-approve --confirm
+node scripts/run-workflow.js --template <template-id> --inputs '<json>' --confirm
 ```
 
 Every template run is real: `run-workflow.js` has no `--provider` flag and the role map pins the research
-roles to `claude-code`, so each run needs the armed token. The free practice lane is
+roles to `claude-code`, so each run spends model capacity, and `--confirm` is the operator's approval for it
+(the YubiKey `--operator-approve` gate was retired on 2026-12-04; the flag is accepted and ignored). The free
+practice lane is
 `scripts/run-research-task.js --provider mock`, which never reaches the citation gate. From Claude Code,
 start runs through the `openclaw-obsidian` door (`obsidian_openclaw_run_workflow`) so the Command Center
-post-run chain also runs; `dry_run: true` checks a template and its inputs without spending the token.
+post-run chain also runs; `dry_run: true` checks a template and its inputs and starts nothing.
 
 ## What every template shares
 
@@ -49,8 +50,8 @@ post-run chain also runs; `dry_run: true` checks a template and its inputs witho
 Examples:
 
 ```bash
-node scripts/run-workflow.js --template drug-discovery-full --inputs '{"compound_name":"aspirin","indication":"pain"}' --operator-approve --confirm
-node scripts/run-workflow.js --template trial-design-benchmark --inputs '{"indication":"non-small cell lung cancer"}' --operator-approve --confirm
+node scripts/run-workflow.js --template drug-discovery-full --inputs '{"compound_name":"aspirin","indication":"pain"}' --confirm
+node scripts/run-workflow.js --template trial-design-benchmark --inputs '{"indication":"non-small cell lung cancer"}' --confirm
 ```
 
 ## Business templates (`research_profile: business`)

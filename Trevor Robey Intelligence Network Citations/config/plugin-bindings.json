@@ -20,7 +20,7 @@
       "SECURITY-IS-PROPOSE-ONLY: any plugin skill that drifts into security work hands off to the security-orchestration skill. Never weaken Falcon Custom-IOA rule 1.",
       "HTTPS-ONLY: anything engineering:* designs or reviews that binds a TCP host:port must be HTTPS with no plaintext fallback (repo CLAUDE.md invariant; gate: scripts/lint-transport-monorepo.sh --strict).",
       "LOCAL-ONLY-GIT: there is no git remote and no hosted CI. Skills must not assume PRs, branch protection, or a CI pipeline.",
-      "ARTIFACT-PLACEMENT: session artifacts to .archive/; engine run artifacts to workspace/audit/; security artifacts to ~/Security Everything (never the monorepo)."
+      "ARTIFACT-PLACEMENT: session artifacts to .archive/; engine run artifacts to workspace/audit/; security artifacts never in the monorepo (their old home, Security Everything, was retired on 2026-12-04; security now lives in the vendor consoles)."
     ]
   },
   "category_bindings": {
@@ -496,7 +496,7 @@
       "install_note": "Ships a Stop hook (hooks/stop-hook.sh) that re-drives the session until the loop is cancelled.",
       "business_binding": "Autonomous iteration harness. Legitimate targets are bounded, verifiable, local loops: driving the engine unit suite to green, working down .learnings/FEATURE_REQUESTS.md drift tickets, or grinding a dataset-validation pass over the Trial Graveyard Feed.",
       "guardrails": [
-        "NEVER point a Ralph loop at anything that triggers a YubiKey ceremony (sudo-gate, cic/ccu/cb/tb gates, --operator-approve, signed commits). Each iteration would demand a physical touch; sub-agents must never trigger these at all.",
+        "NEVER point a Ralph loop at anything that triggers a YubiKey ceremony (signed commits; the other gates went with Security Everything on 2026-12-04). Each iteration would demand a physical touch; sub-agents must never trigger these at all.",
         "NEVER loop an outward-facing action — publish, send, post, deploy, or an AWS listing change.",
         "Always define the exit condition before starting, and confirm cancel-ralph works. Its Stop hook keeps the session alive by design.",
         "Loop work stays on a branch or a throwaway worktree; leave commits for the operator to sign."
@@ -671,7 +671,7 @@
           "business_binding": "The highest-value plugin here right now. compliance-tracking has REAL subject matter: CA LLC B20260217250, the $800 franchise tax due 2026-08-15, the AWS Data Exchange seller obligations, and the DSA/legal-review gate blocking the first paid listing. risk-assessment had R1 (AWS root email on the operator's .edu address) to map onto; R1 was closed 2026-10-21 (root = aws@trevorobeyinc.com, a Workspace group).",
           "guardrails": [
             "capacity-plan: the team is ONE person. Do not model headcount, sprints, or utilization across a team that does not exist.",
-            "runbook output belongs in the repo next to the thing it operates, not workspace roots; security runbooks go to ~/Security Everything.",
+            "runbook output belongs in the repo next to the thing it operates, not workspace roots; security runbooks have no home here (Security Everything, their old home, was retired on 2026-12-04).",
             "change-request: there is no CAB. The approver is the operator, and console-mutating security changes stay propose-only."
           ]
         }

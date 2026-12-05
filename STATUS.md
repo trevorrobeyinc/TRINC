@@ -85,7 +85,7 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
 6. **[both] On the first yes: quote, get paid, deliver.**
    - Before you quote, Claude checks read-only that the buyer's indication fills a full cohort.
    - Then: NDA if asked, then the order form. Invoice from the business account on delivery, Net 30 (decided 2026-11-04). Once the feed is public, an AWS private offer is an alternative and uses the working AWS rail (not set up for these services, decision #27).
-   - You arm `operator-approve`. Claude runs the order from the CLI with `--customer-run` (never through the door) and checks citation PASS and zero UNRESOLVED. `scripts/build-buyer-zip.js` builds what you send, and you deliver.
+   - On your go, Claude runs the order from the CLI with `--customer-run --confirm` (never through the door) and checks citation PASS and zero UNRESOLVED. `scripts/build-buyer-zip.js` builds what you send, and you deliver.
 7. **[Claude builds about 3 days, you list] In parallel: Feed v1.1, then list it.**
 
    First, lift the 2026-10-21 deferral and fill in a one-page decision sheet: breast cancer complete; which products; your 10-20 prices or not; durations; auto-renew (cannot be changed later).

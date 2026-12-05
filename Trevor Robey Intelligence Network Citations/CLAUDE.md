@@ -36,27 +36,25 @@ npm test
 npm run phase2:gates
 npm run build:verify
 
-# OPERATOR AUTHORIZATION (2026-07-29): any run on a non-mock provider requires --operator-approve
-# with a live armed token. Arm it first — this is a YubiKey PIN + physical touch, 300s TTL, one-shot:
-#   operator-approve-gate arm
-# --confirm alone is NOT authorization to spend model capacity: it only satisfies the supervisor
-# receipt. A `--provider mock` run stays ungated (it cannot spend anything), which is why the
-# research-task example below needs no ceremony. Enforced in scripts/_operator-gate-cli.js.
+# OPERATOR AUTHORIZATION (2026-12-04): --confirm is the operator's approval for a run. run-workflow.js
+# hands it to role-router's Phase-15 check (PHASE15_HUMAN_APPROVAL_REQUIRED, fail-closed) as
+# context.operatorApproved. The YubiKey --operator-approve gate (2026-07-29 to 2026-12-04) was retired with
+# Security Everything; the flag is accepted and ignored. scripts/verify-operator-gate-policy.sh keeps it out.
 
-# Run a research task (mock — ungated, safe to copy/paste). Its mission never goes through the citation
+# Run a research task (mock — safe to copy/paste). Its mission never goes through the citation
 # gate, so generate-offer.js refuses to package it (PHASE19_MISSION_CITATION_RECORD_MISSING, 2026-11-14).
 node scripts/run-research-task.js --task "..." --type summarize --input workspace/research-input/sample/ --output workspace/research-output/ --provider mock --confirm
 
 # Run a dataset mission — REFUSED as of 2026-07-29. This lane never threads operator approval into
 # the dispatch context (repo-wide, only run-workflow.js does), so role-router refused it with
-# PHASE15_HUMAN_APPROVAL_REQUIRED anyway. It now says so immediately instead of consuming a YubiKey
-# touch first. Use run-workflow.js below for mission work.
+# PHASE15_HUMAN_APPROVAL_REQUIRED anyway. It says so immediately, before anything runs. Use
+# run-workflow.js below for mission work.
 #   node scripts/run-dataset-mission.js ...   # -> exits 1 with an explanation
 
 # Single-command workflow (Phase 30 — runs mission → dataset → offer → approve → export)
-node scripts/run-workflow.js --template drug-discovery-full --inputs '{"compound_name":"aspirin","indication":"pain"}' --operator-approve --confirm
-node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --operator-approve --confirm
-node scripts/run-workflow.js --template general-research-pack --inputs '{"topic":"AI governance"}' --operator-approve --confirm
+node scripts/run-workflow.js --template drug-discovery-full --inputs '{"compound_name":"aspirin","indication":"pain"}' --confirm
+node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --confirm
+node scripts/run-workflow.js --template general-research-pack --inputs '{"topic":"AI governance"}' --confirm
 
 # Monetization flow (manual step-by-step). generate-offer.js packages only a run-workflow.js mission whose
 # citation gate passed: it requires the engine's record at workspace/missions/<id>/artifacts/
@@ -90,10 +88,10 @@ npm run monetization:verify  # All monetization phases
 ### Commercial Operations
 
 ```bash
-# Generate a research pack for a client (arm the gate first: operator-approve-gate arm).
+# Generate a research pack for a client.
 # A paying client's run ALWAYS adds --customer-run (2026-11-06, core/customer-run.js): no prior-run
 # context in, no vault notes, memory pack or session record out. CLI only, never the Obsidian door.
-node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --operator-approve --customer-run --confirm
+node scripts/run-workflow.js --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --customer-run --confirm
 # Build what the buyer receives: the order form's section-4 files + a fresh checksums.txt, refused on
 # a missing/altered file, BLOCK/UNRESOLVED, any ChEMBL id, or retired wording (2026-11-06).
 node scripts/build-buyer-zip.js --offer-id offer-XXX --out ~/Desktop/<client>-<date>.zip
@@ -314,8 +312,7 @@ genuine zero there is only both sources answering with no hits: one source down 
 nothing marks the section UNCHECKED, and a section counted from one source is marked † in
 `citation-integrity.md` (S1 review, 2026-11-15).
 Tests: `tests/core/evidence-desk.test.js` and `tests/core/scholarly-search.test.js`. The live run
-still needs the operator's explicit go and a freshly armed `operator-approve` token; the recommended
-inputs are in the lane doc. What the pre-flight found and fixed:
+still needs the operator's explicit go; the recommended inputs are in the lane doc. What the pre-flight found and fixed:
 - **SearXNG general web is unusable for this lane.** Only Bing answers in the `general` category
   (DuckDuckGo/Startpage CAPTCHA, Brave rate-limited, Google/Mojeek empty) and Bing answers a
   multi-word query for one word ("can", "mid", "warehouse"). Never evade it.

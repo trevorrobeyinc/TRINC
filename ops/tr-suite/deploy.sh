@@ -21,10 +21,9 @@
 #      openclaw-stdio-proxy.mjs directly; until bridges-uds, 2026-11-24, every copy was 0644)
 #   5. re-reads every copied file and checks its sha256 and executable bit against the source
 #
-# Every protected plugin (copilot, command-center, trinc-viz-studio, obsidian-bridge-launcher,
-# contextual-wiki-definitions, ...) raises a CRITICAL obsidianwatch
-# `protected_plugin_changed` after a real change. That is expected; clearing it is the
-# operator's baseline decision (commands are printed at the end). Batch fixes into one deploy.
+# (Until 2026-12-04 every deploy of a protected plugin raised a CRITICAL obsidianwatch
+# `protected_plugin_changed` for the operator to bless; obsidianwatch was retired with Security
+# Everything that day.) Batch fixes into one deploy: each one is a plugin reload.
 # (vault-zettelkasten was retired 2026-12-01, merged into command-center: it is no longer in
 # the registry, so this script refuses it. See the manifest's "retired_plugins".)
 #
@@ -152,8 +151,6 @@ for pid in ids:
 if changed and apply:
     print("\nNext (operator):")
     print("  reload each plugin in Obsidian: Settings > Community plugins, switch it off and on (the Obsidian CLI stays off, operator decision 2026-11-25)")
-    print('  then review obsidianwatch:  /usr/bin/python3 -B "$HOME/Security Everything/obsidianwatch/obsidianwatch.py" --status')
-    print('  and bless the new baseline (Obsidian must be open):  ... --bless   then   ... --bless --confirm')
 elif changed:
     print(f"\n{len(changed)} plugin(s) would change: {', '.join(changed)}. Re-run with --apply to deploy.")
 sys.exit(1 if errors else 0)

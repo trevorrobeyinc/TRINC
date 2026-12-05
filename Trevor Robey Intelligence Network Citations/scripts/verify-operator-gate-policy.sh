@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# verify-operator-gate-policy.sh — asserts the CLI-side operator-authorization ceremony is WIRED.
+# verify-operator-gate-policy.sh — asserts how the operator's approval reaches the engine.
 #
-# Why this exists: the ceremony used to be called from exactly one file, and nothing asserted even
-# that. Deleting the gate block from a CLI restored the original bypass (real research on --confirm
-# alone) with the full 1013-test suite and every phase2 gate still green. This is the same
-# meta-defect that verify-phase15-policy.sh now covers for role-router's in-process gates — this
-# script covers their CLI counterpart, so the single chokepoint cannot be silently removed.
+# Since 2026-12-04 the operator's approval for a run is the --confirm on the command line. The
+# YubiKey operator-approve ceremony that used to sit in front of it (scripts/_operator-gate-cli.js +
+# openclaw-bridge/core/operator-approve-gate.js, with its CLI in ~/Security Everything) was retired
+# with Security Everything, by operator decision. role-router's Phase-15 human-approval gate
+# (PHASE15_HUMAN_APPROVAL_REQUIRED, covered by verify-phase15-policy.sh) is unchanged; this script
+# covers its CLI side:
+#   1. the retired ceremony stays gone (its modules, its CLI, its state directory);
+#   2. run-workflow.js, the one place repo-wide that supplies `operatorApproved`, still requires
+#      --confirm and supplies the approval from it, never a constant;
+#   3. the lanes that cannot thread that approval keep refusing up front with the real reason.
 #
-# Fail-closed by construction: a missing file is a FAILURE, never a skip. (verify-phase18-policy.sh
-# uses `[[ -f "$abs" ]] || continue`, which silently passes when a pinned file is deleted — do not
-# copy that shape here.)
+# Fail-closed by construction: a missing required file is a FAILURE, never a skip.
 set -euo pipefail
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -44,38 +47,32 @@ require_pattern() {
   grep -Eq -- "$pattern" "$file_path" || fail "operator-gate policy: $message"
 }
 
-GATE_HELPER="$ROOT/scripts/_operator-gate-cli.js"
-
-# 1. The shared helper exists and actually performs the ceremony.
-require_pattern 'verifyAndConsumeOperatorApproval' "$GATE_HELPER" \
-  "_operator-gate-cli.js must call verifyAndConsumeOperatorApproval (the ceremony)"
-require_pattern 'ceremonyVerified' "$GATE_HELPER" \
-  "_operator-gate-cli.js must expose ceremonyVerified so callers cannot thread a raw CLI flag"
-require_pattern 'roleMapReachesRealProvider' "$GATE_HELPER" \
-  "_operator-gate-cli.js must consult role-provider-map (an explicit --provider is NOT authoritative on a role-routed lane)"
-
-# 2. Every CLI that can reach a real model consults the shared gate. run-dataset-mission.js is
-#    deliberately absent: its lane cannot thread operator approval, so it refuses up front instead
-#    (asserted separately below) rather than consuming a one-shot token for a run that must fail.
-for cli in run-workflow.js run-research-task.js test-llm-connection.js run-live-llm-verification.js; do
-  require_pattern 'enforceOperatorGate' "$ROOT/scripts/$cli" \
-    "scripts/$cli must call enforceOperatorGate before reaching a model"
+# 1. The retired YubiKey ceremony stays retired (operator decision, 2026-12-04).
+for retired in scripts/_operator-gate-cli.js openclaw-bridge/core/operator-approve-gate.js; do
+  [[ ! -e "$ROOT/$retired" ]] \
+    || fail "operator-gate policy: $retired was retired on 2026-12-04 with the YubiKey gate and must not come back"
 done
+RETIRED_PATTERN='verifyAndConsumeOperatorApproval|enforceOperatorGate|_operator-gate-cli|operator-approved?-gate|openclaw-approve|yk-aqua-preflight'
+RETIRED_HITS="$(grep -rlE --include='*.js' --include='*.cjs' --include='*.mjs' --include='*.sh' -- "$RETIRED_PATTERN" \
+  "$ROOT/scripts" "$ROOT/openclaw-bridge" 2>/dev/null | grep -vF "$ROOT/scripts/verify-operator-gate-policy.sh" || true)"
+if [[ -n "$RETIRED_HITS" ]]; then
+  echo "$RETIRED_HITS" >&2
+  fail "operator-gate policy: code still calls the retired YubiKey gate (its CLI, its state directory or its helpers)"
+fi
 
-# 3. run-workflow.js is the production lane: it must declare itself role-routed (so a defaultProvider
-#    edit cannot exempt it) and must thread the gate's VERDICT downstream, never the raw flag.
-require_pattern 'roleRouted:[[:space:]]*true' "$ROOT/scripts/run-workflow.js" \
-  "run-workflow.js must pass roleRouted:true — it dispatches through role-router, so config/agent-config.json defaultProvider must not decide its gate"
-require_pattern 'operatorApproved:[[:space:]]*gate\.ceremonyVerified' "$ROOT/scripts/run-workflow.js" \
-  "run-workflow.js must thread gate.ceremonyVerified as operatorApproved — forwarding args.operatorApprove lets the router's PHASE15_HUMAN_APPROVAL_REQUIRED be satisfied by an unverified value"
+# 2. run-workflow.js requires --confirm and threads the approval from it.
+require_pattern 'confirm is required' "$ROOT/scripts/run-workflow.js" \
+  "run-workflow.js must refuse to start without --confirm"
+require_pattern 'operatorApproved:[[:space:]]*args\.confirm[[:space:]]*===[[:space:]]*true' "$ROOT/scripts/run-workflow.js" \
+  "run-workflow.js must supply operatorApproved from the operator's --confirm (never a constant)"
 
-# 4. The dead lanes refuse BEFORE the gate, so an impossible run never burns a physical touch.
+# 3. The lanes that cannot thread operator approval refuse BEFORE any work starts.
 require_pattern 'LANE_IS_AUTHORIZATION_CAPABLE' "$ROOT/scripts/run-dataset-mission.js" \
   "run-dataset-mission.js must keep its explicit authorization-capability guard"
 require_pattern 'lane_cannot_thread_operator_approval' "$ROOT/scripts/run-research-task.js" \
-  "run-research-task.js must refuse mission/resume BEFORE consuming the one-shot token"
+  "run-research-task.js must refuse mission/resume up front"
 
-# 5. A refusal must never be masked by a broken audit sink.
+# 4. A refusal must never be masked by a broken audit sink.
 require_pattern 'function denyAndExit' "$ROOT/scripts/run-research-task.js" \
   "run-research-task.js must route rejections through denyAndExit (reason to stderr first, then the ledger append)"
 

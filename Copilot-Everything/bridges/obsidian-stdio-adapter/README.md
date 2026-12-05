@@ -71,10 +71,10 @@ plugin and its post-run chain (notes, chat bubble, Miyo index, Zettelkasten link
 research-memory ingest) fires with nobody operating Obsidian. Runbook and the exact
 call sequence: the `openclaw-dispatch` skill (see the monorepo `CLAUDE.md`).
 
-- **It does not replace the operator's YubiKey touch.** `obsidian_openclaw_run_workflow`
-  still fails closed with `operator_gate_not_armed` / `operator_gate_expired` /
-  `operator_gate_token_mismatch` unless a fresh one-shot token was armed
-  (`operator-approved-gate arm openclaw`, valid 300 s, one run).
+- **A real `obsidian_openclaw_run_workflow` starts the run and spends model capacity.** The
+  engine's YubiKey operator-approve gate (and its one-shot token) was retired with Security
+  Everything on 2026-12-04, so start a run only when the operator asked for one, and use
+  `dry_run:true` to check the door and the inputs without starting anything.
 - **Strict client-edge validation** (the daemon re-validates): template ids and input
   keys match `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`; input values are non-empty strings of at
   most 2000 characters, at most 20 fields; **unknown keys are rejected, not ignored**;
@@ -112,15 +112,11 @@ call sequence: the `openclaw-dispatch` skill (see the monorepo `CLAUDE.md`).
 - **Deliberately absent:** `execute_command`, `create_note`, `append_note`, `open_vault`, the
   dev-console tools, `research_task`, `zk_*`, `video_pipeline_*`, and `publish_vault`
   `force`/`all`. The reasons are in the comment block above `OPENCLAW_SPECS` in `index.mjs`.
-- **Gating.** The Security Everything hook matches the `mcp__openclaw-obsidian__` prefix, so
-  every tool here, the new ones included, is barred to sub-agents. During a Ralph loop only
-  `run_workflow`, `cancel` and `publish_vault` are barred; Viz renders stay open by operator
-  decision (2026-10-23): they spend nothing, need no YubiKey and write only into
-  `Visualizations/`.
-- **Register it last.** The Claude Code gate hook is an allowlist with no catch-all, so a
-  new MCP server name is ungated until the hook's matcher knows it. Do not add the
-  `.mcp.json` entry before the Security Everything gate wiring is in. (Done in that order on 2026-10-07; the server key is
-  `openclaw-obsidian`, so its tools are `mcp__openclaw-obsidian__*`.)
+- **Gating (history).** Until 2026-12-04 Security Everything's Claude Code hook matched the
+  `mcp__openclaw-obsidian__` prefix, barring every tool here to sub-agents and `run_workflow`,
+  `cancel` and `publish_vault` during Ralph loops. That hook was retired with Security
+  Everything. The server key is `openclaw-obsidian`, so its tools are
+  `mcp__openclaw-obsidian__*`.
 
 Failure isolation: the Command Center and Viz Studio proxies are per-call — if one bridge
 is down, its tools return a clean MCP `isError` result (`obsidian_not_running` on the
@@ -208,8 +204,9 @@ Claude Code session so the host respawns the adapter.
 never touches the adapter's outbound socket connections. The adapter needs no CA, so the entry carries
 no `NODE_EXTRA_CA_CERTS`.
 
-Keep the server key `openclaw-obsidian`: the Security Everything gate hook matches that
-prefix. A session sees new tools only after it restarts. Claude Desktop is not wired to
+Keep the server key `openclaw-obsidian`: TRINC's `.claude/settings.local.json`
+`enabledMcpjsonServers` and Copilot's local-scope registration for the vault folder name it. A
+session sees new tools only after it restarts. Claude Desktop is not wired to
 this adapter; it reaches the vault through FilesystemPlus and miyo.
 
 ## License

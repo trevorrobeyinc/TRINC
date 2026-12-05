@@ -35,9 +35,9 @@
 ## 1. The pipeline in one picture
 
 ```
-run-workflow.js  --template <id>  --inputs '{...}'  --confirm   [--operator-approve]
-      │
-      ├─ operator-approve-gate.js ....... YubiKey PIN+touch consumes a one-shot armed token (fail-closed)
+run-workflow.js  --template <id>  --inputs '{...}'  --confirm
+      │   (--confirm = the operator's approval, passed on as context.operatorApproved; the YubiKey
+      │    operator-approve gate was retired on 2026-12-04)
       │
       ▼
 workflow-engine  (orchestrates the mission → dataset → offer → approve → export chain)
@@ -110,8 +110,7 @@ Paths are under `openclaw-bridge/` unless noted. Confirm with `grep -rn <symbol>
 | `core/agent-engine.js` | Runs each role's LLM call; persists what was fetched. | Records `fetched_citation_ids` + per-task `citation_verification`; `buildPrompt` carries the ABSOLUTE-RULE **ZERO FABRICATION** clause; The `runHelperPrePass` seam is **dormant**: no role declares a helper (the engine is 100% Claude since 2026-07-16), and its first targets, Ollama and LM Studio, are gone (the adapter's local lane was deleted 2026-12-01). |
 | `core/workflow-engine.js` | Orchestrates the mission chain and wires the integrity layer. | `executeMissionStep` (runs the citation gate; builds both integrity deliverables), `executeOfferStep` (threads memos into `source_context`). |
 | `core/role-provider-router.js` | Per-role LLM selection. | Precedence: `roles[role]` → template `provider_preference` → `default = claude-code`; every non-claude route falls back to claude-code. |
-| `core/role-router.js` | **Fail-closed human-approval gate.** | Requires `context.operatorApproved === true` for every research role; else `PHASE15_HUMAN_APPROVAL_REQUIRED`. `run-workflow.js --operator-approve` is the only production path that sets it. |
-| `core/operator-approve-gate.js` | YubiKey consent for `--operator-approve`. | One-shot, TTL 300s, nonce-rotated, fail-closed; arm via `operator-approve-gate arm`. Test bypass: `OPENCLAW_APPROVE_GATE=0`. |
+| `core/role-router.js` | **Fail-closed human-approval gate.** | Requires `context.operatorApproved === true` for every research role; else `PHASE15_HUMAN_APPROVAL_REQUIRED`. `run-workflow.js --confirm` is the only production path that sets it. |
 | `core/agent-context-loader.js` / `core/agent-session-recorder.js` | Load/persist per-role identity + memory. | Reads/writes `config/agents/<role>/{SOUL.md, AGENTS.md, sessions/}`. |
 | `core/citation-extractor.js` | Regex extraction of identifiers. | PMID / NCT / ChEMBL / DOI / UniProt / CID. DOI regex stops at non-DOI terminators + strips trailing punctuation (don't regress this). |
 | `core/citation-gate.js` | **Report-level grounding gate (multi-state verdict — only PASS ships).** | `verifyReportCitations`: cited ids vs union(fetched). PASS (ratio ≥ `minGroundedCitationRatio`); `PHASE30_CITATION_UNVERIFIED` (below floor); `PHASE30_CITATION_INSUFFICIENT_EVIDENCE` (zero runtime evidence — an honest-zero that now **BLOCKS**, no longer silently auto-passes); `PHASE30_CITATION_NONE` (evidence fetched but report cited nothing). Writes `citation-verification.json` + `report-annotated.md`. |
@@ -219,9 +218,8 @@ npm run phase31:verify   # Enterprise delivery (34/34; not deployed)
 npm run phase33:verify   # Claude Code provider (27/27)
 npm run monetization:verify
 
-# Run the engine end-to-end (YubiKey-gated)
-operator-approve-gate arm           # PIN + touch → one-shot armed token
-scripts/run-workflow.sh --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --confirm --operator-approve
+# Run the engine end-to-end (a real run: --confirm is the operator's approval)
+scripts/run-workflow.sh --template pharmacovigilance-report --inputs '{"drug_class":"NSAID"}' --confirm
 #   run-workflow.sh sets NODE_EXTRA_CA_CERTS (mkcert CA) so loopback HTTPS services are trusted.
 ```
 

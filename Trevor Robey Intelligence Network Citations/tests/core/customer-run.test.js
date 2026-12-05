@@ -317,7 +317,7 @@ describe("customer run", () => {
     }
   });
 
-  it("the CLI accepts --customer-run and documents it; the flag never consumes a gate token on a bad template", () => {
+  it("the CLI accepts --customer-run and documents it; a bad template stops at the preflight", () => {
     const env = { ...process.env, __OPENCLAW_CA_REEXEC: "1" };
     const run = (args) => spawnSync(process.execPath, ["scripts/run-workflow.js", ...args], { cwd: ENGINE_ROOT, env, encoding: "utf8", timeout: 60000 });
 

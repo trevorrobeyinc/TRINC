@@ -1,6 +1,6 @@
 {
   "name": "@trevoralexanderrobey/obsidian-bridge-adapter",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Stdio MCP adapter that gives Claude one door into Obsidian: a closed set of tools proxied over Unix sockets to the Command Center and Viz Studio plugin bridges.",
   "type": "module",
   "main": "index.mjs",

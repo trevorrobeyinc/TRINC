@@ -154,17 +154,15 @@ node scripts/build-dataset-from-task.js \
 node scripts/run-workflow.js \
   --template general-research-pack \
   --inputs '{"topic":"AI governance"}' \
-  --operator-approve \
   --confirm
 ```
-> Arm the gate first — `operator-approve-gate arm` (YubiKey PIN + touch, 300s TTL, one-shot).
-> `--confirm` alone is not authorization to spend model capacity; the mock research task in step 2
-> above needs no ceremony.
+> `--confirm` is the operator's approval for this run, which spends model capacity. (The YubiKey
+> `--operator-approve` gate was retired on 2026-12-04; the flag is accepted and ignored.) The mock
+> research task in step 2 above spends nothing.
 >
 > **`run-dataset-mission.js` is refused as of 2026-07-29.** It never threaded operator approval into
 > the dispatch context, so `role-router` blocked it with `PHASE15_HUMAN_APPROVAL_REQUIRED`
-> regardless of flags. It now says so immediately rather than consuming a YubiKey touch for a run
-> that cannot complete. `run-workflow.js` is the mission lane that works.
+> regardless of flags. It now says so immediately, before anything runs. `run-workflow.js` is the mission lane that works.
 
 5. Generate a release bundle from a mission the citation gate passed:
 ```bash
@@ -577,7 +575,7 @@ git config --local --unset core.hooksPath
 > - **analyst → claude-code / Opus 4.8.** No engine fallback — `fallback` is empty (LM Studio was decommissioned 2026-07-16).
 > - **synthesizer → claude-code / Opus 4.8.** No engine fallback — `fallback` is empty (LM Studio was decommissioned 2026-07-16).
 > - **unmapped / default → claude-code** (`claude-sonnet-4-6`); as of Option B (2026-07-16) all engine roles run on claude-code, so there are no non-claude routes and every role's `fallback` is empty.
-> As of 2026-07-16 (Option B) **LM Studio is decommissioned** — its TLS proxy (:1235), its launchd unit (`com.trevorrobey.lm-studio-tls-proxy`), the `lm-studio` provider entry, and every engine route to it were removed, and the app + `~/.lmstudio` were moved to Trash; those three remaining TLS proxies are gone too (Ollama :11435 on 2026-11-12, Miyo :8743 and Qdrant :6433 on 2026-12-01). The adapter's local lane was deleted on 2026-12-01 (operator decision: no Ollama or LM Studio). `--operator-approve` is YubiKey-gated (`operator-approve-gate arm` = PIN + touch); `scripts/run-workflow.sh` sets `NODE_EXTRA_CA_CERTS` to the mkcert CA, and the Obsidian Command Center plugin spawns `--operator-approve` with that CA env. Claude Code billing is the Claude Max 20× subscription (flat, not per-token).
+> As of 2026-07-16 (Option B) **LM Studio is decommissioned** — its TLS proxy (:1235), its launchd unit (`com.trevorrobey.lm-studio-tls-proxy`), the `lm-studio` provider entry, and every engine route to it were removed, and the app + `~/.lmstudio` were moved to Trash; those three remaining TLS proxies are gone too (Ollama :11435 on 2026-11-12, Miyo :8743 and Qdrant :6433 on 2026-12-01). The adapter's local lane was deleted on 2026-12-01 (operator decision: no Ollama or LM Studio). `--confirm` is the operator's approval for a run (the YubiKey `--operator-approve` gate was retired on 2026-12-04); `scripts/run-workflow.sh` sets `NODE_EXTRA_CA_CERTS` to the mkcert CA, and the Obsidian Command Center plugin spawns `run-workflow.js --confirm` with that CA env. Claude Code billing is the Claude Max 20× subscription (flat, not per-token).
 
 > **Phase-status correction (2026-06-10):** this table previously stopped at Phase 28 and the roadmap called Phase 31 "planned." Per `CLAUDE.md`, Phases 1–33 are implemented. Phase 31 code and tests exist (`openclaw-bridge/bridge/research-api.js`, `tests/core/phase31-*.test.js`) but **no hosted instance serves customers** — "implemented" ≠ "deployed." Phases 24/25 are implemented but **disabled** in the research flow. See `SYSTEM-REALITY.md` for running-state ground truth.
 

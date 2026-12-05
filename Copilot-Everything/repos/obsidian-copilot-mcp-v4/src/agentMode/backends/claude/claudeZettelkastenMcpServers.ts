@@ -19,7 +19,8 @@ import { commandCenterLaneServers, type ClaudeMcpServers } from "./commandCenter
 
 /**
  * Name of the Zettelkasten server Copilot attaches to a Claude session. Its tools surface as
- * `mcp__copilot-zettelkasten__<tool>`, the exact names Security Everything's gate hook pins.
+ * `mcp__copilot-zettelkasten__<tool>` (the exact names Security Everything's gate hook pinned until it was
+ * retired on 2026-12-04).
  */
 export const CLAUDE_ZETTELKASTEN_SERVER_NAME = "copilot-zettelkasten";
 

@@ -100,7 +100,7 @@ describe("claudeZettelkastenMcpServers", () => {
       });
     });
 
-    it("holds exactly the seven names Security Everything's gate pins (_COPILOT_ZK_TOOLS)", () => {
+    it("holds exactly the seven zk_* analyses (the names Security Everything's gate pinned as _COPILOT_ZK_TOOLS)", () => {
       expect(CLAUDE_ZETTELKASTEN_SERVER_NAME).toBe("copilot-zettelkasten");
       expect([...CLAUDE_ZETTELKASTEN_TOOL_NAMES].sort()).toEqual([
         "zk_cross_domain",

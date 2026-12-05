@@ -210,8 +210,9 @@ From the repo `CLAUDE.md`, the continuity board, and `SYSTEM-REALITY.md`:
 7. **Security is propose-only** — hand off to `security-orchestration`; never weaken Falcon Custom-IOA rule 1.
 8. **HTTPS-only** — any new TCP listener throws rather than falling back to plaintext.
 9. **Local-only git** — no remote, no hosted CI, no PR flow. Commits are YubiKey-signed.
-10. **Artifact placement** — `.archive/` for session artifacts, `workspace/audit/` for run artifacts,
-    `~/Security Everything` for anything security.
+10. **Artifact placement** — `.archive/` for session artifacts, `workspace/audit/` for run artifacts;
+    nothing security-related goes in the monorepo (its old home, Security Everything, was retired on
+    2026-12-04).
 
 ---
 
@@ -253,7 +254,8 @@ have genuine subject matter waiting for them:
 - `capacity-plan`: the team is **one person**. Do not model headcount or team utilization.
 - `change-request`: there is no CAB — the approver is the operator, and console-mutating security
   changes stay propose-only.
-- Runbooks live beside what they operate; security runbooks go to `~/Security Everything`.
+- Runbooks live beside what they operate; security runbooks have no home here (Security Everything,
+  their old home, was retired on 2026-12-04).
 
 ---
 
@@ -428,7 +430,7 @@ started no MCP server. The record is the registry's `plugin_surfaces` → bio-re
 - Verify every citation before it ships. `scholar-sidekick` was **retired everywhere 2026-08-27**
   (operator-directed after its API key leaked; do not call it and do not reinstall it — tombstone in
   `config/connector-registry.json`, canonical record in
-  `~/Security Everything/docs/scholar-sidekick-removal-2026-08-27.md`). The check it performed is
+  Security Everything's `docs/scholar-sidekick-removal-2026-08-27.md`, repo archived 2026-12-04). The check it performed is
   now manual: resolve the identifier at its source and compare the claimed title against the record
   it actually resolves to (PMIDs → this plugin's `pubmed` `get_article_metadata` /
   `lookup_article_by_citation`; DOIs → Crossref/OpenAlex via `searxng-search` topic `science`).
@@ -497,9 +499,10 @@ the engine unit suite to green, working down `.learnings/FEATURE_REQUESTS.md` dr
 grinding a dataset-validation pass over the Trial Graveyard Feed.
 
 **Guardrails — the strictest in this file**
-- **Never point a Ralph loop at anything that triggers a YubiKey ceremony** — `sudo-gate`, the
-  `cic`/`ccu`/`cb`/`tb` gates, `--operator-approve`, or signed commits. Every iteration would demand
-  a physical touch, and sub-agents must never trigger these at all.
+- **Never point a Ralph loop at anything that triggers a YubiKey ceremony** — signed commits, the one
+  left since Security Everything's gates (`sudo-gate`, `cic`/`ccu`/`cb`/`tb`, the engine's
+  `--operator-approve`) were retired on 2026-12-04. Every iteration would demand a physical touch, and
+  sub-agents must never trigger one at all.
 - **Never loop an outward-facing action** — publish, send, post, deploy, or an AWS listing change.
 - Define the exit condition *before* starting, and confirm `cancel-ralph` works. The Stop hook keeps
   the session alive by design.
@@ -1349,7 +1352,8 @@ wrapper is fail-closed and refuses until armed.
 | Uninstall the engineering plugin | **Rejected** — costs all ten skills, which are the plugin's actual value |
 | Extend the PreToolUse session-gate hook | **Available, proposed not applied** — see below |
 
-**Open proposal — the PreToolUse sub-agent bar.** `~/Security Everything/session-gate/hook/pretooluse-gate.py`
+**Open proposal — the PreToolUse sub-agent bar (moot since 2026-12-04, when Security Everything and its hook were
+retired; kept as history).** Security Everything's `session-gate/hook/pretooluse-gate.py`
 already bars sub-agents from `zoho-mail`/`zoho-trinc` with a rationale that fits this case exactly:
 *"NO in-process YubiKey gate (remote OAuth connector), so barring sub-agents is the PRIMARY control
 here."* Adding `mcp__plugin_engineering_github__` to `MATCHER` plus the sub-agent policy path would

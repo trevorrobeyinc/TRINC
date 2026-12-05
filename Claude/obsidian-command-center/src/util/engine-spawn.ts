@@ -117,24 +117,3 @@ export function runEngineScript(opts: {
     });
   });
 }
-
-/**
- * Detect an operator-approve gate refusal in engine output. The gate is
- * one-shot YubiKey-armed (300s TTL) and fail-closed: an agent-initiated real
- * run without a freshly armed token dies here, and the error must come back
- * actionable, not cryptic.
- */
-export function isGateRefusal(stdout: string, stderr: string): boolean {
-  const text = `${stdout}\n${stderr}`;
-  return /HUMAN_APPROVAL_REQUIRED|operator-approve|armed token/i.test(text);
-}
-
-export function gateNotArmedError(): Record<string, unknown> {
-  return {
-    error: "operator_gate_not_armed",
-    message:
-      "The engine's operator-approve gate has no armed token (it is one-shot, 300s TTL, YubiKey-bound).",
-    action:
-      "Ask the operator to run `operator-approve-gate arm` on the host (PIN + physical touch), then retry within 5 minutes.",
-  };
-}

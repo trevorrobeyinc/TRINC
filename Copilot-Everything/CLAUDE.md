@@ -62,7 +62,8 @@ takes `writeReport: true` since 2026-12-01, but `src/mcp/catalog.ts` leaves it o
 entries send `appendToNote: false` (the bridge appends to the analyzed note by default), so chat's zk entries stay
 read-only and `isMutating: false` under every confirmation policy. Never exposed, by design: dataset
 missions, interaction logs, release and token scripts, feed rebuilds, and the delivery-evidence rebuild
-mode. A real-provider engine call answers `operator_gate_not_armed` unless the operator armed a fresh token.
+mode. Since 2026-12-04 a real-provider engine call starts a real run at once: the engine's YubiKey
+operator-approve gate, and its `operator_gate_*` refusals, were retired that day.
 
 **On the claude backend** (Agent Mode since 2026-11-28), none of that catalog reaches the agent. Only the
 ACP backends received it. The claude backend receives Copilot servers built in code, not configuration, each
@@ -80,9 +81,9 @@ the proxy on Command Center's socket under its own name and `OPENCLAW_BRIDGE_TOO
   run over several notes, and that serendipity, cross-domain and echo-chamber scores are search ranks (1/rank).
 
 Both appear only while Copilot's MCP is on and its `command-center` server is enabled on transport `uds`.
-Security Everything's gate pins each lane's names exactly (`_COPILOT_VIDEO_TOOLS`, `_COPILOT_ZK_TOOLS`), so
-widening a lane means changing its tool list here and the gate together, the gate first; a new lane needs its
-own gate release before it ships. Everything else the claude agent can call
+Each lane's tool list here is its whole allowlist: widening a lane means changing that list (Security
+Everything's gate hook, which pinned the same names as `_COPILOT_VIDEO_TOOLS` and `_COPILOT_ZK_TOOLS`, was
+retired on 2026-12-04). Everything else the claude agent can call
 comes from Claude Code's own configuration, which loads because Copilot sets no `settingSources`:
 - the door (`openclaw-obsidian`, at local scope for the vault folder);
 - the user-scope servers;
@@ -97,7 +98,8 @@ its tools reach the model.
 - **TRINC vault:** business-only. It excludes `firewalla`, `klsense-btt`, `phone-gate` and `sudo-gate`
   (Security Everything's operations tools) and, since the evening of 2026-12-01 (operator decision),
   `perseus-vault`: the global memory is machine-wide, and business memory goes only to `perseus-business`,
-  which the agent still loads from the repo's `.mcp.json`. The gate hooks and the YubiKey gates stay.
+  which the agent still loads from the repo's `.mcp.json`. (The gate hooks and the YubiKey gates were retired
+  with Security Everything on 2026-12-04.)
 - **My Digital Garden:** excludes nothing.
 - **Claude Code sessions:** untouched.
 

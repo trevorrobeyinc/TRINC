@@ -164,7 +164,7 @@ category only Bing answers (DuckDuckGo and Startpage hit CAPTCHAs, the Brave scr
 Google and Mojeek return nothing), and Bing answers a multi-word query for one of its words. SearXNG
 builds the right request, so this is the search engine's response to a scraper; it is not to be worked
 around. **The Evidence Desk (above) is that back end, P1 built and offline-tested.** The run still needs
-the operator's explicit go and a freshly armed `operator-approve` token.
+the operator's explicit go.
 
 ## Recommended first run (for the operator to approve)
 `cost-reduction-analysis`, U.S. scope, warehousing:
@@ -184,7 +184,7 @@ be the operator's own words).
 Before it: BLS keyless allows 25 queries a day; this run spends 1 at prefetch plus 1 per cited BLS id at
 delivery (about 8 in all), so avoid repeated runs the same day without `BLS_API_KEY`, or a rate-limited id
 re-resolves UNCHECKED and forfeits the full DELIVER claim. Dispatch through the Command Center lane with
-Obsidian open, after a freshly armed `operator-approve` token. Measure on it: per-role prompt sizes and
+Obsidian open, on the operator's go. Measure on it: per-role prompt sizes and
 tokens (the scout should show 0), section-gate coverage on `science`, and how many web pages survived.
 
 All the other dependencies answered on 2026-10-21: SEC EDGAR full-text search and filing index (with a
@@ -199,9 +199,10 @@ from the operator's own words. Live once the rebuilt plugin is deployed (`ops/tr
 
 ## Running one (on the Mac; needs the network)
 ```
-cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && scripts/run-workflow.sh --template cost-reduction-analysis --inputs '{"topic":"Where can a mid-size US 3PL warehouse cut labour and energy cost?","industry":"warehousing and logistics","country":"US"}' --operator-approve --confirm
+cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && scripts/run-workflow.sh --template cost-reduction-analysis --inputs '{"topic":"Where can a mid-size US 3PL warehouse cut labour and energy cost?","industry":"warehousing and logistics","country":"US"}' --confirm
 ```
-Arm the YubiKey approval gate first, as for any run.
+`--confirm` is the operator's approval for the run, as for any run (the YubiKey `--operator-approve` gate was
+retired on 2026-12-04).
 
 ## Limits to keep in the copy
 - A WEB citation verifies the snapshot, not the page's truth. Guarantee wording must say so.

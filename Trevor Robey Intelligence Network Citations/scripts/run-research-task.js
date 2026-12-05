@@ -7,7 +7,6 @@ const path = require("node:path");
 const { createTaskDefinition } = require("../openclaw-bridge/core/task-definition-schema.js");
 const { validateMissionEnvelope } = require("../openclaw-bridge/core/mission-envelope-schema.js");
 const { buildPhase14Runtime } = require("./_phase14-agent-utils.js");
-const { enforceOperatorGate } = require("./_operator-gate-cli.js");
 
 function safeString(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -28,7 +27,6 @@ function parseArgs(argv) {
     resumeMission: "",
     createdAt: "",
     confirm: false,
-    operatorApprove: false,
     operatorId: process.env.OPERATOR_ID || "operator-cli",
     unknown: []
   };
@@ -49,9 +47,9 @@ function parseArgs(argv) {
     if (token === "--created-at") { out.createdAt = String(argv[i + 1] || "").trim(); i += 1; continue; }
     if (token === "--operator-id") { out.operatorId = String(argv[i + 1] || "").trim() || out.operatorId; i += 1; continue; }
     if (token === "--confirm") { out.confirm = true; continue; }
-    // Operator-initiated human-approval grant. Required for any non-mock provider — see
-    // scripts/_operator-gate-cli.js. --confirm alone is NOT authorization to spend model capacity.
-    if (token === "--operator-approve") { out.operatorApprove = true; continue; }
+    // Retired 2026-12-04 with the YubiKey operator-approve gate: accepted and ignored, so commands
+    // copied from older notes keep working. --confirm is the operator's approval.
+    if (token === "--operator-approve") { continue; }
     out.unknown.push(token);
   }
 
@@ -61,8 +59,8 @@ function parseArgs(argv) {
 function usage() {
   return [
     "Usage:",
-    "  Any non-mock provider additionally requires --operator-approve with a live armed token",
-    "  (arm it first: operator-approve-gate arm). --confirm alone does NOT authorize model spend.",
+    "  --confirm is required and is the operator's approval for the run (--operator-approve was",
+    "  retired on 2026-12-04 and is ignored).",
     "  Legacy task mode:",
     "    node scripts/run-research-task.js --task \"<description>\" --type <task_type> [--input <dir|file>] [--output <dir>] [--provider <provider>] [--model <model>] [--token <phase13_token_id>] [--format markdown|json|text] --confirm",
     "  Mission mode:",
@@ -265,25 +263,19 @@ async function main() {
     });
   }
 
-  const lifecycleLogger = {
-    info(data) { process.stderr.write(`[INFO] ${JSON.stringify(data)}\n`); },
-    warn(data) { process.stderr.write(`[WARN] ${JSON.stringify(data)}\n`); },
-    error(data) { process.stderr.write(`[ERROR] ${JSON.stringify(data)}\n`); }
-  };
-
-  // Mission and resume lanes cannot succeed, so refuse them BEFORE the gate — never after.
-  // `operatorApproved` enters the system at exactly one place repo-wide (workflow-engine.js:221,
-  // fed only by run-workflow.js); agent-spawner and spawn-orchestrator never set it. So
-  // role-router.js:74 refuses every research role here with PHASE15_HUMAN_APPROVAL_REQUIRED no
-  // matter what the operator does. Gating them first would consume the one-shot YubiKey token —
-  // a real PIN + physical touch — for a run that provably cannot complete.
+  // Mission and resume lanes cannot succeed, so refuse them up front with the real reason.
+  // `operatorApproved` enters the system at exactly one place repo-wide (workflow-engine.js
+  // executeMissionStep, fed only by run-workflow.js's --confirm); agent-spawner and
+  // spawn-orchestrator never set it. So role-router.js refuses every research role here with
+  // PHASE15_HUMAN_APPROVAL_REQUIRED no matter what the operator does, after the runtime has
+  // already started work.
   if (usingMissionMode || usingResumeMode) {
     await denyAndExit(
       runtime,
       "Mission/resume mode is not authorization-capable from this CLI: it never threads operator "
         + "approval into the dispatch context, so role-router refuses it with "
         + "PHASE15_HUMAN_APPROVAL_REQUIRED regardless. Use: node scripts/run-workflow.js "
-        + "--template <id> --inputs '{...}' --operator-approve --confirm",
+        + "--template <id> --inputs '{...}' --confirm",
       {
         actor: args.operatorId,
         action: "run_research_task",
@@ -295,28 +287,9 @@ async function main() {
     );
   }
 
-  // Operator authorization BEFORE anything executes. A mock run is exempt (it cannot spend
-  // anything); every real provider requires --operator-approve plus a live armed token.
-  // Only the legacy task lane reaches here (mission/resume were refused above), and it goes
-  // straight to agent-engine with the CLI's own provider — no role-provider-map override — so
-  // --provider IS authoritative and roleRouted is correctly false.
-  const gate = enforceOperatorGate({
-    provider: args.provider,
-    roleRouted: false,
-    operatorApprove: args.operatorApprove,
-    logger: lifecycleLogger
-  });
-  if (!gate.ok) {
-    await denyAndExit(runtime, `Operator-approve denied: ${gate.reason}`, {
-      actor: args.operatorId,
-      action: "run_research_task",
-      resource: usingMissionMode || usingResumeMode ? "phase18.mission" : "phase14.task",
-      scope: "governance.compliance.scan",
-      reason: "missing_operator_approval",
-      metadata: { provider: gate.provider, gate_reason: gate.reason }
-    });
-  }
-
+  // Only the legacy task lane reaches here (mission/resume were refused above). It goes straight to
+  // agent-engine with the CLI's own provider, and --confirm (checked above) is its supervisor
+  // approval (supervisor-authority.js).
   let result;
   if (usingResumeMode) {
     result = await resumeMission(runtime, args);

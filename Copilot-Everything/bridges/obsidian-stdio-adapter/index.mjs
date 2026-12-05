@@ -292,8 +292,8 @@ async function callBridgeTool(upstream, toolName, args, timeoutMs) {
 // (see the "Viz Studio" section after OPENCLAW_SPECS). Copilot keeps its own door.
 //
 // This is a NARROW ALLOWLIST. Deliberately NOT exposed here, and why:
-//   obsidian_openclaw_research_task   the `real` provider spends the one-shot operator token and
-//                                     duplicates run_workflow
+//   obsidian_openclaw_research_task   the `real` provider makes a real model call and duplicates
+//                                     run_workflow
 //   obsidian_openclaw_{research_tasks_list,research_output,feed_stats}   not pipeline-related
 //   zk_*                              model analyses (they spend hosted-model calls, and since 2026-12-01
 //                                     can write a report note); the Copilot agent's lane
@@ -306,8 +306,9 @@ async function callBridgeTool(upstream, toolName, args, timeoutMs) {
 //                                     Obsidian's own file index, which never contains the .obsidian/ config
 //   publish_vault `force` and `all`   rewriting existing notes (including an appended Zettelkasten
 //                                     section) and bulk backfills are operator decisions
-// The operator's YubiKey touch is NOT replaced by anything here: obsidian_openclaw_run_workflow still
-// fails closed with operator_gate_* unless a fresh token was armed (`operator-approved-gate arm openclaw`).
+// There is no operator token any more: the engine's YubiKey operator-approve gate was retired with
+// Security Everything on 2026-12-04, so a real obsidian_openclaw_run_workflow starts the run and spends
+// model capacity. dry_run:true checks the door and the inputs without starting anything.
 //
 // Schemas below are mirrored BY HAND from Claude/obsidian-command-center/src/bridge/mcp-bridge-server.ts
 // (handleToolsList). scripts/test-profiles.mjs checks that every
@@ -369,8 +370,8 @@ function checkVaultPath(args, key, required) {
 
 /**
  * obsidian_openclaw_run_workflow — the one tool here that can spend model capacity, so it is the
- * strictest. The operator-approve token still gates the spend at the engine; this only refuses
- * malformed or out-of-contract requests before they leave the adapter. The daemon re-validates.
+ * strictest. It refuses malformed or out-of-contract requests before they leave the adapter. The
+ * daemon re-validates.
  * Policy choices worth knowing: unknown keys are REJECTED (not ignored), values must be non-empty
  * strings (the daemon's cleanText() rejects empties), and there is no pass-through for anything else.
  */
@@ -482,7 +483,7 @@ const OPENCLAW_SPECS = [
     tool: {
       name: "obsidian_openclaw_run_workflow",
       description:
-        "Start an OpenClaw research workflow through the Command Center plugin, so its post-run chain (notes, chat bubble, Miyo, Zettelkasten, research memory) runs automatically. Returns after at most ~15 s with a workflow_id; track it with obsidian_openclaw_status (runs take 5-10 minutes). A REAL run needs the operator's freshly armed YubiKey token (one-shot, 300 s): without it this fails closed with operator_gate_not_armed / operator_gate_expired and nothing is started or spent. Pass dry_run:true first to prove the door is open and the inputs are complete without touching the token — a reply WITHOUT dry_run:true means the bridge predates the parameter and a run may have started. Never re-send this call after a timeout; call obsidian_openclaw_status instead.",
+        "Start an OpenClaw research workflow through the Command Center plugin, so its post-run chain (notes, chat bubble, Miyo, Zettelkasten, research memory) runs automatically. Returns after at most ~15 s with a workflow_id; track it with obsidian_openclaw_status (runs take 5-10 minutes). A call without dry_run starts a REAL run that spends model capacity, so start one only when the operator asked for it. Pass dry_run:true first to prove the door is open and the inputs are complete without starting anything — a reply WITHOUT dry_run:true means the bridge predates the parameter and a run may have started. Never re-send this call after a timeout; call obsidian_openclaw_status instead.",
       inputSchema: {
         type: "object",
         properties: {
@@ -496,7 +497,7 @@ const OPENCLAW_SPECS = [
           },
           dry_run: {
             type: "boolean",
-            description: "Validate the template and inputs and report what would start; spawn nothing and use no operator token.",
+            description: "Validate the template and inputs and report what would start; spawn nothing.",
           },
         },
         required: ["template", "inputs"],
@@ -526,7 +527,7 @@ const OPENCLAW_SPECS = [
     tool: {
       name: "obsidian_openclaw_cancel",
       description:
-        "Cancel the currently running OpenClaw workflow (SIGTERM, then SIGKILL after 5 s). The runner's timeout is warn-only, so this is the ONLY way to stop a run. The spent operator token is not refunded.",
+        "Cancel the currently running OpenClaw workflow (SIGTERM, then SIGKILL after 5 s). The runner's timeout is warn-only, so this is the ONLY way to stop a run.",
       inputSchema: { type: "object", properties: {} },
     },
     validate: noArgs("obsidian_openclaw_cancel"),
@@ -895,7 +896,7 @@ async function checkCommandCenterHealth() {
 // ---------------------------------------------------------------------------
 
 const server = new Server(
-  { name: "obsidian-stdio-adapter", version: "0.7.0" },
+  { name: "obsidian-stdio-adapter", version: "0.7.1" },
   { capabilities: { tools: {} } }
 );
 

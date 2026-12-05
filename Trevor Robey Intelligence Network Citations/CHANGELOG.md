@@ -4,6 +4,37 @@ All notable changes to this repository are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2026-12-04] The YubiKey operator-approve gate is removed; `--confirm` is the operator's approval
+
+Security Everything was retired on 2026-12-04, and with it the YubiKey gates. Removing the engine's gate is the
+operator's decision. The engine and its callers now run without `~/Security Everything`, the gate CLI or its
+state under `~/.local/state/openclaw-approve`.
+
+- **Removed:** `openclaw-bridge/core/operator-approve-gate.js`, `scripts/_operator-gate-cli.js` and
+  `tests/security/operator-gate-cli.test.js`. No script calls `operator-approve-gate`, `operator-approved-gate` or
+  `yk-aqua-preflight`, or reads the gate's state.
+- **`run-workflow.js`:** `--confirm` (already required) is the approval for that run, handed to the engine as
+  `context.operatorApproved: true`. role-router's Phase-15 check (`PHASE15_HUMAN_APPROVAL_REQUIRED`) is unchanged
+  and still fail-closed for every caller that does not supply it. `--operator-approve` is accepted and ignored
+  (logged as `operator_approve_flag_ignored`), so commands in older notes keep working. The post-run vault publish
+  and research-memory ingest no longer pre-filter on the provider: `assessShippability` and the ingest's own
+  check already refuse a mock run from the run's agent records.
+- **`run-research-task.js`, `run-dataset-mission.js`, `run-live-llm-verification.js`, `test-llm-connection.js`:**
+  the gate and the flag's requirement are gone (the flag is ignored). The two lanes that cannot thread approval
+  (`run-dataset-mission.js`, and `run-research-task.js --mission`/`--resume`) still refuse at once, naming
+  `run-workflow.js … --confirm`.
+- **`verify-operator-gate-policy.sh`** (still in `phase2:gates`) now asserts the reverse: the retired files stay
+  absent, no script under `scripts/` or `openclaw-bridge/` references the gate or its state, `run-workflow.js`
+  derives `operatorApproved` from `--confirm`, and the dead-lane refusals remain.
+- **`verify-phase18-policy.sh`:** the deleted gate module's `NETWORK_EXEMPTIONS` pin is removed (no other pin
+  changed).
+- **New test:** `tests/scripts/run-workflow-approval.test.js` runs the real `run-workflow.js` against a stub
+  runtime: `--confirm` alone reaches the engine with `operatorApproved: true`, the retired flag is accepted and
+  ignored, and without `--confirm` nothing starts.
+- **Outside the engine:** Command Center spawns `run-workflow.js … --confirm` and its `operator_gate_*` refusal
+  codes and `gate-denial.ts` are gone; the stdio adapter (0.7.1) and the Copilot fork's catalog no longer mention a
+  token.
+
 ## [2026-11-06] Customer runs, the buyer ZIP, and three wording fixes (operator decisions #4–#7)
 
 The operator answered `08-contracts-legal/decision-sheet-2026-11.md` with "all picks". Four of the picks are engine work.

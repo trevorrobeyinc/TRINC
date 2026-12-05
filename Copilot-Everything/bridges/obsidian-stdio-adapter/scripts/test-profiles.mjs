@@ -795,7 +795,7 @@ if (ccUp) {
       const dry = await runAdapter("openclaw", [
         callReq(40, "obsidian_openclaw_run_workflow", { template: first.id, inputs, dry_run: true }),
       ]);
-      check("live dry_run run_workflow reports dry_run:true, started:false and uses no operator token", () => {
+      check("live dry_run run_workflow reports dry_run:true, started:false and starts nothing", () => {
         const body = resultJson(dry, 40);
         assert.equal(body?.dry_run, true, `got: ${resultText(dry, 40).slice(0, 240)}`);
         assert.equal(body?.started, false);

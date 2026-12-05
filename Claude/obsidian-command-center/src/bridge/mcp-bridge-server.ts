@@ -7,12 +7,7 @@ import { App, Notice, TFile, normalizePath } from "obsidian";
 import type { OpenClawSettings } from "../types";
 import type { PipelineStep, VaultZettelkastenAPI } from "../zettelkasten/engine/api";
 import type { ZettelkastenCommandRequest } from "../zettelkasten/engine/zettelkasten-types";
-import {
-  isGateRefusal,
-  gateNotArmedError,
-  type EngineScriptResult,
-} from "../util/engine-spawn";
-import { gateCodeFromMessage, gateDenialAction } from "../subprocess/gate-denial";
+import type { EngineScriptResult } from "../util/engine-spawn";
 import type { LedgerSummary } from "../workflow/post-run-ledger";
 import { compactWorkflowState } from "../workflow/status-compaction";
 import { DEFAULT_SETTINGS } from "../constants";
@@ -172,8 +167,8 @@ const ZK_WRITE_REPORT_PROP = {
 };
 // The appendToNote input every zk NOTE analysis takes (2026-12-01, operator: every Copilot agent run appends its
 // result to the note in context). Default on; Copilot chat's catalog sends false, so chat stays read-only.
-// zk_vault_health has no note and takes no such input, which is also why Security Everything's gate needs no change:
-// a Ralph loop is refused all six note analyses already.
+// zk_vault_health has no note and takes no such input. (Security Everything's gate hook, which refused a Ralph loop
+// all six note analyses, was retired on 2026-12-04.)
 const ZK_APPEND_PROP = {
   type: "boolean",
   description:
@@ -1012,15 +1007,15 @@ export class McpBridgeServer {
     if (missing.length > 0) {
       throw new Error(
         `Template '${templateId}' requires ${template.requiredInputs.join(", ")} — ` +
-          `missing or empty: ${missing.join(", ")}. Nothing was started and no operator token was used.`
+          `missing or empty: ${missing.join(", ")}. Nothing was started.`
       );
     }
 
     // dry_run (2026-10-07): run every check above, then stop BEFORE anything is spawned. It lets a
     // caller prove the door is open, the template exists and the inputs are complete without
-    // touching the YubiKey-armed token — the engine consumes that token only at spawn. It also
-    // doubles as a version probe: a bridge that predates this parameter would ignore it and START a
-    // run, so callers must treat a reply without `dry_run: true` as "not upgraded, do not arm".
+    // starting a run. It also doubles as a version probe: a bridge that predates this parameter
+    // would ignore it and START a run, so callers must treat a reply without `dry_run: true` as
+    // "not upgraded".
     if (params.dry_run !== undefined && typeof params.dry_run !== "boolean") {
       throw new Error("dry_run must be a boolean when provided.");
     }
@@ -1043,27 +1038,12 @@ export class McpBridgeServer {
     // so the agent gets a correlation handle for status/cancel/artifacts.
     const workflowId = await actions.awaitWorkflowId(15_000);
 
-    // 2026-09-22: the engine's YubiKey gate is fail-closed and exits within a second, before any
-    // workflow id exists. Until now that came back as "started (id not yet visible)" and the agent
-    // learned of the denial only from the sidebar. Report it here, with the operator's action, the
-    // way obsidian_openclaw_research_task already does.
+    // 2026-09-22: an engine that exits within a second, before any workflow id exists, used to come
+    // back as "started (id not yet visible)", and the agent learned of the failure only from the
+    // sidebar. Report it here with the engine's own words. (The YubiKey gate refusals this also
+    // classified went with the gate on 2026-12-04.)
     if (!workflowId) {
       const lastError = actions.getLastRunError();
-      // 2026-10-07: every gate refusal now carries its own code (not armed / expired / token
-      // mismatch / unrecognised). `operator_gate_not_armed` keeps its exact spelling because the
-      // Copilot agent's prompts and tool results already refer to it.
-      const gateCode = gateCodeFromMessage(lastError);
-      if (lastError && gateCode) {
-        return {
-          success: false,
-          started: false,
-          error: gateCode,
-          action: gateDenialAction(gateCode),
-          detail: lastError,
-          template: templateId,
-          inputs,
-        };
-      }
       if (lastError) {
         return {
           success: false,
@@ -1086,7 +1066,7 @@ export class McpBridgeServer {
         (workflowId
           ? ` (workflow_id ${workflowId}).`
           : " (id not yet visible — obsidian_openclaw_status will carry it shortly).") +
-        " Poll obsidian_openclaw_status; stop with obsidian_openclaw_cancel. Runs typically take 5-10 minutes and require a freshly armed operator-approve token.",
+        " Poll obsidian_openclaw_status; stop with obsidian_openclaw_cancel. Runs typically take 5-10 minutes.",
       template: templateId,
       inputs,
     };
@@ -1346,7 +1326,7 @@ export class McpBridgeServer {
       node_runtime: { ok: runtime.code === 0, detail: tail(runtime, 6) },
       llm_mock_probe: { ok: llm.code === 0, detail: tail(llm, 10) },
       connector_audit: { ok: audit.code === 0, detail: tail(audit, 30) },
-      note: "Mock-provider probe only; a real-provider run additionally needs an armed operator-approve token.",
+      note: "Mock-provider probe only; no model was called.",
     };
   }
 
@@ -1361,16 +1341,13 @@ export class McpBridgeServer {
     }
     const provider = String(params.provider ?? "mock");
     if (provider !== "mock" && provider !== "real") {
-      throw new Error("provider must be 'mock' (fast, ungated) or 'real' (default engine provider — needs an armed operator token)");
+      throw new Error("provider must be 'mock' (fast, no model call) or 'real' (the engine's default provider, a real model call)");
     }
 
+    // Real lane: no --provider, so the engine's default provider chain answers.
     const args = ["--task", task, "--type", type, "--format", "markdown", "--confirm"];
     if (provider === "mock") {
       args.push("--provider", "mock");
-    } else {
-      // Real lane: the engine's default provider chain; fail-closed behind the
-      // one-shot operator-approve gate.
-      args.push("--operator-approve");
     }
 
     const res = await actions.runEngineScript({
@@ -1380,9 +1357,6 @@ export class McpBridgeServer {
     });
 
     if (res.code !== 0) {
-      if (isGateRefusal(res.stdout, res.stderr)) {
-        return gateNotArmedError();
-      }
       throw new Error(
         `run-research-task exited ${res.code}${res.timedOut ? " (timed out)" : ""}: ${(res.stderr || res.stdout).trim().slice(-800)}`
       );
@@ -1862,7 +1836,7 @@ export class McpBridgeServer {
         {
           name: "obsidian_openclaw_run_workflow",
           description:
-            "Start an OpenClaw research workflow. Returns immediately; use obsidian_openclaw_status to track progress. Workflows take 5-10 minutes. Use obsidian_openclaw_templates to discover available templates and their required inputs. Pass dry_run:true to run every pre-start check without spawning anything or touching the operator token.",
+            "Start an OpenClaw research workflow. Returns immediately; use obsidian_openclaw_status to track progress. Workflows take 5-10 minutes. Use obsidian_openclaw_templates to discover available templates and their required inputs. Pass dry_run:true to run every pre-start check without spawning anything.",
           inputSchema: {
             type: "object",
             properties: {
@@ -1879,7 +1853,7 @@ export class McpBridgeServer {
               dry_run: {
                 type: "boolean",
                 description:
-                  "Validate the template and inputs and report what would start, without spawning the engine or consuming the operator-approve token. A reply without dry_run:true means this bridge predates the parameter and a real run may have started.",
+                  "Validate the template and inputs and report what would start, without spawning the engine. A reply without dry_run:true means this bridge predates the parameter and a real run may have started.",
               },
             },
             required: ["template", "inputs"],
@@ -1949,7 +1923,7 @@ export class McpBridgeServer {
         {
           name: "obsidian_openclaw_research_task",
           description:
-            "Run a single ad-hoc research task on the engine (run-research-task.js). provider 'mock' is fast and ungated (pipeline test); provider 'real' uses the engine's default provider chain and REQUIRES a freshly armed operator-approve token — if unarmed, returns operator_gate_not_armed with instructions.",
+            "Run a single ad-hoc research task on the engine (run-research-task.js). provider 'mock' is fast and makes no model call (pipeline test); provider 'real' uses the engine's default provider chain and makes a real model call.",
           inputSchema: {
             type: "object",
             properties: {

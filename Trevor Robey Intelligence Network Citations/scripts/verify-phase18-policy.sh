@@ -131,10 +131,12 @@ NETWORK_EXEMPTIONS=(
   "openclaw-bridge/core/llm-adapter.js|34e23a25695814edafda515da05b87c60efaa96d8320ad5bc78030fd337b1abc|Primary LLM lane: 3 fetch() calls (the OpenAI, Anthropic and OpenRouter APIs, each disabled in llm-providers.json), plus spawn of the Claude Code CLI (array args). Was a BLANKET skip before 2026-07-27, i.e. wholly unscanned; now pinned. Re-pinned 2026-12-01 when the local Ollama fetch (:11435) was deleted; the remaining lines are unchanged."
   "openclaw-bridge/core/https-client.js|1f49dabe8eb7f79614e02833b2c694f24224cf5849615b7c3ac754fc49867964|The engine's canonical HTTPS client. Banning node:https here would contradict the monorepo HTTPS-only invariant, which requires precisely this module to exist."
   "openclaw-bridge/core/prompt-guard.js|a3b51ffd8367695e44347a544ecef33644f8df34a25030c2d3b2d69770b9ae41|LLM Guard prompt-firewall: one https.request to the local guard endpoint, fail-open by design."
-  "openclaw-bridge/core/operator-approve-gate.js|2bbcc1cb6554da1222a3793109157bdba47152f930e1c36d840538e2cbe06de9|YubiKey operator-approval ceremony — itself a SECURITY control. execFileSync (never exec) of the gpg binary with array args, so no shell is involved."
 )
 # Removed 2026-12-01: openclaw-bridge/core/tls-diagnostic.js (its only caller, the adapter's local
 # Ollama lane, was deleted; no TLS proxy in front of a plaintext app is left to diagnose).
+# Removed 2026-12-04: the YubiKey approval gate's module under openclaw-bridge/core/ (retired with
+# Security Everything; --confirm is the operator's approval, and verify-operator-gate-policy.sh keeps
+# the module and every reference to it out).
 
 pin_for_file() {
   grep -hE "$NETWORK_PATTERN" "$1" 2>/dev/null \

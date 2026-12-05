@@ -213,12 +213,12 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
   and `overwrite` stripped and refused, so renders land only in `Visualizations/`. No create, append or command
   execution. It never loads the vault bridge's token and never names `vault-bridge.sock`. Runbook: the
   `openclaw-dispatch` skill. Regression guard: `npm run test:profiles` in the adapter.
-- **Keep the server key `openclaw-obsidian`**: the Security Everything gate hook matches that prefix (it bars
-  sub-agents from the whole door, and bars run/cancel/publish during Ralph loops). A new or renamed MCP
-  server is ungated until the hook knows it, so wire the gate before registering anything new. A session
-  sees new tools only after it restarts.
-- **A real run** needs the operator's freshly armed one-shot token (`operator-approved-gate arm openclaw`);
-  `dry_run: true` proves the door without spending it. `status.post_run_done` is the only reliable
+- **Keep the server key `openclaw-obsidian`**: `enabledMcpjsonServers` and Copilot's local-scope
+  registration name it. (Security Everything's gate hook matched that prefix until it was retired on
+  2026-12-04.) A session sees new tools only after it restarts.
+- **A real run starts on the call** (2026-12-04): the YubiKey operator-approve gate is retired, and the
+  plugin passes `--confirm`, the engine's approval for that run. Start one only when the operator asked for
+  it; `dry_run: true` proves the door and starts nothing. `status.post_run_done` is the only reliable
   "everything finished" signal. Never re-send `run_workflow` after a timeout; check status.
 - **Raycast has no door (retired 2026-11-21, operator decision).** The adapter's `raycast` profile,
   `raycast-launch.sh` and Command Center's Raycast dispatch are gone, and both video workflows run from the
@@ -237,8 +237,7 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
   (`OPENCLAW_BRIDGE_CALL_TIMEOUT_MS`) and the vault skill `zettelkasten-analysis` to say when to call them. The
   Agent SDK puts `mcpServers` on the claude command line, so the proxy reads its token from the socket's 0600
   token file at every call (`OPENCLAW_BRIDGE_TOKEN_FILE`), never from env. Both are Copilot's lanes, not tools
-  on the adapter (whose `openclaw` profile still forbids every zk tool), and Security Everything's hook gates
-  each by name like this door, so a new lane needs its gate release first. On the agent lane only, each zk note
+  on the adapter (whose `openclaw` profile still forbids every zk tool). On the agent lane only, each zk note
   analysis appends a dated section to the analyzed note by default (`appendToNote`) and `writeReport: true` also
   saves a report note in `Zettelkasten/Reports/`; Copilot chat's catalog sends neither. The
   adapter's `claude` profile was retired 2026-10-23; the profile variable is required, and `openclaw` is its only
@@ -278,7 +277,7 @@ Which parts work with Obsidian **closed** (headless or terminal runs) and which 
 
 | Touchpoint | Obsidian closed? | Owner | Depends on |
 |---|---|---|---|
-| Engine run (`run-workflow.js`) | ✅ headless | engine | YubiKey `operator-approve` for a non-mock run |
+| Engine run (`run-workflow.js`) | ✅ headless | engine | the operator's `--confirm` (the YubiKey gate was retired 2026-12-04) |
 | Run notes into `OpenClaw/<template>/<date> <inputs>/` | ✅ headless, completed + citation-PASS + non-mock only; never a `--customer-run` | engine (`workflow-vault-publisher.js`) | vault folder allow-listed in `config/vault-publish.json` |
 | Deliverables copied into the run folder | ✅ with the note write | engine | the sealed bundle |
 | `Graph Analysis.md` (deterministic) | ✅ in-process | engine | `Claude/Medical-Zettelkasten-MCP` |
@@ -289,7 +288,7 @@ Which parts work with Obsidian **closed** (headless or terminal runs) and which 
 | vault-search indexing of new notes and PDFs | ✅ | launchd `com.trevorrobey.vault-search` | its file watcher plus a 15-minute sweep |
 | Zettelkasten linking | ❌, with a catch-up sweep on load | Command Center (its own engine since 2026-12-01) | hosted `copilot-plus-flash`; related notes from `vault-search.sock`, empty while it is down |
 | Backfill of runs finished while closed | ✅ `scripts/publish-workflow-to-vault.js --all` | engine CLI | idempotent on `workflow_id` |
-| Claude's door (`openclaw-obsidian`) | ❌ (tools answer `obsidian_not_running`) | adapter + Command Center + Viz Studio | operator's token for a real run |
+| Claude's door (`openclaw-obsidian`) | ❌ (tools answer `obsidian_not_running`) | adapter + Command Center + Viz Studio | the operator's go for a real run |
 | Viz Studio renders | ❌, on request only | `trinc-viz-studio` | no run produces visuals automatically |
 | Business-context note refresh | ✅ `scripts/render-business-context.js --apply`, **operator-run only** | engine script | `--check` is the drift tripwire |
 | Scheduled workflows (Phase 31) | disabled, not deployed | — | — |
@@ -302,10 +301,12 @@ memory priors are `context_only` and never count as citations.
 
 The deep dive is `Trevor Robey Intelligence Network Citations/CLAUDE.md`.
 
-- **Run:** `node scripts/run-workflow.js --template <id> --inputs '<json>' --operator-approve --confirm`.
-  `--operator-approve` is YubiKey-gated (`operator-approve-gate arm`, one-shot, 300 s). The runner has no
-  `--provider` flag and the role map pins the research roles to `claude-code`, so every workflow run is real;
-  the ungated mock lane is `run-research-task.js --provider mock`, which never reaches the citation gate.
+- **Run:** `node scripts/run-workflow.js --template <id> --inputs '<json>' --confirm`. `--confirm` is the
+  operator's approval for that run: the script hands it to role-router's Phase-15 check as
+  `operatorApproved`. The YubiKey `--operator-approve` gate was retired on 2026-12-04 (the flag is accepted
+  and ignored). The runner has no `--provider` flag and the role map pins the research roles to
+  `claude-code`, so every workflow run is real; the mock lane is `run-research-task.js --provider mock`,
+  which never reaches the citation gate.
   From Claude Code, prefer the door: a plugin-dispatched run also gets the post-run chain.
   **A paying client's run is the exception (2026-11-06):** CLI only, with `--customer-run`, so no prior-run
   context goes in and nothing is published or ingested out. Deliver it with `scripts/build-buyer-zip.js`.

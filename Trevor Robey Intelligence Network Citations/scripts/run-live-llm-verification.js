@@ -17,7 +17,6 @@ const {
   withTimeout,
   writeEvidenceSet
 } = require("./_live-verification-common.js");
-const { enforceOperatorGate } = require("./_operator-gate-cli.js");
 
 // "local" (Ollama/LM Studio) was dropped on 2026-12-01 with the adapter's local lane; asking for it
 // now lands in invalidProviders and is refused like any other unknown name.
@@ -35,7 +34,6 @@ function parseArgs(argv) {
     providers: DEFAULT_PROVIDERS.slice(),
     prompt: DEFAULT_PROMPT,
     timeoutMs: 30000,
-    operatorApprove: false,
     invalidProviders: []
   };
 
@@ -52,7 +50,8 @@ function parseArgs(argv) {
       index += 1;
       continue;
     }
-    if (token === "--operator-approve") { out.operatorApprove = true; continue; }
+    // Retired 2026-12-04 with the YubiKey operator-approve gate; accepted and ignored.
+    if (token === "--operator-approve") { continue; }
     if (token === "--output-dir") { out.outputDir = path.resolve(String(argv[index + 1] || "").trim() || out.outputDir); index += 1; continue; }
     if (token === "--timeout-ms") { out.timeoutMs = Math.max(1, Number.parseInt(String(argv[index + 1] || "").trim(), 10) || out.timeoutMs); index += 1; continue; }
     if (token === "--max-attempts") { out.maxAttempts = Math.max(1, Number.parseInt(String(argv[index + 1] || "").trim(), 10) || out.maxAttempts); index += 1; continue; }
@@ -228,23 +227,7 @@ async function main() {
 
   const providers = args.providers.length > 0 ? args.providers : DEFAULT_PROVIDERS.slice();
 
-  // This harness makes REAL provider calls, so it needs the same operator authorization as the
-  // research CLIs. Gate once, before the first probe.
-  //
-  // The sentinel provider is deliberate: DEFAULT_PROVIDERS contains no "mock", so this lane is
-  // always gated — but passing nothing would make the gate resolve config/agent-config.json
-  // defaultProvider, a value this harness never executes on. Editing that key would then change
-  // this gate's answer for no legitimate reason. The sentinel makes "always gated" true by
-  // construction instead of by coincidence.
-  const gate = enforceOperatorGate({
-    provider: "live-llm-harness",
-    operatorApprove: args.operatorApprove
-  });
-  if (!gate.ok) {
-    process.stderr.write(`Operator-approve denied: ${gate.reason}\n`);
-    process.exit(1);
-  }
-
+  // This harness makes REAL provider calls; the operator runs it by hand (npm run verify:live-llm).
   const results = [];
 
   for (const provider of providers) {

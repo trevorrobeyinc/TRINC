@@ -3,7 +3,6 @@ import { join } from "path";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import type { WorkflowResult, WorkflowState, StderrEvent, OpenClawSettings } from "../types";
 import { buildEngineEnv, resolveNodeBin } from "../util/engine-spawn";
-import { classifyGateDenial, gateDenialAction } from "./gate-denial";
 import {
   postResearchNotify,
   researchNotifyBody,
@@ -122,11 +121,9 @@ export class OpenClawRunner {
       options.template,
       "--inputs",
       JSON.stringify(options.inputs),
+      // --confirm is the operator's approval for the run (the engine's YubiKey operator-approve gate
+      // and its --operator-approve flag were retired on 2026-12-04).
       "--confirm",
-      // Obsidian-launched runs go through the same YubiKey gate as the CLI: the engine
-      // verifies+consumes an armed token. Arm it first in a terminal: `operator-approve-gate arm`
-      // (PIN + touch). Without a fresh armed token the run is denied (fail-closed).
-      "--operator-approve",
     ];
 
     // PATH enrichment + mkcert CA trust: shared helper (util/engine-spawn.ts) —
@@ -162,8 +159,8 @@ export class OpenClawRunner {
     let stderrBuffer = "";
     // Raw rolling copy for error reports. The line parser below consumes every complete line out
     // of stderrBuffer, so on exit that buffer holds only an unterminated fragment — which is why,
-    // until 2026-09-22, an operator-gate denial ("Operator-approve denied: not armed …\n") reached
-    // the sidebar as an EMPTY "stderr tail". Found by the first smoke run through Copilot chat.
+    // until 2026-09-22, an engine refusal printed just before exit reached the sidebar as an EMPTY
+    // "stderr tail". Found by the first smoke run through Copilot chat.
     let stderrTail = "";
     this.proc.stderr?.on("data", (chunk: Buffer) => {
       const text = chunk.toString();
@@ -225,17 +222,9 @@ export class OpenClawRunner {
       }
 
       const tail = stderrTail.trim().slice(-500);
-      // The engine's fail-closed YubiKey gate (scripts/run-workflow.js) prints
-      // "Operator-approve denied: <reason>" and exits 1 before creating a workflow — nothing was spent.
-      // Name which refusal it was (not armed / expired / mismatched), and carry the operator's action,
-      // the same way obsidian_openclaw_research_task reports it. Until 2026-10-07 only "not armed" was
-      // recognised, so an expired token surfaced as the generic exit error below.
-      const denial = classifyGateDenial(stderrTail);
-      const failure = denial
-        ? new Error(`${denial}: ${gateDenialAction(denial)} Engine said: ${tail}`)
-        : new Error(
-            `Process exited with code ${code}. No result found in workflow state file or stdout. stderr tail: ${tail}`
-          );
+      const failure = new Error(
+        `Process exited with code ${code}. No result found in workflow state file or stdout. stderr tail: ${tail}`
+      );
       this.lastError = failure.message;
       this.onError(failure);
     });

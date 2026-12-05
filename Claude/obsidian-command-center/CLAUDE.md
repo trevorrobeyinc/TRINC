@@ -56,13 +56,13 @@ The plugin runs an in-process HTTP bridge providing **32 tools** (7 `obsidian_*`
 the plugin's post-run chain runs with nobody operating Obsidian:
 
 - `obsidian_openclaw_run_workflow` accepts `dry_run:true`: every pre-start check runs (template exists, required
-  inputs present, no run active) and it returns before anything is spawned or any operator token is touched. A
+  inputs present, no run active) and it returns before anything is spawned. A
   reply WITHOUT `dry_run:true` means the bridge predates the parameter — callers must treat that as "a run may
   have started".
-- A fail-closed engine gate refusal comes back with its own code: `operator_gate_not_armed` (spelling unchanged —
-  the Copilot agent already knows it), `operator_gate_expired`, `operator_gate_token_mismatch`, or
-  `operator_gate_denied` for a reason this plugin does not recognise. Parsing lives in
-  `src/subprocess/gate-denial.ts` (pure, unit-tested against the engine's real reason strings).
+- **A real call starts a real run (2026-12-04).** The runner spawns `run-workflow.js … --confirm`; `--confirm` is the
+  engine's approval for that run. The engine's YubiKey operator-approve gate was retired that day, and with it
+  `--operator-approve`, the `operator_gate_*` refusal codes and `src/subprocess/gate-denial.ts`. An engine that
+  dies before writing a workflow id still answers `engine_exited_before_start` with its stderr tail.
 - `obsidian_openclaw_status` keeps its existing `status` key (the engine's own workflow.json status, which goes
   terminal BEFORE the plugin's enrichment stages run) and adds `process_running`, `engine_status`, `post_run`
   and `post_run_done`. `post_run` is the per-stage ledger for the stages in `main.ts` `onWorkflowComplete`
@@ -206,7 +206,7 @@ semantic linker, orphan rescue, vault health, plus the pipeline), `scheduler.ts`
   analyzed markdown note in one `vault.process` (`zkNoteSection`, `zkSectionLinks`, `appendZkSection` in `reports.ts`).
   `appendToNote: false` turns it off; with only `noteContent`, or a PDF, it is skipped with `appendSkipped`, and an
   explicit `true` there is refused before any model call. Copilot chat's catalog sends `false` on all six, so chat never
-  edits a note; Security Everything's gate needed no change, because a Ralph loop is refused all six already.
+  edits a note. (Security Everything's gate hook, which refused a Ralph loop all six, was retired on 2026-12-04.)
 - **Suggestions (2026-12-01 fixes, found by the first agent test).** `extractSuggestions` never suggests the analyzed
   note itself, and a rationale is the hit's text without its front matter (`engine/excerpt.ts`, shared with the
   linker's "Semantic Connections" list).

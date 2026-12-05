@@ -2,8 +2,8 @@ import type { IncomingHttpHeaders } from "node:http";
 
 /**
  * Browser guard: refuse every request a web page could have caused, before authentication and before
- * any route runs (added 2026-10-24). It follows the :8801 Security Bridge
- * (`~/Security Everything/obsidian-security-bridge/src/server/httpsServer.ts`), adapted to the clients
+ * any route runs (added 2026-10-24). It follows the guard of the Security Bridge (retired with
+ * Security Everything on 2026-12-04), adapted to the clients
  * of the :8798, :8799 and :8800 bridges, whose headers were measured on 2026-10-24:
  *  - Node `https`, curl and Python send none of the headers checked below.
  *  - Node's built-in `fetch` adds `sec-fetch-mode: cors`, so Sec-Fetch-Mode and Sec-Fetch-Dest

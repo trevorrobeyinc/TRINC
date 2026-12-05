@@ -282,11 +282,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     toolName: "obsidian_openclaw_research_task",
     displayName: "OpenClaw Ad-hoc Research Task",
     description:
-      "Run a single ad-hoc research task on the engine. provider 'mock' is fast and ungated " +
-      "(pipeline verification, deterministic output); provider 'real' uses the engine's default " +
-      "provider chain and REQUIRES a freshly armed one-shot operator-approve token (300s TTL) — " +
-      "if unarmed you get operator_gate_not_armed with instructions to relay to the user. " +
-      "Real tasks can take minutes.",
+      "Run a single ad-hoc research task on the engine. provider 'mock' is fast and makes no model " +
+      "call (pipeline verification, deterministic output); provider 'real' uses the engine's default " +
+      "provider chain and makes a real model call. Real tasks can take minutes.",
     // Mutating: launches engine compute and writes task outputs to the workspace.
     isMutating: true,
     schema: z.object({

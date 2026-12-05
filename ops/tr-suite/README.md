@@ -20,8 +20,9 @@ node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs     # the three bridges (Ob
 
 ## What stays outside this repo on purpose
 
-- `trinc-security-bridge` and the MCP hook gates: `~/Security Everything` (security control
-  plane kept separate from the research stack).
+- `trinc-security-bridge`: Security Everything's plugin. That repo, with its MCP hook gates, was
+  retired on 2026-12-04 and archived; the teardown removes the plugin's vault copy
+  (`~/IT-Setup/TEARDOWN-RUNBOOK.md`). TRINC never depended on it.
 - Secrets and machine state: `~/.config/raycast/config.json`, `~/.config/raycast/ai/providers.yaml`,
   `~/.perseus-vault/*`, bridge `*.local.json`.
 - Third-party servers: `perseus-vault` binary. (`opencode-mcp`, the Claude → opencode delegation
