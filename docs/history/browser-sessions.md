@@ -14,6 +14,21 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-06 · Claude-in-Chrome · Apple Business (business.apple.com): "fix" the issue on activity "1 of 2 Accounts
+  Federated" (Federation Turned On for @trevorobeyinc.com with Google Workspace, 2026-12-03 02:43) · **Nothing to fix:
+  Apple refuses admins by design.** The activity's Download Logs CSV (471 bytes, downloaded with the operator's OK,
+  read, then moved to the Trash) lists `trevorobeyappleinc@trevorobeyinc.appleaccount.com` (the operator's
+  Organization Administrator sign-in, contact email trevor@trevorobeyinc.com) as ISSUE / OPERATION_NOT_ALLOWED, and
+  `trevor@trevorobeyinc.com` (Staff) as SUCCESS / UPDATED. Apple's guide says a user whose role can set up federation
+  can't sign in with federated authentication. People → Users now shows Trevor Robey (Staff) with Authentication
+  Federated, and Trevor Robey (You) and Trevor Admin (`trevor.admin@…appleaccount.com`) with Authentication Apple. No
+  account was changed. The site-wide "1 item for review in Activity" banner was a different item: it counts unread
+  activities, and the unread one was "1 New Sign-In Created" (12-03 18:07), which shows Trevor Admin's temporary
+  password in plain text. Opening it cleared the blue dot and the banner, which stayed gone after a fresh load. GOTCHAS:
+  (1) Users live at `/main/users` (`/main/people/users` is a 404), and a user's details open in a side panel outside
+  `<main>`. (2) The per-account reason is only in the downloaded CSV: the console's GraphQL calls bypass a patched
+  `window.fetch`, and Chrome's network tool lists requests without bodies. (3) An activity's warning badge is permanent
+  history; nothing clears or re-runs a finished activity.
 - 2026-12-05 · Claude-in-Chrome · Apple Business (business.apple.com): can built-in management be made non-removable
   on the iPad? · **No such setting.** Devices → Management Services → Built-in device management holds only FileVault
   and a per-platform choice between "Enroll as organization-owned devices" (iPad, Mac) and "personal" (iPhone). Its
