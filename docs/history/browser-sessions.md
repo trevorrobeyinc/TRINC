@@ -14,6 +14,93 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-05 · Claude-in-Chrome · Apple Business (business.apple.com) three Custom Configurations built from gap-only
+  .mobileconfig files in `~/IT-Setup/apple-business/` (one restrictions payload, `com.apple.applicationaccess`, every
+  key false): "No remote access - macOS" (11 keys: Universal Control, iPhone Mirroring, Classroom screen observation,
+  Content Caching, hand-installed profiles, and the Sharing-switch locks for Remote Management, Remote Apple Events,
+  File, Internet, Printer and Media Sharing; Bluetooth Sharing deliberately left open), "No remote access - iOS and
+  iPadOS" (10 keys: Classroom observation, FaceTime remote control, host pairing, hand-installed profiles and
+  certificates, enterprise app trust, marketplace and web-distribution installs, unpaired recovery boot, iPhone
+  Mirroring, AirDrop) and "No remote access - tvOS" (Remote app pairing) · **All three saved (fresh load: 13
+  Configurations); macOS deployed** (operator: "Add it now"): "No remote access - macOS" was added to Blueprint "Mac
+  baseline" (fresh load: 10 Configurations) and reached the Mac at 17:42. `/Library/Managed Preferences/
+  com.apple.applicationaccess.plist` lists all 11 keys false, and macOS generated `com.apple.universalcontrol`
+  (Disable true), `com.apple.AssetCache.managed` (DenyActivation true) and `com.apple.classroom`. The iOS and tvOS
+  configurations are in no Blueprint (Inventory holds no iPad or Apple TV). Claude uploaded each file and set name,
+  platform and note; the operator pressed Save. Nothing an existing configuration covers went in (operator's rule);
+  the built-in AirDrop form offers only macOS and visionOS, so iPad AirDrop went into the iOS file. Inventory holds
+  only the Mac mini; Blueprint "Mac baseline" is assigned to 1 User and 0 devices, so its iOS-capable configurations
+  (Password and Screen Unlock, Mac software updates) will also reach any iPad enrolled to that user. GOTCHAS: (1) the
+  Custom Configuration form ticks macOS, iOS, tvOS and visionOS for any restrictions payload ("compatible with this
+  profile" means the payload type, not the keys); untick the others by real click. (2) The Note box stops at 300
+  characters without a warning. (3) The first iOS save looked done to the operator, but a fresh load still listed 11
+  configurations; the rebuilt one saved, so only a fresh load proves a save. (4) The type list is virtualized and
+  `find` cannot see its rows; "Custom Configuration" is the first one. (5) Two people in one picker: the operator
+  ticked Icloud in the blueprint's "Edit configurations" picker while Claude was in it; Claude took it for a
+  search-filter glitch and unticked it just before the operator's Save, so the first save left Icloud out. On the
+  operator's "Yes, add Icloud" Claude added it (fresh load: 11 Configurations); it reached the Mac at 17:45
+  (`com.apple.icloud.managed`: Contacts, Bookmarks, Calendar, Desktop and Documents, Keychain, Mail, Notes and
+  Reminders sync off) with the 11 no-remote keys still in place. Ask before changing a tick you did not make. (6) A
+  blueprint edit takes two Saves: the picker's Save only stages the change, and the blueprint's bottom bar ("1
+  configuration added", Cancel / Save) commits it.
+- 2026-12-05 · Claude-in-Chrome · Apple Business (business.apple.com) new configuration "Password and Screen Unlock",
+  Smart Card section for the two paired YubiKeys (PIV slot 9a, self-signed `CN=Mac Login` and `CN=Backup Key`, both
+  expire 2027-06-01) · **Saved, NOT in any Blueprint** (a fresh load in a second tab: "This configuration has no
+  Blueprints"). Platforms macOS + iOS + visionOS; Password and Security Options, Force Reset and Screen Unlock OFF;
+  Smart Card ON: Unlock with smart card Yes (`allowSmartCard`), Verify certificate trust Yes + Trust certificates by
+  default Yes (= `checkCertificateTrust` 2, soft revocation; No would be 3, hard, which rejects a self-signed
+  certificate that names no CRL/OCSP), Allow smart card pairing No (`UserPairing` false), Limit smart card pairing Yes
+  (`oneCardPerUser`). The operator set the values; Claude read the form and explained each one. Apple Business offers
+  no `enforceSmartCard` or `tokenRemovalAction`, so the password stays the fallback. Verify = Yes needs both keys'
+  slot-9a certificates trusted on the Mac: a separate Certificate configuration (.pem, from
+  `ykman piv certificates export 9a`) must reach the Mac with or before this one, or YubiKey login fails (password
+  still works); it fails again at 2027-06-01 unless renewed. Then two Certificate configurations, both **saved, NOT
+  in any Blueprint**: "YubiKey 1 - Mac Login certificate" and "YubiKey 2 - Backup Key certificate" (type
+  Certificate, macOS only, one certificate each, "Add a PEM-encoded certificate to the System keychain"; Claude filled
+  name and platform, the operator uploaded the .pem and saved; 9 Configurations after). Apple Business never shows an
+  uploaded certificate's contents, so which file went where is proven on the Mac after deployment
+  (`security find-certificate -c "Backup Key" /Library/Keychains/System.keychain`). **Then deployed** (operator: "add
+  all 3"): all three added to Blueprint "Mac baseline" (1 User, now 7 Configurations; a fresh load lists them). They
+  reached the Mac within a minute (03:31): `/Library/Managed Preferences/com.apple.security.smartcard.plist` reads
+  `UserPairing 0`, `checkCertificateTrust 2`, `oneCardPerUser 1` (`allowSmartCard` omitted = default true); the System
+  keychain holds "Mac Login" (SHA-1 4C171E9F…) and "Backup Key" (5B5AA5CB…), matching each key's slot-9a certificate,
+  both admin-trusted, and `security verify-cert -p basic` passes for both. The Wi-Fi profile `arpa.home.trevmini.mini`
+  is untouched. The two exported .pem files went to the Trash (public certificates, re-exportable from the keys).
+  **Tested: both keys unlock the screen and pass `sudo -v`** under the new settings. The backup key's screen unlocks
+  (03:34, 03:36) were followed by a "Smartcard Agent wants to use the login keychain" dialog (Apple's `ctkahp`,
+  `com.apple.ctkahp`; the keychain had already unlocked through the token path: `DP unlock failed … falling through to
+  token unlock path`, then `Keychain unlock succeeded`); the main key (03:41) went straight through with no dialog, so it
+  is the backup key's missing keychain link, not the new settings. **Repaired:** the operator answered it once with the
+  Mac password (03:44); the next backup-key unlock (03:45) went straight through, no detour and no dialog. **But that
+  answer broke the main key at startup** (found the same afternoon, after three boots 15:41-16:02): macOS keeps ONE
+  FileVault smart card slot per account (`FVTokenSecret`, crypto user F40DF125, type "Unknown" in `diskutil apfs
+  listUsers /`; `sc_auth filevault -o status` names it), and answering the prompt re-wrapped it to the backup key's
+  key-management key (opendirectoryd 03:43:58 "While adding SmartCard SecureToken: using existing UUID F40DF125…"; key
+  hash EF3FC4CF… [main, 9d] became 3FBA9849… [backup], in the live record and the Preboot copy
+  `var/db/AllUsersInfo.plist` alike). At startup the backup key was asked first (one wrong PIN, 2 tries left), then the
+  main key got "SmartCard configuration is invalid for this account" with no PIN sent; on 12-04 the main key had
+  unlocked both startups ("Unlocking with F40DF125"). The Apple Business settings were not involved (no trust check is
+  reached). **Fixed by re-enrolling the main key the same way**: screen unlock with it, prompt answered with the
+  password (16:22:53 "using existing UUID F40DF125…"); macOS updated the Preboot volume by itself at 16:23:02
+  (storagekitd, BooterUpdateError 0), and both copies now read EF3FC4CF…. **Restart test passed**: boot 16:24:54, the
+  main key's PIN unlocked FileVault on the first try (16:25:18, token AF4CFF6D decrypt + sign, then "Unlocking with
+  F40DF125…", no error). From now on press Cancel on the backup key's prompt. Found in
+  passing and removed by the operator (one sudo line): the retired self-hosted MDM's "TrevClaw MicroMDM Root CA"
+  (SHA-1 D6D33ACE…2A77, admin-trusted for SSL, nothing on the Mac issued by it, missed by the teardown runbook); admin
+  trust now lists 6 (AdGuard, mkcert, UniFi, FileVault, Mac Login, Backup Key), user trust keeps TrevHome Wi-Fi Root
+  CA. GOTCHAS: (1) Claude in Chrome had no tab group at start; `tabs_context_mcp`
+  `createIfEmpty` made one and the operator dragged the unsaved form's tab into it. (2) The radios are custom
+  `apl-input-radio` elements that `read_page` shows as unlabeled "generic radio"; read them with JS over
+  `[name^="values.smartCard."]` and `.checked`. (3) A JS result that dumped element attributes came back
+  "BLOCKED: Cookie/query string data"; print only name, value and checked. (4) Save returns to the list (7
+  Configurations) with no toast; prove it on the saved configuration's Configuration tab. (5) A blueprint's "Edit
+  configurations" dialog Save only stages the change: a "3 configurations added" bar with its own Save must be
+  pressed too, then a "Blueprint updated" toast appears. (6) The operator later added AirDrop and AirPlay on their own
+  (Mac baseline: 9 Configurations, which is every configuration the organisation has; on the Mac at 03:54:
+  `DisableAirDrop 1`, AirPlay `ReceiverDisabled 1`, the smart card values unchanged). With every configuration already
+  ticked, the Edit dialog offers nothing new, which reads as "the add list is gone". It is not: the dialog only lists
+  configurations that already exist ("To add more, go to Configurations"), so new types are created under
+  Configurations first. Claude opened the dialog read-only and cancelled it.
 - 2026-12-05 · Claude-in-Chrome · Galaxy Z Flip firewall + Bluetooth allowlist through Samsung's Knox Service Plugin
   (KSP, OEMConfig) in admin.google.com (Apps → Android → KSP, Force install, managed configuration "Z Flip firewall")
   · **Saved without the key, NOT assigned** (operator's choice: "Save now, key later", then "wait for the knox key"):
