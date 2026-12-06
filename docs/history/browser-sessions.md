@@ -14,6 +14,44 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-05 · Claude-in-Chrome · iPad Pro 13-inch (F4FVJ3KX5Q) onto Apple Business built-in management and its
+  EAP-TLS SSID "Trevor iPad", across Google Admin, Apple Business and Aruba Central · **Enrolled (Automated Device
+  Enrollment), both configurations installed.** Apple Business: Custom Configuration "Trevor iPad Wi-Fi" (iOS only;
+  EAP-TLS with the real Wi-Fi address so the .189 reservation and markguard admit it; it holds the iPad's key) and
+  Custom Blueprint "iPad baseline" (the iPad plus that configuration). The iPad got online for enrollment through a
+  temporary Firewalla network on LAN 1 ("temp", which the operator made and removed that evening). It then showed
+  Managed, with the Wi-Fi configuration at Installed 1, and the operator joined "Trevor iPad". "No remote access - iOS
+  and iPadOS" was added to iPad baseline next: Installed 1 after a fresh load. Aruba: the AP's live table (device page →
+  Troubleshoot → Commands → `ap monitor`, subcommand Ap List) shows one "Trevor iPad" (`68:28:cf:dc:5a:67`, 6 GHz ch
+  101S) and no twin; nothing changed in Central. Google Admin: Android → Networks → "Allow tethering and Wi-Fi
+  hotspots" was turned on at the root OU for a hotspot plan the operator then dropped. It was turned back off the same
+  night, once the operator had verified again when Google asked, and read OFF after a fresh load. The two key-bearing
+  copies of the Wi-Fi profile on the Mac (the `.mobileconfig` and Apple Configurator's saved Prepare profile) were
+  deleted with the operator's OK. GOTCHAS: (1) The Save in Apple Business's "Edit configurations"
+  dialog only stages the change: the blueprint page then shows "1 configuration added" with its own Save, and leaving
+  the page first discards it. (2) A Custom Configuration upload ticks every platform the payload supports, and two
+  people clicking the same form collide; agree who clicks. (3) "Not Managed" in the inventory means assigned but never
+  enrolled. (4) `ap monitor ap-list` is live, while the WIDS list lags by up to about 45 minutes. (5) Twice the Central
+  tab changed page between a screenshot and the next click; take a fresh screenshot or click by ref.
+- 2026-12-05 · Claude-in-Chrome · Aruba Central (New Central through GreenLake, already signed in): what broadcast a
+  second "dad ipad" next to the AP's "Dad iPad" · **Not an evil twin: the Firewalla Orange's own radios.** Central's
+  WIDS list (Monitoring → Security → list view → WIDS - Rules, search "ipad") shows `dad ipad` (all lowercase) on
+  BSSIDs `20:6d:31:80:3b:df` (2.4 GHz ch 6) and `20:6d:31:80:3b:e0` (5 GHz ch 52), vendor FIREWALLA IN, one and two
+  above the box's LAN MAC `…:3b:dc`. First seen 2026-11-20 04:00, ten minutes before the AP's own `Dad iPad`
+  (`68:28:cf:dc:5a:49`, 5 GHz ch 104); classed Suspected Rogue / Rogue on 11-20 and Neighbor by hand on 11-22. The
+  operator removed that SSID in the Firewalla app. A fresh load at 22:31 showed both rows frozen (last seen 22:20 and
+  20:55), and five Mac scans at 22:32 no longer heard channel 6 or 52. The AP's live WLAN table (device page →
+  Network → WLANs, 22:33) lists 10 WLANs with one `Dad iPad` (5 GHz, VLAN 14, WPA3-Enterprise). Nothing changed in
+  Central: the `Dad iPad` profile's edit dialog was opened only to read and closed with ×. Central's 7-day client
+  list (connected, failed, disconnected) holds no `dadipad@home.arpa`, so the iPad has never joined the AP's SSID; it
+  sat on LAN 1 through the Firewalla's Wi-Fi. Records: `~/IT-Setup/network/NETWORK-SUMMARY.md` and
+  `firewalla-config-map.md`. GOTCHAS: (1) the WIDS and client lists are virtualized and `get_page_text` returns
+  nothing; read `[role=row]` innerText or use the search box. (2) A WIDS row's name is the vendor plus the last three
+  octets: open the row for the full BSSID, channel and classification history, and leave its Reclassify button to the
+  operator. (3) Without Location Services, `system_profiler SPAirPortDataType` redacts every SSID, but channel, width
+  and security still matched both Firewalla radios. (4) Clicking a WLAN's name in Library → Wireless → WLAN opens the
+  live Update dialog, not a read-only view. (5) Central's WIDS "last seen" lags: the AP's own row trailed real time by
+  about 45 minutes, so a frozen row alone is weak proof; pair it with a scan from the air.
 - 2026-12-05 · Claude-in-Chrome · Apple Business (business.apple.com) three Custom Configurations built from gap-only
   .mobileconfig files in `~/IT-Setup/apple-business/` (one restrictions payload, `com.apple.applicationaccess`, every
   key false): "No remote access - macOS" (11 keys: Universal Control, iPhone Mirroring, Classroom screen observation,

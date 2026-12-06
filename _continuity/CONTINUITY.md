@@ -299,6 +299,106 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-06T07:08Z · Desktop Claude Code · **iPad enrolled in Apple Business; its Wi-Fi and no-remote configurations are installed**
+- **SCOPE NOTE:** device and network infrastructure only; current focus is unchanged.
+- **Did:**
+  - Enrolled iPad Pro 13-inch F4FVJ3KX5Q by Automated Device Enrollment, over a temporary Firewalla network on LAN 1 that the operator has since removed.
+  - Blueprint "iPad baseline" holds the iPad, "Trevor iPad Wi-Fi" and "No remote access - iOS and iPadOS". Both show Installed 1, and the operator joined "Trevor iPad".
+  - The AP's live table shows one "Trevor iPad" and no twin.
+  - A side session found that the lowercase "dad ipad" was the Firewalla's own Wi-Fi, which is now removed.
+- **Also:**
+  - Google Admin's temporary Android "Allow tethering and Wi-Fi hotspots" is back OFF at the root OU (checked after a reload).
+  - Both key-bearing copies of the Wi-Fi profile on the Mac were deleted with the operator's OK.
+- **State:** done; nothing is committed.
+
+### 2026-12-05T02:40Z · Desktop Claude Code (Security Everything side session) · **Security Everything git history rewritten by operator decision**
+- **SCOPE NOTE:** Security Everything only; current focus is unchanged.
+- **Did:**
+  - Rewrote the repo's git history to remove a retired connector, as the operator decided.
+  - `main` went from old `56ccad90` to new `14c5897b`. The working tree is unchanged apart from two doc lines, and gatewatch is clean before and after.
+  - Signed tag `history-rewrite-2026-12-04` on the new tip.
+  - Purged the old objects and reflogs, and deleted the stale bare backup (`~/Backups/security-everything.git`) and scratch copies.
+- **State:** done.
+- **Next:** nothing. On the operator's "Yes, clean copy", the bare backup was recreated from the rewritten repo by mirror clone: 341 refs, the tag verifies, 0 lane terms. Nothing updates it automatically.
+- **Touches:** every SE ref and worktree. Old-to-new SHA lookup: `~/.local/state/se-history-rewrite/commit-map-2026-12-04.txt` (0600).
+- **For whoever's next:** any SE commit ID cited before 2026-12-05 from 2026-07-09 on is an OLD ID, so resolve it through the map. Those commits show "no signature"; that is expected.
+
+### 2026-12-02T23:55Z · CLI Claude Code (same session as the 14:30Z entry) · **The pharmacovigilance sample cites the wrong papers: withdrawn on the branch, the homepage sample rebuilt from the ALS proof run; the homepage fix went live the same night**
+- **SCOPE NOTE:** customer-facing copy (business). Current focus is unchanged.
+- **Found** (while fixing the teaser's "Trevor Robey Inc." wordmark): the pharmacovigilance sample family (in the repo since 2026-05-07, before the citation gate; never an engine run) cites the wrong sources.
+  - 21 of its identifiers were checked at their registries on 2026-12-02. 13 are wrong or do not exist, including every literature citation:
+    - PMID 30232222 is an HCC NK-cell paper (Cancer Res 2018).
+    - PMID 20823420 is an ovarian angiosarcoma case report.
+    - PMID 29768166 is a letter on mouse gene targeting.
+    - PMID 28552849 has no PubMed record.
+    - DOI 10.1056/NEJMoa1716078 is the neoadjuvant PD-1 lung cancer trial.
+    - 4 of 9 RxNorm ids, 2 of 3 PubChem CIDs and the DailyMed set id are wrong as well.
+  - Unchecked: 2 NCT rows (the clinicaltrials connector was locked), 1 ChEMBL and 5 MedDRA.
+- **Exposure:**
+  - **Live on trevorobeyinc.com's homepage:** its "Sample Citation Index", plus a note telling visitors to check PMID 30232222 ("Wang et al., JACC 2018").
+  - Live but unlinked at `/assets/openclaw-pharmacovigilance-teaser.html`.
+  - Sent to Datarade with the 2026-05-11 application.
+  - Used in two outbound templates.
+  - Never published on Hugging Face (no dataset exists under `Trevorrobey` or `trevorrobeyinc`, checked). Per the repo, staged only on AWS Data Exchange.
+- **Did:** on `claude/trinc-relabel`, made snapshot tree `8da2d60` on top of the gateway tree, 15 files:
+  - The homepage sample is now the ALS trial-design-benchmark proof run of 2026-11-04: 38 cited, 38/38 grounded, 38/38 VERIFIED, 0 retracted. Its rows were checked against the run's manifest, and its PMID at PubMed.
+  - "Re-resolved at delivery" became "when the report is assembled" (3 places).
+  - Deleted the teaser page and the stale `01-brand-system/landing-page/` copy.
+  - Added WITHDRAWN banners on the sample sources, the AWS pack, the HF folder and the Datarade record.
+  - The outbound email and the demo script now use the ALS sample.
+  - Corrected README.brand.md and runbook step 11.
+- **Live since 2026-12-02T23:59Z** (operator's go: "deploy the hotfix"):
+  - Worker `shy-grass-fccd`, version `3420e9d0-182b-469d-ade5-1421b38a89aa`, serves the new homepage: the sample, the wording and the footer credit "Powered by TRINC.".
+  - `/assets/openclaw-pharmacovigilance-teaser.html` answers 404.
+  - Checked by fetching the site.
+  - The old files are backed up in `~/.local/share/trinc-rollback/relabel-2026-12-02/brand-audit/live-backup-20261202T235941Z/`.
+  - Main's source (`workspace/collateral/landing-page/index.html`) was synced to the deployed file. It is uncommitted on this board branch: commit it with this entry.
+- **Flagged, not fixed** (a collateral-audit pass):
+  - The homepage's "AWS Marketplace Delivery" section presents S3, Athena and Snowflake delivery, and "Listed on AWS Data Exchange", as working (canon: planned, not live).
+  - The pricing card's "48+ pages" and "72-hour delivery".
+  - Retired-claim variants in other outbound templates.
+- **Touches:** this entry; the branch; `~/.local/share/trinc-rollback/relabel-2026-12-02/` (`trees.txt`, `brand-audit/`).
+
+### 2026-12-02T14:30Z · CLI Claude Code (same session as the 13:29Z entry) · **"Powered by TRINC": the OpenClaw relabel and the gateway removal are prepared, not live**
+- **SCOPE NOTE:** a brand-canon change (the engine credit) plus engine infra. Current focus is unchanged.
+- **Decided (operator, 2026-12-02):** everything is **powered by TRINC**. Every OpenClaw name becomes TRINC and OpenClaw components go. The vault's runs move from `OpenClaw/` to `TRINC/`, with front matter relabelled, while the 33 sealed copies stay as written. Order: prepare, then cut over after Security Everything (SE), then an SE work order covering only TRINC's slice of SE. Recorded in `perseus-business` (`decision/engine-credit-powered-by-trinc`) and in the Retired table of `ARCHITECTURE.md` on the branch.
+- **Did:** on worktree branch `claude/trinc-relabel` (base `4497806`, not merged), produced three layers:
+  1. The relabel (snapshot tree `92662b3`).
+  2. Removal of the dormant 18789 gateway: 13 files and 2,347 lines (tree `89d186e`). The phase-26 gate now FAILs if any of them returns.
+  3. Command Center's settings migration and the cutover tools: `ops/trinc-relabel/` holds the runbook, `migrate-vault-runs.mjs` and `migrate-copilot-tool-names.mjs`, each tested on copies. For the run move: 33/33 sealed notes byte-identical, and the publisher reports 8 skipped after the move against 8 republished in the before-move control.
+- **Gates:**
+  - Engine: 1742 pass. The 2 failures are phase 29 only, because the submodule is absent in the worktree.
+  - Every phase verify passes except phase 29.
+  - Transport lint is OK.
+  - `verify.sh` FAILs only on drift between the worktree and the deployed copies, which clears at the cutover deploy.
+- **Work orders:**
+  - SE's: `Zettelkasten/Handoffs/2026-12-02 TRINC slice of Security Everything work order.md` (stage 1: accept both names; stage 2: drop the old ones).
+  - The vault's: `…/2026-12-02 TRINC vault relabel work order.md`.
+- **Found:** four couplings that would break silently at cutover, each now a runbook step:
+  - Copilot's tool allowlists list `obsidian_openclaw_*` by name.
+  - `enabledMcpjsonServers` lists `openclaw-obsidian`.
+  - The `autoMode` protection of `credential-broker.js` names the old path.
+  - The engine's gate-state directory moves.
+  - Also: the Falcon IOA group "Mac - OpenClaw Agent Runtime Protection" matches script names, so it keeps firing after the relabel (SE to confirm on the live rules).
+- **State:** waiting on two things:
+  - the operator's implementation of `migrateLegacyEngineSettings` (Command Center, a Learn-by-Doing piece; its tests are written);
+  - SE stage 1.
+- **Next:** snapshot tree 3, run phase 29 in a gate clone, make the signed commits, and only then follow the runbook (`ops/trinc-relabel/README.md`).
+- **Operator's open reminder:** after this work, research developing proprietary code/software for the engine with Claude.
+- **Touches:** this entry. Everything else is on the branch, in the vault's Handoffs, in `perseus-business` and in project memory.
+
+### 2026-12-02T13:29Z · CLI Claude Code · **"Gut OpenClaw" Phase 0 done: an inventory and a proposal, nothing changed**
+- **SCOPE NOTE:** engine infra plus one brand finding. Current focus is unchanged.
+- **Did:** ran Phase 0 of the vault work order `Zettelkasten/Handoffs/2026-12-02 Gut OpenClaw from the research engine work order.md`, read-only. Proposal: `/Users/myhome/My Digital Garden/Zettelkasten/Handoffs/2026-12-02 Gut OpenClaw Phase 0 proposal.md`.
+- **Findings:**
+  - No upstream OpenClaw code or dependency exists in the engine, Security Everything or `~/.claude`. Upstream conventions are present: `openclaw.json`, the 18789 gateway pin (the gateway looks dormant), and the `SOUL.md`/`AGENTS.md` role files.
+  - There are 13 external contracts, each with its consumers mapped. The door `openclaw-obsidian` is the riskiest, because the SE hook gates by exact prefix.
+  - The 33 sealed notes under `OpenClaw/` record no vault path inside any hash. The publisher's skip check finds runs by folder path, so the folder and `vaultOutputFolder` must move together.
+  - **Brand:** "Powered by OpenClaw" is inaccurate as worded. The engine runs no OpenClaw code, and the open-source OpenClaw *is* the openclaw.ai assistant.
+- **State:** blocked on the operator's D1-D5 (scope, names, the 8 runs, cutover, the engine credit).
+- **Next (operator):** answer D1-D5 in the proposal. Then Security Everything goes first (hook dual-prefix, gate alias), per its ordered plan.
+- **Touches:** nothing in the repo besides this entry.
+
 ### 2026-12-02T06:56Z · Copilot agent in the TRINC vault (continuing the 04:05Z session) · **Scout on Sonnet is committed; the business-context note says so everywhere**
 - **SCOPE NOTE:** engine infra. Current focus is unchanged.
 - **Operator: "do the remaining pieces and then test it."**
