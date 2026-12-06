@@ -14,6 +14,15 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-05 · Claude-in-Chrome · Apple Business (business.apple.com): can built-in management be made non-removable
+  on the iPad? · **No such setting.** Devices → Management Services → Built-in device management holds only FileVault
+  and a per-platform choice between "Enroll as organization-owned devices" (iPad, Mac) and "personal" (iPhone). Its
+  "…" menu offers only Show Devices. The organization Settings pages (Organization, Domains, Roles & Permissions,
+  Organizational Units, Access Management, Integrations, Activity, Legal Terms) have nothing on enrollment, and
+  configuration-type searches for "manag", "enrol", "remov", "setup" and "restrict" found no enrollment type. Apple's
+  guide pages (enrollment methods, managing the built-in service, unenrolling) document no lock either. Nothing was
+  changed: the iPad dropdown was opened only to read it and closed with Escape, and a "New Configuration" draft was
+  cancelled (still 14 configurations).
 - 2026-12-05 · Claude-in-Chrome · iPad Pro 13-inch (F4FVJ3KX5Q) onto Apple Business built-in management and its
   EAP-TLS SSID "Trevor iPad", across Google Admin, Apple Business and Aruba Central · **Enrolled (Automated Device
   Enrollment), both configurations installed.** Apple Business: Custom Configuration "Trevor iPad Wi-Fi" (iOS only;
