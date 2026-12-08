@@ -14,6 +14,52 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-08 · Claude-in-Chrome · app.central.arubanetworks.com: Central NAC rule `blu2` pointed at the BLU's new
+  certificate · The reset BLU (certificate `blu3@home.arpa` installed) got "Authentication problem" on `Blu`. NAC
+  Monitoring (last 3 hours): 4 rejections, all reason "Unauthorized", the policy's final Deny All. Rule `blu2` of
+  policy `trevhome-device-allowlist` still had Client CN `blu2@home.arpa`. **Changed at the operator's instruction**
+  ("you're going to do that now") to `blu3@home.arpa`; SSID `Blu (Blu)`, CA CN `TrevHome Wi-Fi Root CA` and role Blu
+  untouched. Toast "Rule updated successfully"; re-read after a fresh load: CN `blu3@home.arpa`, 7 rules (the list
+  showed 6 for a moment after the save, a display glitch). Path: Menu → Central NAC → Config → Authorization Policies →
+  expand → rule "…" → Edit Rule (Central's search doesn't find policies). GreenLake signed in from the prefilled
+  email without a prompt. **Then the BLU connected:** Central's search by MAC opens the client page: user
+  `blu3@home.arpa`, `80:fd:7b:61:18:c4`, `192.168.102.6`, VLAN 14, role Blu, connected since 04:40. Admin (read
+  only): new record `326e0ae2549e4d35`, Company owned, Privilege Device owner, serial `7110016024010154`, approved,
+  first sync 04:15. **The old user-owned B160V record `3e124a530a927a93` (last sync 11-30) deleted at the operator's
+  yes** (More → Delete device; the dialog says it only removes the record, no wipe). The first reload still listed it;
+  about 30 seconds later it was gone, with the new record and the other three mobile records still listed. No task
+  appears for it in Admin's task list.
+- 2026-12-08 · Claude-in-Chrome · admin.google.com: prepare the BLU (B160V) for a wipe and fully managed re-enrollment
+  · **One change, at the operator's go: the BLU's serial `7110016024010154` imported into Company-owned inventory**
+  (about 03:57 PST, as the wipe began; Android, asset tag `BLU B160V`, from a two-line CSV in Google's documented
+  format; the first try was lost to a Google re-auth prompt, which the operator answered with a passkey; re-read after
+  a fresh load: one row, Unassigned). Before that the inventory was empty, and Enrollment offers only zero-touch. Google's docs: a
+  reset phone whose serial is in the inventory is set up fully managed (Enterprise Standard qualifies), but a
+  work-profile phone added to it stops syncing work data until wiped, so the import waits for reset day (operator's
+  choice). The BLU record shows a stand-in serial and no IMEI or Wi-Fi MAC. GOTCHA: the Android summary reads "System
+  apps: Turned off: 'Allow all'", but the editor shows **Allow all** selected with an empty block list (the "off" is
+  "Disable all"). Closed with Cancel. Hotspot stays blocked. Certificate kit and reset sheet in
+  `~/Library/Application Support/trevhome-sealed/blu/`.
+- 2026-12-08 · Claude-in-Chrome · admin.google.com: why trevor@ Gmail notifications reach the BLU (B160V) and not the Z
+  Flip (SM-F776U1) · **Found trevor@'s Gmail auto-forwarding every message to trevorrobeyinc@gmail.com and, at the
+  operator's request, set Forwarding to "Disable forwarding"** (Save Changes; re-read after a fresh load: Disable
+  selected, address box empty). It had been set to *keep* the work copy in the Inbox, so the forward was **not** why the Z
+  Flip is silent: the BLU's notifications were the personal account's copies. The operator plans to reset the BLU as a
+  fully managed phone with trevor@ only. Email Log Search (last 7 days, 434 messages) showed each message as 2 recipients:
+  `trevor@` "Delivered to Gmail mailbox", then `trevorrobeyinc@gmail.com` "Sent from Gmail". Admin's Default routing and
+  Routing were empty (Compliance not opened). No Gmail filter forwards (12 filters: star, important, never-spam). Inbox type
+  Default with only Primary checked. Admin storage shows Gmail at 1 MB despite a full Inbox, so that number is not
+  evidence of deleted copies (a wrong inference in the session's middle pass). Gmail service settings (User settings, End
+  User Access, smart features all ON) hold no notification control. Gmail shows a red banner: the Workspace subscription
+  cannot renew; payment info must be updated by 2026-12-31. The Z Flip question stays phone-side. First pass: the CAA log (12-05 to 12-08) shows the Z Flip's Gmail app (`326801fde645138c`) evaluated 11 times and allowed every
+  time, on home Wi-Fi and on AT&T cellular, where it passes on "TRINC managed endpoint"; the BLU (`3e124a530a927a93`)
+  does not appear at all. The KSP "Z Flip firewall" is still unassigned (managed configuration Default). Gmail Android has
+  no managed configuration, and its runtime permissions have no notification row. Lock-screen notifications and details
+  are allowed. Both phones are Advanced, user owned, Approved, same OU; the BLU last synced 11/30 05:50 (auto-wipe on
+  no-sync is ON, threshold not read). The Z Flip runs a **work profile**: application auditing is off for personal
+  devices without one, yet its app installs are audited (Venmo 12-08), so trevor@ Gmail is the briefcase-badged copy.
+  GOTCHAS: (1) the device page's More → View Audit Info opens a new tab (an Investigation tool search on Device ID).
+  (2) Android settings live at `/ac/managedsettings/724141353720?vid=EMM_ANDROID_SETTINGS_VIEW`.
 - 2026-12-06 · Claude-in-Chrome · Apple Business (business.apple.com): "fix" the issue on activity "1 of 2 Accounts
   Federated" (Federation Turned On for @trevorobeyinc.com with Google Workspace, 2026-12-03 02:43) · **Nothing to fix:
   Apple refuses admins by design.** The activity's Download Logs CSV (471 bytes, downloaded with the operator's OK,
