@@ -4,6 +4,72 @@ All notable changes to this repository are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2026-12-08] Computed numbers reach every section of the run (blueprint Phase 1b)
+
+Phase 1 (below) put the computed counts only into the prompt of the role that receives the cohort records. Run #7's
+"14 of 20" came from the literature reviewer, which never received them: it miscounted the analyst's table, and the
+synthesizer repeated it. Now every later section of a run that fetched the cohort reads the same counts.
+
+- `core/tool-prefetch.js`: the cohort document keeps the table its counts were rendered from (non-enumerable
+  `fact_table`). `prefetchForRole(role, inputs, { missionId })` wraps the old body (`prefetchRoleDocs`); for any other role
+  of the same run, `shareCohortFacts` appends one document, `computed-counts/ctgov_design_benchmark` (path
+  `engine://…`, so never presented as ToolUniverse data), after the role's own sources. The cohort role gets no second
+  copy. The stored table lives in the prefetch cache under the mission id (falling back to the workflow inputs, the
+  cache's own key), so another run never sees it; a cache hit on the cohort role registers it for the new run. It is not
+  a search, so the role's search-coverage log is unchanged and so is when the number check runs. Fail-soft: a section
+  that runs first, an empty cohort or any error (one guard around the whole step, since `agent-engine.js` treats a throw
+  as a failed prefetch and drops every source) leaves the docs exactly as before.
+- `core/fact-compiler.js`: `renderFactsForPrompt(table, { shared: true })` changes only the opening line, which says the
+  counts were computed from records an earlier section of the run received. Every count line is identical (tested).
+- `core/agent-engine.js`: passes the task's `constraints.mission_id` to the prefetch.
+- Tests (+7): `tests/core/tool-prefetch.test.js` (+4: same counts line for line to the reviewer, the synthesizer and a
+  role with no sources, kept to its run, nothing before the cohort or from an empty one and never twice, and a sharing
+  error costs nothing but the counts), `tests/core/fact-compiler.test.js` (+1), and the new
+  `tests/core/cohort-facts-every-section.test.js` (+2, through the real agent engine: the counts are the last document of
+  each later section's prompt, and another run's section never reads them; mutation-checked against the mission-id line).
+- Not yet proven on a real run: that needs one live Trial Design Benchmark run, the operator's go.
+
+## [2026-12-08] Computed numbers: the fact table and the number check (blueprint Phase 1)
+
+Run #7 (ALS, `offer-6e024a207af1d5e62c6a15ef`) says three times that 14 of 20 benchmark trials use ALSFRS-R as a
+primary endpoint; its own `design-benchmark.csv` shows 9. Every identifier in it was real, retrieved and resolving,
+so no existing check could see the error. The cause, read from mission `mission-bd05189597d0aa2e4dacaf41`: the
+competitive-intel analyst saw the cohort records and wrote a correct 20-row endpoint table; the literature reviewer,
+which never received the records, was handed that table and miscounted it; the synthesizer repeated the miscount.
+The engine now counts such numbers by code and compares the narrative with them. First module of
+`product-strategy/engine-blueprint-2026-12.md`.
+
+- **New: `openclaw-bridge/core/fact-compiler.js`.** From the design-benchmark cohort records: the cohort (N of the M
+  eligible) and how many trials share a phase, status, lead-sponsor class, allocation, intervention model, masking,
+  design triple, enrollment type or primary endpoint, each with its frames (`all`; `executed` when a status shows a
+  protocol not carried out; `reporting` when a field is blank) and the NCT ids behind it. Endpoint families are
+  built in (ALSFRS-R, PFS, OS, ...) or learned from the records' own "(ACR)" definitions, leaving out analysis
+  populations, routes, schedules, review bodies, criteria and the indication. Deterministic, no LLM.
+- **Prompt:** `tool-prefetch.js` puts the computed counts ahead of the cohort records in the role's prompt
+  (`competitive_intel_analyst`), with a positive instruction to write each count exactly as given. A compile error
+  leaves the prompt as before (`fact_table_prompt_failed`).
+- **Deliverables:** `fact-table.md` and `fact-table.json` beside `design-benchmark.md`/`.csv` in the workflow dir
+  and the sealed bundle (`artifactRefs.fact_table`, `fact_table_json`). Not added to `build-buyer-zip.js`, whose
+  lists follow the order form's section 4 (operator decision).
+- **New: `openclaw-bridge/core/numeral-check.js`, the number check.** Runs only when the cohort reached a section's
+  prompt this run (a `ctgov_design_benchmark` search-coverage record with records), over every model-written
+  section (`authored_by: "evidence-desk"` sections are skipped). Reads "N of M trials", "N/M" and "N% of the
+  trials" statements about the cohort that name exactly one counted field, and compares each with the fact table.
+  A mismatch → manifest flag `numeral_mismatch` → `DELIVER_WITH_FLAGS` (never a block) and
+  `[NUMBER MISMATCH: registry records show N of M — <field>]` after the trial noun in the shipped sections, written
+  before the citation record pins the section hashes and never on a BLOCK. Everything else is listed "not
+  checkable" with a reason code. Over the five sealed benchmark reports it raised no false flag.
+- **Manifest, ledger, copy:** `reproducibility-manifest.{json,md}` gain `summary.numeral_check` and a "Number check"
+  section (rows capped: the first 40 not-checkable counts, with the rest counted), only when the check ran, so a
+  manifest built without it is byte-identical to before. `citation-integrity.md` gains a "Number check" row. The
+  store copy and the report's Citation Summary state a number flag in a sentence of their own, after the
+  identifiers' full-strength outcome. Section names in the manifest are role names (else the task id), never a path.
+- **Extractor:** `citation-extractor.js` strips `[NUMBER MISMATCH: …]` marks like the engine's other marks.
+- **Tests:** `tests/core/fact-compiler.test.js` (19) and `tests/core/numeral-check.test.js` (17) on run #7's own
+  cohort and eight verbatim lines of its sealed report (`tests/fixtures/run7-als-benchmark/`);
+  `tests/core/numeral-check-engine.test.js` (3) through the real engine into the sealed bundle; additions to the
+  manifest, integrity-rating, packager and prefetch suites.
+
 ## [2026-12-04] The YubiKey operator-approve gate is removed; `--confirm` is the operator's approval
 
 Security Everything was retired on 2026-12-04, and with it the YubiKey gates. Removing the engine's gate is the

@@ -15,17 +15,21 @@
 //   BLOCK              — hard stop, does NOT ship: any UNRESOLVED citation (a live registry says the id
 //                        does not exist = the fabrication signature), any retracted DOI/PMID, or a
 //                        gate hard-fail.
-//   DELIVER_WITH_FLAGS — SHIPS with a restricted claim, for any of three flag_reasons:
+//   DELIVER_WITH_FLAGS — SHIPS with a restricted claim, for any of four flag_reasons:
 //                        "unchecked_over_threshold" — unchecked_ratio > max_unchecked_ratio: some ids
 //                        could not be re-resolved (the reason is recorded per id);
 //                        "attribution_mismatch" (2026-11-04) — every id may be VERIFIED, but the
 //                        author or year written beside one or more of them is not the registry's
 //                        (citation-attribution.js). Operator decision: flag and mark inline, never block;
 //                        "retraction_screen_incomplete" (T1-7, 2026-11-14) — the retraction screen could
-//                        not screen every cited DOI and PMID; the unscreened ids are named.
+//                        not screen every cited DOI and PMID; the unscreened ids are named;
+//                        "numeral_mismatch" (2026-12-08) — a count the report states about the design-
+//                        benchmark cohort ("14 of 20 trials use ALSFRS-R") is not the count computed
+//                        from the cohort's own records (numeral-check.js, fact-compiler.js). Flag and
+//                        mark inline, never block, like the attribution check.
 //   DELIVER            — SHIPS; the full-strength "every cited id independently re-resolved" claim is
 //                        allowed ONLY at 100% VERIFIED (0 unresolved, 0 unchecked, no retractions,
-//                        gate passes) AND no attribution mismatch.
+//                        gate passes) AND no attribution or number mismatch.
 // Q8 policy: max_unchecked_ratio defaults to 0, and this is DOCTRINE-REQUIRED, not a tunable quality
 // dial — the full-strength DELIVER claim asserts "every id was re-resolved," so any tolerance > 0
 // would let that claim appear when it is untrue (a label overclaim). To earn more clean DELIVERs,
@@ -71,6 +75,13 @@ function buildReproducibilityManifest(input = {}) {
       if (a && a.id) attributionById.set(`${a.type}:${String(a.id).toUpperCase()}`, a);
     }
   }
+
+  // Number check (numeral-check.js, 2026-12-08): optional for the same reason, and passed only when the
+  // engine ran it (a design-benchmark cohort reached a section's prompt).
+  const numeralCheck = input.numeralCheck && typeof input.numeralCheck === "object" ? input.numeralCheck : null;
+  const numeralMismatches = numeralCheck && Array.isArray(numeralCheck.results)
+    ? numeralCheck.results.filter((r) => r && r.status === "mismatch")
+    : [];
 
   const citations = reresolved.map((r) => {
     const c = {
@@ -169,6 +180,7 @@ function buildReproducibilityManifest(input = {}) {
       : counts.unchecked * 1000 > Math.round(thresholds.max_unchecked_ratio * 1000) * counts.total;
     if (uncheckedOverCeiling) flag_reasons.push("unchecked_over_threshold");
     if (attributionMismatches.length > 0) flag_reasons.push("attribution_mismatch");
+    if (numeralMismatches.length > 0) flag_reasons.push("numeral_mismatch");
     // T1-7 (2026-11-14): a retraction screen that could not screen every cited DOI and PMID forfeits
     // the full-strength DELIVER claim. It is a FLAG, never a block (fail-soft on coverage,
     // SYSTEM-REALITY.md): the unscreened ids are named in the manifest and the integrity ledger.
@@ -241,9 +253,66 @@ function buildReproducibilityManifest(input = {}) {
       error: attribution.error ? String(attribution.error) : null,
     };
   }
+  if (numeralCheck) {
+    const notChecked = Array.isArray(numeralCheck.unmatched) ? numeralCheck.unmatched : [];
+    summary.numeral_check = {
+      checked: numeralCheck.checked === true,
+      counts: numeralCheck.counts || null,
+      // Every count the check could match to a fact, consistent or not, with the fact it was compared to.
+      results: (Array.isArray(numeralCheck.results) ? numeralCheck.results : []).map(numeralRow),
+      // Counts it could not match to one fact, each with its reason; capped, since a long report has many.
+      not_checked: notChecked.slice(0, NOT_CHECKED_CAP).map((r) => ({
+        section: r.section || null,
+        line: Number.isFinite(r.line) ? r.line : null,
+        stated: r.stated || null,
+        excerpt: r.excerpt || null,
+        reason: r.reason || null,
+      })),
+      ...(notChecked.length > NOT_CHECKED_CAP ? { not_checked_omitted: notChecked.length - NOT_CHECKED_CAP } : {}),
+      // Marks actually written into the shipped sections; set by the engine after annotation.
+      marks_written: Number.isFinite(numeralCheck.marks_written) ? numeralCheck.marks_written : null,
+      error: numeralCheck.error ? String(numeralCheck.error) : null,
+    };
+  }
 
   return { citations, summary };
 }
+
+const NOT_CHECKED_CAP = 40;
+
+function numeralRow(r) {
+  const f = r && r.fact ? r.fact : null;
+  return {
+    section: r.section || null,
+    line: Number.isFinite(r.line) ? r.line : null,
+    form: r.form || null,
+    stated: r.stated || null,
+    excerpt: r.excerpt || null,
+    status: r.status || null,
+    fact: f
+      ? { id: f.id || null, label: f.label || null, n: f.n, m: f.m, frame: f.frame || null, nct_ids: Array.isArray(f.nct_ids) ? f.nct_ids : [] }
+      : null,
+  };
+}
+
+// A markdown table cell from report or registry text: no pipe, bracket or line break can split the row or
+// open a link.
+function cell(s, max = 160) {
+  const t = String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f|[\]<>]/g, " ").replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
+  return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+}
+
+const NUMERAL_REASONS = {
+  about_stopped_trials: "about stopped trials, which the cohort excludes",
+  narrowed_denominator: "counted within a narrower group than the cohort",
+  no_counted_field_named: "names no field the registry records count",
+  several_fields_named: "names more than one countable field",
+  denominator_not_this_count: "its denominator is not one this cohort has",
+  several_values_named: "names more than one value of a field",
+  qualified_count: "a qualified count (\"only\", \"alone\")",
+  several_frames: "fits more than one denominator",
+  no_frame: "no denominator fits",
+};
 
 function renderManifestMarkdown(manifest) {
   const m = manifest || {};
@@ -296,6 +365,16 @@ function renderManifestMarkdown(manifest) {
       ? "marked [ATTRIBUTION MISMATCH] in the report and listed"
       : "listed";
     lines.push(`> The engine's decision lets this report ship with a flag: ${n} cited work${n === 1 ? "" : "s"} resolve${n === 1 ? "s" : ""} to a real record, but the author or year written beside ${n === 1 ? "it" : "them"} is not the record's. ${n === 1 ? "It is" : "Each is"} ${where} under "Attribution check" below; correct the attribution before relying on it.`);
+  }
+  if (s.delivery_decision === "DELIVER_WITH_FLAGS" && flags.includes("numeral_mismatch")) {
+    const nc = s.numeral_check || {};
+    const n = nc.counts && Number.isFinite(nc.counts.mismatched)
+      ? nc.counts.mismatched
+      : (Array.isArray(nc.results) ? nc.results.filter((r) => r && r.status === "mismatch").length : 0);
+    const where = Number.isFinite(nc.marks_written) && nc.marks_written > 0
+      ? "marked [NUMBER MISMATCH] in the report and listed"
+      : "listed";
+    lines.push(`> The engine's decision lets this report ship with a flag: ${n} count${n === 1 ? "" : "s"} the report states about the design-benchmark cohort ${n === 1 ? "does" : "do"} not match the count computed from the cohort's own registry records. ${n === 1 ? "It is" : "Each is"} ${where} under "Number check" below, beside the computed count, which is the one to rely on.`);
   }
   if (s.as_of) lines.push(`As of: ${s.as_of}`);
   lines.push("");
@@ -352,6 +431,40 @@ function renderManifestMarkdown(manifest) {
       }
       lines.push("");
       lines.push("_A citation is checked only where the report names a single author (\"X et al.\", \"X & Y\") beside it; a name matches when it is anywhere on the record's author list. This checks who wrote the cited work and when, not what the report says about it._");
+    }
+  }
+  if (s.numeral_check) {
+    const nc = s.numeral_check;
+    const k = nc.counts || {};
+    lines.push("");
+    lines.push("## Number check");
+    lines.push("");
+    if (!nc.checked) {
+      lines.push(`Not completed this run${nc.error ? ` (${nc.error})` : ""}: no count in the report is asserted either way.`);
+    } else {
+      lines.push("Counts the report states about the design-benchmark cohort (\"N of M trials\", \"N/M\", \"N% of the trials\"), compared with the counts computed by code from the cohort's own registry records: "
+        + `${k.statements || 0} found · ${k.consistent || 0} match · ${k.mismatched || 0} mismatch · ${k.unmatched || 0} not checkable.`);
+      const rows = Array.isArray(nc.results) ? nc.results : [];
+      if (rows.length > 0) {
+        lines.push("");
+        lines.push("| Report says | Counted | Registry count | Result |");
+        lines.push("|---|---|---|---|");
+        for (const r of rows) {
+          const f = r.fact || {};
+          const count = Number.isFinite(f.n) && Number.isFinite(f.m) ? `${f.n} of ${f.m}` : "";
+          lines.push(`| ${cell(r.excerpt, 260)} | ${cell(f.label, 120)} | ${count} | ${r.status === "mismatch" ? "mismatch" : "match"} |`);
+        }
+      }
+      const notChecked = Array.isArray(nc.not_checked) ? nc.not_checked : [];
+      if (notChecked.length > 0) {
+        lines.push("");
+        lines.push(`Not checkable${nc.not_checked_omitted ? ` (the first ${notChecked.length} of ${notChecked.length + nc.not_checked_omitted})` : ""}:`);
+        for (const r of notChecked) {
+          lines.push(`- "${cell(r.excerpt, 260)}": ${NUMERAL_REASONS[r.reason] || cell(r.reason || "no reason recorded", 60)}.`);
+        }
+      }
+      lines.push("");
+      lines.push("_A count is checked only when it is about this cohort (a trial noun, and a denominator the cohort has) and names exactly one field the registry records count: a phase, status, sponsor class, design feature or primary endpoint. This checks the number, not the rest of the sentence._");
     }
   }
   lines.push("");

@@ -239,7 +239,16 @@ function createDeliverablePackager(options = {}) {
         return Array.isArray(ac.mismatches) ? ac.mismatches.length : 0;
       })(),
       attributionMarked: Number.isFinite(asPlainObject(s.attribution_check).marked_lines)
-        && asPlainObject(s.attribution_check).marked_lines > 0
+        && asPlainObject(s.attribution_check).marked_lines > 0,
+      // Number check (2026-12-08): counts the report states about the design-benchmark cohort that do
+      // not match the count computed from its registry records, and whether marks reached the sections.
+      // It judges no identifier, so its sentence follows the re-resolution outcome rather than joining it.
+      numeralMismatches: (() => {
+        const k = asPlainObject(asPlainObject(s.numeral_check).counts);
+        return Number.isFinite(k.mismatched) && k.mismatched > 0 ? k.mismatched : 0;
+      })(),
+      numeralMarked: Number.isFinite(asPlainObject(s.numeral_check).marks_written)
+        && asPlainObject(s.numeral_check).marks_written > 0
     };
   }
 
@@ -337,12 +346,13 @@ function createDeliverablePackager(options = {}) {
     if (res.unresolved > 0) residue.push(`${res.unresolved} did not resolve and are recorded UNRESOLVED`);
     // Full strength is gated on DELIVER, not merely on a clean residue: DELIVER is the only
     // decision that asserts "every identifier was re-resolved" (Q8 policy, doctrine-REQUIRED). An
-    // attribution flag alone leaves every id VERIFIED, so that fact is stated as such and the flag
-    // follows as its own sentence (the mismatches are a subset of the VERIFIED, not extra ids).
-    const attributionOnly = res.attributionMismatches > 0 && res.verified === res.total;
+    // attribution or number flag leaves every id VERIFIED, so that fact is stated as such and each flag
+    // follows as its own sentence (attribution mismatches are a subset of the VERIFIED, not extra ids;
+    // the number check judges counts, not identifiers).
+    const verifiedInFull = (res.attributionMismatches > 0 || res.numeralMismatches > 0) && res.verified === res.total;
     const outcome = residue.length > 0
       ? `For this report ${res.verified} of ${res.total} resolved VERIFIED; ${residue.join("; ")}.`
-      : res.decision === "DELIVER" || attributionOnly
+      : res.decision === "DELIVER" || verifiedInFull
         ? `For this report all ${res.total} resolved VERIFIED.`
         : `For this report ${res.verified} of ${res.total} resolved VERIFIED (delivery decision: ${res.decision || "not recorded"}).`;
     let attribution = "";
@@ -352,7 +362,18 @@ function createDeliverablePackager(options = {}) {
         + `${res.attributionMarked ? ` and ${n === 1 ? "is" : "are"} marked [ATTRIBUTION MISMATCH] in the report` : ""}.`;
     }
     return `Every cited identifier is submitted for independent re-resolution against its issuing public registry (${registries}) ${when}. ${outcome}${attribution}${renderDeliverablesResolution(res)} `
-      + `Per-identifier results are recorded in ${manifestRef}. ` + copy.correctnessNote;
+      + `Per-identifier results are recorded in ${manifestRef}. ` + copy.correctnessNote + renderNumberCheckSentence(res, manifestRef);
+  }
+
+  // Number check (2026-12-08): stated only when it found a count that disagrees with the cohort's
+  // registry records, which is what flags the decision. Empty otherwise, so a bundle without the check,
+  // or with every count consistent, reads exactly as before.
+  function renderNumberCheckSentence(res, manifestRef) {
+    const n = res.numeralMismatches;
+    if (!(n > 0)) return "";
+    return ` Separately, the counts the report states about the design-benchmark cohort are compared with the counts computed from the cohort's own registry records: `
+      + `${n} ${n === 1 ? "does" : "do"} not match${res.numeralMarked ? ` and ${n === 1 ? "is" : "are"} marked [NUMBER MISMATCH] in the report` : ""}, `
+      + `${n === 1 ? "and is" : "and each is"} listed beside the computed count in ${manifestRef}.`;
   }
 
   // T2-6 (2026-11-16): the NCT numbers the graveyard memo and the design benchmark list, re-resolved in
@@ -580,6 +601,13 @@ function createDeliverablePackager(options = {}) {
       if (others) {
         lines.push("");
         lines.push(`${others} Each is listed in the Reproducibility Manifest.`);
+      }
+      // Number check (2026-12-08): its own line, since it judges counts rather than identifiers.
+      if (reportResolution.numeralMismatches > 0) {
+        const n = reportResolution.numeralMismatches;
+        lines.push("");
+        lines.push(`Number check: ${n} count${n === 1 ? "" : "s"} this report states about the design-benchmark cohort ${n === 1 ? "does" : "do"} not match the count computed from the cohort's registry records`
+          + `${reportResolution.numeralMarked ? ` and ${n === 1 ? "is" : "are"} marked [NUMBER MISMATCH] above` : ""} (see the Reproducibility Manifest).`);
       }
     }
     lines.push("");
@@ -986,6 +1014,19 @@ function createDeliverablePackager(options = {}) {
           const benchCsvPath = path.join(deliverablesDir, "design-benchmark.csv");
           writeText(benchCsvPath, sourceContext.design_benchmark.csv);
           artifactRefs.design_benchmark_csv = relativeFrom(bundleDir, benchCsvPath);
+        }
+        // Phase 1 "Computed numbers" (2026-12-08, core/fact-compiler.js): every count a report can state
+        // about that cohort, computed by code from the same records, with the trials behind each, plus
+        // its JSON twin (the criteria and frames a reader can recount). Sealed the same way.
+        if (sourceContext.fact_table && safeString(sourceContext.fact_table.markdown)) {
+          const factPath = path.join(deliverablesDir, "fact-table.md");
+          writeText(factPath, sourceContext.fact_table.markdown);
+          artifactRefs.fact_table = relativeFrom(bundleDir, factPath);
+          if (safeString(sourceContext.fact_table.json)) {
+            const factJsonPath = path.join(deliverablesDir, "fact-table.json");
+            writeText(factJsonPath, sourceContext.fact_table.json);
+            artifactRefs.fact_table_json = relativeFrom(bundleDir, factJsonPath);
+          }
         }
       }
       // Business lane: ship the exact text of every cited web page (WEB snapshots that re-hashed

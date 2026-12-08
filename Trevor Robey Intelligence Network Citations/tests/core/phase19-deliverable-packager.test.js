@@ -193,6 +193,38 @@ test("phase19 deliverable packager ships the graveyard memo + amendment-risk whe
   assert.ok(memo.includes("Amendment-risk: HIGH"), "amendment-risk appended to the same artifact");
 });
 
+test("phase19 deliverable packager ships the fact table beside the design benchmark (Phase 1, 2026-12-08)", async () => {
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-fact-table-"));
+  const packager = createDeliverablePackager({ rootDir: tmp });
+  const fixture = createMissionFixture();
+  fixture.sourceContext.design_benchmark = {
+    count: 1,
+    markdown: "# Trial Design Benchmark\n\nNCT00000001 is RANDOMIZED.",
+    csv: "\"nct_id\"\n\"NCT00000001\"\n"
+  };
+  fixture.sourceContext.fact_table = {
+    markdown: "# Fact Table: Counts Computed From the Registry Records\n\n| F1 | programs retrieved | 1 of 4 | every row |",
+    json: "{\n  \"schema\": \"fact-table-v1\"\n}\n"
+  };
+  const bundleDir = packager.createBundleWorkspace(fixture.offer.offer_id);
+  const refs = packager.writeDeliverables(bundleDir, fixture.offer, fixture.sourceContext);
+  assert.equal(refs.fact_table, "deliverables/fact-table.md");
+  assert.equal(refs.fact_table_json, "deliverables/fact-table.json");
+  assert.match(fs.readFileSync(path.join(bundleDir, refs.fact_table), "utf8"), /Counts Computed From the Registry Records/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(bundleDir, refs.fact_table_json), "utf8")).schema, "fact-table-v1");
+});
+
+test("phase19 deliverable packager writes no fact table without a design benchmark", async () => {
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-no-fact-table-"));
+  const packager = createDeliverablePackager({ rootDir: tmp });
+  const fixture = createMissionFixture();
+  fixture.sourceContext.fact_table = { markdown: "# Fact Table", json: "{}\n" };
+  const bundleDir = packager.createBundleWorkspace(fixture.offer.offer_id);
+  const refs = packager.writeDeliverables(bundleDir, fixture.offer, fixture.sourceContext);
+  assert.equal(refs.fact_table, undefined);
+  assert.ok(!fs.existsSync(path.join(bundleDir, "deliverables", "fact-table.md")));
+});
+
 test("phase19 deliverable packager omits the graveyard memo when no stopped trials were found", async () => {
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-no-graveyard-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
@@ -286,6 +318,38 @@ test("store copy never ships the retired absolute no-hallucination claim (780144
     const copy = await renderStoreCopyFor("no-halluc-gated", summary);
     assert.match(copy, /Zero-Fabrication Guarantee/, "the approved OFFERINGS.md term replaces it");
   }
+});
+
+// Number check (Phase 1, 2026-12-08): a count flag leaves every identifier VERIFIED, so the identifiers
+// read at full strength and the count gets a sentence of its own, singular or plural, marked or not.
+test("store copy states a number-check flag apart from the identifiers", async () => {
+  const numbers = (mismatched, marks) => ({
+    ...CLEAN_SUMMARY,
+    delivery_decision: "DELIVER_WITH_FLAGS",
+    flag_reasons: ["numeral_mismatch"],
+    numeral_check: {
+      checked: true,
+      counts: { statements: 5, consistent: 5 - mismatched, mismatched, unmatched: 0 },
+      results: [],
+      not_checked: [],
+      marks_written: marks,
+      error: null
+    }
+  });
+  const one = await renderStoreCopyFor("numeral-one", numbers(1, 1));
+  assert.match(one, /For this report all 12 resolved VERIFIED\./);
+  assert.doesNotMatch(one, /delivery decision: DELIVER_WITH_FLAGS/, "a count flag is never described as an identifier problem");
+  assert.match(one, /registry records: 1 does not match and is marked \[NUMBER MISMATCH\] in the report, and is listed beside the computed count in the accompanying Reproducibility Manifest\./);
+  const three = await renderStoreCopyFor("numeral-three", numbers(3, 3));
+  assert.match(three, /registry records: 3 do not match and are marked \[NUMBER MISMATCH\] in the report, and each is listed beside the computed count/);
+  const unmarked = await renderStoreCopyFor("numeral-unmarked", numbers(1, 0));
+  assert.match(unmarked, /registry records: 1 does not match, and is listed beside the computed count/);
+  // A check that found every count consistent adds nothing to the copy.
+  const consistent = await renderStoreCopyFor("numeral-consistent", {
+    ...CLEAN_SUMMARY,
+    numeral_check: { checked: true, counts: { statements: 2, consistent: 2, mismatched: 0, unmatched: 0 }, marks_written: 0 }
+  });
+  assert.doesNotMatch(consistent, /Separately|NUMBER MISMATCH/);
 });
 
 test("NO deliverable in the bundle reintroduces retired or extraction-as-verified claim language", async () => {

@@ -1,10 +1,12 @@
 "use strict";
 
-// Marks the engine itself writes after an identifier: citation-gate's " [UNVERIFIED]" and
-// citation-attribution's " [ATTRIBUTION MISMATCH: registry lists …]". A PMID list or a PMID table cell
-// that already carries one is still read in full, so re-reading an annotated section finds the same
-// identifiers the gate counted (T1-4, 2026-11-14).
-const MARK_SOURCE = String.raw`\[(?:UNVERIFIED|ATTRIBUTION MISMATCH:[^\]\n]*)\]`;
+// Marks the engine itself writes: citation-gate's " [UNVERIFIED]" and citation-attribution's
+// " [ATTRIBUTION MISMATCH: registry lists …]" after an identifier, and numeral-check's
+// " [NUMBER MISMATCH: registry records show 9 of 20 — …]" after a cohort count (2026-12-08). A PMID list
+// or a PMID table cell that already carries one is still read in full, so re-reading an annotated section
+// finds the same identifiers the gate counted (T1-4, 2026-11-14), and the digits inside a number mark are
+// never read as identifiers.
+const MARK_SOURCE = String.raw`\[(?:UNVERIFIED|ATTRIBUTION MISMATCH:[^\]\n]*|NUMBER MISMATCH:[^\]\n]*)\]`;
 const MARKS_AFTER = String.raw`(?:[ \t]*${MARK_SOURCE})*`;
 
 // PMID list items (T1-4). The first item keeps the original width rule (below). A LATER list item must

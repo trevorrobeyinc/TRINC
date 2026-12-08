@@ -1,0 +1,16 @@
+<!-- Verbatim lines 25, 81, 91, 154, 167, 177, 206 and 226 of run #7's sealed report (offer-6e024a207af1d5e62c6a15ef, deliverables/report.md, ALS, 2026-11-04). design-benchmark.csv beside this file is that run's own cohort, byte for byte. -->
+**Cohort: 20 of 64 eligible registered programs** (ClinicalTrials.gov records, not a patient population. Phase 3 / Phase 2–3 ALS programs, status ∈ {COMPLETED, ACTIVE\_NOT\_RECRUITING, RECRUITING, ENROLLING\_BY\_INVITATION}, sorted by start date descending; 20 most recent selected. Source: ToolUniverse ctgov\_design\_benchmark, retrieved 2026-11-04.)
+
+The ALS Functional Rating Scale-Revised dominates the cohort: 14 of 20 trials use it as a primary or joint-primary endpoint, making it the de facto regulatory standard for Phase 2/3 ALS programmes.
+
+**Timeframe heterogeneity.** The cohort shows substantial variation in ALSFRS-R assessment windows: 24 weeks (NCT05842941, NCT05740813, NCT04615923), 36 weeks (NCT07410806), 39/78 weeks (NCT07082192), 48 weeks (NCT05178810, NCT03127267, NCT06126315), and 26/48 weeks (NCT07322003). The 24-week window is the dominant choice for adaptive Phase 2/3 designs; 48 weeks predominates in pure Phase 3 registrational trials. No live-data source retrieved provided a head-to-head comparison of these window lengths for statistical power; that comparison is [no verifiable citation found in the retrieved evidence].
+
+| ClinicalTrials.gov cohort | 2026 | NCT07410806, NCT07322003, NCT07082192, NCT07161999, NCT06126315, NCT04220190, NCT05842941, NCT05740813, NCT05619783, NCT05568615, NCT05136885, NCT05178810, NCT04768972, NCT04856982, NCT04745299, NCT03127267, NCT04615923, NCT04516096, NCT04577404, NCT06719947 | 20-trial comparator cohort; primary endpoint distribution: ALSFRS-R (14/20 trials), joint mortality (4/20), CAFS (1/20), pre-symptomatic time-to-onset (1/20), TEAE-only (4/20) |
+
+This benchmark characterizes **20 of 64 eligible registered Phase 3 programs** on ClinicalTrials.gov. Both figures are counts of registered trial *records*, **not patient populations**: the denominator **M = 64** is the ClinicalTrials.gov count of eligible registered ALS trials returned under the stated selection rule, and the numerator **N = 20** is the subset actually retrieved and carried into the analyst's registry table (source: ToolUniverse `ctgov_design_benchmark`, retrieved 2026-11-04).
+
+Of the 20 retrieved programs, **13 are INDUSTRY-sponsored** and **7 are OTHER (academic / individual investigator)**.
+
+**Randomized, parallel, quadruple-masked** is the modal controlled design (12 of 20 records), and every one of those 12 is either an academic platform trial or a placebo-controlled industry efficacy trial: [[NCT07410806]], [[NCT07322003]], [[NCT06719947]], [[NCT07082192]], NCT07161999, [[NCT06126315]], [[NCT05842941]], [[NCT05740813]], [[NCT05136885]], [[NCT05178810]], [[NCT04745299]], [[NCT04615923]].
+
+- **ALSFRS-R total score or slope as the primary/joint-primary efficacy endpoint — 14 of 20 trials**, confirming ALSFRS-R as the de facto Phase 2/3 regulatory standard. Representative records: [[NCT07322003]] (change in ALSFRS-R adjusted for mortality, Weeks 26 and 48), [[NCT07082192]] (ALSFRS-R at Weeks 39/78), [[NCT05178810]] (ALSFRS-R at 48 weeks), [[NCT03127267]] (ALSFRS-R at 48 weeks), [[NCT04615923]] (ALSFRS-R total, 24 weeks).

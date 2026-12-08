@@ -9,6 +9,7 @@ const defaultTimeProvider = require("./time-provider.js");
 
 const { extractCitationSpans } = require("./citation-extractor.js");
 const { redactBylines } = require("./citation-attribution.js");
+const { compileCohortFacts, renderFactsForPrompt } = require("./fact-compiler.js");
 
 // CONTEXT-ONLY SOURCES (2026-09-22). Vault read-back and research-memory priors inform a role but
 // are NEVER citation evidence: their identifiers come from PRIOR runs, not from a source-of-record
@@ -363,18 +364,31 @@ function createToolPrefetch(options = {}) {
     return "ToolUniverse SMCP";
   }
 
-  function formatToolResult(toolName, result, query, { contextOnly = false } = {}) {
+  function formatToolResult(toolName, result, query, { contextOnly = false, indication = "" } = {}) {
     const now = timeProvider.nowIso();
     let content = contextOnly
       ? `## Prior Context (NOT evidence): ${toolName}\n\n${CONTEXT_ONLY_BANNER}\n\n`
       : `## Live Data: ${toolName}\n\n`;
 
     let body = "";
+    let factTable = null; // the table behind the counts printed below, for the run's later sections
     // Design-benchmark cohort: state N of M and what was (and was not) requested, once, before the
     // records, so the model neither invents a denominator nor fills a missing field from a title.
     if (toolName === DESIGN_BENCHMARK_TOOL && !contextOnly && Array.isArray(result) && result.length > 0) {
       body += renderCohortLine(result);
       body += DESIGN_BENCHMARK_NOTE;
+      // Phase 1 "Computed numbers" (2026-12-08): the counts a report states about this cohort, computed
+      // by code from these records (fact-compiler.js), so the model copies a count instead of counting
+      // twenty rows. Run #7's sections wrote "14 of 20 trials" use ALSFRS-R; the records show 9.
+      // Fail-soft: a compile error leaves the prompt exactly as it was before.
+      try {
+        const table = compileCohortFacts(result, { indication });
+        const block = renderFactsForPrompt(table);
+        body += block;
+        if (block) factTable = table;
+      } catch (factErr) {
+        logger.warn({ event: "fact_table_prompt_failed", error: safeString(factErr && factErr.message) });
+      }
     }
     if (Array.isArray(result) && result.length > 0) {
       for (const record of result) {
@@ -405,10 +419,66 @@ function createToolPrefetch(options = {}) {
     const records = Array.isArray(result) ? result : isPlainObject(result) ? [result] : [];
     Object.defineProperty(doc, "records", { value: records, enumerable: false, configurable: true });
     Object.defineProperty(doc, "tool_name", { value: toolName, enumerable: false, configurable: true });
+    // Phase 1b: the compiled table behind the counts this doc prints, kept (non-enumerable, so never
+    // serialized or spread) for shareCohortFacts. Set only when the counts reached this doc.
+    if (factTable) Object.defineProperty(doc, "fact_table", { value: factTable, enumerable: false, configurable: true });
     return doc;
   }
 
-  async function prefetchForRole(roleName, workflowInputs = {}) {
+  // Phase 1b (2026-12-08): the computed counts reach every section of the run that fetched the cohort.
+  // Run #7's literature reviewer never received the cohort records, counted the analyst's table, and wrote
+  // "14 of 20" trials use ALSFRS-R where the records show 9; the synthesizer repeated it. The cohort role's
+  // own doc carries the counts ahead of its records; every other role of the same run gets the same
+  // compiled table as one document of its own, after its own docs. Scoped by mission id (opts.missionId),
+  // so only the run that fetched the cohort sees it; with none, by the workflow inputs, this cache's own
+  // key. Fail-soft: no table, or a render error, leaves the role's docs exactly as they were.
+  async function prefetchForRole(roleName, workflowInputs = {}, opts = {}) {
+    const docs = await prefetchRoleDocs(roleName, workflowInputs);
+    // Sharing must never cost a role its own sources: agent-engine.js treats a throw from here as a
+    // failed prefetch and drops every doc.
+    try {
+      return shareCohortFacts(safeString(roleName), docs, workflowInputs, opts);
+    } catch (err) {
+      logger.warn({ event: "cohort_facts_share_failed", role: safeString(roleName), error: safeString(err && err.message) });
+      return docs;
+    }
+  }
+
+  function cohortFactsKey(workflowInputs, opts) {
+    const missionId = safeString(opts && opts.missionId);
+    return JSON.stringify({ cohort_facts: missionId ? { mission: missionId } : { inputs: workflowInputs } });
+  }
+
+  function shareCohortFacts(role, docs, workflowInputs, opts) {
+    if (!role || !Array.isArray(docs)) return docs;
+    const key = cohortFactsKey(workflowInputs, opts);
+    // The role that fetched the cohort (a cache hit included): remember its table for the run.
+    const own = docs.find((d) => d && d.fact_table);
+    if (own) {
+      setCache(key, own.fact_table);
+      return docs;
+    }
+    const table = getCached(key);
+    if (!table) return docs;
+    const block = renderFactsForPrompt(table, { shared: true });
+    if (!block) return docs;
+    const shared = docs.slice();
+    shared.push({
+      // engine://, not tooluniverse://: counted by this engine from records another section received.
+      path: `engine://computed-counts/${DESIGN_BENCHMARK_TOOL}`,
+      rel: `computed-counts/${DESIGN_BENCHMARK_TOOL}`,
+      content: `## Computed Counts: ${DESIGN_BENCHMARK_TOOL}\n\n${block}` +
+        `Source: counted by code from this run's ${LOCAL_SOURCE_LABELS[DESIGN_BENCHMARK_TOOL]} records / ${DESIGN_BENCHMARK_TOOL}\n`
+    });
+    // The role's own search log, unchanged: sharing counts is not a search.
+    Object.defineProperty(shared, "coverage", {
+      value: Array.isArray(docs.coverage) ? docs.coverage : [], enumerable: false, configurable: true
+    });
+    logger.info({ event: "cohort_facts_shared", role, facts: table.facts.length });
+    return shared;
+  }
+
+  async function prefetchRoleDocs(roleName, workflowInputs = {}) {
     if (!toolUniverseMcp || typeof toolUniverseMcp.execute !== "function") {
       logger.warn({ event: "tool_prefetch_no_mcp", role: roleName });
       return [];
@@ -543,7 +613,14 @@ function createToolPrefetch(options = {}) {
         const contextOnly =
           queryDef.context_only === true ||
           (Array.isArray(result) && result.some((r) => isPlainObject(r) && r.context_only === true));
-        const doc = formatToolResult(labelBase, result, labelQuery, { contextOnly });
+        // The indication the cohort was searched by, in the fetcher's own alias order
+        // (ctgov-design-benchmark.js): its name never becomes an endpoint family ("ALS" names every trial).
+        const callArgs = isPlainObject(input.arguments) ? input.arguments : {};
+        const indication = safeString(
+          callArgs.condition || callArgs.indication || callArgs.disease_context ||
+          callArgs.disease_name || callArgs.therapeutic_area || (workflowInputs && workflowInputs.indication) || ""
+        );
+        const doc = formatToolResult(labelBase, result, labelQuery, { contextOnly, indication });
         results.push(doc);
         const recordCount = countReturnedRecords(result);
         coverage.push({

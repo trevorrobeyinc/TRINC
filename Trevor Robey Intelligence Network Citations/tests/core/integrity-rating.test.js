@@ -236,6 +236,23 @@ describe("T2-4: the record under the grade", () => {
     const md = buildIntegrityReport({ cited: 3, grounded: 3, grounded_ratio: 1, retracted: [] }).markdown;
     assert.match(md, /Integrity grade: A/);
     assert.match(md, /Grade rubric:/);
-    assert.doesNotMatch(md, /Re-resolved at the issuing registry|Delivery decision|Attribution check/);
+    assert.doesNotMatch(md, /Re-resolved at the issuing registry|Delivery decision|Attribution check|Number check/);
+  });
+
+  // Phase 1 "Computed numbers" (2026-12-08): the number check's flag and counts, when the engine ran it.
+  it("states the number check's counts and names its flag in the decision row", () => {
+    const summary = {
+      counts: { total: 1, verified: 1, unresolved: 0, unchecked: 0 },
+      delivery_decision: "DELIVER_WITH_FLAGS", block_reasons: [], flag_reasons: ["numeral_mismatch"],
+      numeral_check: { checked: true, counts: { statements: 10, consistent: 4, mismatched: 3, unmatched: 3 } }
+    };
+    const md = buildIntegrityReport({ cited: 1, grounded: 1, grounded_ratio: 1, retracted: [], reproducibility: summary }).markdown;
+    assert.match(md, /\| Delivery decision \| DELIVER_WITH_FLAGS: a count the report states about the benchmark cohort does not match the count computed from its registry records \|/);
+    assert.match(md, /\| Number check \(cohort counts\) \| 10 found · 4 match · 3 mismatch · 3 not checkable, each listed in the reproducibility manifest \|/);
+    const crashed = buildIntegrityReport({
+      cited: 1, grounded: 1, grounded_ratio: 1, retracted: [],
+      reproducibility: { ...summary, flag_reasons: [], delivery_decision: "DELIVER", numeral_check: { checked: false, error: "internal_error" } }
+    }).markdown;
+    assert.match(crashed, /\| Number check \(cohort counts\) \| not completed \(internal_error\): no count is asserted either way \|/);
   });
 });

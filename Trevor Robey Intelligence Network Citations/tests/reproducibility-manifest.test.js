@@ -350,3 +350,109 @@ test("T2-6: untagged rows -> no per-deliverable counts, no column, the manifest 
   assert.doesNotMatch(md, /By deliverable|Appears in/);
   assert.match(md, /\| Type \| Identifier \| Status \| HTTP \| Resolved URL \| Checked \(UTC\) \|\n\|---\|---\|---\|---\|---\|---\|\n/);
 });
+
+// Number check (Phase 1 "Computed numbers", 2026-12-08; core/numeral-check.js): a cohort count the report
+// states that disagrees with the count computed from the benchmark's records. Run #7 shipped "14 of 20
+// trials" using ALSFRS-R; its records show 9. Flag and mark, never block, like the attribution check.
+const ALSFRS = { id: "F25", label: "primary outcome names ALSFRS-R", criteria: { endpoint: ["ALSFRS-R"] }, n: 9, m: 20, frame: "all", nct_ids: ["NCT05178810"] };
+const NUMERAL_CHECK = {
+  checked: true,
+  counts: { statements: 3, consistent: 1, mismatched: 1, unmatched: 1 },
+  results: [
+    { section: "literature_reviewer", line: 23, form: "of", stated: "14 of 20", excerpt: "The ALS Functional Rating Scale-Revised dominates the cohort: 14 of 20 trials use it as a primary or joint-primary endpoint", status: "mismatch", reason: null, fact: ALSFRS },
+    { section: "synthesizer", line: 44, form: "of", stated: "12 of 20", excerpt: "Randomized, parallel, quadruple-masked is the modal controlled design (12 of 20 records)", status: "consistent", reason: null, fact: { ...ALSFRS, id: "F19", label: "allocation RANDOMIZED, intervention model PARALLEL, masking QUADRUPLE", n: 12 } }
+  ],
+  unmatched: [
+    { section: "literature_reviewer", line: 96, form: "slash", stated: "4/20", excerpt: "joint mortality (4/20)", status: "unmatched", reason: "no_counted_field_named" }
+  ],
+  marks_written: 1
+};
+
+test("number mismatch -> DELIVER_WITH_FLAGS with its own reason, row and markdown", () => {
+  const m = buildReproducibilityManifest({ reresolved: [cit("NCT", "NCT05178810", "VERIFIED")], numeralCheck: NUMERAL_CHECK, meta: META });
+  assert.equal(m.summary.delivery_decision, "DELIVER_WITH_FLAGS");
+  assert.deepEqual(m.summary.flag_reasons, ["numeral_mismatch"]);
+  assert.deepEqual(m.summary.block_reasons, []);
+  assert.equal(m.summary.numeral_check.results.length, 2);
+  assert.equal(m.summary.numeral_check.marks_written, 1);
+  assert.deepEqual(m.summary.numeral_check.not_checked, [
+    { section: "literature_reviewer", line: 96, stated: "4/20", excerpt: "joint mortality (4/20)", reason: "no_counted_field_named" }
+  ]);
+  const md = renderManifestMarkdown(m);
+  assert.match(md, /1 count the report states about the design-benchmark cohort does not match/);
+  assert.match(md, /It is marked \[NUMBER MISMATCH\] in the report and listed under "Number check"/);
+  assert.match(md, /## Number check/);
+  assert.match(md, /3 found · 1 match · 1 mismatch · 1 not checkable/);
+  assert.match(md, /\| The ALS Functional Rating Scale-Revised dominates the cohort: 14 of 20 trials use it as a primary or joint-primary endpoint \| primary outcome names ALSFRS-R \| 9 of 20 \| mismatch \|/);
+  assert.match(md, /- "joint mortality \(4\/20\)": names no field the registry records count\./);
+  assert.doesNotMatch(md, /network\/throttle limit/, "a wrong count is not a network problem");
+});
+
+test("number and attribution mismatches together -> both flags, in a fixed order", () => {
+  const m = buildReproducibilityManifest({
+    reresolved: [cit("DOI", FELDMAN_DOI, "VERIFIED"), cit("PMID", "28700839", "VERIFIED")],
+    attribution: ATTRIBUTION,
+    numeralCheck: NUMERAL_CHECK,
+    meta: META
+  });
+  assert.deepEqual(m.summary.flag_reasons, ["attribution_mismatch", "numeral_mismatch"]);
+});
+
+test("a number mismatch never turns a BLOCK into a delivery", () => {
+  const m = buildReproducibilityManifest({
+    reresolved: [cit("PMID", "999999999", "UNRESOLVED", "cannot_get_document_summary")],
+    numeralCheck: NUMERAL_CHECK,
+    meta: META
+  });
+  assert.equal(m.summary.delivery_decision, "BLOCK");
+  assert.ok(!m.summary.flag_reasons.includes("numeral_mismatch"));
+});
+
+test("every count consistent -> DELIVER stays DELIVER, the section still lists what was checked", () => {
+  const clean = { checked: true, counts: { statements: 1, consistent: 1, mismatched: 0, unmatched: 0 }, results: [NUMERAL_CHECK.results[1]], unmatched: [], marks_written: 0 };
+  const m = buildReproducibilityManifest({ reresolved: [cit("NCT", "NCT05178810", "VERIFIED")], numeralCheck: clean, meta: META });
+  assert.equal(m.summary.delivery_decision, "DELIVER");
+  assert.match(renderManifestMarkdown(m), /1 found · 1 match · 0 mismatch · 0 not checkable/);
+});
+
+test("number check: 'listed', not 'marked', when no mark was written; a crash records a fixed code and never flags", () => {
+  const unmarked = buildReproducibilityManifest({ reresolved: [cit("NCT", "NCT05178810", "VERIFIED")], numeralCheck: { ...NUMERAL_CHECK, marks_written: 0 }, meta: META });
+  assert.match(renderManifestMarkdown(unmarked), /It is listed under "Number check"/);
+  const crashed = buildReproducibilityManifest({
+    reresolved: [cit("NCT", "NCT05178810", "VERIFIED")],
+    numeralCheck: { checked: false, error: "internal_error", counts: null, results: [], unmatched: [] },
+    meta: META
+  });
+  assert.equal(crashed.summary.delivery_decision, "DELIVER");
+  assert.equal(crashed.summary.numeral_check.error, "internal_error");
+  assert.match(renderManifestMarkdown(crashed), /## Number check\n\nNot completed this run \(internal_error\)/);
+});
+
+test("number check: the not-checkable list is capped, and the omission is counted", () => {
+  const many = Array.from({ length: 45 }, (_, i) => ({ section: "s", line: i + 1, form: "of", stated: "3 of 20", excerpt: `clause ${i + 1}`, status: "unmatched", reason: "several_frames" }));
+  const m = buildReproducibilityManifest({
+    reresolved: [cit("NCT", "NCT05178810", "VERIFIED")],
+    numeralCheck: { checked: true, counts: { statements: 45, consistent: 0, mismatched: 0, unmatched: 45 }, results: [], unmatched: many, marks_written: 0 },
+    meta: META
+  });
+  assert.equal(m.summary.numeral_check.not_checked.length, 40);
+  assert.equal(m.summary.numeral_check.not_checked_omitted, 5);
+  assert.match(renderManifestMarkdown(m), /Not checkable \(the first 40 of 45\):/);
+});
+
+test("number check: report text can never split a table row or open a link", () => {
+  const hostile = {
+    ...NUMERAL_CHECK,
+    results: [{ ...NUMERAL_CHECK.results[0], excerpt: "14 of 20 | trials [see](https://example.org) **use** it" }]
+  };
+  const md = renderManifestMarkdown(buildReproducibilityManifest({ reresolved: [cit("NCT", "NCT05178810", "VERIFIED")], numeralCheck: hostile, meta: META }));
+  const row = md.split("\n").find((l) => l.includes("primary outcome names ALSFRS-R | 9 of 20"));
+  assert.equal(row.split("|").length, 6, row);
+  assert.doesNotMatch(row, /\]\(https:|\*\*/);
+});
+
+test("no number-check input -> the manifest is exactly as before (no new keys)", () => {
+  const m = buildReproducibilityManifest({ reresolved: [cit("PMID", "1", "VERIFIED")], meta: META });
+  assert.ok(!("numeral_check" in m.summary));
+  assert.doesNotMatch(renderManifestMarkdown(m), /Number check|NUMBER MISMATCH/);
+});

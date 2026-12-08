@@ -434,8 +434,10 @@ function createAgentEngine(options = {}) {
         const roleName = safeString(context.agentRole);
         if (roleName) {
           try {
+            // The mission id scopes the cohort's computed counts to this run (tool-prefetch.js, Phase 1b).
             const toolDocs = await context.toolPrefetch.prefetchForRole(
-              roleName, context.workflowInputs || {}
+              roleName, context.workflowInputs || {},
+              { missionId: safeString(normalizedTask.constraints && normalizedTask.constraints.mission_id) }
             );
             inputDocs.push(...toolDocs);
             prefetchedDocs = toolDocs;

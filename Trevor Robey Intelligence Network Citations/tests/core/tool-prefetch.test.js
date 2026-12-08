@@ -279,6 +279,14 @@ describe("tool-prefetch", () => {
       ), `the cohort denominator must reach the prompt (run #6 wrote "20 of 20"); got:\n${bench.content}`);
       assert.ok(bench.content.includes(NOTE), "the design-benchmark result carries the do-not-infer note");
       assert.ok(bench.content.includes('call it "not retrieved", never "not reported"'), "the note separates not-requested from not-reported");
+      // Phase 1 "Computed numbers" (2026-12-08): the counts, computed by code from these same records,
+      // come before them, so a section copies a count instead of tallying rows (run #7 wrote "14 of 20"
+      // for an endpoint 9 of its 20 trials name).
+      const facts = bench.content.indexOf("_Computed counts for the cohort below");
+      assert.ok(facts >= 0, `the computed counts must reach the prompt; got:\n${bench.content}`);
+      assert.ok(facts < bench.content.indexOf("### Synthetic design-benchmark trial"), "the counts precede the records they describe");
+      assert.ok(bench.content.includes("- Masking: NONE 1 of 1.\n"));
+      assert.ok(bench.content.includes("- Primary outcome names DFS (disease free survival): 1 of 1: NCT00000001.\n"));
       assert.ok(bench.content.includes(
         "### Synthetic design-benchmark trial\n" +
         "*Phase PHASE3 · RECRUITING*\n" +
@@ -298,6 +306,7 @@ describe("tool-prefetch", () => {
       ), `a record without design fields renders exactly as before; got:\n${stopped.content}`);
       assert.ok(!stopped.content.includes(NOTE), "no note outside the design-benchmark source");
       assert.ok(!stopped.content.includes("_Cohort:"), "no cohort line outside the design-benchmark source");
+      assert.ok(!stopped.content.includes("_Computed counts"), "no computed counts outside the design-benchmark source");
     });
 
     it("prints only what is present, caps long lists, and ties the note to the design-benchmark tool", async () => {
@@ -436,6 +445,171 @@ describe("tool-prefetch", () => {
       assert.ok(evidence.length >= 15, `expected the full fetcher list, parsed: ${names.join(", ")}`);
       const missing = evidence.filter((n) => !Object.prototype.hasOwnProperty.call(LOCAL_SOURCE_LABELS, n));
       assert.deepEqual(missing, [], "add each new local fetcher's public source to LOCAL_SOURCE_LABELS");
+    });
+  });
+
+  // Phase 1b (2026-12-08): run #7's literature reviewer never received the cohort records, counted the
+  // analyst's table and wrote "14 of 20" trials use ALSFRS-R where the records show 9; the synthesizer
+  // repeated it. Every later section of the run that fetched the cohort now gets the same computed
+  // counts, as one document of its own after its own sources.
+  describe("computed counts reach every section of the run (Phase 1b)", () => {
+    const fs = require("node:fs");
+    const os = require("node:os");
+    const FC = require("../../openclaw-bridge/core/fact-compiler.js");
+    const FIXTURE_CSV = path.join(__dirname, "..", "fixtures", "run7-als-benchmark", "design-benchmark.csv");
+    const RUN7_INPUTS = { indication: "amyotrophic lateral sclerosis" };
+    const RUN = { missionId: "mission-run7" };
+    const OWN_LEAD = "_Computed counts for the cohort below";
+    const SHARED_LEAD = "_Computed counts for this run's design-benchmark cohort, counted by code from the same " +
+      "ClinicalTrials.gov records an earlier section of this run received.";
+    const ALSFRS = "- Primary outcome names ALSFRS-R (ALS Functional Rating Scale Revised): 9 of 20: NCT07322003, " +
+      "NCT07082192, NCT07161999, NCT05842941, NCT05740813, NCT05136885, NCT05178810, NCT03127267, NCT04615923.";
+    const isShared = (d) => d.rel.startsWith("computed-counts/");
+
+    function run7Cohort() {
+      const records = FC.recordsFromBenchmarkCsv(fs.readFileSync(FIXTURE_CSV, "utf8"));
+      Object.defineProperty(records, "eligibleTotal", { value: 64, enumerable: false, configurable: true });
+      return records;
+    }
+
+    // Run #7's three roles with one source each (so no 500 ms gaps); report_generator has no sources.
+    function run7Prefetch(cohortFetcher) {
+      const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tool-prefetch-shared-"));
+      fs.mkdirSync(path.join(tmpRoot, "config"));
+      fs.writeFileSync(path.join(tmpRoot, "config", "tool-prefetch-map.json"), JSON.stringify({
+        role_mappings: {
+          competitive_intel_analyst: [
+            { action: "executeTool", tool_name: "ctgov_design_benchmark", arguments: { condition: "{{indication}}" } }
+          ],
+          literature_reviewer: [
+            { action: "executeTool", tool_name: "fixture_literature", arguments: { query: "{{indication}}" } }
+          ],
+          synthesizer: [
+            { action: "executeTool", tool_name: "fixture_literature", arguments: { query: "{{indication}} readouts" } }
+          ]
+        }
+      }));
+      const prefetch = createToolPrefetch({
+        toolUniverseMcp: createMockToolUniverseMcp([], { whenExhausted: [] }),
+        logger,
+        rootDir: tmpRoot,
+        localFetchers: { ctgov_design_benchmark: cohortFetcher }
+      });
+      return { prefetch, cleanup: () => fs.rmSync(tmpRoot, { recursive: true, force: true }) };
+    }
+
+    // The count lines of a computed-counts block, from its opening line to its endpoint note.
+    function factLines(content, lead) {
+      const start = content.indexOf(lead);
+      const end = content.indexOf("_An endpoint count covers", start);
+      assert.ok(start >= 0 && end > start, `computed counts expected; got:\n${content}`);
+      return content.slice(start, end).split("\n").filter((l) => l.startsWith("- "));
+    }
+
+    it("hands every later section of the run the cohort role's counts, line for line, as one document of its own", async () => {
+      const { prefetch, cleanup } = run7Prefetch(async () => run7Cohort());
+      try {
+        const analyst = await prefetch.prefetchForRole("competitive_intel_analyst", RUN7_INPUTS, RUN);
+        const reviewer = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, RUN);
+        const synthesizer = await prefetch.prefetchForRole("synthesizer", RUN7_INPUTS, RUN);
+        const reporter = await prefetch.prefetchForRole("report_generator", RUN7_INPUTS, RUN);
+
+        // The cohort role keeps its counts ahead of its records and gets no second copy.
+        const bench = analyst.find((d) => d.content.includes("## Live Data: ctgov_design_benchmark"));
+        assert.ok(bench, "the cohort role's prefetch carries the cohort");
+        assert.ok(!analyst.some(isShared), "the cohort role gets no second copy");
+        const analystFacts = factLines(bench.content, OWN_LEAD);
+        assert.ok(analystFacts.includes(ALSFRS), `run #7's endpoint count must read 9 of 20; got:\n${analystFacts.join("\n")}`);
+
+        for (const [role, docs, own] of [["literature_reviewer", reviewer, 1], ["synthesizer", synthesizer, 1], ["report_generator", reporter, 0]]) {
+          assert.equal(docs.length, own + 1, `${role}: its own sources plus the computed counts`);
+          const shared = docs[docs.length - 1];
+          assert.equal(shared.rel, "computed-counts/ctgov_design_benchmark", `${role}: the counts come after its own sources`);
+          assert.equal(shared.path, "engine://computed-counts/ctgov_design_benchmark", `${role}: not presented as ToolUniverse data`);
+          assert.ok(shared.content.startsWith(`## Computed Counts: ctgov_design_benchmark\n\n${SHARED_LEAD}`), shared.content);
+          assert.deepEqual(factLines(shared.content, SHARED_LEAD), analystFacts, `${role}: the same counts, line for line`);
+          assert.ok(shared.content.includes("- Cohort: 20 of 64 eligible registered programs.\n"));
+          assert.ok(!shared.content.includes("for the cohort below"), `${role}: no records below to point at`);
+          assert.ok(!shared.content.includes("### "), `${role}: the records stay with the section that fetched them`);
+          assert.ok(shared.content.endsWith(
+            "Source: counted by code from this run's ClinicalTrials.gov API v2 records / ctgov_design_benchmark\n"
+          ), shared.content);
+        }
+        // Sharing counts is not a search: each role's search log stays its own, so the number check's
+        // "cohort reached a prompt" test (workflow-engine.js) still reads the cohort role's fetch alone.
+        assert.deepEqual(reviewer.coverage.map((c) => `${c.source}:${c.status}`), ["fixture_literature:empty"]);
+        assert.deepEqual(reporter.coverage, []);
+        assert.deepEqual(
+          logger.logs.info.filter((e) => e.event === "cohort_facts_shared").map((e) => e.role),
+          ["literature_reviewer", "synthesizer", "report_generator"]
+        );
+      } finally {
+        cleanup();
+      }
+    });
+
+    it("keeps the counts to the run that fetched the cohort", async () => {
+      let fetches = 0;
+      const { prefetch, cleanup } = run7Prefetch(async () => { fetches += 1; return run7Cohort(); });
+      try {
+        await prefetch.prefetchForRole("competitive_intel_analyst", RUN7_INPUTS, RUN);
+        // Another run with the same inputs whose cohort role has not run yet: nothing to share.
+        const other = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, { missionId: "mission-other" });
+        assert.ok(!other.some(isShared), "another run's section never sees this run's counts");
+        // A call with no mission id is scoped by its inputs: it does not see mission-run7's counts...
+        const bare = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS);
+        assert.ok(!bare.some(isShared));
+        // ...but its own cohort role's counts reach it.
+        await prefetch.prefetchForRole("competitive_intel_analyst", RUN7_INPUTS);
+        assert.equal((await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS)).filter(isShared).length, 1);
+        // The other run's cohort role is served from the cache, and still registers the counts for its run.
+        await prefetch.prefetchForRole("competitive_intel_analyst", RUN7_INPUTS, { missionId: "mission-other" });
+        const otherAfter = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, { missionId: "mission-other" });
+        assert.equal(otherAfter.filter(isShared).length, 1);
+        assert.equal(fetches, 1, "the later cohort-role calls were cache hits");
+      } finally {
+        cleanup();
+      }
+    });
+
+    it("shares nothing before the cohort is fetched or when it came back empty, and never twice", async () => {
+      const { prefetch, cleanup } = run7Prefetch(async () => run7Cohort());
+      try {
+        const early = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, RUN);
+        assert.ok(!early.some(isShared), "a section that runs before the cohort role gets the prompt it had before");
+        await prefetch.prefetchForRole("competitive_intel_analyst", RUN7_INPUTS, RUN);
+        const first = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, RUN);
+        const again = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, RUN);
+        assert.equal(first.filter(isShared).length, 1);
+        assert.equal(again.filter(isShared).length, 1, "a repeat call (a cache hit) gets one copy, not two");
+        assert.equal(early.length, 1, "the cached sources themselves never gain the shared document");
+      } finally {
+        cleanup();
+      }
+      const empty = run7Prefetch(async () => []);
+      try {
+        await empty.prefetch.prefetchForRole("competitive_intel_analyst", RUN7_INPUTS, RUN);
+        const reviewer = await empty.prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, RUN);
+        assert.ok(!reviewer.some(isShared), "an empty cohort has no counts to share");
+      } finally {
+        empty.cleanup();
+      }
+    });
+
+    it("a sharing error costs a section nothing but the shared counts", async () => {
+      const { prefetch, cleanup } = run7Prefetch(async () => run7Cohort());
+      try {
+        const analyst = await prefetch.prefetchForRole("competitive_intel_analyst", RUN7_INPUTS, RUN);
+        // Corrupt the stored table through the cohort doc's own reference, so rendering it throws.
+        analyst.find((d) => d.fact_table).fact_table.facts.push(null);
+        const reviewer = await prefetch.prefetchForRole("literature_reviewer", RUN7_INPUTS, RUN);
+        assert.equal(reviewer.length, 1, "the section keeps its own source");
+        assert.ok(reviewer[0].content.includes("## Live Data: fixture_literature"));
+        assert.deepEqual(reviewer.coverage.map((c) => c.source), ["fixture_literature"]);
+        assert.ok(logger.logs.warn.some((e) => e.event === "cohort_facts_share_failed" && e.role === "literature_reviewer"));
+      } finally {
+        cleanup();
+      }
     });
   });
 

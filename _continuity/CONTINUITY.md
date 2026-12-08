@@ -299,6 +299,24 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-08T22:35Z · Desktop Claude Code · **Engine Phase 1b: the computed counts now reach every section of a benchmark run; built and tested, not committed**
+- **SCOPE NOTE:** business (TRINC's own engine, the 12:05Z entry's "Next (1)"). Current focus is unchanged.
+- **Did:** `core/tool-prefetch.js` keeps the table the cohort's counts were rendered from and hands the identical counts to every later section of the same run (matched by mission id, which `core/agent-engine.js` now passes) as one `computed-counts/ctgov_design_benchmark` document after the section's own sources. Only the opening line differs (`core/fact-compiler.js` `{ shared: true }`), because those sections have no records below it. Run #7's literature reviewer and synthesizer, the two sections that wrote "14 of 20", would now have read "ALSFRS-R … 9 of 20" with the nine trial ids. It is fail-soft: a section that runs first, an empty cohort, a resumed run, or any error leaves the prompt as before. It is not a search, so the number check runs exactly as before.
+- **Verified:** engine `npm test` 1837/1837 (1830 before + the 7 new tests; the engine-level test was mutation-checked against the mission-id line); phase14/29/30 verify, restricted-globals lint, phase16/18/29 policy, transport lint and `ops/tr-suite/verify.sh` (0 FAIL, the usual Security Bridge WARN) all green. A smoke run against the real prefetch map gives the reviewer its 7 sources plus the counts, and the analyst no second copy.
+- **State:** uncommitted on `claude/board-2026-12-01`, beside Phase 1 (each has its own CHANGELOG entry); commits are the operator's.
+- **Next:** (1) the operator's go for one real Trial Design Benchmark run, the only proof a new run writes 9; (2) operator decisions: `fact-table.md` in the order form's section 4 and the buyer ZIP, and the proposition; (3) fix `07-outbound/prospect-targeting-guide.md:215`; (4) blueprint Phase 2 (Evidence Vault + Claim Ledger, flag-only).
+
+### 2026-12-08T12:05Z · Desktop Claude Code · **TRINC's own engine: a competitive study, a blueprint, and the first owned module ("computed numbers") built and tested, not committed**
+- **SCOPE NOTE:** business (the engine as TRINC's product, and its proposition). Current focus is unchanged.
+- **Did:**
+  - Wrote `Trevor Robey Intelligence Network Citations/product-strategy/competitive-landscape-2026-12.md`: incumbents, AI-native diligence startups, literature and evidence-synthesis tools, probability-of-success models and consultancies, with a capability matrix and a DRAFT proposition (not approved; brand-check before any use).
+  - Wrote `.../product-strategy/engine-blueprint-2026-12.md`: what TRINC owns (orchestration, retrieval choices, the citation gate and checks, the deterministic deliverables) and what it rents (Claude writes the prose), nine owned modules and a revenue-first roadmap.
+  - Built Phase 1, "computed numbers" (the operator's pick): `core/fact-compiler.js` counts every cohort figure of a Trial Design Benchmark by code; the counts go into the cohort role's prompt and ship as `fact-table.md`/`.json`; `core/numeral-check.js` flags a narrative count that disagrees (`numeral_mismatch` → `DELIVER_WITH_FLAGS`, inline `[NUMBER MISMATCH: …]`, never a block).
+  - Found run #7's root cause: its "14 of 20 trials use ALSFRS-R" (the records show 9) came from the literature reviewer, which was handed the analyst's correct table without the records and miscounted it; the synthesizer repeated it.
+- **Verified:** engine `npm test` 1830/1830 against a HEAD baseline of 1779 (+1 skip) taken in a clean clone, so exactly the 51 new tests; phase19/29/30/monetization verify, restricted-globals lint, phase16/18/29 policy, transport lint and `ops/tr-suite/verify.sh` (0 FAIL, the usual Security Bridge WARN) all green. No false flag over the five sealed benchmark reports.
+- **State:** uncommitted on `claude/board-2026-12-01`; commits are the operator's. The OpenClaw → TRINC relabel is still not merged.
+- **Next:** (1) Phase 1b, the fact sheet to every section; (2) operator decisions: `fact-table.md` in the order form's section 4 and the buyer ZIP, and the proposition; (3) fix `07-outbound/prospect-targeting-guide.md:215` (a "cryptographic provenance chain" that does not exist, and an unsourced 30–70% figure); (4) one real Trial Design Benchmark run proves new runs print 9 (the operator's go).
+
 ### 2026-12-06T07:08Z · Desktop Claude Code · **iPad enrolled in Apple Business; its Wi-Fi and no-remote configurations are installed**
 - **SCOPE NOTE:** device and network infrastructure only; current focus is unchanged.
 - **Did:**

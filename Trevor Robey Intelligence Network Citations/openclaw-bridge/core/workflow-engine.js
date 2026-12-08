@@ -31,6 +31,19 @@ const { writeMissionCitationRecord, failMissionCitationRecord, passMissionQualit
 const { buildGraveyardMemo, buildAmendmentRisk } = require("../monetization/graveyard-memo.js");
 const { buildDesignBenchmark } = require("../monetization/design-benchmark.js");
 const { buildSearchCoverageLedger, collectSearchCoverage } = require("../monetization/search-coverage-ledger.js");
+const { compileCohortFacts, renderFactTableMarkdown } = require("./fact-compiler.js");
+const { checkSubtaskNumerals, annotateSubtaskNumerals } = require("./numeral-check.js");
+
+// The prefetch source whose records a fact table is compiled from (config/tool-prefetch-map.json).
+const COHORT_SOURCE = "ctgov_design_benchmark";
+
+// Did the benchmark cohort reach at least one section's prompt? Read from the search-coverage records
+// each section's metadata keeps. A drug-discovery mission builds design-benchmark.md after its gate but
+// never shows the cohort to a model, so its "6 of 20 trials" may count something else entirely.
+function cohortReachedAPrompt(subtaskResults) {
+  return collectSearchCoverage(subtaskResults).some((r) =>
+    r && r.source === COHORT_SOURCE && String(r.status || "").toLowerCase() === "returned" && Number(r.records) > 0);
+}
 
 function ensureDir(dirPath) {
   if (!fs.existsSync(dirPath)) {
@@ -347,6 +360,8 @@ function createWorkflowEngine(options = {}) {
     let graveyardMemo = null;
     let amendmentRisk = null;
     let designBenchmark = null;
+    // Phase 1 "Computed numbers" (2026-12-08): the benchmark cohort's counts, computed by code.
+    let factTable = null;
     let postGateArtifactsBuilt = false;
     if (missionResult && missionResult.ok && Array.isArray(missionResult.subtask_results)) {
       // Q7: the grounded floor is a required, config-owned value (config/agent-config.json). Fail
@@ -544,6 +559,43 @@ function createWorkflowEngine(options = {}) {
       // recorded with the report's identifiers (an UNRESOLVED one blocks like any other).
       await buildPostGateArtifacts();
       const sectionCitations = collectSectionCitations(gate.reportText || "", graveyardMemo, amendmentRisk, designBenchmark);
+      // Phase 1 "Computed numbers" (2026-12-08): each cohort count the shipped sections state, compared
+      // with the fact table. Every model-written section is read, not only the one whose prompt held the
+      // records: run #7's "14 of 20" came from the literature reviewer, which was given the analyst's
+      // 20-row table and miscounted it, and the synthesizer repeated it. Flag and mark, never block; a
+      // crash is recorded under a fixed code (the manifest ships), never thrown.
+      let numeralCheck = null;
+      if (factTable && factTable.number_check) {
+        try {
+          numeralCheck = checkSubtaskNumerals(missionResult.subtask_results, factTable.table);
+        } catch (numErr) {
+          logger.warn({ event: "numeral_check_failed", error: safeString(numErr && numErr.message) });
+          numeralCheck = { checked: false, error: "internal_error", counts: null, results: [], unmatched: [] };
+        }
+      }
+      // Writes "[NUMBER MISMATCH: registry records show …]" after each mismatched count in the shipped
+      // sections and records how many marks were written, on whichever manifest is built (the attribution
+      // marks' rule: before the manifest is persisted and before the citation record pins the section
+      // hashes; never on a BLOCK, whose bundle does not ship).
+      const markNumerals = (built) => {
+        if (!built || !built.summary || !built.summary.numeral_check) return;
+        const mismatched = numeralCheck && numeralCheck.counts ? numeralCheck.counts.mismatched || 0 : 0;
+        let written = 0;
+        if (mismatched > 0 && built.summary.delivery_decision !== "BLOCK") {
+          try {
+            written = annotateSubtaskNumerals(missionResult.subtask_results, factTable.table);
+          } catch (markErr) {
+            logger.warn({ event: "numeral_mark_failed", error: safeString(markErr && markErr.message) });
+          }
+        }
+        built.summary.numeral_check.marks_written = written;
+        logger.info({
+          event: "numeral_check",
+          statements: numeralCheck && numeralCheck.counts ? numeralCheck.counts.statements : null,
+          mismatched,
+          marks_written: written
+        });
+      };
       const manifestRetraction = {
         checked: Boolean(retraction.checked),
         retracted_dois: retraction.retracted_dois || [],
@@ -603,6 +655,7 @@ function createWorkflowEngine(options = {}) {
           const manifest = buildReproducibilityManifest({
             reresolved: sectionCitations.tag(reresolved),
             attribution,
+            numeralCheck,
             retraction: manifestRetraction,
             gate: manifestGate,
             groundedIds: manifestGroundedIds,
@@ -637,6 +690,7 @@ function createWorkflowEngine(options = {}) {
             manifest.summary.attribution_check.marked_lines = marked;
             logger.info({ event: "citation_attribution_check", mismatched: attributionMismatches.length, marked_lines: marked });
           }
+          markNumerals(manifest);
           try {
             const mdir = getWorkflowDir(context.workflowId);
             ensureDir(mdir);
@@ -689,6 +743,7 @@ function createWorkflowEngine(options = {}) {
                 type: c.type, id: c.id, status: "UNCHECKED", resolver_type: "primary",
                 evidence: { reason: "reresolution_error" }, checked_at: checkedAt
               }))),
+              numeralCheck,
               retraction: manifestRetraction,
               gate: manifestGate,
               groundedIds: manifestGroundedIds,
@@ -713,6 +768,8 @@ function createWorkflowEngine(options = {}) {
             recordGateFailure(err, "RERESOLUTION_ERROR");
             throw err;
           }
+          // The number check never depended on the registries, so its marks go in either way.
+          markNumerals(fallback);
           try {
             const mdir = getWorkflowDir(context.workflowId);
             ensureDir(mdir);
@@ -769,6 +826,7 @@ function createWorkflowEngine(options = {}) {
       graveyard_memo: graveyardMemo,
       amendment_risk: amendmentRisk,
       design_benchmark: designBenchmark,
+      fact_table: factTable,
       search_coverage_ledger: searchCoverageLedger
     };
 
@@ -881,6 +939,39 @@ function createWorkflowEngine(options = {}) {
               excluded_from_stats: built.excludedFromStats,
               shortfall: built.shortfall
             });
+            // Phase 1 "Computed numbers" (2026-12-08): every count a report can state about this cohort,
+            // computed from these same records (core/fact-compiler.js) and shipped as fact-table.md/.json.
+            // The number check uses it only when the cohort reached a section's prompt. Fail-soft like the
+            // benchmark itself: no table means no check, never a block.
+            try {
+              const table = compileCohortFacts(cohort, { indication: condition, eligibleTotal: built.eligibleTotal });
+              if (table) {
+                const numberCheck = Boolean(missionResult && cohortReachedAPrompt(missionResult.subtask_results));
+                factTable = {
+                  table,
+                  number_check: numberCheck,
+                  markdown: renderFactTableMarkdown(table, { numberCheck }),
+                  json: `${JSON.stringify(table, null, 2)}\n`
+                };
+                try {
+                  const fdir = getWorkflowDir(context.workflowId);
+                  ensureDir(fdir);
+                  fs.writeFileSync(path.join(fdir, "fact-table.md"), factTable.markdown);
+                  fs.writeFileSync(path.join(fdir, "fact-table.json"), factTable.json);
+                } catch (persistErr) {
+                  logger.warn({ event: "fact_table_persist_failed", error: safeString(persistErr && persistErr.message) });
+                }
+                logger.info({
+                  event: "fact_table",
+                  mission_id: missionEnvelope.mission_id,
+                  facts: table.facts.length,
+                  endpoint_families: table.endpoint_families.length,
+                  number_check: numberCheck
+                });
+              }
+            } catch (factErr) {
+              logger.warn({ event: "fact_table_failed", error: safeString(factErr && factErr.message) });
+            }
           }
         }
       } catch (benchErr) {
@@ -967,6 +1058,8 @@ function createWorkflowEngine(options = {}) {
       if (missionStep.amendment_risk) built.source_context.amendment_risk = missionStep.amendment_risk;
       // Trial Design Benchmark Pack: carry the comparative Phase 3 structure matrix into the bundle.
       if (missionStep.design_benchmark) built.source_context.design_benchmark = missionStep.design_benchmark;
+      // Phase 1 "Computed numbers" (2026-12-08): the counts computed from that matrix's records.
+      if (missionStep.fact_table) built.source_context.fact_table = missionStep.fact_table;
       // Q5: carry the Search-Coverage Ledger into the bundle so the packager ships the honest-zero.
       if (missionStep.search_coverage_ledger) built.source_context.search_coverage_ledger = missionStep.search_coverage_ledger;
     }

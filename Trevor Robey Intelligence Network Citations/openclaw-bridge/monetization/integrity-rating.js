@@ -62,6 +62,7 @@ const REASON_LABELS = Object.freeze({
 const DECISION_FLAG_LABELS = Object.freeze({
   unchecked_over_threshold: "some identifiers are UNCHECKED",
   attribution_mismatch: "an author or year written beside a cited work does not match its registry record",
+  numeral_mismatch: "a count the report states about the benchmark cohort does not match the count computed from its registry records",
   retraction_screen_incomplete: "the retraction screen could not screen every cited DOI, PMID and PMCID",
   unresolved_present: "an identifier did not resolve at its registry",
   retracted_doi: "a cited DOI is retracted",
@@ -130,6 +131,16 @@ function recordRows(cv) {
       const works = Number.isFinite(k.mismatched_works) && k.mismatched_works > 0 && k.mismatched_works !== k.mismatched
         ? ` (${k.mismatched_works} cited work${k.mismatched_works === 1 ? "" : "s"})` : "";
       rows.push(`| Attribution check | ${k.checked || 0} checked · ${k.matched || 0} match · ${k.mismatched || 0} mismatch${works} · ${k.not_checked || 0} not checkable |`);
+    }
+  }
+  // Phase 1 "Computed numbers" (2026-12-08): present only when the engine ran the number check.
+  const nc = s.numeral_check && typeof s.numeral_check === "object" ? s.numeral_check : null;
+  if (nc) {
+    if (nc.checked !== true) {
+      rows.push(`| Number check (cohort counts) | not completed${nc.error ? ` (${nc.error})` : ""}: no count is asserted either way |`);
+    } else {
+      const k = nc.counts || {};
+      rows.push(`| Number check (cohort counts) | ${k.statements || 0} found · ${k.consistent || 0} match · ${k.mismatched || 0} mismatch · ${k.unmatched || 0} not checkable, each listed in the reproducibility manifest |`);
     }
   }
   return rows;
