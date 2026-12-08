@@ -120,13 +120,13 @@ shipped text against the same table afterwards.
   ahead of the records; the workflow engine runs the check after the gate whenever the cohort reached a prompt,
   ships `fact-table.md` and `fact-table.json`, and the manifest turns the flag into `DELIVER_WITH_FLAGS`.
 
-**Phase 1 status (2026-12-08): built and tested, not committed.** The build record is in `CHANGELOG.md` (2026-12-08)
+**Phase 1 status (2026-12-08): built, tested, committed (`5c42940`).** The build record is in `CHANGELOG.md` (2026-12-08)
 and `SYSTEM-REALITY.md` §2–3. On run #7's own records and report it flags the three "14 of 20" lines (the records show
 9) and passes the true counts; over the five sealed benchmark reports it raised no false flag. Run #7's mission files
 show where the error came from: the literature reviewer never received the cohort records, was handed the analyst's
 correct 20-row table, and miscounted it; the synthesizer repeated it.
 
-**Phase 1b status (2026-12-08): built and tested, not committed.** Every later section of a run that fetched the cohort
+**Phase 1b status (2026-12-08): built, tested, committed (`5c42940`).** Every later section of a run that fetched the cohort
 now gets the same fact sheet, not only the role whose prompt holds the records, since the miscount came from a role that
 never saw them. `tool-prefetch.js` keeps the table it compiled for the cohort role and hands each other section of the
 same run (matched by mission id) the identical counts as one document after its own sources. Only the opening line

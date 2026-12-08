@@ -299,6 +299,13 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-08T22:50Z · Desktop Claude Code · **Engine Phase 1 + 1b committed as signed `5c42940` on `claude/board-2026-12-01`; not pushed yet**
+- **SCOPE NOTE:** business (the work of the two entries below). Current focus is unchanged.
+- **Did:** at the operator's request, committed both entries' work as one YubiKey-signed commit, `feat(engine): computed numbers and the number check (blueprint Phase 1 + 1b)`: 26 files (the fact compiler, the number check, Phase 1b's sharing, their tests and run #7 fixtures, the two `product-strategy/` docs, SYSTEM-REALITY, ENGINE-CODEBASE-MAP, CHANGELOG, the engine CLAUDE.md and the two entries below), staged by explicit path. Left out on purpose: the October feed-refresh folder (untracked, not this work). None of the outbound-copy session's edits were in the tree at signing time, so the commit holds none of them.
+- **Verified before signing:** the phase-2 gate steps one at a time, 38/38 (`verify-phase-workflow-policy.sh` left out: its `git fetch` needs the YubiKey), on top of the test and gate runs the entries below record. The signature reads `G`.
+- **State:** one commit ahead of `origin/claude/board-2026-12-01`; `main` is 16 commits behind this branch. The two entries below still say "not committed", as they were when written; this entry supersedes them. The blueprint's two status lines were corrected after the commit; that edit and this entry are on disk, uncommitted.
+- **Next:** the operator pushes in a real terminal (`git -C /Users/myhome/TRINC push origin claude/board-2026-12-01`); then the 22:35Z entry's Next list stands.
+
 ### 2026-12-08T22:35Z · Desktop Claude Code · **Engine Phase 1b: the computed counts now reach every section of a benchmark run; built and tested, not committed**
 - **SCOPE NOTE:** business (TRINC's own engine, the 12:05Z entry's "Next (1)"). Current focus is unchanged.
 - **Did:** `core/tool-prefetch.js` keeps the table the cohort's counts were rendered from and hands the identical counts to every later section of the same run (matched by mission id, which `core/agent-engine.js` now passes) as one `computed-counts/ctgov_design_benchmark` document after the section's own sources. Only the opening line differs (`core/fact-compiler.js` `{ shared: true }`), because those sections have no records below it. Run #7's literature reviewer and synthesizer, the two sections that wrote "14 of 20", would now have read "ALSFRS-R … 9 of 20" with the nine trial ids. It is fail-soft: a section that runs first, an empty cohort, a resumed run, or any error leaves the prompt as before. It is not a search, so the number check runs exactly as before.
