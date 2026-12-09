@@ -1,5 +1,8 @@
 # Data Dictionary — Pharmacovigilance Sample Pack
 
+> **WITHDRAWN 2026-12-02: do not share or attach this.** The pack it describes carries citations that do not
+> match their claims; the check is in [`MANIFEST.md`](MANIFEST.md).
+
 Schema documentation for the two CSV files in this sample pack.
 
 ---

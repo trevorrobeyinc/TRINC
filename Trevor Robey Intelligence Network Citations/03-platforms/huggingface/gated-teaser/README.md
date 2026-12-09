@@ -46,6 +46,9 @@ extra_gated_fields:
 extra_gated_button_content: Request access
 ---
 
+> **WITHDRAWN 2026-12-02: never upload this folder.** Its `data/citation-index.csv` does not match its claims;
+> the check is in `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/MANIFEST.md`.
+
 # Pharmacovigilance Signal Synthesis — Citation-Traced Sample
 
 > **Produced by Trevor Robey, INC. (Trevor Robey Intelligence Network Citations LLC) — https://trevorobeyinc.com.** *INC = Intelligence Network Citations.* Contact: trevor@trevorobeyinc.com

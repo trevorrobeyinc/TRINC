@@ -536,7 +536,7 @@ section {
       <div class="pipeline-step">
         <div class="step-number">04 &mdash; Quality Audit</div>
         <h3>Citation Verification</h3>
-        <p>Automated enforcement of citation density and grounding thresholds: every cited identifier is checked against the source records retrieved at runtime (ungrounded cites flagged), cited DOIs are retraction-screened against Crossref, and an append-only evidence ledger with SHA-256 chain-hashed integrity tracks provenance.</p>
+        <p>Automated enforcement of citation density and grounding thresholds: every cited identifier is checked against the source records retrieved at runtime (ungrounded cites flagged), cited papers are retraction-screened against Crossref and PubMed, every cited paper and trial is re-resolved at its registry when the report is assembled (results recorded in the reproducibility manifest), and every file in the sealed bundle carries a SHA-256 checksum.</p>
       </div>
     </div>
   </div>
@@ -664,8 +664,8 @@ section {
         <div class="price-unit">per asset dossier</div>
         <ul>
           <li>Per-asset risk dossier: trial design, comparable failures, KOL sentiment, IP runway</li>
-          <li>Every claim traced to a PMID, NCT, ChEMBL, or DOI</li>
-          <li>Citation index CSV with full provenance chain</li>
+          <li>Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged</li>
+          <li>Citation index CSV and reproducibility manifest (registry result per cited paper and trial)</li>
           <li>$9,950 anchor / $14,950 standard / $19,950 custom (with KOL primary)</li>
           <li>5&ndash;10 business days, refund-backed citation-audit SLA</li>
         </ul>
@@ -678,7 +678,7 @@ section {
         <ul>
           <li>Structured post-mortem of Phase 2/3 terminations in a mechanism (NCT-indexed failure matrix)</li>
           <li>Custom multi-asset and ongoing portfolio coverage, scoped via discovery call</li>
-          <li>Citation index CSV with full provenance chain</li>
+          <li>Citation index CSV and reproducibility manifest (registry result per cited paper and trial)</li>
           <li>Delivery via Snowflake, AWS Data Exchange, or BigQuery</li>
           <li>Refund-backed citation-audit SLA</li>
         </ul>
@@ -698,7 +698,7 @@ section {
       <a href="https://trevorobeyinc.com">trevorobeyinc.com</a>
     </div>
     <div class="legal">
-      <p>Reports are research artifacts produced using AI-assisted research synthesis with human editorial oversight; every cited identifier is a real public identifier you can verify in its source database. For research and informational use only &mdash; not clinical decision support, and not a basis for prescribing, diagnostic, or regulatory decisions. No PHI is processed.</p>
+      <p>Reports are research artifacts produced using AI-assisted research synthesis with human editorial oversight; every cited paper and trial is checked against the evidence retrieved and at its registry, and anything unconfirmed is flagged. For research and informational use only &mdash; not clinical decision support, and not a basis for prescribing, diagnostic, or regulatory decisions. No PHI is processed.</p>
       <p><strong>Trevor Robey, INC.</strong> is the wordmark of <strong>Trevor Robey Intelligence Network Citations LLC</strong>, a California limited liability company (California Secretary of State Entity No. B20260217250). <strong>INC = Intelligence Network Citations</strong>. Powered by TRINC.</p>
     </div>
   </div>

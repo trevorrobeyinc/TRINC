@@ -1,5 +1,8 @@
 # Listing copy — Pharmacovigilance Sample Pack (free)
 
+> **WITHDRAWN 2026-12-02: do not enter this copy anywhere.** The pack it describes carries citations that do not
+> match their claims; the check is in [`MANIFEST.md`](MANIFEST.md).
+
 > Drop these strings into the AWS Data Exchange listing wizard. Field names match AWS UI labels.
 
 ---

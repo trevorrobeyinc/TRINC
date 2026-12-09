@@ -16,7 +16,7 @@
 
 **$9,950 anchor / $14,950 standard / $19,950 custom (+ KOL primary research)**
 
-Per-asset risk dossier: trial design, comparable failures, KOL sentiment, and IP runway — every claim PMID / NCT / ChEMBL-traced.
+Per-asset risk dossier: trial design, comparable failures, KOL sentiment, and IP runway. Every cited PMID, NCT and DOI checked against the evidence retrieved for the report; cited papers screened for retraction, with any the screen could not reach named.
 
 - **Buyer**: biotech hedge funds, biotech-specialist VC, pharma BD/licensing
 - **Turnaround**: 5–10 business days
@@ -60,15 +60,14 @@ External actions are manual-only: nothing is published, submitted, or transacted
 - Full multi-section research report
 - Citation index CSV with identifier type, source, and context
 - Executive summary with key findings
-- Evidence provenance appendix
 - Citation-integrity ledger (graded provenance record)
-- Chain-hashed integrity verification
+- Reproducibility manifest (the registry result for every cited paper and trial) and a SHA-256 checksum for every file
 
 ## Why Trevor Robey, INC.
 
 - **Citation-integrity gate**: every cited identifier is cross-checked against the evidence retrieved at runtime; a report whose grounded-citation ratio falls below threshold refuses to ship, and any surviving ungrounded citation is flagged `[UNVERIFIED]` rather than asserted
 - **Retraction screening**: cited DOIs are screened against Crossref and cited PMIDs against PubMed; a retracted paper hard-stops delivery
-- **Cryptographic provenance**: a chain-hashed evidence ledger — an auditable trail from input to deliverable
+- **Registry re-resolution**: when the report is assembled, every cited paper and trial is checked again at its issuing registry (PubMed, ClinicalTrials.gov, Crossref and others), each result is recorded in the reproducibility manifest, and an identifier its registry reports does not exist blocks delivery
 - **Frictionless ingestion**: delivered as a self-contained bundle (ZIP; AWS Data Exchange where listed)
 - **Audited methodology**: multi-agent pipeline with automated citation-integrity and quality auditing
 

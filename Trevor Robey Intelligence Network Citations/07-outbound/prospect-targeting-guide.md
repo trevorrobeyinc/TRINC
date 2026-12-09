@@ -141,7 +141,7 @@ Monitor: LinkedIn Jobs, Indeed, Glassdoor. Filter by Pharma/Biotech/Hedge Fund, 
 |-----|--------|--------|
 | Monday | Send Day 3 follow-ups for Week 1 Tuesday/Wednesday batch. Send 10 new cold emails. | 50 total emails, 20 follow-ups |
 | Tuesday-Wednesday | Send Day 3 follow-ups for remaining Week 1 batch. | All Day 3 follow-ups sent |
-| Thursday | Send Day 7 follow-ups for Week 1 Tuesday batch. Attach 2-page teaser PDF. | Day 7 follow-ups with attachment |
+| Thursday | Send Day 7 follow-ups for Week 1 Tuesday batch. Attach the ALS proof-run sample (`workspace/collateral/samples/trial-design-benchmark-sample-als.md`, "Operator notes" removed); the pharmacovigilance teaser is withdrawn. | Day 7 follow-ups with attachment |
 | Friday | Review metrics. Identify which subject lines, personas, and company signals got replies. | Metrics review complete |
 
 ### Week 3: Refresh and Optimize
@@ -195,14 +195,14 @@ Reference the specific company signal that triggered outreach:
 
 ### Live Demo (5 minutes)
 
-Screen share the sample deliverable:
+Screen share the ALS proof-run sample, `workspace/collateral/samples/trial-design-benchmark-sample-als.md`, scrolled so its "Operator notes" part stays off screen. Never demo the pharmacovigilance sample: it was withdrawn on 2026-12-02 because its citations are wrong.
 
-1. Open `pharmacovigilance-sample-deliverable.md` — walk through methodology, executive summary, signal deep-dive
-2. Click a PMID (30232222) live — open pubmed.ncbi.nlm.nih.gov/30232222 in browser to demonstrate it resolves
-3. Show citation index CSV — highlight the 7 identifier types and 41 cited identifiers
-4. Show the Delivery section — one sealed ZIP bundle, with a SHA-256 checksum for every file
+1. Walk through the benchmark table (section 3), the narrative excerpt (section 5) and the citation-integrity table (section 6)
+2. Open an identifier live, for example clinicaltrials.gov/study/NCT07322003 (Prilenia, Phase 3) or pubmed.ncbi.nlm.nih.gov/42348198 (JAMA 2026), and show that the record is what the sample says it is
+3. Show the integrity counts: 38 cited identifiers (20 NCT, 7 PMID, 11 DOI), 38 of 38 found in the retrieved evidence, 38 VERIFIED at the registry, 0 retracted of 18 screened
+4. Show what the full pack contains (section 9): one sealed ZIP bundle, with a SHA-256 checksum for every file
 
-> "Every identifier in this report is independently verifiable. You can click any PMID, NCT number, or RxNorm ID and it resolves in its source database. This is the trust mechanism — no hallucinated references, no fabricated data."
+> "Every identifier this report cites was found in the evidence the run retrieved, and each one was re-resolved at its registry when the report was assembled. That proves the record exists. It doesn't prove the sentence citing it, which is why the limits section tells you where to check the prose against the table."
 
 ### Objection Handling
 
@@ -212,7 +212,9 @@ Screen share the sample deliverable:
 
 **"How is this different from ChatGPT / Perplexity?"**
 
-> "General-purpose LLMs hallucinate citations at a rate of 30-70%. Every dossier we deliver passes automated citation verification as a build-time gate — if a cited identifier can not be grounded in the retrieved evidence, it is flagged [UNVERIFIED] rather than asserted. Our outputs carry citations grounded in retrieved evidence (count varies by topic) with a cryptographic provenance chain and a refund-backed citation-audit SLA. We deliver structured due-diligence dossiers, not chat responses."
+> "SourceCheckup, a Stanford-led study published in *Nature Communications* in 2025, found that 50% to 90% of LLM answers to medical questions were not fully supported by the sources they cited; even GPT-4o with web search left about 30% of individual statements unsupported. Every dossier we deliver passes automated citation verification as a build-time gate — if a cited identifier can not be grounded in the retrieved evidence, it is flagged [UNVERIFIED] rather than asserted. Our outputs carry citations grounded in retrieved evidence (count varies by topic), and every cited paper and trial is also re-resolved at its registry when the report is assembled. Those checks test whether each citation is real and was retrieved, not whether each sentence matches its source, which is why every cited identifier is listed in a citation index your team can check. You get a reproducibility manifest of the registry results, a SHA-256 checksum for every file and a refund-backed citation-audit SLA. We deliver structured due-diligence dossiers, not chat responses."
+
+*Source for both figures: SourceCheckup — Wu et al., "An automated framework for assessing how well LLMs cite relevant medical references", Nature Communications 16:3615 (2025), PMID 40240349, https://pmc.ncbi.nlm.nih.gov/articles/PMC12003634/*
 
 **"The price is high for data."**
 
@@ -230,7 +232,7 @@ Screen share the sample deliverable:
 
 ## 5. Key Positioning Notes
 
-- **Lead with verifiability**, not AI. The differentiator is that every claim resolves to a primary source.
+- **Lead with verifiability**, not AI. The differentiator is that every cited paper and trial is checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged.
 - **Never say "AI-generated content."** Say "autonomous research synthesis" or "multi-agent intelligence engine."
 - **Demonstrate, don't claim.** Always be ready to click a PMID live in a call.
 - **New offering ladder (2026-04-30)** in outbound materials. **Investor Pre-Mortem** primary ($9,950 anchor / $14,950 standard / $19,950 custom) — biotech investors and pharma BD. **Failed Trial Archaeology** flanking ($14,950) — pharma R&D CI and biotech VC diligence. **Tactical SKUs** ($4,950 Conference Synthesis Brief, $4,950 Trial Design Benchmark Pack, $9,950–$24,950 Cross-Silo Connector Report, $2,500 Plain-Language Patient Brief). **Pharmacovigilance Pack** retained as tactical SKU ($2,500–$4,950, existing marketplace tier). Lead with the SKU matched to the prospect persona. The retired four-tier ARR ladder ($2.5K / $4.95K / $15K / $60K+) is no longer the public offering structure.

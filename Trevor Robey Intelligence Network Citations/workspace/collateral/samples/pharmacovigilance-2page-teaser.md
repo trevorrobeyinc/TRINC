@@ -1,3 +1,12 @@
+> **WITHDRAWN 2026-12-02: do not send, publish or quote any part of this.** Its citations do not match its
+> claims. Checked against the registries on 2026-12-02, 13 of the 21 identifiers that could be checked are wrong
+> or do not exist, including every literature citation: the 5 PMID rows and the one DOI name unrelated papers, or
+> nothing. It has been in the repo since 2026-05-07, predates the engine's citation gate, and is not the output of
+> any engine run. Its rendered page (`01-brand-system/landing-page/assets/openclaw-pharmacovigilance-teaser.html`) went
+> off the live site the same day and has since been deleted. Samples built from gate-PASS runs: `workspace/collateral/samples/trial-design-benchmark-sample-als.md`
+> and `workspace/collateral/samples/failed-trial-archaeology-sample-heart-failure.md`. Record: the continuity
+> board (`_continuity/CONTINUITY.md` at the repo root), 2026-12-02.
+
 # Trevor Robey Inc Agents — Pharmacovigilance Intelligence Sample
 
 **Immune Checkpoint Inhibitor Adverse Event Signal Synthesis**

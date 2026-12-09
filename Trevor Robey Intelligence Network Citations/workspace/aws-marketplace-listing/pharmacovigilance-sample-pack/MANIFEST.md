@@ -1,5 +1,16 @@
 # Pharmacovigilance Sample Pack — AWS Data Exchange Listing Manifest
 
+> **WITHDRAWN 2026-12-02: do not upload, publish or attach this pack.** Its `citation-index.csv` does not match
+> its claims. Checked against the registries on 2026-12-02, 13 of its 21 checkable identifiers are wrong or do not
+> exist: every literature citation (PMID 30232222, 28552849, 20823420 and 29768166, DOI 10.1056/NEJMoa1716078
+> name unrelated papers, or nothing at PubMed), RxNorm 950399, 1922380, 10396 and 3008, PubChem CID 16654980
+> and 5311272, and DailyMed set id f570b9ef-2882-4c63-8ce6-7df3e42d4d6c. Unchecked: the 2 NCT rows (the
+> clinicaltrials connector was locked), the ChEMBL row (no delivery path may ship one) and the 5 MedDRA rows (a
+> licensed dictionary). The pack predates the engine's citation gate and is not the output of any engine run. The
+> same files sit in `03-platforms/huggingface/gated-teaser/` (never published; no dataset exists under
+> `Trevorrobey` or `trevorrobeyinc`, checked 2026-12-02) and went to Datarade with the 2026-05-11 application.
+> Record: the continuity board (`_continuity/CONTINUITY.md` at the repo root), 2026-12-02.
+
 **Status**: Standards-compliant draft, ready to upload when AWS Data Exchange Provider Qualification approval arrives (Support case in flight, ~7 day SLA).
 
 **Last prepared**: 2026-05-06.

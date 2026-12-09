@@ -1,3 +1,11 @@
+> **WITHDRAWN 2026-12-02: do not send, publish or quote any part of this.** Its citations do not match its
+> claims. Checked against the registries on 2026-12-02, 13 of the 21 identifiers that could be checked are wrong
+> or do not exist, including every literature citation: the 5 PMID rows and the one DOI name unrelated papers, or
+> nothing. It has been in the repo since 2026-05-07, predates the engine's citation gate, and is not the output of
+> any engine run. Samples built from gate-PASS runs: `workspace/collateral/samples/trial-design-benchmark-sample-als.md`
+> and `workspace/collateral/samples/failed-trial-archaeology-sample-heart-failure.md`. Record: the continuity
+> board (`_continuity/CONTINUITY.md` at the repo root), 2026-12-02.
+
 ###### SAMPLE DELIVERABLE -- Trevor Robey Inc Agents | Biomedical Research Intelligence
 
 ---
@@ -46,10 +54,9 @@ This report is produced through a deterministic multi-agent research pipeline wh
 
 ### Quality Assurance
 
-- Every claim maps to a verifiable identifier (PMID, NCT, CID, DOI, RxNorm, UniProt, or ChEMBL)
-- Claims without verifiable sources are excluded from the final report
+- Current deliverables check every cited paper and trial twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged; this sample predates those checks (see section 4, Citation Summary)
 - Citation density enforcement: minimum threshold per 1,000 characters of output
-- Append-only evidence ledger with SHA-256 chain-hashed integrity verification
+- Sealed bundle: a SHA-256 checksum for every delivered file (`checksums.txt`)
 - Automated quality auditing with cross-reference validation before release
 
 > *This is a redacted sample. Full deliverables include 48+ pages of analysis with citations grounded in retrieved evidence (count varies by topic). Contact: trevor@trevorobeyinc.com*
@@ -143,7 +150,7 @@ This report consolidates pharmacovigilance signals across two compound cohorts -
 
 Every identifier in this report is independently verifiable in its source database. For example: PMID: 30232222 resolves to the ICI-associated myocarditis systematic review in the Journal of the American College of Cardiology (2018).
 
-This sample was generated on 2026-04-01, before the citation-integrity gate (grounding against the records retrieved during the run, plus retraction screening) and delivery-time re-resolution were added, so the counts above are cited identifiers, not re-resolved ones. Current deliverables add a graded citation-integrity ledger and a reproducibility manifest recording how every cited PMID, NCT and DOI re-resolved.
+This sample was generated on 2026-04-01, before the citation-integrity gate (grounding against the records retrieved during the run, plus retraction screening) and registry re-resolution when the report is assembled were added, so the counts above are cited identifiers, not re-resolved ones. Current deliverables add a graded citation-integrity ledger and a reproducibility manifest recording how every cited PMID, NCT and DOI re-resolved.
 
 > *This is a redacted sample. Full deliverables include 48+ pages of analysis with citations grounded in retrieved evidence (count varies by topic). Contact: trevor@trevorobeyinc.com*
 
@@ -193,10 +200,10 @@ Every engagement is delivered as one sealed bundle (ZIP), handed over manually:
 
 | Contents | Format |
 |----------|--------|
-| The report and its evidence appendix | Markdown |
+| The report | Markdown |
 | Data tables | CSV |
 | Citation-integrity ledger, search-coverage ledger, graveyard memo (when the run has an indication) | Markdown |
-| Reproducibility manifest (how each cited PMID, NCT and DOI re-resolved at delivery) | Markdown + JSON |
+| Reproducibility manifest (how each cited PMID, NCT and DOI re-resolved when the report was assembled) | Markdown + JSON |
 | A SHA-256 checksum for every file | `checksums.txt` |
 
 Delivery through AWS Data Exchange is planned and not yet available.
@@ -213,7 +220,7 @@ This sample corresponds to the **Pharmacovigilance Pack**. The full offering lad
 
 | Tier | SKU | Description | ICP | Price |
 |---|---|---|---|---|
-| **Primary** | **Investor Pre-Mortem** | Per-asset risk dossier — trial design + comparable failures + KOL sentiment + IP runway. Every claim PMID/NCT/ChEMBL-traced. 5–10 business days, written Speed SLA. | Biotech hedge funds, biotech-specialist VC, pharma BD/licensing | **$9,950 / $14,950 / $19,950 (+ KOL primary)** |
+| **Primary** | **Investor Pre-Mortem** | Per-asset risk dossier — trial design + comparable failures + KOL sentiment + IP runway. Every cited PMID, NCT and DOI checked against the evidence retrieved for the report; cited papers screened for retraction, with any the screen could not reach named. 5–10 business days, written Speed SLA. | Biotech hedge funds, biotech-specialist VC, pharma BD/licensing | **$9,950 / $14,950 / $19,950 (+ KOL primary)** |
 | **Flanking primary** | **Failed Trial Archaeology** | Structured post-mortem of Phase 2/3 terminations in a single mechanism. NCT-indexed failure pattern matrix. | Pharma R&D CI, biotech VC diligence | **$14,950** |
 | Tactical | Conference Synthesis Brief | 500+ ASCO/ESMO/AACR abstracts synthesized in 24–48 hours. | Pharma R&D, investors, BD | **$4,950 / conference** |
 | Tactical | Trial Design Benchmark Pack | Comparative Phase 3 structure analysis vs **up to 20** comparable programs — allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class. Cohort is reported as **N of M eligible** under a stated selection rule; where an indication has fewer than 20 eligible programs the pack covers the **entire** eligible population and says so. | Biotech R&D, pharma CI | **$4,950** |
@@ -233,7 +240,7 @@ Research artifacts only — not validated for clinical decision support. No PHI 
 
 *This report was produced using AI-assisted research synthesis with human editorial oversight. All citations are independently verifiable in their respective source databases.*
 
-*This is a redacted sample. Full deliverables include 48+ pages of original analysis, complete citation indices, evidence provenance appendices, and chain-hashed integrity verification. Contact trevor@trevorobeyinc.com to request the full deliverable or to scope an engagement from the ladder above.*
+*This is a redacted sample. Full deliverables include 48+ pages of original analysis, complete citation indices, a reproducibility manifest and a SHA-256 checksum for every file. Contact trevor@trevorobeyinc.com to request the full deliverable or to scope an engagement from the ladder above.*
 
 ---
 

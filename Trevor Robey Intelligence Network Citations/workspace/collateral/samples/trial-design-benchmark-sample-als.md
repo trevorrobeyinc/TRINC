@@ -12,7 +12,7 @@ Quoted blocks, the table rows in sections 3 and 8, and the per-source counts in 
 
 ## 1. What this pack answers
 
-How are the comparable Phase 3 programs in your indication built? The pack lays out allocation, masking, intervention model, arm count, enrollment, primary endpoints with their timeframes, and sponsor class, program by program. It also lists the programs registered for the indication that were stopped, with the sponsor's own stated reason. The structure table and the stopped-program memo are rendered straight from ClinicalTrials.gov records, with no language model writing any cell. A model-written narrative report then sets the cohort against published evidence. Every identifier that report cites is checked against the evidence the run actually retrieved, and every cited DOI and PMID is screened for retractions. At delivery, each cited PMID, NCT and DOI is also re-resolved against its issuing public registry.
+How are the comparable Phase 3 programs in your indication built? The pack lays out allocation, masking, intervention model, arm count, enrollment, primary endpoints with their timeframes, and sponsor class, program by program. It also lists the programs registered for the indication that were stopped, with the sponsor's own stated reason. The structure table and the stopped-program memo are rendered straight from ClinicalTrials.gov records, with no language model writing any cell. A model-written narrative report then sets the cohort against published evidence. Every identifier that report cites is checked against the evidence the run actually retrieved, and every cited DOI and PMID is screened for retractions. When the report is assembled, each cited PMID, NCT and DOI is also re-resolved against its issuing public registry.
 
 ## 2. The cohort rule, as the run stated it
 
@@ -96,7 +96,7 @@ The first two passages can be checked against the benchmark CSV, NCT by NCT. The
 | Not found; tagged `[UNVERIFIED]` in the report | 0 | At the gate |
 | Gate verdict · integrity grade | PASS · A | At the gate |
 | Retraction screen (Crossref for DOIs, PubMed for PMIDs, with a DOI→PMID cross-check) | Checked: 11 DOIs and 7 PMIDs; retracted: 0 | At the gate |
-| Re-resolved against the issuing registry (ClinicalTrials.gov for NCT, NCBI E-utilities for PMID, Crossref for DOI) | 38 VERIFIED · 0 UNRESOLVED · 0 UNCHECKED of 38 (NCT 20 of 20 · PMID 7 of 7 · DOI 11 of 11, tallied for this sample from the manifest's rows) | At delivery, 2026-11-04, 12:54:28–12:54:32 UTC |
+| Re-resolved against the issuing registry (ClinicalTrials.gov for NCT, NCBI E-utilities for PMID, Crossref for DOI) | 38 VERIFIED · 0 UNRESOLVED · 0 UNCHECKED of 38 (NCT 20 of 20 · PMID 7 of 7 · DOI 11 of 11, tallied for this sample from the manifest's rows) | When the report was assembled, 2026-11-04, 12:54:28–12:54:32 UTC |
 | Delivery decision | DELIVER | 2026-11-04 |
 
 **What the gate covers.** The gate grades the identifiers cited in the model-written narrative report against the evidence retrieved in that same run. Of the 38, 20 are the cohort's own NCT records (tallied for this sample by matching the manifest against the CSV): the narrative names them, and the run fetched them itself, so they are grounded automatically. The other 18 are literature identifiers (11 DOI, 7 PMID), and all 18 were found in the retrieved evidence.

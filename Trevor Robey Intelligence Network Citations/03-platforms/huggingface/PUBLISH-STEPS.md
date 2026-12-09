@@ -1,6 +1,11 @@
 # HuggingFace — publish steps (Pharmacovigilance sample)
 
-> **Ready to publish (2026-06-10).** Everything below is prepared; these are the operator-only steps (HF account actions can't be automated from here). Target: a free, **gated** dataset that is your first live, citable artifact. ~15 minutes.
+> **WITHDRAWN 2026-12-02: do not run these steps.** The bundle's citations do not match their claims (the check
+> is in `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/MANIFEST.md`). Nothing was ever
+> published: no dataset exists under `Trevorrobey` or `trevorrobeyinc` (checked 2026-12-02). A first HF dataset
+> needs a sample from a gate-PASS run.
+
+> *(Historical)* **Ready to publish (2026-06-10).** Everything below is prepared; these are the operator-only steps (HF account actions can't be automated from here). Target: a free, **gated** dataset that is your first live, citable artifact. ~15 minutes.
 
 ## The upload bundle (already assembled)
 
@@ -15,7 +20,7 @@ gated-teaser/
     └── citation-index.csv          ← 29 citations
 ```
 
-Source of truth for the data: `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/` (these are verified copies). The card already contains the brand watermark, disclaimer, and gating config.
+Source of truth for the data: `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/` (identical copies, and both WITHDRAWN 2026-12-02: see the banner above). The card already contains the brand watermark, disclaimer, and gating config.
 
 ## Steps
 

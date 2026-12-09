@@ -12,7 +12,7 @@ Hi [First Name],
 
 I know your data strategy team is navigating the SEC's intensified scrutiny around alternative data provenance and MNPI compliance.
 
-I operate OpenClaw, a biomedical data engine that maps global clinical trial landscapes and pharmacovigilance signals. Unlike traditional web-scraped alternative data, our datasets are delivered with a cryptographic evidence ledger — providing your Chief Compliance Officer with absolute, mathematical proof of public data provenance for every signal you ingest.
+I run Trevor Robey, INC.; our citation-traced engine maps global clinical trial landscapes and pharmacovigilance signals. Unlike traditional web-scraped alternative data, our datasets cite public registry identifiers (PMID, NCT, DOI), each checked against the evidence retrieved for the report and at its registry, with every result recorded in a reproducibility manifest your Chief Compliance Officer can review.
 
 Our data is heavily structured (JSON/CSV) and available natively via Snowflake or AWS Data Exchange, requiring zero ETL on your end to plug into your predictive models.
 
@@ -46,7 +46,9 @@ Trevor Robey | Trevor Robey, INC. — citation-traced biomedical due diligence |
 
 Hi [First Name],
 
-Last note — I've attached a 2-page sample from our recent ICI pharmacovigilance signal synthesis showing the citation-backed methodology and data structure. Every identifier is a real public-domain reference you can look up in its source database.
+Last note — I've attached a sample from an internal proof run of our Trial Design Benchmark Pack (ALS, November 2026), showing the citation-backed methodology and data structure. Each of the 38 identifiers its report cites was found in the evidence the run retrieved and re-resolved at its registry. Check any of them yourself, for example NCT07322003 at clinicaltrials.gov or PMID 42348198 at PubMed.
+
+[Attach `workspace/collateral/samples/trial-design-benchmark-sample-als.md` with its "Operator notes" part removed. Never attach the pharmacovigilance sample: it was withdrawn on 2026-12-02 because its citations are wrong.]
 
 Full product details and schema specifications: https://trevorobeyinc.com
 

@@ -37,8 +37,8 @@ _Removed 2026-11-04 as unfilled one-line placeholders: `06-target-accounts/`, `1
 **Already populated (copied from existing collateral):**
 - `01-brand-system/brand-system.md` — full brand-system source-of-truth
 - `01-brand-system/personal-brand.md` — Trevor's personal/founder brand ("Truth Seeker, Receipt Keeper. — Real data beats sweet hallucination. You decide."), **distinct from the company tagline**; founder-voice surfaces only
-- `01-brand-system/landing-page/index.html` — production HTML for trevorobeyinc.com (inline SVG TR monogram lives here; this is the canonical "graphic file")
-- `01-brand-system/landing-page/assets/openclaw-pharmacovigilance-teaser.html` — rendered teaser HTML (open in Safari → Cmd+P → Save as PDF)
+- `workspace/collateral/landing-page/index.html` — the source of trevorobeyinc.com (inline SVG TR monogram lives here; this is the canonical "graphic file"). The stale copy that used to sit at `01-brand-system/landing-page/index.html` (retired "verified citations per report" counts, and the withdrawn sample below) was deleted with that sample's withdrawal; it was never what the site served.
+- The pharmacovigilance teaser page (`01-brand-system/landing-page/assets/*-pharmacovigilance-teaser.html`) was **taken off the live site on 2026-12-02 and then deleted**: its citations do not match its claims. Its sources (`workspace/collateral/samples/pharmacovigilance-*.md`) stay in the repo under a WITHDRAWN banner, as the record.
 - `workspace/collateral/catalog/product-catalog.md` — product catalog (the `02-product-packs/` duplicate was removed 2026-07-13; this is the canonical copy)
 - `workspace/collateral/one-pagers/*.md`, `workspace/collateral/teasers/*.md` — one-pagers + teasers
 - `03-platforms/datarade/vendor-application.md` — paste-ready Datarade application (Tue Apr 28 submission)
@@ -53,7 +53,7 @@ _Removed 2026-11-04 as unfilled one-line placeholders: `06-target-accounts/`, `1
 
 ## Note on "graphic files"
 
-The TR monogram and all marketing visuals were built as **inline SVG inside HTML**, not as standalone `.svg`/`.png` files on disk. The canonical pixels ship from `01-brand-system/landing-page/index.html`. If you need raster exports for marketplace listings (Datarade thumbnail, AWS DX product logo, HF banner), generate them from that source. (The empty placeholder folders under `01-brand-system/marketplace-listing-visuals/` that marked where each export should land were removed 2026-11-04.)
+The TR monogram and all marketing visuals were built as **inline SVG inside HTML**, not as standalone `.svg`/`.png` files on disk. The canonical pixels ship from `workspace/collateral/landing-page/index.html`. If you need raster exports for marketplace listings (Datarade thumbnail, AWS DX product logo, HF banner), generate them from that source. (The empty placeholder folders under `01-brand-system/marketplace-listing-visuals/` that marked where each export should land were removed 2026-11-04.)
 
 The Figma file (`cAlmeot0lXqqcIDecpQjdO`, trevorobeyinc-team education-Pro) holds 5 logo variants and the 7-token color collection — kept as visual reference only, not as production source.
 
@@ -66,7 +66,6 @@ These paths are referenced by other systems in the monorepo. Files were **copied
 | Original (do not move) | Used by |
 |---|---|
 | `~/openclaw-landing-deploy/index.html` — **STALE: prior machine; not found on current machine (2026-06-30) — confirm current deploy source** | Cloudflare Worker `shy-grass-fccd` deploys trevorobeyinc.com from here. (External to monorepo — not consolidated.) |
-| `~/openclaw-landing-deploy/assets/openclaw-pharmacovigilance-teaser.html` — **STALE: prior machine; confirm current path** | Same Cloudflare deploy. |
 | `Trevor Robey Intelligence Network Citations/workspace/collateral/` (this monorepo) | Command Center plugin (powered by OpenClaw) reads from here. (Path migrated from `~/Code/trevor-robey-inc-agents/workspace/collateral/` on the prior machine during the 2026-05-07 consolidation, then flat-merged into the current folder 2026-05-19.) |
 
 Edit the brand kit (`brand-system.md` and the other `01-brand-system/` documents) directly in `01-brand-system/`: it is canonical, and the older `workspace/collateral/brand-system.md` copy was removed 2026-11-04. Landing-page and other collateral copy is still edited at `Trevor Robey Intelligence Network Citations/workspace/collateral/` (relative to the monorepo root) and copied back here.

@@ -6,7 +6,7 @@
 
 ## Product Overview
 
-Multi-omics target validation intelligence mapping target-disease associations with deterministic citation backing. Every genetic association, target linkage, and molecular pathway is anchored to a verifiable primary literature identifier — the antithesis of hallucinated AI content.
+Multi-omics target validation intelligence mapping target-disease associations with deterministic citation backing. Every cited paper is checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged.
 
 ## Key Metrics
 
@@ -24,7 +24,6 @@ Multi-omics target validation intelligence mapping target-disease associations w
 - **Full Research Report** (50+ pages) — Systematic literature review, molecular profiling analysis, and integrated synthesis with cross-validation
 - **Citation Index CSV** — Every reference with identifier type, source task, and surrounding context
 - **Executive Summary** — Key target-disease associations with top citations
-- **Evidence Appendix** — Source provenance and task-level artifact references
 
 ## Use Cases
 
@@ -42,10 +41,12 @@ Multi-omics target validation intelligence mapping target-disease associations w
 
 ## Provenance & Trust
 
-- Citation-integrity gated — every cited target association is grounded in retrieved evidence (auditable PMID/CID); ungrounded citations are flagged `[UNVERIFIED]`, not asserted
+- Citation-integrity gated — every cited identifier is cross-checked against the evidence retrieved at runtime; a report whose grounded-citation ratio falls below threshold refuses to ship, and any surviving ungrounded citation is flagged `[UNVERIFIED]`, not asserted
 - Citation-grounding checks catch model-introduced identifiers — ungrounded citations are flagged `[UNVERIFIED]`, not asserted
-- Phase 28 cryptographic evidence ledger for compliance auditing
+- Every cited paper re-resolved at its registry when the report is assembled, each result recorded in a reproducibility manifest; a SHA-256 checksum for every delivered file
 
 ---
 
 **Request a blinded sample schema or initiate a custom target validation mission: trevor@trevorobeyinc.com**
+
+*Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. INC = Intelligence Network Citations.*

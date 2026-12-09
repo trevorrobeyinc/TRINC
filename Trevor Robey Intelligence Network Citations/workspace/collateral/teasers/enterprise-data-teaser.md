@@ -1,6 +1,6 @@
 # TREVOR ROBEY INC AGENTS: ENTERPRISE BIOMEDICAL DATA ASSETS
 
-**Cryptographically sealed. Citation-grounded. Retraction-screened.**
+**Every citation, checked. Every risk, named. In days, not weeks.**
 
 ## Executive Overview
 
@@ -10,7 +10,7 @@ In an era defined by the 2026-2030 pharmaceutical patent super-cliff and the pro
 
 ### 1. Pharmacovigilance Signal Detection (pharmacovigilance-report)
 
-- **Coverage:** Global adverse event reporting, parsed deterministically from unstructured regulatory registries (including AEMS (formerly AEMS, migrated to daily real-time updates Mar 11, 2026) and EudraVigilance) and digital sentiment streams.
+- **Coverage:** Global adverse event reporting, parsed deterministically from unstructured regulatory registries (including AEMS (formerly FAERS, migrated to daily real-time updates Mar 11, 2026) and EudraVigilance) and digital sentiment streams.
 - **Application:** Early detection of off-label safety signals and competitor drug liabilities prior to public regulatory action or market pricing adjustments.
 - **Structure:** JSON/CSV format, appended with rigorously calculated relative odds ratios (ROR) and proportional reporting ratios (PRR).
 
@@ -23,12 +23,14 @@ In an era defined by the 2026-2030 pharmaceutical patent super-cliff and the pro
 ## The Trevor Robey Inc Agents Infrastructure Advantage
 
 - **Citation-integrity gate:** the engine cross-checks every cited identifier against the evidence retrieved at runtime (PubChem, NCT, PMID, DOI, and more). A report whose grounded-citation ratio falls below threshold refuses to ship, and any surviving ungrounded citation is flagged `[UNVERIFIED]` rather than asserted.
-- **Phase 28 Direct-Delivery Ledger:** Designed for rigorous regulatory compliance. All data deliveries are accompanied by a cryptographically hashed, immutable evidence ledger, guaranteeing pristine data provenance and mitigating Material Non-Public Information (MNPI) audit risk for institutional buyers.
+- **Sealed, auditable bundles:** every file in a delivered bundle carries a SHA-256 checksum, so a change after sealing can be detected, and the bundle's reproducibility manifest records the registry result for every cited paper and trial, looked up when the report is assembled.
 - **Frictionless Ingestion:** Native delivery via Snowflake Secure Data Sharing, AWS Data Exchange, and Google Cloud BigQuery Analytics Hub, requiring zero manual ETL overhead.
 
 ---
 
 **To request a blinded sample schema or initiate a custom intelligence mission, contact trevor@trevorobeyinc.com.**
+
+*Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. INC = Intelligence Network Citations.*
 
 ---
 
@@ -44,4 +46,3 @@ In an era defined by the 2026-2030 pharmaceutical patent super-cliff and the pro
 | RxNorm | Public domain (US federal data) | Drug identifiers via RxNav (rxnav.nlm.nih.gov). |
 | OpenFDA | Public domain (FDA) | Application/SPL identifiers. |
 | UniProt | CC BY 4.0 | Attribution string included. |
-| DrugBank | NOT INCLUDED | Excluded under DrugBank commercial-use ToS. Commercial DrugBank pack available under separate license — contact trevor@trevorobeyinc.com. |
