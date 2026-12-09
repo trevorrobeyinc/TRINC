@@ -32,8 +32,9 @@ export OBSIDIAN_MCP_CONFIG="$MCP_CONFIG_PATH"
 cd "$BRIDGE_REPO"
 npm run build >/dev/null
 # bridges-uds (2026-11-24): the bridge serves only on <home>/.local/state/trinc/run/vault-bridge.sock; TCP is gone
-# and --transport=https is a startup error. Keep the --transport= flag itself: Falcon Custom-IOA rule 176 matches
-# the bridge as a parent by "dist/index.js ... --transport". A live socket (the launcher's bridge) makes this start
+# and --transport=https is a startup error. Keep the --transport= flag itself: it overrides
+# transport.mode from the config, as the launcher's own --transport=uds does (Falcon Custom-IOA rule 176 also
+# matched the bridge on it until Falcon was retired on 2026-12-04). A live socket (the launcher's bridge) makes this start
 # refuse with ALREADY_SERVED instead of taking the socket.
 echo "bridge-start.sh: a bridge started outside Obsidian has no launcher pipe, so its six vault tools will fail (development only)." >&2
 exec node dist/index.js --transport=uds

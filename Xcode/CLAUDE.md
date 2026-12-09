@@ -2,8 +2,9 @@
 
 The Xcode project **"Trevor Robey Intelligence Network Citations"** and the buyer app it builds. The decision record
 is [`../ops/xcode/README.md`](../ops/xcode/README.md). The security side (the rules for Xcode's own Claude Agent and
-the checks that hold the app offline) lives in `~/Security Everything/xcode-agent/`. The root `CLAUDE.md` still
-applies in full.
+the checks that held the app offline) lived in `~/Security Everything/xcode-agent/` and went with Security
+Everything on 2026-12-04; only the agent rules' deployed copy in Xcode's own config folder remains (decision record
+§3). The root `CLAUDE.md` still applies in full.
 
 ## Layout
 
@@ -46,9 +47,9 @@ node /Users/myhome/TRINC/Xcode/TRINCKit/Scripts/make-engine-fixtures.js
 ## Invariants
 
 - **The app stays offline.** No network entitlement, no URLSession, no listener of any kind; registry links open in
-  the buyer's browser. Security Everything's `xcode-agent/check-trinc-xcode.sh` FAILs on a
-  `com.apple.security.network.*` entitlement and on any networking API in the app's own Swift sources (`TRINCReader/`,
-  `TRINCKit/Sources/`); a comment naming one trips it too.
+  the buyer's browser. Nothing checks this automatically since Security Everything's `xcode-agent/check-trinc-xcode.sh`
+  went with it on 2026-12-04, so hold it by review: no `com.apple.security.network.*` entitlement and no networking API
+  in the app's own Swift sources (`TRINCReader/`, `TRINCKit/Sources/`).
 - **Read-only.** The app never writes the buyer's files and keeps no copies beyond memory.
 - **Copy is canon.** The disclosure, tagline, elevator and research-only line in `Brand.swift` are verbatim from the
   brand canon (the `brand-check` skill). "VERIFIED" appears only beside the reproducibility manifest's own VERIFIED
@@ -80,6 +81,7 @@ node /Users/myhome/TRINC/Xcode/TRINCKit/Scripts/make-engine-fixtures.js
 
   If the engine changes any of these, update TRINCKit, regenerate both fixtures and run `swift test` (the real-release
   suite included) together.
-- **Never build or run from `/tmp`** (the host refuses execution there), and keep the scheme's "Debug executable" off
-  unless you need it: `lldb` fires Falcon Custom-IOA rule 240.
+- **Never build or run from `/tmp`** (the host refuses execution there). The shared scheme has "Debug executable" off,
+  set when attaching `lldb` fired Falcon Custom-IOA rule 240; Falcon was retired on 2026-12-04, so turn it on in Edit
+  Scheme whenever you need it.
 - Shipping to buyers needs the operator's Apple Developer Program membership, signing team and notarization. None is set.

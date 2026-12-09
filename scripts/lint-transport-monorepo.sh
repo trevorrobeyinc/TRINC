@@ -260,8 +260,9 @@ scan_bucket() {
         ;;
     esac
   # The pattern reaches grep through a file descriptor (-f), never as an argument: the OUTBOUND
-  # pattern names a download tool, and Falcon Custom-IOA rules on the operator's Mac match process
-  # command lines and kill a process whose argv carries that vocabulary (argv hygiene, 2026-11-24).
+  # pattern names a download tool, and Falcon Custom-IOA rules on the operator's Mac matched process
+  # command lines and killed a process whose argv carried that vocabulary (argv hygiene, 2026-11-24;
+  # Falcon was retired on 2026-12-04, and the -f form stays).
   done < <(grep -nE -f <(printf '%s\n' "$pattern") "$file" 2>/dev/null || true)
 }
 

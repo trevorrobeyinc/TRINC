@@ -5,7 +5,7 @@ import type { RuntimeContext } from "../server/context";
 
 // The audit sink is a process singleton that reads TREVCLAW_AUDIT_LOG when its module loads. vi.hoisted
 // runs before every import below, so the sink points at a temp file: tests must never write the real
-// audit trail that OSSEC tails.
+// audit trail.
 const { auditFile } = vi.hoisted(() => {
   const file = `${process.env.TMPDIR ?? "/tmp"}/uds-transport-audit-${process.pid}-${Date.now()}.jsonl`;
   process.env.TREVCLAW_AUDIT_LOG = file;

@@ -6,8 +6,8 @@ import path from "node:path";
  * Append-only security AUDIT sink (distinct from the operational StructuredLogger).
  *
  * Emits one JSON object per line describing security-relevant events (tool calls,
- * subprocess spawns, auth/allowlist denials) so the native OSSEC/Falcon detection
- * plane can tail it. Written to the INTERNAL disk (NOT the external repo volume,
+ * subprocess spawns, auth/allowlist denials); OSSEC and Falcon tailed it until both were
+ * retired on 2026-12-04. Written to the INTERNAL disk (NOT the external repo volume,
  * which disksleeps and would create blind spots in the audit trail). Never throws.
  */
 

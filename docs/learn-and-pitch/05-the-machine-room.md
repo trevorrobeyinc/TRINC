@@ -17,9 +17,8 @@
 
 A *bridge* is a small server inside an Obsidian plugin that lets other software on the Mac talk to that plugin.
 Since 2026-11-24 the three TRINC bridges answer on private sockets, small files in a folder that only Trevor's
-account can open, instead of network ports, so no other account and no web page can reach them. The Security
-Bridge, owned by the security repo, made the same move on 2026-11-26 and still encrypts its traffic (HTTPS) on
-its socket. All of them stop when Obsidian quits.
+account can open, instead of network ports, so no other account and no web page can reach them. All three
+stop when Obsidian quits.
 
 ```mermaid
 flowchart TB
@@ -27,7 +26,6 @@ flowchart TB
     VB["vault bridge (vault-bridge.sock)<br/>Copilot's way into the notes"]
     CC["Command Center (command-center.sock)<br/>starts runs, receives results"]
     VZ["Viz Studio (viz-studio.sock)<br/>diagrams and charts"]
-    SB["Security Bridge (security-bridge.sock)<br/>owned by the security repo"]
     CP["Copilot plugin<br/>chat + agent"]
   end
   CL["Claude (Claude Code)"] -- "one door: openclaw-obsidian" --> CC
@@ -44,7 +42,6 @@ flowchart TB
 | `vault-bridge.sock` | The vault bridge: reading and writing notes. Copilot uses it. | `obsidian-bridge-launcher` plugin |
 | `command-center.sock` | Command Center: starts research runs, reports status, receives results (32 tools) | `command-center` plugin |
 | `viz-studio.sock` | Viz Studio: diagrams, charts, canvases, explainer cards, stat tiles, mockups (12 tools); every render lands in `Visualizations/` | `trinc-viz-studio` plugin |
-| `security-bridge.sock` | Security Bridge: a security control plane with no vault access, speaking HTTPS over its socket | the separate Security Everything repo |
 
 [src: `ARCHITECTURE.md` §2, §4]
 
@@ -66,7 +63,7 @@ retired on 2026-10-23, so every Claude action in Obsidian goes through one narro
 [src: `CLAUDE.md` → Obsidian section; `ops/reorg/2026-10-cleanup-manifest.md`, Phase 5]
 
 **Copilot keeps its own door.** Copilot chat runs on a hosted model (`copilot-plus-flash`); its
-agent mode runs on an opencode backend. Raycast, which once had a separate door to the vault tools, was removed on
+agent mode runs on Copilot's claude backend (opencode was removed from the Mac on 2026-11-28). Raycast, which once had a separate door to the vault tools, was removed on
 2026-11-21.
 [src: `HOW-IT-WORKS.md` §6; `ARCHITECTURE.md` §2]
 
@@ -82,8 +79,8 @@ agent mode runs on an opencode backend. Raycast, which once had a separate door 
   [src: `ARCHITECTURE.md` §3.6]
 - **Context-only lanes:** earlier research in the vault and the research memory are shown to the models as
   background, with identifiers withheld, and **never count as citations**. [src: same]
-- **Third-party helpers**, each wrapped by an HTTPS proxy: Miyo (semantic search over the vault), Qdrant (its
-  vector store), SearXNG (private metasearch), Ollama (running, **no model installed**). [src: `ARCHITECTURE.md` §2, §7]
+- **Local helpers**, each on its own private socket rather than a network port: vault-search (semantic search over
+  the vault, with local models) and SearXNG (private metasearch). [src: `CLAUDE.md` → Ports and sockets]
 
 ## The security layers (they protect the business; they are not for sale)
 
@@ -91,10 +88,11 @@ agent mode runs on an opencode backend. Raycast, which once had a separate door 
   to start without its certificate; no plaintext fallback exists. The three TRINC bridges listen on no network
   port at all: they answer on private sockets in a folder only Trevor's account can open, and they refuse to
   start rather than fall back to a port. [src: `CLAUDE.md` → Ports and sockets]
-- **YubiKey gates.** Real engine runs, privileged commands, the in-app browser and the gated tool servers all
-  need a physical touch. The touch *is* the consent, and it is never removed.
+- **The operator's go.** A real engine run starts only on the operator's `--confirm`. The YubiKey gates that
+  also guarded runs, privileged commands and tool servers were retired on 2026-12-04; commits stay YubiKey-signed.
 - **Secrets** live in the Keychain or owner-only files, never in plugin settings.
-- **CrowdStrike Falcon** watches the machine.
+- **Device security** is set by hand in each product's own console (Google Admin, Apple Business Manager, Aruba
+  Central, the Firewalla app, UniFi); CrowdStrike Falcon was retired on 2026-12-04.
 - **Posture:** research artifacts only; no PHI; no autonomous publishing, posting, logins or purchases.
 
 [src: `ARCHITECTURE.md` §5; `HOW-IT-WORKS.md` §6]

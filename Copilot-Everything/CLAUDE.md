@@ -48,7 +48,7 @@ the same routes on a 0600 socket in the 0700 run directory `~/.local/state/trinc
   skill to `claude` (Settings → Copilot → Skills, or that one line); the next reconcile removes the other
   links (`skills/reconcile.ts`), and an upgrade keeps the vault's choice (`preserveEnabledAgents` in
   `seedBuiltinSkills.ts`). Only a brand-new built-in skill arrives with all three again. Both vaults are
-  `claude` only; a skill change is an obsidianwatch `skill_doc_changed` (medium) until the bless.
+  `claude` only.
 
 ## What the Copilot agent can call
 
@@ -97,9 +97,9 @@ server-wide `mcp__<name>` disallow rule (`ClaudeSdkBackendProcess`), so the serv
 its tools reach the model.
 - **TRINC vault:** business-only. It excludes `firewalla`, `klsense-btt`, `phone-gate` and `sudo-gate`
   (Security Everything's operations tools) and, since the evening of 2026-12-01 (operator decision),
-  `perseus-vault`: the global memory is machine-wide, and business memory goes only to `perseus-business`,
-  which the agent still loads from the repo's `.mcp.json`. (The gate hooks and the YubiKey gates were retired
-  with Security Everything on 2026-12-04.)
+  `perseus-vault`, the global memory; business memory goes only to `perseus-business`, which the agent still
+  loads from the repo's `.mcp.json`. All five were unregistered on 2026-12-04 with Security Everything (its gate
+  hooks and YubiKey gates went too), so these entries, still in `data.json` (checked 2026-12-08), hide nothing.
 - **My Digital Garden:** excludes nothing.
 - **Claude Code sessions:** untouched.
 

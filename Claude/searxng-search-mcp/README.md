@@ -135,7 +135,8 @@ The connector is registered **separately** for each surface (they read different
 Point every surface at the **staged** entry point (`~/.claude/mcp-servers/searxng-search/src/server.js`),
 never the external-volume repo path (see "TCC / staging").
 
-The only env key is Security Everything's loopback preload (every Node MCP registration carries it). Since
+The only env key is the loopback preload (`NODE_OPTIONS`, below), which came from Security Everything and stays
+after its retirement on 2026-12-04; every Node MCP registration carries it. Since
 2026-12-01 there is no address and no CA to pass: the socket path derives from the home directory.
 
 ```bash

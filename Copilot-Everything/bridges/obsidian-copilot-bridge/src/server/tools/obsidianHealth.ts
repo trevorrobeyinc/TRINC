@@ -131,14 +131,14 @@ function diagnose(cap: BackendCapabilities | undefined): Diagnosis {
   }
 
   // A launcher older than 0.2.0 serves the console methods but not the vault methods. The fix is the
-  // operator's to make (a deploy changes a protected plugin), so it is worded for them, naming no command
-  // for whichever agent reads this report.
+  // operator's to make (a plugin deploy, then a restart of Obsidian), so it is worded for them, naming no
+  // command for whichever agent reads this report.
   if (/launcher_too_old/i.test(joined)) {
     return {
       category: "plugin",
       summary: "obsidian-bridge-launcher predates the vault operations, so it cannot serve them.",
       suggestedFixes: [
-        "Operator step: deploy obsidian-bridge-launcher 0.2.0 or later and re-bless it in obsidianwatch, as the vault-ipc decision record (2026-11-25) describes.",
+        "Operator step: deploy obsidian-bridge-launcher 0.2.0 or later, as the vault-ipc decision record (2026-11-25) describes.",
         "Then quit Obsidian and open it again from the Dock, so the new launcher spawns the bridge.",
       ],
       rawConstraints: constraints,

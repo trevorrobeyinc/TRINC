@@ -115,24 +115,27 @@ only. No plugin server and no Table C surface is in either prefetch map.
 ## Table C — Infra / ops / operator surfaces (not product)
 
 Every server registered in `~/.claude.json` (user scope), the repo [`.mcp.json`](.mcp.json) and
-`claude_desktop_config.json`, checked 2026-10-21. Full records: the registry's `operator_surfaces`.
+`claude_desktop_config.json`, checked 2026-10-21 and updated 2026-12-08 for the 2026-12-04 retirements: today
+`~/.claude.json` registers `alphaxiv` and `searxng-search` at user scope and `xcode` at local scope for this folder,
+the repo `.mcp.json` declares four servers, and `claude_desktop_config.json` lists none. Full records: the registry's
+`operator_surfaces`.
 
 | Server | Role |
 |---|---|
-| ~~**falcon**~~ | **Local falcon MCP RETIRED 2026-10-09.** Falcon is reached only from the Security Everything repo, through its Falcon-Strike lane (hosted Falcon MCP; read identity, YubiKey-armed write identity). Read + propose-only. Not a product data source. |
-| **firewalla** · **sudo-gate** · **phone-gate** · **klsense-btt** | Security lane, each behind its own gate (firewalla's fw session, per-command sudo-gate touch, phone-gate's YubiKey decrypt; klsense-btt is a read-only BetterTouchTool broker). Never reachable from the engine. |
+| ~~**falcon**~~ | **Local falcon MCP RETIRED 2026-10-09.** Falcon itself, reached after that only through Security Everything's Falcon-Strike lane, was retired with Security Everything on 2026-12-04. Not a product data source. |
+| ~~**firewalla**~~ · ~~**sudo-gate**~~ · ~~**phone-gate**~~ · ~~**klsense-btt**~~ | **Unregistered 2026-12-04** with Security Everything (`~/IT-Setup/TEARDOWN-RUNBOOK.md`, Phase 5), with the gates behind them. Firewalla is managed in the Firewalla app; root steps are the operator's, in Terminal. |
 | **trinc-content** | Content creation for the business channels (YouTube · TikTok · Instagram · Facebook Page · AWS Data Exchange). Registered in the repo [`.mcp.json`](.mcp.json) 2026-09-19. **Source in the monorepo at [`Claude/trinc-content-mcp/`](../Claude/trinc-content-mcp/) since 2026-10-21**; `.mcp.json` launches the staged copy `~/.claude/mcp-servers/trinc-content/` (re-run its `install-connector.sh` after editing). **Ungated since 2026-12-04:** the `operator-approved-gate arm trinc-content` gate (2026-10-21) went with Security Everything. Drafts and gates copy from release-bundle deliverables and the brand canon. **Business lane — must never enter either prefetch map.** Publishing is inert: no channel has a credential and there is no send path in the code. |
 | **openclaw-obsidian** | Claude's one door into Obsidian (repo `.mcp.json`; dispatch lane 2026-10-07, widened 2026-10-23): starts and watches engine runs on the Command Center bridge (its Unix socket `command-center.sock`), read-only vault search/read there, and Viz renders through the Viz Studio socket (`viz-studio.sock`) written only into `Visualizations/`. It is never an evidence source. Dies with Obsidian. |
-| ~~**opencode**~~ | **Retired 2026-10-23** (operator): the Claude → opencode free-model delegation worker is disconnected from every Claude surface. The Obsidian Copilot agent's own opencode backend is unrelated and stays; it is not a connector of this engine. |
-| **perseus-vault** · **perseus-business** | Agent memory (machine-global, and this business's repo-scoped vault). YubiKey-gated since 2026-09-15. Memory, not evidence. |
-| **miyo** · **FilesystemPlus** | Claude Desktop's vault search/edit and filesystem servers. Miyo is exempt from the session gate by the operator's call. The engine's own Miyo read-back is separate and context-only. |
-| **github** | Repo access (read-only, YubiKey-gated). Dev/ops. |
-| **gmail** | The business mailbox is Gmail, but the local gated `gmail` server is **out of service since 2026-09-05** by operator decision (disabled, not retired — do not repair it). No MCP path to the mailbox is live. |
-| ~~**cdp-pipe**~~ | **GONE 2026-09-18.** No browser automation exists on this machine and none may be installed. The only browser surface is the in-app **Claude Browser pane** (`mcp__Claude_Browser__*`, `cb` gate scope), which the operator drives interactively — it is not a product data source. |
+| ~~**opencode**~~ | **Retired 2026-10-23** (operator): the Claude → opencode free-model delegation worker is disconnected from every Claude surface. opencode itself was removed from the Mac on 2026-11-28, and the Copilot agent runs on its claude backend; neither is a connector of this engine. |
+| ~~**perseus-vault**~~ · **perseus-business** | Agent memory. The machine-global vault was unregistered on 2026-12-04; the business vault (repo `.mcp.json`) stays, ungated since its YubiKey scope went with Security Everything that day. Memory, not evidence. |
+| **miyo** · **FilesystemPlus** | Claude Desktop's vault search/edit and filesystem servers. Miyo was removed on 2026-12-01 (vault-search replaced it), and the session gate that exempted it went with Security Everything on 2026-12-04. The engine's own Miyo read-back is separate and context-only. |
+| ~~**github**~~ | **Dropped 2026-12-04** with Security Everything's gated launchers (`gh` isn't installed; pushes don't need it). |
+| **gmail** | The business mailbox is Gmail, but the local gated `gmail` server, **out of service since 2026-09-05** by operator decision, is in no Claude config now (its gate scope went with Security Everything on 2026-12-04). No MCP path to the mailbox is live. |
+| ~~**cdp-pipe**~~ | **GONE 2026-09-18.** The browser surfaces are the in-app **Claude Browser pane** (`mcp__Claude_Browser__*`; its `cb` gate went with Security Everything on 2026-12-04) and, since 2026-11-18, Claude in Chrome in Chrome Profile 2. Neither is a product data source. |
 | ~~**zoho-mail**~~ · ~~**zoho-trinc**~~ | **RETIRED 2026-10-21** (operator decision): everything is on Google Workspace. **Zoho account closed 2026-10-21; DNS checked clean the same day** (SPF Google-only, no Zoho DKIM or verification record). Never register or bind either again; the session gate no longer lists them, so a new registration would be ungated. Gmail does not hold the Zoho-era history (only 17 pre-cutover conversations were found before the delete), so the 2026-07-22 "1,251/1,251 imported" count is not evidence that it does. Canonical record: `03-platforms/google-workspace/google-workspace.md`. |
 
-The AWS Management Console is reached through the in-app **Claude Browser pane**, operator-driven and
-YubiKey-gated (`cb` scope) — not through the product pipeline. *(Corrected 2026-09-19: this line
+The AWS Management Console is reached through the in-app **Claude Browser pane**, operator-driven (its `cb`
+YubiKey gate went with Security Everything on 2026-12-04), not through the product pipeline. *(Corrected 2026-09-19: this line
 previously described a Claude-for-Chrome extension profile. That lane was retired 2026-09-18 and no
 Chrome extension lane exists or may be installed.)*
 

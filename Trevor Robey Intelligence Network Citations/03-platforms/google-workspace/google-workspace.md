@@ -35,7 +35,7 @@
 |---|---|
 | **trevor@trevorobeyinc.com** | Workspace super-admin + THE business mailbox (Gmail, primary since 2026-07-22, and since 2026-10-21 the ONLY mail host: the Zoho mailbox that carried the same string was deleted with the Zoho account — §3). |
 | ~~old personal Gmail~~ | **Hacked and DELETED 2026-11-14.** Google never reissues the address, so nothing may depend on it. Its former roles: Workspace recovery email and org Secondary email (both moved to `trevorrobeyinc@gmail.com` on 2026-11-14, §1); the bizfile login (moved to trevor@ on 2026-11-14); the **Cloudflare account login** (acct `f3b10bacc7e94c72e445b078433aa1d4`; moved to `trevorrobeyinc@gmail.com` on 2026-11-14, see `../business-identity-map.md` R2). It was also the OAuth identity of the claude.ai Gmail connector, disconnected on 2026-07-09 (`~/Security Everything/gmail-mcp/GMAIL_MCP.md`). |
-| **trevorrobeyinc@gmail.com** | A separate consumer Google account (not part of Workspace). Since 2026-10-16 it is the one account the local YubiKey-gated `gmail` MCP lane is pinned to (`GMAIL_MCP.md`). It was also a login alias on the Zoho account, which no longer exists. Disposition item in §8. **Since 2026-11-14 it also holds the Workspace super-admin recovery email, the org Secondary email and the Cloudflare login (registrar + DNS)**, on top of a copy of all trevor@ mail. It has Google **Advanced Protection** (since 2026-11-06; security keys and passkeys only), and since 2026-11-14 its own recovery email is `trevor@trevorobeyinc.com` (it was the deleted old Gmail; verified from a fresh load). The two accounts now back each other up. |
+| **trevorrobeyinc@gmail.com** | A separate consumer Google account (not part of Workspace). From 2026-10-16 it was the one account the local YubiKey-gated `gmail` MCP lane was pinned to (`GMAIL_MCP.md`); that lane went with Security Everything on 2026-12-04. It was also a login alias on the Zoho account, which no longer exists. Disposition item in §8. **Since 2026-11-14 it also holds the Workspace super-admin recovery email, the org Secondary email and the Cloudflare login (registrar + DNS)**, on top of a copy of all trevor@ mail. It has Google **Advanced Protection** (since 2026-11-06; security keys and passkeys only), and since 2026-11-14 its own recovery email is `trevor@trevorobeyinc.com` (it was the deleted old Gmail; verified from a fresh load). The two accounts now back each other up. |
 
 ## 3 · Email architecture (re-checked 2026-10-21)
 
@@ -108,7 +108,7 @@ needs its own Save per row; on 2026-10-21 the first SPF edit did not save until 
 > Gmail holds**: on 2026-10-21 Gmail held only 17 conversations dated before the cutover (§3). Never
 > cite it as proof the old mail is in Gmail. The app password "Google Console" was revoked at Zoho
 > the same day, so the Keychain item `zoho-app-pw-migration` below is dead; the operator deletes it
-> in **Keychain Access.app** (never the `security` CLI, which Falcon rule 219 watches).
+> in **Keychain Access.app**.
 
 | Fact | Value |
 |---|---|
@@ -125,14 +125,15 @@ needs its own Save per row; on 2026-10-21 the first SPF edit did not save until 
 
 - **No agent connector reads the business mailbox (re-checked 2026-10-21).** The business
   Gmail is reached only through the Gmail web UI: the operator's own browser, or the Claude
-  Browser pane (`cb` arm, the operator signs in as trevor@ inside it).
+  Browser pane (the operator signs in as trevor@ inside it; its `cb` arm went with Security Everything on 2026-12-04).
   - The **claude.ai cloud Gmail connector** (bound to the personal Gmail) was disconnected on
     2026-07-09 (`~/Security Everything/gmail-mcp/GMAIL_MCP.md`). *(Superseded: the 07-22 line
     here said it was "unchanged by this migration".)*
   - The **local YubiKey-gated `gmail` MCP** (`~/Security Everything/gmail-mcp/`, scope
-    `mcp-gmail`, `gmail.modify`, no send) is pinned to **`trevorrobeyinc@gmail.com`** since
-    2026-10-16 (before that the personal Gmail), and its own README records it as out of service
-    since 2026-09-05 by operator decision. It cannot see trevor@trevorobeyinc.com.
+    `mcp-gmail`, `gmail.modify`, no send) was pinned to **`trevorrobeyinc@gmail.com`** from
+    2026-10-16 (before that the personal Gmail) and out of service since 2026-09-05 by operator
+    decision. It went with Security Everything on 2026-12-04 and is in no Claude config now
+    (checked 2026-12-08). It never could see trevor@trevorobeyinc.com.
   - Re-binding any connector to the Workspace identity remains a separate, unmade decision.
 - **zoho-mail / zoho-trinc MCP connectors: RETIRED 2026-10-21**, stripped from every Security
   Everything gate list (SE `07726a0`) and marked RETIRED in `config/connector-registry.json`
@@ -203,8 +204,8 @@ DMARC to `p=quarantine`.
       personal Gmail → label `still-on-OLD`, created 2026-10-16 for the personal-mail phase-out; that
       plan has the operator deleting this Workspace copy once old → new forwarding works (it was
       proven 2026-10-16), and it is still present on 2026-10-21. The account was deleted 2026-11-14,
-      so the filter can never match again: delete it (Security Everything open item
-      `workspace-filter-copy-delete`). Not in `gmail-filters.xml` on purpose: it is personal-mail
+      so the filter can never match again: delete it (it was Security Everything open item
+      `workspace-filter-copy-delete`; that board went with it on 2026-12-04). Not in `gmail-filters.xml` on purpose: it is personal-mail
       routing, not business routing.
 - [x] **`Prospects` mislabel sweep — CLOSED 2026-10-21, nothing to sweep.** `in:anywhere
       label:prospects` and the label view both return no conversations; the security alerts the
@@ -269,7 +270,7 @@ DMARC to `p=quarantine`.
 - [x] **Chrome Enterprise Premium trial — keep or cancel before ~2026-11-13 — KEPT: bought 2026-11-13,
       1 license, $6/month, monthly (§1).** The AI Expanded Access add-on decision is still open. (Started 2026-09-14;
       decide together with the AI Expanded Access add-on). Billing decisions only; the browser/DLP
-      coverage that depends on Premium is recorded in `~/Security Everything`.
+      coverage that depends on Premium was recorded in `~/Security Everything` (gone since 2026-12-04, §9).
       **2026-09-16:** the gap matrix is drafted — `~/Security Everything/mobile/google-workspace/chrome-enterprise-premium-gap-matrix.md` (relocated 2026-09-19 — different repo, so this is a path, not a link)
       (research from Google's public docs + the tenant read, both done 2026-09-16; every row carries a
       dated tenant state; proposals P1–P11 — all applied on typed per-item confirms, P9 in Monitor mode, see below; keep/cancel recommendation
@@ -411,7 +412,7 @@ DMARC to `p=quarantine`.
 | Doc | Role |
 |---|---|
 | [`setup-runbook.md`](./setup-runbook.md) | How the platform was built + dated cutover tracker (historical record — do not "fix" its dated sections) |
-| `~/Security Everything/mobile/google-workspace/` | **The device and endpoint half of this tenant, relocated out of this repo 2026-09-19** — S24 work profile / Android Enterprise matrix, Chrome Enterprise Premium matrix, and the personal→work app migration record. It left because `03-platforms/` is a distribution-channel directory and endpoint administration is not business material. Personal app names are redacted there under standing decision 4; the unredacted list stays here. |
+| `~/Security Everything/mobile/google-workspace/` | **Gone since 2026-12-04, like every `~/Security Everything/` path in this file**: that repo was deleted when Security Everything was retired, and the operator's bare clone `~/Backups/security-everything.git` keeps its history while it is kept. **The device and endpoint half of this tenant, relocated out of this repo 2026-09-19** — S24 work profile / Android Enterprise matrix, Chrome Enterprise Premium matrix, and the personal→work app migration record. It left because `03-platforms/` is a distribution-channel directory and endpoint administration is not business material. Personal app names are redacted there under standing decision 4; the unredacted list stays here. |
 | [`workspace-operations.md`](./workspace-operations.md) · [`gmail-filters.xml`](./gmail-filters.xml) | How the mailbox is tailored (filters, send-as, calendar) · the source-controlled filter set |
 | `~/Security Everything/docs/browser-session-history/2026-10.md` | Console records for 2026-10-21: the `aws@` group (02:08), the Zoho shutdown + DNS (04:14) |
 | `~/Security Everything/gmail-mcp/GMAIL_MCP.md` · memory `email-consolidation-2026-10-16` (Security Everything project) | The `gmail` MCP lane and its pinned account · the 2026-10-16 personal-mail move that set up the trevor@ forward |

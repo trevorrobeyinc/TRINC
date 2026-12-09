@@ -1,7 +1,7 @@
 {
   "schema_version": "plugin-bindings-v1",
   "generated": "2026-07-24",
-  "last_reconciled": "2026-10-21 — seven uninstalled plugins tombstoned, needs-auth lists corrected for empty-url placeholders, three installed-not-bound plugins recorded, email/monitoring bindings brought up to date (gmail MCP out of service since 2026-09-05; local falcon MCP retired 2026-10-09). Companion: PLUGIN-BINDINGS.md § Current state.",
+  "last_reconciled": "2026-12-08 — the 2026-12-04 retirements: ~~monitoring unbound (CrowdStrike Falcon went with Security Everything), the security posture and fallbacks rewritten. Before that, 2026-10-21 — seven uninstalled plugins tombstoned, needs-auth lists corrected for empty-url placeholders, three installed-not-bound plugins recorded, email/monitoring bindings brought up to date (gmail MCP out of service since 2026-09-05; local falcon MCP retired 2026-10-09). Companion: PLUGIN-BINDINGS.md § Current state.",
   "purpose": "Resolve every `~~category` placeholder shipped by the installed Claude plugins to the tool THIS business actually uses — or to an explicit NONE. Plugin packages ship as templates; without this file each plugin silently assumes a generic SaaS stack (Jira, Slack, HubSpot, Snowflake, Figma) that Trevor Robey, INC. does not have, and a skill asked to 'check the CRM' will invent one. This file is the never-hallucinate doctrine applied to tooling.",
   "source_of_truth": "this file for plugin-to-business bindings; config/connector-registry.json remains source of truth for connector lanes, prefetch binding, and the Phase-30 citation gate. When a plugin category resolves to a research connector, this file POINTS AT the registry entry and never restates its binding.",
   "companion_doc": "PLUGIN-BINDINGS.md (human/agent-readable, one section per plugin)",
@@ -17,7 +17,7 @@
       "THREE-LANES-NOT-TWO (added 2026-08-12): work here runs in one of three lanes. RESEARCH = the engine (run-workflow.js, 7 templates, Phase-30 citation gate) — the only lane whose output is SELLABLE under the Zero-Fabrication Guarantee. ANALYST = a Claude session using plugin/connector tools to answer what no template covers: pre-sale scoping, feasibility, founder conversations, competitive orientation. NOT citation-gated. BUSINESS = mail/marketing/security, out of the engine entirely. This doctrine previously named only RESEARCH and BUSINESS, so every tool serving the analyst lane scored zero against an engine-only test — which is why bio-research and data were nearly dropped in error.",
       "ANALYST-LANE-PROMOTION-RULE: analyst-lane output is NOT covered by the Zero-Fabrication Guarantee or the Citation-Audit SLA. It ships in exactly two forms: (a) internal / pre-sale material LABELLED as not citation-gated, or (b) a question reshaped into a template run so the engine produces the deliverable and the gate signs it — the analyst work becomes the scoping, not the product. Stating which one it is is mandatory; silence is what turns preliminary work into an overclaim.",
       "BUSINESS-LANE-STAYS-OUT-OF-PREFETCH: no plugin MCP server is injected into config/tool-prefetch-map.json. They return non-citable payloads that dilute the grounded-citation ratio and inflate a token budget already at ~300K/template.",
-      "SECURITY-IS-PROPOSE-ONLY: any plugin skill that drifts into security work hands off to the security-orchestration skill. Never weaken Falcon Custom-IOA rule 1.",
+      "SECURITY-IS-THE-OPERATOR'S: security posture is set by hand in each product's own console, and Claude has no security role (Security Everything, its security-orchestration skill and Falcon were retired on 2026-12-04).",
       "HTTPS-ONLY: anything engineering:* designs or reviews that binds a TCP host:port must be HTTPS with no plaintext fallback (repo CLAUDE.md invariant; gate: scripts/lint-transport-monorepo.sh --strict).",
       "LOCAL-ONLY-GIT: there is no git remote and no hosted CI. Skills must not assume PRs, branch protection, or a CI pipeline.",
       "ARTIFACT-PLACEMENT: session artifacts to .archive/; engine run artifacts to workspace/audit/; security artifacts never in the monorepo (their old home, Security Everything, was retired on 2026-12-04; security now lives in the vendor consoles)."
@@ -128,7 +128,7 @@
         "gmail"
       ],
       "lane": "business",
-      "note": "Zoho (zoho-mail, zoho-trinc) is RETIRED by operator decision 2026-10-21: never bind it or register it again. DRAFT ONLY — never send without explicit per-message operator approval. UPDATE 2026-10-21: the local YubiKey-gated `gmail` MCP is OUT OF SERVICE since 2026-09-05 by operator decision (security) — disabled, not retired, and its failed-to-connect state is intended; the claude.ai Gmail connector did not load in the 2026-10-21 session either. So no MCP path to the mailbox is live: hand the operator the draft text; never try to repair or re-register a mail server to get one."
+      "note": "Zoho (zoho-mail, zoho-trinc) is RETIRED by operator decision 2026-10-21: never bind it or register it again. DRAFT ONLY — never send without explicit per-message operator approval. UPDATE 2026-12-08: the local YubiKey-gated `gmail` MCP, out of service since 2026-09-05 by operator decision, is in no Claude config (its gate scope went with Security Everything on 2026-12-04); the claude.ai Gmail connector did not load in the 2026-10-21 session either. So no MCP path to the mailbox is live: hand the operator the draft text; never try to repair or re-register a mail server to get one."
     },
     "~~calendar": {
       "bound": true,
@@ -158,23 +158,19 @@
       "bound": false,
       "resolves_to": "NONE — no ServiceNow / Jira Service Management",
       "lane": "n/a",
-      "fallback": "security-orchestration skill + Falcon cases for security; workspace/audit/ for engine incidents"
+      "fallback": "the operator, in each product's own console, for security (Security Everything and Falcon were retired on 2026-12-04); workspace/audit/ for engine incidents"
     },
     "~~incident management": {
       "bound": false,
       "resolves_to": "NONE — no PagerDuty / Opsgenie",
       "lane": "n/a",
-      "fallback": "CrowdStrike Falcon cases (propose-only) via the security-orchestration skill"
+      "fallback": "none for security since 2026-12-04 (Falcon and the security-orchestration skill went with Security Everything); engine incidents go to workspace/audit/"
     },
     "~~monitoring": {
-      "bound": true,
-      "resolves_to": "CrowdStrike Falcon (security lane, propose-only — reached only from the Security Everything repo's Falcon-Strike lane since the local falcon MCP was retired 2026-10-09); optional Prometheus :9090 + Grafana :3001",
-      "registry_ids": [
-        "falcon",
-        "firewalla"
-      ],
-      "lane": "security",
-      "note": "Datadog is NOT connected. Prometheus currently has no scrape target — the biomedical workflow has no persistent gateway."
+      "bound": false,
+      "resolves_to": "NONE since 2026-12-04 — CrowdStrike Falcon, the only binding (reached through Security Everything's Falcon-Strike lane after the local falcon MCP was retired 2026-10-09), went with Security Everything; security is set by hand in each product's own console",
+      "lane": "n/a",
+      "note": "Datadog is NOT connected. Prometheus :9090 and Grafana :3001, once listed as optional, have no listener (checked 2026-12-08)."
     },
     "~~source control": {
       "bound": true,

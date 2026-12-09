@@ -3,8 +3,7 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 
 // The audit sink is a process singleton that reads TREVCLAW_AUDIT_LOG when its module loads. vi.hoisted runs
-// before every import below, so the sink points at a temp file: tests must never write the real audit trail
-// that OSSEC tails.
+// before every import below, so the sink points at a temp file: tests must never write the real audit trail.
 const { auditFile, executeBackendOperationMock } = vi.hoisted(() => {
   const file = `${process.env.TMPDIR ?? "/tmp"}/execute-command-audit-${process.pid}-${Date.now()}.jsonl`;
   process.env.TREVCLAW_AUDIT_LOG = file;

@@ -46,8 +46,8 @@
 | **Desktop Claude Code** (Desktop Code tab) | direct filesystem (Filesystem MCP) | repo `CLAUDE.md` pointer + repo skill `continuity-board` |
 | **Cowork** | direct filesystem | repo `CLAUDE.md` board pointer (top of file) |
 | **Claude Chat (Desktop app)** | direct filesystem — Filesystem MCP connector, allowed roots `/Users/myhome` + `/Volumes/ExtraCurricular` | user points it here; see `README.md` |
-| **Xcode's Claude Agent** (Xcode 27 › Intelligence; added 2026-11-05) | direct filesystem, with its own config folder, so no `~/.claude` hook reaches it; rules in `ops/xcode/claude-agent-settings.json` | root `CLAUDE.md` + `Xcode/CLAUDE.md` when it works under `Xcode/` |
-| **opencode** (app + CLI; incl. the Claude→opencode delegation lane) | direct filesystem (built-in read/write; interactive sessions have full toolset, the delegated worker is guardrail-scoped) | global `~/.config/opencode/AGENTS.md` pointer (auto-loaded every session) |
+| **Xcode's Claude Agent** (Xcode 27 › Intelligence; added 2026-11-05) | direct filesystem, with its own config folder, so no `~/.claude` hook reaches it; rules in Xcode's own config folder (`~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/settings.json`, deployed 2026-11-05; its source went with Security Everything on 2026-12-04) | root `CLAUDE.md` + `Xcode/CLAUDE.md` when it works under `Xcode/` |
+| ~~**opencode**~~ (removed from the Mac on 2026-11-28; its delegation lane was retired 2026-10-23) | direct filesystem (built-in read/write; interactive sessions have full toolset, the delegated worker is guardrail-scoped) | global `~/.config/opencode/AGENTS.md` pointer (auto-loaded every session) |
 
 > Not the web version of Chat — the **Desktop** app, which has the Filesystem MCP connector.
 > The canonical vault bridge (Obsidian → `My Digital Garden`, a Unix socket since 2026-11-24) is an *additional* semantic path, **not**
@@ -57,26 +57,25 @@
 
 ## 🧠 Two vaults — which one to write to (2026-07-26)
 
-Every surface now sees **two** Perseus memory servers. They are not interchangeable:
+**Updated 2026-12-08:** the global `perseus-vault` was retired on 2026-12-04 (registered nowhere; its files stay on
+disk), so `perseus-business` is the one live Perseus server. The table keeps the old split for the record:
 
 | Write this | …to this server | Vault |
 |---|---|---|
 | Trevor Robey, INC. business facts | **`perseus-business`** | `~/.perseus-vault/data/business-vault.db` |
-| Machine-wide facts (YubiKey gates, Falcon, browser lanes, host tooling) | `perseus-vault` | `~/.perseus-vault/data/perseus-vault.db` |
+| ~~Machine-wide facts~~ (retired 2026-12-04; project facts go to file memory) | ~~`perseus-vault`~~ | `~/.perseus-vault/data/perseus-vault.db` (on disk, unused) |
 
-**Never write a business fact to the global vault.** Both are live here, so a stray write creates a
-second copy that silently diverges the moment either is edited — the exact fragmentation this board
-exists to prevent. The five business entities were migrated out of the global vault on 2026-07-26
-and archived there; there is one source of truth per fact.
+**Business facts go to `perseus-business` only.** The five business entities were migrated out of the
+global vault on 2026-07-26, before it was retired; there is one source of truth per fact.
 
 **This board is not replaced by either vault.** The board is the chronological narrative — Current
 focus, workstreams, and a dated Log. A vault is a similarity-ranked fact store with no ordering and
 active decay scoring, so it structurally cannot answer *"what are we working on right now."*
 Board = the running story. Vault = the reference book. Keep writing both.
 
-Reachability: `perseus-business` is registered in the repo's `.mcp.json` (Claude Code) **and** in
-`claude_desktop_config.json` (Chat **and** Cowork — one file, same app). Its DB deliberately lives
-outside the repo: `/Volumes/ExtraCurricular` has documented write hangs, and the FTS index stores
+Reachability: `perseus-business` is declared in the repo's `.mcp.json`, so Claude Code sessions in this repo
+reach it; `claude_desktop_config.json` lists no servers (checked 2026-12-08), so Chat and Cowork do not.
+Its DB deliberately lives outside the repo: `/Volumes/ExtraCurricular` has documented write hangs, and the FTS index stores
 every memory in **plaintext**, which must never sit inside a git working tree.
 
 ### Three systems, three jobs — why they cannot overwrite each other
@@ -85,17 +84,15 @@ every memory in **plaintext**, which must never sit inside a git working tree.
 |---|---|---|---|
 | **This board** | one markdown file, in git | *"what are we working on right now"* — ordered, dated, narrative | append/prepend; **overwrite only Current focus** |
 | **`perseus-business`** | `business-vault.db` (+ own AES key) | *"what do we know about the business"* | idempotent per `category+key` |
-| **`perseus-vault`** | `perseus-vault.db` (+ own AES key) | *"what do we know about this machine"* | idempotent per `category+key` |
+| ~~**`perseus-vault`**~~ | `perseus-vault.db` (+ own AES key) | retired 2026-12-04; nothing reads or writes it | — |
 
 They physically **cannot** overwrite one another — three separate stores, two of them separate
 SQLite files with separate encryption keys, the third a git-tracked text file. The only real risks
 are *logical*, and each has a guard:
 
-- **Same fact in both vaults** → checked nightly by `~/.local/bin/perseus-vault-drift-check.py`,
-  which fails **CRITICAL** on a `category+key` active in both, on a business topic sitting in the
-  global vault (or vice-versa), and on the same summary copied under a renamed key. It **reports
-  and refuses to fix** — choosing which vault owns a fact is a judgment call, and guessing deletes
-  the copy someone wanted.
+- **Same fact in both vaults** → moot since the global vault's retirement on 2026-12-04. The nightly drift
+  check (`~/.local/bin/perseus-vault-drift-check.py`) stopped running on 2026-12-08, when the maintain job
+  dropped the global vault.
 - **Two surfaces editing this board at once** → follow `README.md`'s safe-write pattern: probe with
   a read, prepend one self-contained entry rather than rewriting, verify after.
 - **Board and vault duplicating content** → the board's standing rule: *point to canon, don't fork
@@ -228,8 +225,9 @@ stays first.
   (7,373 staged rows, kept out of git by decision). STATUS rates the feed "not worth paying for as built".
 - **[operator, only once a buyer wants the app]** Apple Developer Program membership, a signing team, notarization
   or TestFlight, an app icon, then `brand-check` and `first-sale-gate` on `Xcode/TRINCReader/Brand.swift`.
-- **[the Security Everything repo, not here]** All of these stay in that repo (`docs/toolchain-audit-2026-11-05.md`,
-  `mcp-gates/XCODE-LANE.md`):
+- ~~**[the Security Everything repo, not here]**~~ That repo was retired and deleted on 2026-12-04, with these
+  items' records (`docs/toolchain-audit-2026-11-05.md`, `mcp-gates/XCODE-LANE.md`). The first three are moot; the
+  last stays the operator's call, in Xcode:
   - the gated `mcp-xcode` lane's release and first armed run;
   - attributing the 2026-11-05 Falcon alerts;
   - whether Xcode's agent gets the gate hooks;
@@ -298,6 +296,38 @@ stays first.
 ## 📋 Log — newest first
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
+
+### 2026-12-09T04:35Z · Desktop Claude Code (TRINC, engine-blueprint session) · **The rest of the 2026-12-04 leftovers swept: repo docs and code comments, the local skills and the nightly vault job**
+- **SCOPE NOTE:** infra (docs, code comments, skills, one maintenance script). Current focus is unchanged.
+- **Did** (operator: "Yes, sweep first"; only present-tense claims about retired pieces changed, with history,
+  tombstones and guards left alone):
+  - Pushed before this: `852ebca` and `0e9f198` reached `origin/claude/board-2026-12-01` at 19:45 PST.
+  - Correction to `0e9f198`: root `CLAUDE.md` said a new `.mcp.json` server no longer needs an entry in Security
+    Everything's Xcode-agent rules. Their source, installer and checker went, but the copy deployed on 2026-11-05
+    (`~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/settings.json`) still applies, and nothing keeps
+    its `disabledMcpjsonServers` in step. Root `CLAUDE.md`, `ops/xcode/README.md`, `Xcode/CLAUDE.md` and the
+    registry now say so.
+  - Engine canon: `~~monitoring` is unbound (Falcon was its only binding) and six operator surfaces are marked
+    retired in `connector-registry.json`; PLUGIN-BINDINGS, CONNECTOR-ALIGNMENT, the Workspace, identity and AWS
+    platform docs, STATUS, HOW-IT-WORKS and the learn-and-pitch parts (pack rebuilt) updated.
+  - Code (comments, plus the copilot bridge's `obsidian_health` fix text, which no longer asks for an obsidianwatch
+    bless): the bridge, the launcher, Command Center, `bridge-start.sh`, `run-workflow.js` and the `promptGuard`
+    comment; also the Copilot-Everything and Claude `CLAUDE.md` files and READMEs, and this board's vault section,
+    surfaces table and Parking lot.
+  - Outside the repo: `trinc-engineering` 2.1.15, `trinc-productivity` 1.0.3, `trinc-operations` 1.0.2 and
+    `trinc-business` 1.0.7 published, caches identical (`invariant-check` and `orient` give the gpg-agent kickstart
+    instead of the gone `yk-aqua-preflight`); `perseus-vault-maintain.py` grooms only `perseus-business` and no
+    longer runs the drift check (the global DB and key stay on disk); a dated note heads the `perseus-vault-ops` skill.
+- **Verified:** `verify.sh` 0 FAIL, 0 WARN; `lint-transport-monorepo.sh --strict` OK; `secrets:verify`, operator-gate,
+  Phase 14 and Phase 18 checks pass; the connector audit matches its baseline (plugin section 0 ⚠); bridge vitest
+  184/184, launcher 91/91, Command Center 318 + 1 todo (its 4 known `workflow-modal.ts` type errors unchanged);
+  the run-workflow approval test 3/3; pack `--check`, `xmllint` and every changed JSON file parse.
+- **Found (not edited):** Current focus still names an obsidianwatch bless and `yk-aqua-preflight`, left for the next
+  focus update; the stdio proxy's header still names opencode's config, sudo-gate, Falcon and amoswatch (`verify.sh`
+  hashes the deployed copy, so fold it into the next proxy deploy).
+- **State:** uncommitted, on top of `0e9f198`, for the operator to sign.
+- **Next:** (1) the operator signs and pushes; (2) NotebookLM's affected copies and the Skills-Integrations Drive copy
+  get refreshed in place.
 
 ### 2026-12-09T02:40Z · Desktop Claude Code (TRINC, engine-blueprint session) · **Security Everything's leftovers cleared from root `CLAUDE.md` and `ARCHITECTURE.md`; the orphaned Security Bridge plugin removed from My Digital Garden**
 - **SCOPE NOTE:** infra (repo docs, the tr-suite registry and one vault plugin). Current focus is unchanged.

@@ -135,8 +135,9 @@ no web page, can reach them.
   door of its own until 2026-11-21, when it was removed from the Mac. The two video workflows it carried run from
   the Copilot agent now.)*
 - **Security is layered on top**: every network service on the Mac is HTTPS-only, the Obsidian bridges
-  take no network connections at all, real runs and privileged actions need a YubiKey touch, and
-  CrowdStrike Falcon watches the machine. The security stack
+  take no network connections at all, a real run starts only on the operator's `--confirm`, and every
+  commit is YubiKey-signed. The rest of the Mac's security is set by hand in each product's own console
+  (CrowdStrike Falcon and the YubiKey gates were retired on 2026-12-04). Security
   protects the business; it is not something the business sells.
 
 ## 7. The first product: Trial Graveyard Feed
@@ -176,5 +177,5 @@ are the operator's and are deferred. Details:
 | **Vault** | The operator's Obsidian notes (`My Digital Garden`) |
 | **Bridge** | A small server inside Obsidian that lets software on the Mac talk to a plugin. It answers on a private socket (a file only the operator's account can open), not on a network port |
 | **The door** | `openclaw-obsidian`, Claude's single, limited way into Obsidian |
-| **YubiKey touch** | The physical approval required for real runs and privileged actions |
+| **YubiKey touch** | The physical approval a signed commit and a push to GitHub need (it also gated real runs until 2026-12-04) |
 | **OpenClaw** | The open-source agent framework the engine is built on (not a brand the business owns) |

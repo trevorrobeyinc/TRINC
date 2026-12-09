@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 "use strict";
 
-// The engine reaches LLM Guard over HTTPS on :8000, a mkcert-signed loopback service, so it needs the mkcert root
-// CA trusted via NODE_EXTRA_CA_CERTS. (No in-monorepo TLS proxy is left: SearXNG's :8891 went on 2026-12-01 when
+// The engine reached LLM Guard over HTTPS on :8000, a mkcert-signed loopback service, so it needed the mkcert root
+// CA trusted via NODE_EXTRA_CA_CERTS. LLM Guard went with Security Everything on 2026-12-04 and `promptGuard` stays
+// `enabled: false` in config/llm-providers.json, so nothing dials it now. (No in-monorepo TLS proxy is left: SearXNG's :8891 went on 2026-12-01 when
 // SearXNG moved to its Unix socket, the Qdrant :6433 and Miyo :8743 proxies went with Miyo the same day, and
 // vault-search, SearXNG and the vault bridge are Unix sockets that need no CA.) Node
 // reads that env var only at process startup, so it can't be set after the fact. If it's not

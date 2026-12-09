@@ -67,7 +67,7 @@ carrying it is blocked. That database is deliberately not named in this pack; ne
 | **Viz Studio** | The plugin and bridge (`viz-studio.sock`) that draw diagrams into `Visualizations/` |
 | **The door** | `openclaw-obsidian`, Claude's single, limited way into Obsidian |
 | **Copilot** | The chat and agent plugin inside Obsidian |
-| **YubiKey touch** | The physical approval required for real runs and privileged actions |
+| **YubiKey touch** | The physical approval a signed commit and a push to GitHub need (it also gated real runs until 2026-12-04) |
 | **OpenClaw** | The open-source agent framework the engine is built on |
 
 ## The business

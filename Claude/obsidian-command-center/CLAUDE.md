@@ -148,9 +148,9 @@ confirm and phase 3's `videoBackend` switch are gone (`test/video-raycast-path-r
   FIFO swapped in after the first `lstat` is refused without blocking Obsidian's main thread. It needs one
   `URL=` line with an https URL that parses, no whitespace, control or format characters, no credentials,
   at most 2048 characters, and keeps the parser's normalized `href`. Its FIFO tests make the pipe through
-  `test/support/make-named-pipe.py` (the system call), so the tool's name is on no command line: Falcon rule 8
-  (Critical, Block) kills a shell whose command line holds that word followed by `nc`, and a Bash grep for it
-  was blocked on 2026-11-20. The URL names the notes (the generic-title rule;
+  `test/support/make-named-pipe.py` (the system call), so the tool's name is on no command line: until Falcon was
+  retired on 2026-12-04, its rule 8 (Critical, Block) killed a shell whose command line held that word followed
+  by `nc`, and a Bash grep for it was blocked on 2026-11-20. The URL names the notes (the generic-title rule;
   folder mode's planner uses the same read), becomes the transcription note's Source URL and the summary's
   `source`, and shows in the dry run's `plan`. Anything else is no URL plus one `no source URL:` log line,
   and the run goes on.

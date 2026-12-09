@@ -47,11 +47,10 @@ ignores `--vault`; to audit one vault, read `index.sqlite`'s `documents` table (
   through `install-service.sh --models-from <verified folder>`. The egress guard refuses every TCP connect.
 - Homebrew's Node (N-API 10), because nvm's 22.13.1 crashes on better-sqlite3 13's prebuilt binary.
 - Search only: no vault writes, and folders come from `config/vaults.json`, never from a client.
-- obsidianwatch trusts `vault-search.sock` only from this service (Security Everything `c15a73df`): parent pid 1
-  plus the plist's exact ProgramArguments, `/opt/homebrew/bin/node` and `…/app/dist/server.mjs`, as
-  `install-service.sh` writes them. If those change, or the service sets a process title, obsidianwatch reports
-  `uds_holder_foreign` until its `UDS_SERVICES` table is updated in a signed Security Everything commit; a bless
-  does not clear it. Health over the socket: `node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs vault-search`.
+- Until 2026-12-04 obsidianwatch (Security Everything `c15a73df`) trusted `vault-search.sock` only from this
+  service: parent pid 1 plus the plist's exact ProgramArguments, `/opt/homebrew/bin/node` and
+  `…/app/dist/server.mjs`, as `install-service.sh` writes them. It went with Security Everything, so nothing
+  checks the socket's holder now. Health over the socket: `node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs vault-search`.
 
 ## Develop
 

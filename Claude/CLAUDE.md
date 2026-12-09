@@ -38,9 +38,8 @@ repos under `~/Code` on 2026-10-23; the deployed vault copies keep working, and
   retired on 2026-12-01 (merged into Command Center): its id stays reserved and is never reused or redeployed
   (tombstone: `retired_plugins` in `../ops/tr-suite/manifest.json`).
 - **Deploy plugins only with `ops/tr-suite/deploy.sh`** (dry run by default; `--build --apply <id>`); run
-  `ops/tr-suite/verify.sh` before and after. A new `main.js` in a protected plugin raises a critical
-  `obsidianwatch` finding: check `--status` first, batch fixes into one deploy, and leave the blessing to
-  the operator (Obsidian must be open).
+  `ops/tr-suite/verify.sh` before and after. (Until 2026-12-04 each new `main.js` in a protected plugin also
+  raised an `obsidianwatch` finding for the operator to bless; obsidianwatch went with Security Everything.)
 - **MCP servers run from their staged copies**: re-run the server's `install-connector.sh` after editing
   its `src/`, or `verify.sh` reports drift.
 - **No TCP for the bridges here** (2026-11-24, bridges-uds; record:

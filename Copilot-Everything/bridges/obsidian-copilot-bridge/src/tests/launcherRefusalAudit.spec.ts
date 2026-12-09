@@ -2,8 +2,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 
 // The audit sink is a process singleton that reads TREVCLAW_AUDIT_LOG when its module loads. vi.hoisted runs
-// before every import below, so the sink points at a temp file: tests must never write the real audit trail
-// that OSSEC tails.
+// before every import below, so the sink points at a temp file: tests must never write the real audit trail.
 const { auditFile } = vi.hoisted(() => {
   const file = `${process.env.TMPDIR ?? "/tmp"}/launcher-refusal-audit-${process.pid}-${Date.now()}.jsonl`;
   process.env.TREVCLAW_AUDIT_LOG = file;

@@ -108,7 +108,8 @@ const INDEX_POLL_MS = 100;
 /**
  * The refusals worth a security audit event: a path the bridge's own guard should already have refused, or a
  * note body the pipe damaged. Ordinary mistakes (a folder given as a note, a missing note, a file too large)
- * are answered but not audited, so a SIEM rule on LAUNCHER_VAULT_REFUSED does not page on them.
+ * are answered but not audited, so a SIEM rule on LAUNCHER_VAULT_REFUSED did not page on them (the SIEM was
+ * retired on 2026-12-04).
  */
 const AUDITED_DETAILS: ReadonlySet<string> = new Set([
   "not_vault_relative",
@@ -494,7 +495,7 @@ async function searchNotes(
 /**
  * What the audit log may say about a refused id: its length and sha256, and whether Obsidian has a command by
  * that id, never its text. A command-shaped id can still carry prose (hyphens join words, and every Copilot
- * custom prompt registers copilot:<prompt-name>-to-note), and audit.jsonl feeds the SIEM. Only the allowed ids,
+ * custom prompt registers copilot:<prompt-name>-to-note), and audit.jsonl is append-only. Only the allowed ids,
  * which are fixed in commandPolicy.ts, are ever written in clear.
  */
 function describeRefusedId(app: App, id: string): Record<string, unknown> {

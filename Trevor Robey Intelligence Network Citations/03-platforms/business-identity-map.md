@@ -206,8 +206,9 @@ as `trevor@trevorobeyinc.com` by the operator): ZERO agency mail.**
   2026-11-14** after that Gmail was hacked and deleted (§2).
 - Earlier the same afternoon the `gmail` connector route (it reaches `trevorrobeyinc@gmail.com` only)
   was armed once and stopped at `client_malformed` (an email address sealed where the Google client
-  ID belongs); no token, no mail read. Fixing it is the operator's re-seal (Security Everything
-  `gmail-mcp/gmail_setup.py --seal-client --replace`), not needed for this check.
+  ID belongs); no token, no mail read. Fixing it was the operator's re-seal (Security Everything
+  `gmail-mcp/gmail_setup.py --seal-client --replace`), not needed for this check; the route itself went with
+  Security Everything on 2026-12-04.
 
 **Live standing and mail check, 2026-11-06 (~22:30–22:55 PST; checklist item 3, operator's go; Claude Browser pane,
 the operator doing every sign-in and bizfile's Imperva human check):**

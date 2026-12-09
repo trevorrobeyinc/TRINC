@@ -22,7 +22,8 @@ const schema = z.object({
 // MAX_COMMAND_ID_CHARS long and have the "<plugin-id>:<command>" shape, the known-dangerous classes are refused
 // early, and a non-empty config.security.executeCommandAllowlist narrows the launcher's list further (it can
 // never widen it). When the launcher refuses an id these checks let through, that refusal is audited here too,
-// as ALLOWLIST_DENY with reason "launcher_refused", so the SIEM rule on ALLOWLIST_DENY (100601) sees it.
+// as ALLOWLIST_DENY with reason "launcher_refused" (the SIEM's rule 100601 on ALLOWLIST_DENY saw it until the
+// SIEM was retired on 2026-12-04).
 export const COMMAND_ID_SHAPE = /^[a-z0-9_-]+:[a-z0-9_-]+$/i;
 const DENIED_COMMAND_CLASSES: Array<{ pattern: RegExp; deniedClass: string }> = [
   { pattern: /^runjs:/i, deniedClass: "runjs:" }, // RunJS — arbitrary JavaScript execution in-process
@@ -31,7 +32,7 @@ const DENIED_COMMAND_CLASSES: Array<{ pattern: RegExp; deniedClass: string }> = 
 
 /**
  * What the audit log may say about a refused id: its length and sha256, never its text. A command-shaped id
- * can still carry prose (hyphens join words, for up to 200 characters), audit.jsonl feeds the SIEM, and personal
+ * can still carry prose (hyphens join words, for up to 200 characters), audit.jsonl is append-only, and personal
  * text must never land there. The reason word says why it was refused, and a known-dangerous class is named
  * ("runjs:", "app:delete") without the rest of the id.
  */
@@ -62,7 +63,7 @@ function deny(requestId: string, id: string, reason: string, message: string, de
 
 function assertCommandAllowed(runtime: RuntimeContext, id: string, requestId: string): void {
   // The known-dangerous class is read first, so a probe padded past the length limit or bent out of the
-  // command shape is still named for the SIEM.
+  // command shape is still named in the audit trail.
   const deniedClass = DENIED_COMMAND_CLASSES.find(({ pattern }) => pattern.test(id))?.deniedClass;
   if (id.length > MAX_COMMAND_ID_CHARS) {
     deny(requestId, id, "too_long", `A command id is at most ${MAX_COMMAND_ID_CHARS} characters.`, deniedClass);

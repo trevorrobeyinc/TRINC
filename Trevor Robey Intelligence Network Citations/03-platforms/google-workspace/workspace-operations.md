@@ -257,7 +257,7 @@ zero activity.**
   `product-creation.md:126`, `listing/data-eligibility-and-compliance.md:80`).
 - Does **not** bind any Gmail MCP connector to the business mailbox. As of 2026-10-21 none reads it:
   the claude.ai Gmail connector was disconnected 2026-07-09, and the local YubiKey-gated `gmail` MCP
-  is pinned to `trevorrobeyinc@gmail.com` (`google-workspace.md` §6). Agent access to this mailbox is
+  (gone with Security Everything since 2026-12-04) was pinned to `trevorrobeyinc@gmail.com` (`google-workspace.md` §6). Agent access to this mailbox is
   the Claude Browser pane with the operator signed in; rebinding is a separate decision.
 
 ## 6 · Sequenced next actions

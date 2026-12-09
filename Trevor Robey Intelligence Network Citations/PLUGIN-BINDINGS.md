@@ -77,8 +77,8 @@ longer installed.
 **Mail and monitoring bindings.** `~~email` still names Gmail, but no MCP path to the mailbox is live:
 the local gated `gmail` server is out of service by operator decision since 2026-09-05, and Zoho is
 retired (account closed 2026-10-21; DNS checked clean the same day). Hand the operator draft text.
-`~~monitoring` is Falcon, reached only from the Security Everything repo's Falcon-Strike lane since the
-local falcon MCP was retired 2026-10-09.
+`~~monitoring` is unbound since 2026-12-04: CrowdStrike Falcon, reached only through Security Everything's
+Falcon-Strike lane after the local falcon MCP was retired 2026-10-09, went with Security Everything that day.
 
 **Not to be confused: the engine's business *research* profile (2026-10-21).** The engine can now run
 non-biomedical templates (`business-research-pack`, `cost-reduction-analysis`, `market-landscape`) with
@@ -132,7 +132,6 @@ uses the named fallback. That is the configuration.
 | `~~calendar` · `~~office suite` | Google Calendar · Google Workspace | business |
 | `~~data enrichment` | vpai (vibe-prospecting) — the only enrichment surface | business |
 | `~~CRM` | **`12-pipeline-tracking/`** — a manual four-stage funnel (**corrected 2026-07-29**, was wrongly recorded as NONE) | business |
-| `~~monitoring` | CrowdStrike Falcon (propose-only); optional Prometheus/Grafana | security |
 | `~~source control` | local git, **no remote** (local-only since 2026-05-26) | infra |
 
 **Connected but awaiting operator OAuth** — treat as unavailable until authorized:
@@ -150,7 +149,9 @@ uses the named fallback. That is the configuration.
 `~~sales engagement` · `~~conversation intelligence` · `~~meeting transcription` · `~~design` ·
 `~~design tool` · `~~SEO` · `~~marketing analytics` · `~~marketing automation` ·
 `~~email marketing` · `~~procurement` · `~~lab platform` · `~~genomics platform` ·
-`~~AI research` (Owkin is not used; leave its servers unauthenticated)
+`~~AI research` (Owkin is not used; leave its servers unauthenticated) ·
+`~~monitoring` (since 2026-12-04, when CrowdStrike Falcon went with Security Everything; security is set by hand in
+each product's own console)
 
 ---
 
@@ -207,7 +208,7 @@ From the repo `CLAUDE.md`, the continuity board, and `SYSTEM-REALITY.md`:
 4. **No PHI** — public biomedical sources only. There is no wet lab.
 5. **Research artifacts only** — not validated for clinical decision support.
 6. **Business lane stays out of research prefetch** — no plugin MCP server enters `config/tool-prefetch-map.json`.
-7. **Security is propose-only** — hand off to `security-orchestration`; never weaken Falcon Custom-IOA rule 1.
+7. **Security is the operator's** — set by hand in each product's own console; Claude has no security role (Security Everything, its `security-orchestration` skill and Falcon were retired on 2026-12-04).
 8. **HTTPS-only** — any new TCP listener throws rather than falling back to plaintext.
 9. **Local-only git** — no remote, no hosted CI, no PR flow. Commits are YubiKey-signed.
 10. **Artifact placement** — `.archive/` for session artifacts, `workspace/audit/` for run artifacts;
@@ -430,7 +431,7 @@ started no MCP server. The record is the registry's `plugin_surfaces` → bio-re
 - Verify every citation before it ships. `scholar-sidekick` was **retired everywhere 2026-08-27**
   (operator-directed after its API key leaked; do not call it and do not reinstall it — tombstone in
   `config/connector-registry.json`, canonical record in
-  Security Everything's `docs/scholar-sidekick-removal-2026-08-27.md`, repo archived 2026-12-04). The check it performed is
+  Security Everything's `docs/scholar-sidekick-removal-2026-08-27.md`, retired with that repo on 2026-12-04). The check it performed is
   now manual: resolve the identifier at its source and compare the claimed title against the record
   it actually resolves to (PMIDs → this plugin's `pubmed` `get_article_metadata` /
   `lookup_article_by_citation`; DOIs → Crossref/OpenAlex via `searxng-search` topic `science`).

@@ -112,14 +112,14 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
 - The `scripts/distribute.js` ADX adapter, the retrieval_qa dataset path, Datarade (deferred 2026-10-24), Outlier or Mindrift (rejected).
 - Working around the CT.gov history 403, or selling the amendment-risk band.
 - Taking money into a personal account, or quoting any price not in `OFFERINGS.md`.
-- Absorbing the Security Bridge (Security Everything's, on `security-bridge.sock` since 2026-11-26); GAM7 (declined).
+- GAM7 (declined). Absorbing the Security Bridge is moot: Security Everything's plugin was removed on 2026-12-08.
 
 ## Also open (housekeeping, after steps 1–2)
 
 - ~~Chrome Enterprise Premium trial ends around 2026-11-13: keep or cancel.~~ Kept: bought 2026-11-13, 1 license, $6/month, monthly, on a Google Cloud billing account.
 - Workspace housekeeping (about 10 min): turn off the Strayer Outlook forward, remove the GAM7 leftovers, check trevor@'s recovery email.
-- Re-seal the `gmail` MCP client (Security Everything lane).
-- Bless obsidianwatch with Obsidian open. Run `node scripts/render-business-context.js --apply` after the next commit.
+- ~~Re-seal the `gmail` MCP client (Security Everything lane).~~ Moot since 2026-12-04: Security Everything was retired.
+- ~~Bless obsidianwatch with Obsidian open.~~ Moot since 2026-12-04: obsidianwatch went with Security Everything. Run `node scripts/render-business-context.js --apply` after the next commit.
 - Dependency work on the Mac: `ops/security/dependency-audit-2026-10.md`, "On the Mac, in this order". Also decide on a Semantic Scholar API key and register the free Census and EIA keys.
-- `ops/paths.env`; the CI decision; the stale `trinc-business:compliance-calendar` skill; revoking the InfraNodus keys. The Zoho and security leftovers are on the Security Everything board (2026-11-04 entry).
+- `ops/paths.env`; the CI decision; the stale `trinc-business:compliance-calendar` skill; revoking the InfraNodus keys. The Zoho and security leftovers were on Security Everything's board (2026-11-04 entry), which went with it on 2026-12-04.
 - ~~Qdrant gRPC `127.0.0.1:6334` is plaintext with no proxy and is missing from the root `CLAUDE.md` ports table (see Security Everything `docs/mac-listener-inventory-2026-10-24.md`).~~ Moot since 2026-12-01: Qdrant was removed with Miyo, and a listener on 6334 is now a finding.

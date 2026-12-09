@@ -36,7 +36,8 @@ interface JsonRpcRequest {
 interface RpcDeps {
   capture: ConsoleCapture;
   /**
-   * Security audit sink (the launcher's JSONL feed into OSSEC/Falcon). Injected rather
+   * Security audit sink (the launcher's JSONL audit feed; OSSEC and Falcon read it until both were
+   * retired on 2026-12-04). Injected rather
    * than imported so this module stays unit-testable. `console.eval` no longer executes
    * anything, but attempts are still recorded here: removing a capability must not also
    * remove the detection that something went looking for it.

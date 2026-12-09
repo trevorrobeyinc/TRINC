@@ -147,8 +147,8 @@ and are refreshed with `aws sso login` + a YubiKey tap.
   *authentication*; it does **not** govern what an already-authenticated session
   can *do*. An admin-scoped AI session could be steered by prompt injection to
   create / modify / delete. **Least privilege at the IAM layer is the real
-  blast-radius control** — CrowdStrike Falcon is endpoint EDR and does **not**
-  govern AWS cloud-side authorization.
+  blast-radius control**: no endpoint tool governs AWS cloud-side authorization
+  (CrowdStrike Falcon, the endpoint EDR, was retired on 2026-12-04).
 - The AI may use the `admin` profile / `AdministratorAccess` **only** with the
   operator's **explicit, written, per-action permission in chat**. "Go ahead"
   on one action never authorizes the next. Standing AI access is ReadOnly.

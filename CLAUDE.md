@@ -32,8 +32,8 @@ before asserting how the engine behaves.
   (roots `/Users/myhome`, `/Volumes/ExtraCurricular`; its writes to the external volume have hung before,
   so probe first).
 - **Business memory goes to `perseus-business`** (`mcp__perseus-business__*`, declared in this repo's
-  [`.mcp.json`](.mcp.json), its own key, DB outside the repo). The global `perseus-vault` is machine-wide
-  and is **not** business memory; never write business facts there. Neither replaces the board: the
+  [`.mcp.json`](.mcp.json), its own key, DB outside the repo). The global `perseus-vault` was retired on
+  2026-12-04 and is registered nowhere. The business vault does not replace the board: the
   board is the chronological story, a vault is a similarity-ranked fact store.
 - **Plugin bindings** — the installed Claude plugins are templates full of `~~category` placeholders.
   [`PLUGIN-BINDINGS.md`](Trevor%20Robey%20Intelligence%20Network%20Citations/PLUGIN-BINDINGS.md) and
@@ -262,10 +262,12 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
     touch and its `operator-approved-gate arm xcode` step, went with it. Xcode must be open, and it asks you to allow
     the connection. `~/.claude/settings.json` still disables any `xcode` server a `.mcp.json` declares
     (`disabledMcpjsonServers`).
-  - Security Everything's rules for Xcode's built-in Claude Agent, and their checker, lived in
-    `~/Security Everything/xcode-agent/` and went with it on 2026-12-04, so a new `.mcp.json` server no longer needs an
-    entry there. This repo's machine-local `.claude/settings.local.json` still keeps `enableAllProjectMcpServers`
-    false, so a project server loads only when `enabledMcpjsonServers` names it.
+  - Security Everything's rules for Xcode's built-in Claude Agent lived in `~/Security Everything/xcode-agent/`; their
+    source, installer and checker went with it on 2026-12-04. The copy it deployed on 2026-11-05,
+    `~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/settings.json`, still applies: it lists the project
+    servers of that date in its own `disabledMcpjsonServers`, and nothing keeps that list in step with `.mcp.json` now.
+    This repo's machine-local `.claude/settings.local.json` still keeps `enableAllProjectMcpServers` false, so a
+    project server loads only when `enabledMcpjsonServers` names it.
 - **There is no channel from Claude into the Copilot agent, on purpose**: the agent's backend is driven only
   by the Obsidian renderer. If one is ever built, the route chosen is a schema-validated vault inbox, never a
   network listener.

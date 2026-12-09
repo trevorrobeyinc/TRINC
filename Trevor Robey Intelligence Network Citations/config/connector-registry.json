@@ -1150,7 +1150,7 @@
       "adapter_status": "retired-never-built",
       "adapter_priority": "none",
       "suggested_adapter_path": "n/a — retired 2026-08-27; do not scaffold. The adapter ticket FEAT-20260724-001 in .learnings/FEATURE_REQUESTS.md was annotated MOOT the same day.",
-      "health_check": "n/a — retired. Do NOT probe https://scholar-sidekick.com/api/mcp. The resurrection tripwire is Falcon rule 219's include-roster item scholar-sidekick-mcp; the one open post-retirement check (operator, low stakes) is that the leaked key eventually answers HTTP 401 — tracked in Security Everything's docs/scholar-sidekick-removal-2026-08-27.md (repo archived 2026-12-04), not here.",
+      "health_check": "n/a — retired. Do NOT probe https://scholar-sidekick.com/api/mcp. The resurrection tripwire was Falcon rule 219's include-roster item scholar-sidekick-mcp, retired with Falcon on 2026-12-04; the one open post-retirement check (operator, low stakes) is that the leaked key eventually answers HTTP 401, tracked in Security Everything's docs/scholar-sidekick-removal-2026-08-27.md until that repo was retired on 2026-12-04.",
       "registry_note": "Authenticated at host level 2026-07-10; registered 2026-07-24 (late \u2014 the registry's own 7-day rule was missed, which is why this reconciliation pass exists). RETIRED EVERYWHERE 2026-08-27 by operator direction (leaked key; two failed service-side rotations) \u2014 see purpose. business_value is set to exactly 'superseded' because audit-connector-coverage.js:91 keys the Superseded-tombstones bucket on that literal string (the same coupling class AdisInsight documents for 'declined-no-public-api'); that bucket is what keeps this entry out of the adapter-gap lists and out of --write-drift-tickets.",
       "constraint": "(Recorded pre-retirement decision, kept as history — the 2026-08-27 retirement supersedes any adapter at all.) MUST NEVER sit in the Phase-30 citation gate's HARD-FAIL path. Operator decision on record (_continuity/CONTINUITY.md, 'Rejected both options as specified'): routing the gate through this connector would put an external SaaS (500 req/mo free tier, per-request overage, attribution clause) in the blocking path of a gate that refuses to ship reports. pubmed-retraction.js was built INSTEAD, with no new dependency, and it already closed the PMID-without-DOI hole this connector originally surfaced. Any future adapter must be ADVISORY and fail-soft only - e.g. annotating citation-integrity.md with a verifyCitation fabrication check that is simply omitted on error/ratelimit - and must never gate delivery.",
       "residual_unique_value": "verifyCitation (claimed-title vs the record the identifier actually resolves to) is genuinely NOT covered by crossref-retraction or pubmed-retraction, which screen retraction status rather than title match. That capability was ACCEPTED AS LOST at the 2026-08-27 retirement — the manual compensating check is comparing the claimed title against the record the identifier actually resolves to (PubMed get_article_metadata / lookup_article_by_citation; Crossref/OpenAlex via searxng-search topic:'science'). The retraction gap it once filled remains closed in-engine.",
@@ -1910,7 +1910,7 @@
     "research": "Biomedical / citation connectors. The ONLY lane permitted into config/tool-prefetch-map.json. Everything here is subject to the Phase-30 citation-grounding gate. Since 2026-10-21 there are TWO prefetch maps: config/tool-prefetch-map.json (biomedical profile) and config/tool-prefetch-map.business.json (the business RESEARCH profile, chosen by a template's research_profile: business); entries serving the second carry research_profile: business. NAMING TRAP: the engine's 'business research lane' is a RESEARCH-lane profile, not this registry's `business` lane; never move its sources to lane business, and never put a lane-business surface in either map.",
     "vault": "Obsidian + memory surfaces reached through the canonical vault bridge (its Unix socket vault-bridge.sock; no TCP port since 2026-11-24) and the Qdrant TLS proxy :6433. Read-only from the engine; Command Center owns vault writes. (Corrected 2026-10-21: since 2026-09-22 the ENGINE writes each gate-PASS run's notes itself, openclaw-bridge/vault/workflow-vault-publisher.js; Command Center only rehydrates its enrichment stages. Read-back into a run stays context-only.)",
     "business": "Mail, publishing, notes, repo. Chat-supervisory and Command Center only. NEVER injected into research prefetch \u2014 these return non-citable payloads that would dilute the grounded-citation ratio and inflate a token budget already at ~300K/template. Not the engine's business RESEARCH profile (2026-10-21), whose citable WEB/SEC/WB/DOI sources are lane research; this lane stays out of BOTH prefetch maps.",
-    "security": "Falcon / Firewalla / sudo-gate / term-bridge. Governed by the security-orchestration skill under strict propose-only. Never reachable from the engine. (term-bridge RETIRED 2026-07-28; the local falcon MCP RETIRED 2026-10-09: Falcon is reached only from the Security Everything repo, through its Falcon-Strike lane.)",
+    "security": "No live surface since 2026-12-04: Falcon, the Firewalla MCP, sudo-gate, klsense-btt and phone-gate went with Security Everything, and security is set by hand in each product's own console. Never reachable from the engine. (term-bridge RETIRED 2026-07-28; the local falcon MCP RETIRED 2026-10-09.)",
     "infra": "Session, scheduling, filesystem, and docs plumbing. Not a product data source."
   },
   "prefetch_exempt_roles": {
@@ -1945,26 +1945,29 @@
       {
         "id": "gmail",
         "lane": "business",
-        "auth": "local `gmail` server (~/.claude.json user scope, mcp-gates shim gmail-gated-launch.sh) is OUT OF SERVICE since 2026-09-05 by operator decision (security): disabled, NOT retired, and its failed-to-connect state is the intended state (Security Everything CLAUDE.md). Since 2026-10-16 it is the mcp-gmail scope (arm + the sealed OAuth client's own unseal to open, one touch to close).",
-        "purpose": "Primary business mailbox, trevor@trevorobeyinc.com on Google Workspace since the 2026-07-22 cutover. With the local MCP out of service, no Claude surface reaches the mailbox over MCP; drafts are handed to the operator as text and the operator sends."
+        "auth": "none registered: the local gmail server, out of service since 2026-09-05 by operator decision, is in no Claude config (checked 2026-12-08); its mcp-gmail gate scope went with Security Everything on 2026-12-04.",
+        "purpose": "Primary business mailbox, trevor@trevorobeyinc.com on Google Workspace since the 2026-07-22 cutover. With no local MCP, no Claude surface reaches the mailbox over MCP; drafts are handed to the operator as text and the operator sends."
       },
       {
         "id": "falcon",
         "lane": "security",
-        "auth": "RETIRED 2026-10-09 (the local falcon-mcp server; registered in no host config, verified 2026-10-21)",
-        "purpose": "CrowdStrike Falcon is reached only from the Security Everything repo, through its Falcon-Strike lane (falconstrike in that repo's .mcp.json: CrowdStrike's hosted Falcon MCP behind a read identity and a YubiKey-armed write identity; a typed confirm fs-<token> for every write). Read-only recon first, strict propose-only; never weaken Custom-IOA rule 1. Not reachable from this repo or the engine."
+        "auth": "RETIRED 2026-10-09 (the local falcon-mcp server; registered in no host config, verified 2026-10-21); Falcon itself, with Security Everything's Falcon-Strike lane, went with Security Everything on 2026-12-04",
+        "status": "retired",
+        "purpose": "Was: CrowdStrike Falcon, reached only from the Security Everything repo through its Falcon-Strike lane (CrowdStrike's hosted Falcon MCP behind a read identity and a YubiKey-armed write identity). Retired with Security Everything on 2026-12-04; nothing reaches it now. Never reachable from this repo or the engine."
       },
       {
         "id": "firewalla",
         "lane": "security",
-        "auth": "connected (30-min session cache behind the fw YubiKey gate)",
-        "purpose": "Network policy + flows. Propose-only for rule changes."
+        "auth": "n/a — retired: Claude unregistered it on 2026-12-04 with Security Everything (its fw YubiKey gate went too); the Firewalla app is the console",
+        "status": "retired",
+        "purpose": "Was: network policy + flows over MCP, propose-only for rule changes."
       },
       {
         "id": "sudo-gate",
         "lane": "security",
-        "auth": "per-command YubiKey touch",
-        "purpose": "Allowlisted privileged execution. Claude is never in the PIN/paste path."
+        "auth": "n/a — retired: unregistered on 2026-12-04 with Security Everything; root steps are the operator's, in Terminal",
+        "status": "retired",
+        "purpose": "Was: allowlisted privileged execution behind a per-command YubiKey touch. Claude was never in the PIN/paste path."
       },
       {
         "id": "term-bridge",
@@ -1981,8 +1984,8 @@
       {
         "id": "Claude_Browser",
         "lane": "infra",
-        "auth": "cb-gate session",
-        "purpose": "The only browser lane: isolated in-app Chromium for untrusted content and the operator's signed-in consoles (Falcon, Google Admin, Aruba Central). cb-armed per session, 600 s idle / 3600 s max, barred during Ralph loops."
+        "auth": "none since 2026-12-04 (its cb gate went with Security Everything)",
+        "purpose": "The in-app browser pane: isolated Chromium for untrusted content and the operator's signed-in consoles (Google Admin, Aruba Central). Since 2026-11-18 Claude in Chrome (Chrome Profile 2) is the second browser surface. Until 2026-12-04 the pane was cb-armed per session (600 s idle / 3600 s max) and barred during Ralph loops."
       },
       {
         "id": "computer-use",
@@ -2042,19 +2045,20 @@
       {
         "id": "perseus-vault",
         "lane": "infra",
-        "auth": "YubiKey-gated scope since 2026-09-15; encrypted local SQLite, no network",
-        "purpose": "Machine-global, queryable agent memory (~/.perseus-vault/data/perseus-vault.db), registered in ~/.claude.json user scope and claude_desktop_config.json. Holds no business facts (those go to perseus-business) and never feeds the engine."
+        "auth": "n/a — retired 2026-12-04: unregistered (in no Claude config, checked 2026-12-08); the database and its key are still on disk",
+        "status": "retired",
+        "purpose": "Was: machine-global, queryable agent memory (~/.perseus-vault/data/perseus-vault.db), retired in Security Everything's teardown on 2026-12-04 (~/IT-Setup/TEARDOWN-RUNBOOK.md, Phase 6). Since 2026-12-08 the nightly maintain job grooms only the business vault. It held no business facts and never fed the engine."
       },
       {
         "id": "perseus-business",
         "lane": "business",
-        "auth": "YubiKey-gated scope since 2026-09-15; encrypted local SQLite with its own key, no network",
-        "purpose": "Repo-scoped business memory for Trevor Robey, INC. (~/.perseus-vault/data/business-vault.db), declared in the repo .mcp.json (also in claude_desktop_config.json). Agent memory, not citable evidence; never a prefetch source."
+        "auth": "none since 2026-12-04 (its YubiKey scope went with Security Everything); encrypted local SQLite with its own key, no network",
+        "purpose": "Repo-scoped business memory for Trevor Robey, INC. (~/.perseus-vault/data/business-vault.db), declared in the repo .mcp.json (claude_desktop_config.json lists no servers, checked 2026-12-08). Agent memory, not citable evidence; never a prefetch source."
       },
       {
         "id": "miyo",
         "lane": "vault",
-        "auth": "n/a — retired (it was ungated: deliberately EXEMPT from the session-gate hook, recorded in Security Everything's pretooluse-gate.py, where that exemption is SE's to remove now that no miyo process runs)",
+        "auth": "n/a — retired (it was ungated: deliberately exempt from Security Everything's session-gate hook, which was retired with it on 2026-12-04)",
         "status": "retired",
         "recorded": "2026-12-01",
         "purpose": "RETIRED EVERYWHERE 2026-12-01 BY OPERATOR DIRECTION: Miyo could not move to a Unix socket (its service binds only MIYO_HOST/MIYO_PORT, so :8742 stayed open to every local process). The operator uninstalled Miyo.app, its claude.ai/Claude Desktop extension and its sign-in; Claude removed the rest (app data, ~/.miyo and its miyo-* skills, the md.miyo.chatsync hosts in six browsers, the :8743 and :6433 proxy units, the orphaned `miyo mcp` processes; everything went to the Trash and was then deleted permanently the same day at the operator's request; the ~/.claude.json registration was already gone). Replaced by vault-search: qmd behind the same Miyo API on the Unix socket vault-search.sock, launchd com.trevorrobey.vault-search, source Claude/trinc-vault-search, record ops/security/vault-search-2026-12-01.md. Do not register, bind or re-propose Miyo; a listener on :8742/:8743/:6333/:6433 is a finding."
@@ -2068,14 +2072,16 @@
       {
         "id": "klsense-btt",
         "lane": "security",
-        "auth": "none (local, read-only broker); in the session-gate MATCHER; its results are transcript-scanned by pagescanwatch (BROKER_PREFIXES)",
-        "purpose": "Read-only view of BetterTouchTool for klsense (Security Everything); nothing it does changes BTT. Registered in ~/.claude.json user scope. Never an engine source."
+        "auth": "n/a — retired: unregistered on 2026-12-04 with Security Everything",
+        "status": "retired",
+        "purpose": "Was: a read-only view of BetterTouchTool for klsense (Security Everything). Never an engine source."
       },
       {
         "id": "phone-gate",
         "lane": "security",
-        "auth": "YubiKey: phone_gate_propose, the operator decrypts on the phone with the YubiKey, then phone_gate_arm; the PIN + touch stay on the operator's side",
-        "purpose": "Arms the cic, ccu, cb and tb YubiKey gates from the operator's phone (the same [E] decrypt over NFC), for driving Claude Code over Remote Control (Security Everything phone-gate/README.md). Not an opencode lane: corrected 2026-11-29, after opencode was removed on 2026-11-28. Registered in ~/.claude.json user scope."
+        "auth": "n/a — retired: unregistered on 2026-12-04 with Security Everything, with the gates it armed",
+        "status": "retired",
+        "purpose": "Was: armed the cic, ccu, cb and tb YubiKey gates from the operator's phone, for driving Claude Code over Remote Control (Security Everything phone-gate/README.md). Those gates went with Security Everything on 2026-12-04."
       },
       {
         "id": "claude.ai account connectors (documents; visualize)",
@@ -2089,7 +2095,7 @@
         "status": "active",
         "recorded": "2026-11-05",
         "auth": "the operator's own Claude account, signed in by the operator in Xcode > Settings > Intelligence (2026-11-05); Claude never handles it",
-        "purpose": "Xcode 27's built-in Claude Agent: Anthropic's Claude Code (2.1.294) run by Xcode with its own config folder (~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig), so no ~/.claude hook or gate reaches it, though it does read TRINC's project settings and ~/.claude/CLAUDE.md. Its rules live outside this repo since 2026-11-05, in Security Everything's xcode-agent/claude-agent-settings.json (repo archived 2026-12-04) (ask before acting, bypass and auto mode disabled, account connectors and plugin sync off, every TRINC project MCP server REJECTED via disabledMcpjsonServers and denied, hard denies on credential/ceremony paths and gate commands), deployed as a real copy by that folder's install-claude-agent-settings.sh and checked by its check-trinc-xcode.sh. 2026-11-05: before disabledMcpjsonServers it started all four TRINC servers through TRINC's project-local enableAllProjectMcpServers (now false). Not an engine connector. Record: Security Everything's xcode-agent/README.md (repo archived 2026-12-04)."
+        "purpose": "Xcode 27's built-in Claude Agent: Anthropic's Claude Code (2.1.294) run by Xcode with its own config folder (~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig), so no ~/.claude hook or gate reaches it, though it does read TRINC's project settings and ~/.claude/CLAUDE.md. Its rules lived outside this repo from 2026-11-05, in Security Everything's xcode-agent/claude-agent-settings.json (that source, its installer and its checker went with Security Everything on 2026-12-04) (ask before acting, bypass and auto mode disabled, account connectors and plugin sync off, every TRINC project MCP server REJECTED via disabledMcpjsonServers and denied, hard denies on credential/ceremony paths and gate commands), deployed as a real copy (ClaudeAgentConfig/settings.json, 2026-11-05) by that folder's install-claude-agent-settings.sh and checked by its check-trinc-xcode.sh until 2026-12-04. The deployed copy still applies (checked 2026-12-08), but nothing keeps its disabledMcpjsonServers in step with the repo .mcp.json now. 2026-11-05: before disabledMcpjsonServers it started all four TRINC servers through TRINC's project-local enableAllProjectMcpServers (now false). Not an engine connector. Record: Security Everything's xcode-agent/README.md (repo archived 2026-12-04)."
       },
       {
         "id": "xcode-tools",
@@ -2097,7 +2103,7 @@
         "status": "active",
         "recorded": "2026-11-05",
         "auth": "Xcode's own Allow-once alert for each connection. Until 2026-12-04 the operator's YubiKey also opened it (Security Everything's gate scope mcp-xcode, released 2026-11-05; record: Security Everything's mcp-gates/XCODE-LANE.md, repo archived 2026-12-04); that gate was retired with Security Everything",
-        "purpose": "Xcode's MCP bridge (xcrun mcpbridge): read, build and test the open project, 25 pinned tools, main session only. TRINC's alone since 2026-11-05 (operator: \"entirely for TRINC and not security everything\"): registered as `xcode` at LOCAL scope for /Users/myhome/TRINC in ~/.claude.json, never in this repo's .mcp.json, so Xcode's built-in Claude Agent cannot see it; started by Security Everything's gated launcher (~/.claude/mcp/xcode-gated-launch.sh). Security Everything sessions are walled off by disabledMcpjsonServers [\"xcode\"] in ~/.claude/settings.json. Not an engine connector. Record: ops/xcode/README.md decision X7."
+        "purpose": "Xcode's MCP bridge (xcrun mcpbridge): read, build and test the open project (until 2026-12-04 Security Everything's launcher pinned it to 25 tools, main session only). TRINC's alone since 2026-11-05 (operator: \"entirely for TRINC and not security everything\"): registered as `xcode` at LOCAL scope for /Users/myhome/TRINC in ~/.claude.json, never in this repo's .mcp.json, so Xcode's built-in Claude Agent cannot see it; since 2026-12-04 it starts xcrun mcpbridge directly, Security Everything's gated launcher (~/.claude/mcp/xcode-gated-launch.sh) having gone with it. Any xcode server a .mcp.json declares stays disabled by disabledMcpjsonServers [\"xcode\"] in ~/.claude/settings.json. Not an engine connector. Record: ops/xcode/README.md decision X7."
       }
     ],
     "needs_host_auth": {

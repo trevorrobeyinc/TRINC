@@ -4,24 +4,25 @@ Status: **applied 2026-11-05** on the operator's word ("apply it … create 'Tre
 Citations' project from the monorepo and help me create an app for buyers").
 
 **Business only (2026-11-05, evening).** The security side of the Xcode setup moved to `~/Security Everything/xcode-agent/` on
-the operator's word, because security stays out of the business monorepo. That covers:
+the operator's word, because security stays out of the business monorepo. That covered:
 - the rules for Xcode's built-in Claude Agent and their installer;
 - the checks on that agent, on TRINC's MCP approvals as it sees them, and on Xcode's unsafe modes;
-- the checks that hold the buyer app offline (sandbox, network entitlement, networking-API scan);
+- the checks that held the buyer app offline (sandbox, network entitlement, networking-API scan);
 - the record behind them.
 
-Run them with `bash "/Users/myhome/Security Everything/xcode-agent/check-trinc-xcode.sh"`. This record keeps the app,
-how it is built and tested, and what it reads.
+All of it went with Security Everything when it was retired on 2026-12-04 (root `CLAUDE.md`, Security), except the
+copy of the agent rules already deployed into Xcode (§3). No script checks the buyer app's offline rules any more
+(§2). This record keeps the app, how it is built and tested, and what it reads.
 
 ## 1 · Decisions
 
 | # | Decision | Who | Reverses |
 |---|---|---|---|
 | X1 | **An Xcode project exists**: `Xcode/Trevor Robey Intelligence Network Citations.xcodeproj`, with a buyer app (`TRINCReader`) and its logic package (`Xcode/TRINCKit`). | operator | Claude's earlier recommendation of "no Xcode project yet" (below) |
-| X2 | **Claude Code builds the project from its shell** (`xcodebuild`, `swift build`, `swift test`), with every Security Everything hook and gate still on. Nothing to install. | Claude's call, operator-approved | — |
-| X3–X5 | Xcode's tools (`xcrun mcpbridge`, not registered in this repo's `.mcp.json`), the rules for Xcode's built-in Claude Agent, and hooks inside it. These are security decisions, recorded in `~/Security Everything/xcode-agent/README.md` since 2026-11-05. | operator-approved | — |
-| X6 | **The Xcode setup's security rules and checks live in Security Everything, not here** (2026-11-05). | operator | — |
-| X7 | **The Xcode lane is TRINC's alone** (2026-11-05, late evening: "entirely for TRINC and not security everything"). A session started in this folder can drive Xcode through `xcode`, registered at local scope for `/Users/myhome/TRINC` only (machine-local, not in `.mcp.json`, so Xcode's built-in agent cannot see it) and started by Security Everything's gated launcher: one YubiKey touch opens it, Xcode asks to allow each connection, and only the 25 read, build and test tools work. Security Everything sessions are walled off. | operator | Security Everything's own `xcode` registration (its `.mcp.json`, 2026-11-05) |
+| X2 | **Claude Code builds the project from its shell** (`xcodebuild`, `swift build`, `swift test`), with every Security Everything hook and gate still on (all retired on 2026-12-04). Nothing to install. | Claude's call, operator-approved | — |
+| X3–X5 | Xcode's tools (`xcrun mcpbridge`, not registered in this repo's `.mcp.json`), the rules for Xcode's built-in Claude Agent, and hooks inside it. These were security decisions, recorded in `~/Security Everything/xcode-agent/README.md` from 2026-11-05 until that repo was retired on 2026-12-04. | operator-approved | — |
+| X6 | **The Xcode setup's security rules and checks lived in Security Everything, not here** (2026-11-05; retired with it on 2026-12-04). | operator | — |
+| X7 | **The Xcode lane is TRINC's alone** (2026-11-05, late evening: "entirely for TRINC and not security everything"). A session started in this folder can drive Xcode through `xcode`, registered at local scope for `/Users/myhome/TRINC` only (machine-local, not in `.mcp.json`, so Xcode's built-in agent cannot see it) and started, until 2026-12-04, by Security Everything's gated launcher (one YubiKey touch opened it, and only the 25 read, build and test tools worked; Security Everything sessions were walled off). Since then it starts Xcode's MCP bridge directly (`xcrun mcpbridge`), and Xcode asks to allow each connection. | operator | Security Everything's own `xcode` registration (its `.mcp.json`, 2026-11-05) |
 
 **The superseded recommendation, kept so it is not rediscovered as a gap.** On 2026-11-05 Claude recommended no
 Xcode project yet: TRINC had no Swift code, and its products (citation-traced report bundles, AWS Data Exchange
@@ -70,10 +71,11 @@ The hand-written fixture had used a free-text block reason (`"1 unresolved ident
 
 **Offline and read-only by design.** The app has no network entitlement, no URLSession and no listener, so the
 HTTPS-only invariant has nothing to cover. It runs in the App Sandbox with read-only access to files the user picks.
-Registry links open in the buyer's browser (`Link(destination:)`). No PHI and no accounts. The checks that hold it to
-this (sandbox, entitlement, and a scan of `Xcode/TRINCReader/` and `Xcode/TRINCKit/Sources/` for networking APIs)
-are security tooling. They live in `~/Security Everything/xcode-agent/` (`check-trinc-xcode.sh`). That scan also
-reads comments, so a comment naming a networking API fails it: reword the comment.
+Registry links open in the buyer's browser (`Link(destination:)`). No PHI and no accounts. The checks that held it to
+this (sandbox, entitlement, and a scan of `Xcode/TRINCReader/` and `Xcode/TRINCKit/Sources/` for networking APIs,
+comments included) were Security Everything's `xcode-agent/check-trinc-xcode.sh`, retired with it on 2026-12-04.
+Nothing checks them automatically now, so hold them by review: no `com.apple.security.network.*` entitlement and no
+networking API in the app's own Swift sources.
 
 **Proven on 2026-11-05 (evening, engine integration):**
 - `swift test`: 61 tests in 14 suites pass. The real-release suite reads the seven releases in place (folder and ZIP);
@@ -127,42 +129,38 @@ cd /Users/myhome/TRINC/Xcode && xcodebuild build -project "Trevor Robey Intellig
 bash /Users/myhome/TRINC/ops/tr-suite/verify.sh
 ```
 
-`verify.sh` "== Xcode" FAILs when the Xcode project or the Swift package is missing. The security checks of the Xcode
-setup run from Security Everything:
-```bash
-bash "/Users/myhome/Security Everything/xcode-agent/check-trinc-xcode.sh"
-```
+`verify.sh` "== Xcode" FAILs when the Xcode project or the Swift package is missing. (The Xcode setup's security
+checks, `check-trinc-xcode.sh`, went with Security Everything on 2026-12-04.)
 
-**Driving Xcode from a TRINC session (X7).**
-1. Start a new session in `/Users/myhome/TRINC`. The entry is tied to this folder, so worktree sessions, and sessions
-   started before it was added, do not have it. Its tools show as `mcp__xcode__*`.
-2. Run `operator-approved-gate arm xcode` (PIN and touch), then call `xcode_connect`.
-3. Xcode shows an alert naming "python". Choose Allow once, and only in the seconds after your own connect; at any
-   other time choose Don't Allow.
-4. Use the read, build and test tools (`BuildProject`, `RunAllTests`, `RenderPreview`, `GetBuildLog` and the rest).
-   Tools that edit files, run the app under the debugger or drive a device are refused.
-5. Run `operator-approved-gate close xcode` (touch) when done.
+**Driving Xcode from a TRINC session (X7).** Since 2026-12-04 the entry starts Xcode's MCP bridge directly
+(`xcrun mcpbridge`). Security Everything's gated launcher, with its `operator-approved-gate arm xcode` and
+`close xcode` steps and its 25-tool filter, went with it.
+1. Open Xcode, then start a new session in `/Users/myhome/TRINC`. The entry is tied to this folder, so worktree
+   sessions, and sessions started before it was added, do not have it. Its tools show as `mcp__xcode__*`.
+2. Xcode asks to allow the connection. Choose Allow only right after starting your own session; at any other time
+   choose Don't Allow.
+3. Use its tools (`BuildProject`, `RunAllTests`, `RenderPreview`, `GetBuildLog` and the rest).
 
 The entry lives only on this Mac, so after a wipe add it again:
 ```bash
-cd /Users/myhome/TRINC && claude mcp add -s local xcode -- /Users/myhome/.claude/mcp/xcode-gated-launch.sh
+cd /Users/myhome/TRINC && claude mcp add -s local xcode -- xcrun mcpbridge
 ```
-The gate, the wall that keeps Security Everything sessions out, and the checks that keep both true are Security
-Everything's (`mcp-gates/XCODE-LANE.md` §10).
 
-**Two couplings with that repo.** Xcode's built-in Claude Agent reads this repo's project settings. So:
-- A new server in `.mcp.json` or `Copilot-Everything/.mcp.json` must also be added to the agent's rules in
-  `~/Security Everything/xcode-agent/`, then redeployed and re-blessed. That repo's checker FAILs until it is.
-- This repo's machine-local `.claude/settings.local.json` keeps `enableAllProjectMcpServers` false and lists its
-  servers in `enabledMcpjsonServers`.
+**Xcode's built-in Claude Agent reads this repo's project settings.** Until 2026-12-04 a new server in `.mcp.json` or
+`Copilot-Everything/.mcp.json` also needed an entry in Security Everything's rules for that agent (`xcode-agent/`),
+and that repo's checker failed until it had one. The rules' source, installer and checker went with it. The copy
+deployed on 2026-11-05, `~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/settings.json`, still applies,
+with the project servers of that date in its own `disabledMcpjsonServers`; nothing keeps that list in step now. This
+repo's machine-local `.claude/settings.local.json` still keeps `enableAllProjectMcpServers` false and lists its
+servers in `enabledMcpjsonServers`.
 
 ## 4 · Host traps met while building it
 
 - **Never build or run from `/tmp`.** A launch from the session scratchpad (`/private/tmp/...`) was refused with "Launchd
   job spawn failed"; this host blocks execution there. Use Xcode's default DerivedData.
-- **The shared scheme runs and tests without the debugger** ("Debug executable" off), because attaching `lldb` fires
-  Falcon Custom-IOA rule 240 (the SIP-off compensating group). Turn it on in Edit Scheme only when needed, and expect
-  that detection.
+- **The shared scheme runs and tests without the debugger** ("Debug executable" off). That was set because attaching
+  `lldb` fired Falcon Custom-IOA rule 240 (the SIP-off compensating group); Falcon was retired on 2026-12-04, so turn
+  it on in Edit Scheme whenever you need it.
 - The package's tests are not reachable from the app's scheme (a hand-written reference to the package test target did
   not resolve). Run them with `swift test`, or open `Xcode/TRINCKit/Package.swift` in Xcode and press Cmd-U.
 - Build products (DerivedData) are machine state and stay out of the repo.
@@ -170,14 +168,13 @@ Everything's (`mcp-gates/XCODE-LANE.md` §10).
 ## 5 · Rollback
 
 `git rm -r Xcode ops/xcode` and remove the `xcode` entry from `ops/tr-suite/manifest.json`. Remove the Xcode lane with
-`cd /Users/myhome/TRINC && claude mcp remove -s local xcode`. The security side has its own rollback in
-`~/Security Everything/xcode-agent/README.md`.
+`cd /Users/myhome/TRINC && claude mcp remove -s local xcode`.
 
 ## 6 · Measured facts behind these decisions (recon 2026-11-05)
 
 The side session's recon note is kept verbatim, uncommitted on purpose (TRINC keeps exploration reports out of git), at
-`.archive/xcode/xcode-trinc-recon-2026-11-05.md`. Its security findings are in Security Everything
-(`xcode-agent/README.md`, `docs/toolchain-audit-2026-11-05.md` and `mcp-gates/XCODE-LANE.md`).
+`.archive/xcode/xcode-trinc-recon-2026-11-05.md`. Its security findings went to Security Everything
+(`xcode-agent/README.md`, `docs/toolchain-audit-2026-11-05.md` and `mcp-gates/XCODE-LANE.md`), retired on 2026-12-04.
 
 **Install and toolchain**
 - Xcode 27.2 (27B52), App Store, at `/Applications/Xcode.app`; `xcode-select -p` points there; first-launch setup

@@ -34,8 +34,9 @@ const KILL_WAIT_MS = 3_000;
 
 /**
  * Append a security-audit event to the shared internal-disk JSONL sink
- * (~/Library/Logs/trevclaw/audit.jsonl, overridable via TREVCLAW_AUDIT_LOG) so the
- * OSSEC/Falcon detection plane sees bridge subprocess lifecycle. Never throws.
+ * (~/Library/Logs/trevclaw/audit.jsonl, overridable via TREVCLAW_AUDIT_LOG), recording the
+ * bridge subprocess lifecycle (OSSEC and Falcon read it until both were retired on 2026-12-04).
+ * Never throws.
  */
 function emitLauncherAudit(event: Record<string, unknown>): void {
   try {
@@ -272,7 +273,8 @@ export default class BridgeLauncherPlugin extends Plugin {
     try {
       child = spawn(
         this.settings.nodePath,
-        // Keep the --transport= flag: Falcon Custom-IOA rule 176 matches the bridge's command line on it.
+        // Keep the --transport= flag: it overrides transport.mode in the bridge's config (Falcon Custom-IOA rule
+        // 176 also matched the bridge's command line on it until Falcon was retired on 2026-12-04).
         ["dist/index.js", "--transport=uds"],
         {
           cwd: pkg,
