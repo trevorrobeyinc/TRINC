@@ -5,12 +5,11 @@
 > 2026-11-12**, after the Raycast fork's bridge-config path (`~/Code/raycast-obsidian-bridge-fork`) was
 > repointed to `/Users/myhome/TRINC` and rebuilt. If something still names the old path (the Desktop
 > folder preset "TrevClaw-Obsidianodus", a Raycast MCP entry), repoint it in that app rather than
-> recreating the symlink. The Falcon Custom-IOA exfiltration rule that matched `.*TrevClaw-Obsidianodus.*`
-> (rule 25, disabled, Detect-only) was deleted on 2026-11-12, and no live Falcon rule names the old path
-> (record: Security Everything's browser-session log, 2026-11-12). Runtime names that still say
-> `trevclaw` are kept on purpose, because launchd units, watchers and a secret depend on them:
-> `~/.local/share/trevclaw-tls-proxies/`, `~/Library/Logs/trevclaw/audit.jsonl` with `TREVCLAW_AUDIT_LOG`
-> and the `trevclaw_audit` event kind, and `~/.config/trevclaw/brevilabs-key`. Do not rename them.
+> recreating the symlink. Runtime names that still say `trevclaw` are kept on purpose, because code reads
+> them: `~/Library/Logs/trevclaw/audit.jsonl` with `TREVCLAW_AUDIT_LOG` and the `trevclaw_audit` event kind
+> (the vault bridge's audit log, which the launcher also names) and `~/.config/trevclaw/brevilabs-key` (the
+> Brevilabs key Command Center reads). Do not rename them. (`~/.local/share/trevclaw-tls-proxies/` went in
+> Security Everything's teardown.)
 > **This file holds current facts only** (slimmed 2026-10-23);
 > dated history lives in [`docs/history/`](docs/history/), and the full previous text is
 > `git show 2077e79:CLAUDE.md`.
@@ -148,7 +147,6 @@ links: ports 8798, 8799 and 8800 are retired, and a listener on one is a finding
 | `viz-studio.sock` | Viz Studio bridge | `trinc-viz-studio` plugin |
 | `vault-search.sock` | Vault semantic search, Miyo-compatible API (qmd + local models; not a bridge, no vault writes) | launchd `com.trevorrobey.vault-search` (`Claude/trinc-vault-search`; runs with Obsidian closed) |
 | `searxng.sock` | SearXNG, the private metasearch behind the searxng-search MCP and the engine's business lane (not a bridge, no token) | launchd `com.trevorrobey.searxng` (`Claude/searxng-search-mcp/searxng/searxng-uds.py`; runs with Obsidian closed) |
-| `security-bridge.sock`, in its own run directory `<home>/.local/state/trinc-security-bridge/run/` (0700, socket 0600) | Security Bridge: HTTPS over the socket (pinned certificate, signed requests, protocol OBW2; the only Host it accepts is `security-bridge.sock`); the security control plane, no vault access | `trinc-security-bridge` plugin (source and record in `~/Security Everything`; on the socket since its release OBW-4, 2026-11-26) |
 
 **vault-search replaced Miyo on 2026-12-01** (operator decision; record:
 [`ops/security/vault-search-2026-12-01.md`](ops/security/vault-search-2026-12-01.md)). It uses the same socket
@@ -190,21 +188,22 @@ client is the searxng-search connector's `src/searxng-socket.js` (the fifth `bri
 engine's business lane and section gate load from the repo. The HTTPS proxy on `:8891`, the plaintext upstream on
 `:8890`, the proxy's unit and `install-tls-proxies.sh` are gone.
 
-**The Security Bridge left TCP on 2026-11-26** (the operator's choice of 2026-11-25; Security Everything's release
-OBW-4, record `~/Security Everything/docs/obsidian-security-bridge.md`). It kept TLS, its pinned certificate and its
-signed requests and serves them on its own socket; its broker checks the socket and every directory above it before
-connecting, and neither side has a TCP path. Nothing in Obsidian listens on a TCP port any more (checked 2026-12-01
-with `netstat -anv`).
+**The Security Bridge is gone.** Security Everything's plugin `trinc-security-bridge` moved from `:8801` to its own
+socket, `security-bridge.sock`, on 2026-11-26. Its broker and its source went with Security Everything on
+2026-12-04, and the plugin itself, still enabled in My Digital Garden with nothing dialling it, was removed on
+2026-12-08 (operator decision; ARCHITECTURE.md's Retired table). A `security-bridge.sock` listener or a
+`trinc-security-bridge` plugin coming back is a finding. Nothing in Obsidian listens on a TCP port (checked
+2026-12-01 with `netstat -anv`).
 
-Retired ports: `:8801` (the Security Bridge, on `security-bridge.sock` since 2026-11-26; Security Everything's
-obsidianwatch reports a listener there as `retired_port_listener`), `:27124` (the Local REST API: the vault bridge has
+Retired ports: `:8801` (the Security Bridge's TCP listener until 2026-11-26; the bridge itself was removed on
+2026-12-08), `:27124` (the Local REST API: the vault bridge has
 run on the launcher's fd-3 pipe since 2026-11-25, and the plugin was permanently deleted on 2026-11-28), `:4096`
 (`opencode serve`, removed with opencode on 2026-11-28), `:8743` / `:8742` (Miyo and its HTTPS proxy) with `:6433` /
 `:6333` / `:6334` (Qdrant, Miyo's child process and research memory's store), all removed with Miyo on 2026-12-01,
 and `:8891` / `:8890` (SearXNG's HTTPS proxy and plaintext upstream, retired the same day when SearXNG moved to
 `searxng.sock`). A listener on any of them is a finding.
 
-All four Obsidian bridges die when Obsidian quits, so vault tools answer "not running" while it is
+All three Obsidian bridges die when Obsidian quits, so vault tools answer "not running" while it is
 closed (a socket client sees `ENOENT`, or `ECONNREFUSED` for a stale socket a crash left behind, which the
 next start replaces). No TLS proxy and no plaintext upstream remain in this repo. `:1234` (LM Studio) is gone and stays
 in the transport lint's forbidden list, as do `:11434` and `:8890`.
@@ -258,17 +257,18 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
   - **The Xcode lane is TRINC's alone** (operator, 2026-11-05: "entirely for TRINC and not security everything").
     Claude Code builds `Xcode/` from its shell (`xcodebuild`, `swift test`), and a session started in
     `/Users/myhome/TRINC` can also drive Xcode through `xcode`: registered at local scope for this folder only (in
-    `~/.claude.json`, never `.mcp.json`, so Xcode's built-in agent cannot see it) and started by Security Everything's
-    gated launcher. Open it with `operator-approved-gate arm xcode` (touch), allow the connection once in Xcode, and
-    `close xcode` after. Read, build and test tools only (25); no sub-agents. Security Everything sessions cannot load
-    an Xcode server: `~/.claude/settings.json` rejects `xcode` from every `.mcp.json`.
-  - The Xcode setup's security side lives in `~/Security Everything/xcode-agent/` (moved 2026-11-05; security stays
-    out of this repo). That covers the rules for Xcode's built-in Claude Agent and its checks. Two couplings remain:
-    - a new server in either `.mcp.json` must also go into that agent's rules there, and its checker FAILs until it does;
-    - this repo's machine-local `.claude/settings.local.json` keeps `enableAllProjectMcpServers` false.
+    `~/.claude.json`, never `.mcp.json`, so Xcode's built-in agent cannot see it). Since 2026-12-04 the registration
+    starts Xcode's MCP bridge directly (`xcrun mcpbridge`); Security Everything's gated launcher, with its YubiKey
+    touch and its `operator-approved-gate arm xcode` step, went with it. Xcode must be open, and it asks you to allow
+    the connection. `~/.claude/settings.json` still disables any `xcode` server a `.mcp.json` declares
+    (`disabledMcpjsonServers`).
+  - Security Everything's rules for Xcode's built-in Claude Agent, and their checker, lived in
+    `~/Security Everything/xcode-agent/` and went with it on 2026-12-04, so a new `.mcp.json` server no longer needs an
+    entry there. This repo's machine-local `.claude/settings.local.json` still keeps `enableAllProjectMcpServers`
+    false, so a project server loads only when `enabledMcpjsonServers` names it.
 - **There is no channel from Claude into the Copilot agent, on purpose**: the agent's backend is driven only
-  by the Obsidian renderer, and the Security Bridge (`security-bridge.sock`) has no text-carrying operation. If
-  one is ever built, the route chosen is a schema-validated vault inbox, never a network listener.
+  by the Obsidian renderer. If one is ever built, the route chosen is a schema-validated vault inbox, never a
+  network listener.
 - **opencode is REMOVED from this Mac (2026-11-28, operator decision: no longer needed at all).** The
   Claude → opencode delegation lane was retired 2026-10-23. On 2026-11-28, after that day's Copilot-agent
   incident (Security Everything `docs/copilot-agent-audit-2026-11-28.md`), Copilot's Agent Mode moved to its
@@ -364,17 +364,14 @@ The deep dive is `Trevor Robey Intelligence Network Citations/CLAUDE.md`.
 
 ## Security
 
-Security work goes through the global `security-orchestration` skill, with CrowdStrike Falcon as one
-coordinated unit and the offline docs at `~/Security Everything/crowdstrike-docs/` first.
+Security posture is the operator's, set by hand in each product's own console (admin.google.com, Apple Business
+Manager, Aruba Central, the Firewalla app, UniFi). Security Everything (CrowdStrike Falcon, the SIEM, the watchers,
+the YubiKey gates and the global `security-orchestration` skill) was retired on 2026-12-04 by operator decision:
+never rebuild any of it or propose security tooling. Its working repo and its archive were deleted that night; a
+bare clone, `~/Backups/security-everything.git`, is the operator's to keep or delete (teardown record:
+`~/IT-Setup/TEARDOWN-RUNBOOK.md`). What stays is this repo's own invariants (the sockets and the HTTPS-only rule
+below, the citation gate, the frozen plugin IDs), YubiKey commit signing, and no PHI anywhere.
 
-- **Read-only recon first, then strict propose-only:** every console-changing Falcon action needs an
-  explicitly typed, per-item authorization. "Go" never authorizes a mutation.
-- **Never weaken Falcon Custom-IOA rule 1.** Infra security only; no PHI anywhere.
-- Restricting the plaintext loopback upstreams to the proxy's UID is **closed as unbuildable** (everything
-  runs as UID 501 and pf skips `lo0`); the compensating control is the Monitor-only Falcon group
-  "Mac - Loopback Upstream Watch". Do not re-propose pf/UID vehicles. Since 2026-12-01 no TRINC plaintext upstream
-  is left for it to watch (SearXNG's `:8890` was the last); retargeting or retiring its entries is Security
-  Everything's call.
 - **Bridges refuse browser traffic before auth** (2026-10-24; ARCHITECTURE.md §5 "Browser guard"), kept
   on the sockets as defence in depth: any `Origin`, any `Referer` and a `Sec-Fetch-Site` other than `none`
   get 403. Never add CORS headers back to the three bridges. A bridge client is a program that can dial a
@@ -388,15 +385,11 @@ coordinated unit and the offline docs at `~/Security Everything/crowdstrike-docs
 
 ### Argv hygiene
 
-Falcon rules match the command line, and with `zsh -c` a heredoc body is part of it, so writing *about*
-a forbidden pattern looks the same as running it (a doc write was killed for exactly this on 2026-08-14).
-The fix is always on the writer's side; never weaken or exclude a Falcon rule.
+These began as workarounds for Falcon, whose rules matched command lines (retired 2026-12-04). Two stay as
+habits, because shell quoting mangles long text (backticks, `$`):
 
 - File contents go through the Write/Edit tools, never a Bash heredoc, `echo` or `printf`.
 - Commit messages go through `git commit -F <file>` (written with Write), never inline `-m`.
-- Search patterns that quote trigger tokens go in `grep -f <patternfile>`.
-- Anything a watcher must say goes through stdin, never argv.
-- On a collision, fix the caller; never add an exclusion for `git`, `zsh` or an agent binary.
 
 ## HTTPS-only invariant (non-negotiable)
 
@@ -432,31 +425,30 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
   `Claude/obsidian-command-center` and `Claude/obsidian-viz-studio` before committing a bridge change;
   `bash scripts/lint-transport-monorepo.sh --strict` across the repo; `bash ops/tr-suite/verify.sh` for the
   byte-identity of the helper copies and the client block.
-- **The only plaintext carve-out** is the Claude Browser pane (`mcp__Claude_Browser__*`, `cb` gate), which
-  talks to its own local browser over loopback. Claude in Chrome, the second browser surface since 2026-11-18
-  (Chrome Profile 2 only, one site per `cic` arm), gets none. Computer-use is
+- **The only plaintext carve-out** is the Claude Browser pane (`mcp__Claude_Browser__*`), which talks to its
+  own local browser over loopback. Claude in Chrome, the second browser surface since 2026-11-18 (Chrome
+  Profile 2 only, as Chrome policy in admin.google.com sets it), gets none. Computer-use is
   disabled; if it is ever re-enabled, add it here in the same change.
 - **Third-party loopback services**: none is left on TCP. SearXNG, the last one behind a single-file TLS proxy,
   moved to its Unix socket on 2026-12-01, and its proxy, the proxy's unit and `install-tls-proxies.sh` were deleted
   (the Miyo and Qdrant proxies went with Miyo the same day; Ollama and its `:11435` proxy were removed 2026-11-12, as
   were LM Studio, Goose, Mistral Vibe and the local "Trevor" model; opencode, the last non-Claude agent platform,
-  went on 2026-11-28). `~/.local/share/trevclaw-tls-proxies/` stays: Security Everything stages its
-  `wazuh-indexer-tls-proxy.mjs` there. A third-party service that only speaks plaintext TCP needs a decision
+  went on 2026-11-28). A third-party service that only speaks plaintext TCP needs a decision
   before it lands: a socket if it can bind one, else a proxy built from the pattern above.
 
 ## TLS
 
 mkcert certificates at `~/.local/share/mkcert/localhost.pem` (valid for `localhost` and `127.0.0.1` until
 2028-07-07); the CA root is `~/Library/Application Support/mkcert/rootCA.pem`, trusted in the System
-Keychain. Every Node process that dials an HTTPS loopback service (LLM Guard on `:8000`) needs
-`NODE_EXTRA_CA_CERTS` pointing at that root. A client of the bridge sockets, `vault-search.sock` or `searxng.sock`
-needs none: there is no TLS on a socket (the searxng-search registrations dropped the variable on 2026-12-01).
-Never delete the leaf pair. Security Everything's Wazuh indexer TLS proxy
-(`~/.local/share/trevclaw-tls-proxies/wazuh-indexer-tls-proxy.mjs`, on `127.0.0.1:9243`) loads it, Security
-Everything's obsidianwatch watches both files, and the engine's bridge server (`openclaw-bridge/bridge/server.ts`)
-defaults to it when started. Security Everything's registry proxy on `:8893` loaded it too, until its retirement on
-2026-12-01 (SE `c5702b96`). (The vault bridge's `miyo_search_context` asks `vault-search.sock` since 2026-12-01 and
-needs no CA; the launcher's `caCertPath` setting is now unused by it.)
+Keychain. A Node process that dials an HTTPS loopback service needs `NODE_EXTRA_CA_CERTS` pointing at that root;
+none is left to dial since LLM Guard on `:8000` went with Security Everything on 2026-12-04 (the engine's
+`promptGuard` entry in `config/llm-providers.json` stays `enabled: false`). A client of the bridge sockets,
+`vault-search.sock` or `searxng.sock` needs none: there is no TLS on a socket (the searxng-search registrations
+dropped the variable on 2026-12-01). Never delete the leaf pair: the engine's bridge server
+(`openclaw-bridge/bridge/server.ts`) defaults to it when started. (Security Everything's registry proxy on `:8893`
+loaded it too until 2026-12-01, and its Wazuh proxy and obsidianwatch until 2026-12-04.) (The vault bridge's
+`miyo_search_context` asks `vault-search.sock` since 2026-12-01 and needs no CA; the launcher's `caCertPath`
+setting is now unused by it.)
 
 ## Health checks
 
@@ -481,6 +473,5 @@ in the 2026-10 reorganization, with its restore command, is in
 ## Browser Session History
 
 Entries live in [`docs/history/browser-sessions.md`](docs/history/browser-sessions.md) (newest at top,
-format and rules at its head). Per the global `~/.claude/CLAUDE.md` rule, a session that uses the Claude
-Browser pane or Claude in Chrome non-trivially prepends one entry there. Security-console sessions log in
-`~/Security Everything/docs/browser-session-history/`.
+format and rules at its head). A session that uses the Claude Browser pane or Claude in Chrome non-trivially
+prepends one entry there.
