@@ -299,6 +299,32 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-09T01:10Z · Desktop Claude Code (TRINC, side session of the engine-blueprint session) · **Backups refreshed to `9410117`: bundle, Drive snapshot and restore notes, `Skills-Integrations/` at `trinc-engineering` 2.1.14, and five NotebookLM canon copies**
+- **SCOPE NOTE:** infra (the monorepo backups and the Drive's offsite copies). Current focus is unchanged.
+- **Did:** on the operator's "Pushed, send it" (relayed by the engine-blueprint session), in its order:
+  1. Cut `TRINC-FULL-backup-20261208-1649.bundle` at `9410117` (pushed 16:45 PST) with `trinc-backup.sh --prune`; the 15:56 `5c42940` pair went to the Trash. Exported `9410117` with `git archive` into a new Drive folder with one `cp -R`, trashed the `5c42940` snapshot with one `mv`, renamed the new folder `Monorepo`, and wrote `Backups/README-RESTORE.md` + `SHA256SUMS.txt` as new files.
+  2. `Skills-Integrations/trinc-local/`: the 7 files `trinc-engineering` 2.1.14 changed were overwritten in place with `cp -X`, and the folder's `README.md` and `SHA256SUMS.txt` were written as new files. The README's "not in this folder" row for Security Everything's skills now says they were retired on 2026-12-04.
+  3. `NotebookLM/Source-documents/`: the ARCHITECTURE, HOW-IT-WORKS, STATUS, SYSTEM-REALITY and ENGINE-CODEBASE-MAP copies were re-exported from `9410117` and overwritten in place (same file, same inode). The OFFERINGS copy already matched its source.
+  - Kits: `~/.local/share/trinc-rollback/snapshot-9410117/`, `skills-refresh-20261208-2.1.14/` and `nlm-refresh-20261208/`.
+- **Verified:**
+  - Bundle: both copies verify (47 refs), hash to `37aee731…f901` and are byte-identical. A test clone with the README's command checked out `9410117` clean.
+  - Snapshot:
+    - 3,347 of 3,347 entries match the commit, in staging and again in Drive after the swap.
+    - All 3,342 files and 506 folders carry Google ids, no title appears twice in a folder, and nothing is queued.
+    - The old folder and its 19 children show as trashed.
+    - The four rewritten notes (two in `Backups/`, two in `Skills-Integrations/`) have new ids.
+  - Skills: 33 of 33 files are identical to the live plugins. Each overwrite kept its Drive id and reached Google at its new size: a copy of DriveFS's database, and fileproviderd's `ul:uploaded` with nothing pending. deploy-surface's copy, untagged since 11-28, was proven by the id the database gives.
+  - NotebookLM:
+    - The converter still rebuilds each old copy from its banner commit with identical text.
+    - The secret scan finds 0 HIGH; its two review items are the public business address and a bundle path, as on 12-01.
+    - Each overwrite kept its Drive id and reached Google at its new size, proven the same way.
+- **Found:**
+  - All seven NotebookLM chapters (last refreshed 12-01) still describe the YubiKey operator-approve step as current, and chapter 00's update log ends at 12-01. That is outside this brief, so they are not edited.
+  - `ARCHITECTURE.md` at `9410117` still draws the Security Bridge among Obsidian's bridges "(owned by ~/Security Everything)", while the 2.1.14 invariant-check skill calls it retired. Its NotebookLM copy repeats that, being verbatim.
+  - DriveFS's orphan local-only rows rose from 69 to 116 during the upload; none has an item row.
+- **State:** root `CLAUDE.md`'s Current backup line, its Skills-Integrations and NotebookLM sentences, and this entry are uncommitted, for the operator to sign. Neither backup holds that records commit.
+- **Next:** (1) the operator signs and pushes the records; (2) a decision: do the NotebookLM chapters get a refresh for the 2026-12-04 retirements (its own task; the canon copies are current)?; (3) the next cut, after the next substantial batch of commits.
+
 ### 2026-12-09T00:40Z · Desktop Claude Code (TRINC; the outbound-copy side session's work, logged by the engine-blueprint session) · **Outbound copy fixed and the pharmacovigilance-sample withdrawal carried through this branch: 33 files, 25 in `211778c` and 8 in the commit that carries this entry**
 - **SCOPE NOTE:** business. This is the 22:35Z entry's "Next (3)", widened to every instance in the two folders; rounds 2-5 ran on the operator's go. Current focus is unchanged.
 - **Did:**

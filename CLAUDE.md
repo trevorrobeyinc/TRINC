@@ -61,35 +61,35 @@ before asserting how the engine behaves.
   `bash /Users/myhome/TRINC/scripts/trinc-backup.sh --prune` (rewritten 2026-11-05: it writes both copies,
   verifies, compares them byte for byte, and moves superseded bundles to the Trash; the Drive snapshot and
   this line stay manual). A bundle carries no gitignored files.
-  **Current (2026-12-08):** `TRINC-FULL-backup-20261208-1556.bundle`, HEAD `5c42940` (branch
-  `claude/board-2026-12-01`, pushed before the cut), sha256 `b95d6f69…1433` (80,988,718 bytes), "records a
-  complete history", 47 refs, byte-identical in both places. The 2026-12-01 pair went to the Trash with the cut,
-  and the Trash was emptied from Finder at 16:09 the same day, so that pair is gone (no Time Machine destination
-  is configured). **Drive:** `TRINC/Monorepo/` is the one snapshot, of the same commit `5c42940` (3,344 files +
-  4 symlinks, exported with `git archive` and copied into a new folder with one `cp -R`; compared entry by entry
-  with the commit, content by SHA-256, 135 executable bits and symlink targets, with 0 differences; all 3,344 files
-  and 508 folders accepted by Google, no title twice in a folder and DriveFS's upload queue empty, before the
-  2026-12-01 `a7a74c7` snapshot was trashed with one `mv`; the Drive connector still lists it in Drive's trash
-  after the Finder empty), and `Backups/README-RESTORE.md` + `SHA256SUMS.txt` were rewritten as new files naming
-  the new bundle. Their restore command now clones `claude/board-2026-12-01`; a test clone with it checked out
-  `5c42940` clean. DriveFS keeps 69 orphan local-only rows (63 from the 11-29 upload retries, 6 from this upload),
-  none with an item row; the kit's `--pre` gate (`~/.local/share/trinc-rollback/snapshot-5c42940/swap_5c42940.py`)
-  counts only local-only rows that have one, and it read READY. Not refreshed with the snapshot (both open):
-  `Skills-Integrations/` lags the live plugins by `trinc-engineering` 2.1.14 (2026-12-04, 7 of 33 files), and five
-  of the six NotebookLM canon copies predate their sources at `5c42940`.
+  **Current (2026-12-08):** `TRINC-FULL-backup-20261208-1649.bundle`, HEAD `9410117` (branch
+  `claude/board-2026-12-01`, pushed before the cut), sha256 `37aee731…f901` (81,019,185 bytes), "records a
+  complete history", 47 refs, byte-identical in both places. The 15:56 `5c42940` pair went to the Trash with the
+  cut. **Drive:** `TRINC/Monorepo/` is the one snapshot, of the same commit `9410117` (3,342 files + 4 symlinks,
+  exported with `git archive` and copied into a new folder with one `cp -R`; compared entry by entry with the
+  commit, content by SHA-256, 135 executable bits and symlink targets, with 0 differences, in staging and again in
+  Drive after the swap; all 3,342 files and 506 folders accepted by Google, no title twice in a folder and DriveFS's
+  upload queue empty, before the `5c42940` snapshot was trashed with one `mv`), and `Backups/README-RESTORE.md` +
+  `SHA256SUMS.txt` were rewritten as new files naming the new bundle. Their restore command clones
+  `claude/board-2026-12-01`; a test clone with it checked out `9410117` clean. DriveFS keeps 116 orphan local-only
+  rows (69 before this upload, 47 that appeared during it), none with an item row; the kit's `--pre` gate
+  (`~/.local/share/trinc-rollback/snapshot-9410117/swap_9410117.py`) counts only local-only rows that have one, and
+  it read READY. `Skills-Integrations/` and five of the six NotebookLM canon copies were refreshed the same evening
+  (below).
   Prove acceptance on NEW files: a file rewritten in place can upload and still lack Google's item id locally
   (`stillPending:xattrs`); for a file that must stay in place, prove the upload from a copy of DriveFS's
   database and fileproviderd's log instead. The Drive's `TRINC/` also holds `Skills-Integrations/trinc-local/`,
   the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins live outside the repo, so no bundle
-  covers them; refreshed by hand after skill changes, last on 2026-12-01 in four rounds for `trinc-engineering`
-  2.1.10 to 2.1.13 (the last for the Security Bridge's move to its socket), the changed files overwritten in place
-  with `cp -X` and the folder's own `README.md` and `SHA256SUMS.txt` rewritten as new files after each round; 33 of
-  33 files identical then),
+  covers them; refreshed by hand after skill changes, last on 2026-12-08 for `trinc-engineering` 2.1.14, the skill
+  edits for the 2026-12-04 retirements: the seven changed files overwritten in place with `cp -X`, each upload
+  proven from DriveFS's database and fileproviderd's log, and the folder's own `README.md` and `SHA256SUMS.txt`,
+  which sit beside `trinc-local/`, rewritten as new files; 33 of 33 files identical then),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
-  chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16 and last refreshed in
-  place on 2026-12-01 for `a7a74c7`, with four canon copies re-exported the same day from `6ea7ff2`, which
-  corrected their sources; each file's banner or "As of" line names the commit it reflects).
+  chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16; each file's banner or
+  "As of" line names the commit it reflects). Five canon copies were re-exported in place on 2026-12-08 from
+  `9410117`; the OFFERINGS copy (`c4db018`) still matches its source. The chapters were last refreshed in place on
+  2026-12-01 for `a7a74c7`, so they predate the 2026-12-04 retirements: all seven still describe the YubiKey
+  operator-approve step as current.
   **Refresh `NotebookLM/` in place**, overwriting each file at its own path: NotebookLM binds a source to one
   Drive file, so a trashed-and-recreated file leaves a dead source in the operator's notebook. Keep one bundle
   version only (two copies of it): superseded bundles go to the Trash once the new one is verified and mirrored.
