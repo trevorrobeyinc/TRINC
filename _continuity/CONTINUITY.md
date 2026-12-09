@@ -297,6 +297,26 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-09T07:05Z · Desktop Claude Code (TRINC, side session of the engine-blueprint session) · **Backups refreshed to `067f89f`: the 22:40 bundle, the Drive snapshot and restore notes, NotebookLM (3 canon copies, 5 chapters) and `Skills-Integrations/`**
+- **SCOPE NOTE:** infra (the monorepo backups and the Drive's offsite copies). Current focus is unchanged.
+- **Did:** on the operator's "Yes, after push" (relayed by the engine-blueprint session). The 04:35Z sweep landed as `067f89f`, signed, and was pushed at 22:35:37 PST; then, in the brief's order:
+  1. Cut `TRINC-FULL-backup-20261208-2240.bundle` at `067f89f` with `trinc-backup.sh --prune`; the 16:49 `9410117` pair went to the Trash. Exported `067f89f` with `git archive` into a new Drive folder with one `cp -R`, trashed the `9410117` snapshot with one `mv`, renamed the new folder `Monorepo`, and wrote `Backups/README-RESTORE.md` + `SHA256SUMS.txt` as new files.
+  2. `NotebookLM/`, in place: the ARCHITECTURE, HOW-IT-WORKS and STATUS copies were re-exported from `067f89f` (the other three copies' sources have the same blob at both commits). Chapters 00, 02, 03, 05 and 06 were revised for the scout on `claude-sonnet-4-6`, root `CLAUDE.md`'s two remaining argv habits (06's `grep -f` lesson rewritten), the business-only nightly memory job (05's "Three memory systems"), no HTTPS loopback service left to dial, the deployed Xcode-agent settings copy that still applies, the 22:40 bundle, the plugin versions and the restore order below. 01 and 04 needed no change.
+  3. `Skills-Integrations/trinc-local/`: the 11 files that `trinc-engineering` 2.1.15, `trinc-productivity` 1.0.3, `trinc-operations` 1.0.2 and `trinc-business` 1.0.7 changed were overwritten in place with `cp -X`, and the folder's `README.md` and `SHA256SUMS.txt` were written as new files.
+  4. Root `CLAUDE.md`: the Current backup line and the Skills-Integrations and NotebookLM sentences.
+  - Kits: `~/.local/share/trinc-rollback/snapshot-067f89f/`, `nlm-refresh-20261208c/` and `nlm-refresh-20261208d/`, `skills-refresh-20261208-2.1.15/`.
+- **Verified:**
+  - Bundle: both copies verify (47 refs), hash to `d7c5641c…95a5` and are byte-identical. A test clone with the README's command checked out `067f89f` clean.
+  - Snapshot: 3,347 of 3,347 entries match the commit, in staging and again in Drive after the swap. All 3,342 files and 506 folders carry Google ids, no title appears twice in a folder, nothing is queued, and the old folder and its 19 children show as trashed.
+  - NotebookLM: the converter still rebuilds each old canon copy from its banner commit with identical text; the secret scan finds 0 HIGH (its one review item is a file path); the spend audit is unchanged (9 spend-capable commands, the same 3 in chapter 03 without the word "warning" directly above). Each of the 9 overwrites (8 at 22:54, chapter 05 again at 23:00) kept its Drive id and reached Google at its new size: a copy of DriveFS's database, and fileproviderd's `ul:uploaded` with nothing pending.
+  - Skills: 33 of 33 files are identical to the live plugins, and each overwrite was proven the same way (deploy-surface's copy, untagged since 11-28, by the id the database gives). The four rewritten notes (two in `Backups/`, two in `Skills-Integrations/`) have new ids.
+- **Found and fixed:**
+  - README-RESTORE's restore block ran `git bundle verify` in `~/Documents`, which git 2.54 refuses ("need a repository to verify a bundle"). The block now verifies inside the fresh clone, and chapter 05's copy of it matches.
+  - Both Drive READMEs said 24 skills; there are 23 (the 33 files are 23 skills, 9 `plugin.json` files and the marketplace file).
+- **Found (not edited):** `ops/tr-suite/manifest.json` still says `"security_checks": "Moved to Security Everything on 2026-11-05 (…)"`. No chapter taught the embedding backfill or `~~monitoring`, so nothing changed for those.
+- **State:** root `CLAUDE.md`'s backup lines and this entry are committed on top of `067f89f`, signed, for the operator to push. Neither backup holds that records commit.
+- **Next:** (1) the operator pushes; (2) the manifest's `security_checks` field, if wanted; (3) the next cut, after the next substantial batch of commits.
+
 ### 2026-12-09T04:35Z · Desktop Claude Code (TRINC, engine-blueprint session) · **The rest of the 2026-12-04 leftovers swept: repo docs and code comments, the local skills and the nightly vault job**
 - **SCOPE NOTE:** infra (docs, code comments, skills, one maintenance script). Current focus is unchanged.
 - **Did** (operator: "Yes, sweep first"; only present-tense claims about retired pieces changed, with history,

@@ -60,36 +60,41 @@ before asserting how the engine behaves.
   `bash /Users/myhome/TRINC/scripts/trinc-backup.sh --prune` (rewritten 2026-11-05: it writes both copies,
   verifies, compares them byte for byte, and moves superseded bundles to the Trash; the Drive snapshot and
   this line stay manual). A bundle carries no gitignored files.
-  **Current (2026-12-08):** `TRINC-FULL-backup-20261208-1649.bundle`, HEAD `9410117` (branch
-  `claude/board-2026-12-01`, pushed before the cut), sha256 `37aee731…f901` (81,019,185 bytes), "records a
-  complete history", 47 refs, byte-identical in both places. The 15:56 `5c42940` pair went to the Trash with the
-  cut. **Drive:** `TRINC/Monorepo/` is the one snapshot, of the same commit `9410117` (3,342 files + 4 symlinks,
+  **Current (2026-12-08):** `TRINC-FULL-backup-20261208-2240.bundle`, HEAD `067f89f` (branch
+  `claude/board-2026-12-01`, pushed before the cut), sha256 `d7c5641c…95a5` (81,063,957 bytes), "records a
+  complete history", 47 refs, byte-identical in both places. The 16:49 `9410117` pair went to the Trash with the
+  cut. **Drive:** `TRINC/Monorepo/` is the one snapshot, of the same commit `067f89f` (3,342 files + 4 symlinks,
   exported with `git archive` and copied into a new folder with one `cp -R`; compared entry by entry with the
   commit, content by SHA-256, 135 executable bits and symlink targets, with 0 differences, in staging and again in
   Drive after the swap; all 3,342 files and 506 folders accepted by Google, no title twice in a folder and DriveFS's
-  upload queue empty, before the `5c42940` snapshot was trashed with one `mv`), and `Backups/README-RESTORE.md` +
+  upload queue empty, before the `9410117` snapshot was trashed with one `mv`), and `Backups/README-RESTORE.md` +
   `SHA256SUMS.txt` were rewritten as new files naming the new bundle. Their restore command clones
-  `claude/board-2026-12-01`; a test clone with it checked out `9410117` clean. DriveFS keeps 116 orphan local-only
-  rows (69 before this upload, 47 that appeared during it), none with an item row; the kit's `--pre` gate
-  (`~/.local/share/trinc-rollback/snapshot-9410117/swap_9410117.py`) counts only local-only rows that have one, and
-  it read READY. `Skills-Integrations/`, five of the six NotebookLM canon copies and all seven NotebookLM chapters
-  were refreshed the same evening (below).
+  `claude/board-2026-12-01`; a test clone with it checked out `067f89f` clean. The restore block now runs
+  `git bundle verify` inside the fresh clone, because git 2.54 refuses it in a plain folder ("need a repository to
+  verify a bundle"). DriveFS keeps 116 orphan local-only rows (unchanged by this upload), none with an item row; the
+  kit's `--pre` gate (`~/.local/share/trinc-rollback/snapshot-067f89f/swap_067f89f.py`) counts only local-only rows
+  that have one, and it read READY. `Skills-Integrations/`, three NotebookLM canon copies and five NotebookLM
+  chapters were refreshed the same night (below).
   Prove acceptance on NEW files: a file rewritten in place can upload and still lack Google's item id locally
   (`stillPending:xattrs`); for a file that must stay in place, prove the upload from a copy of DriveFS's
   database and fileproviderd's log instead. The Drive's `TRINC/` also holds `Skills-Integrations/trinc-local/`,
   the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins live outside the repo, so no bundle
-  covers them; refreshed by hand after skill changes, last on 2026-12-08 for `trinc-engineering` 2.1.14, the skill
-  edits for the 2026-12-04 retirements: the seven changed files overwritten in place with `cp -X`, each upload
-  proven from DriveFS's database and fileproviderd's log, and the folder's own `README.md` and `SHA256SUMS.txt`,
-  which sit beside `trinc-local/`, rewritten as new files; 33 of 33 files identical then),
+  covers them; refreshed by hand after skill changes, last late on 2026-12-08 for `trinc-engineering` 2.1.15,
+  `trinc-productivity` 1.0.3, `trinc-operations` 1.0.2 and `trinc-business` 1.0.7, the follow-ups to the 2026-12-04
+  retirements: the 11 changed files overwritten in place with `cp -X`, each upload proven from DriveFS's database
+  and fileproviderd's log, and the folder's own `README.md` and `SHA256SUMS.txt`, which sit beside `trinc-local/`,
+  rewritten as new files; 33 of 33 files identical then; 9 plugins, 23 skills),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16; each file's banner or
   "As of" line names the commit it reflects). Five canon copies were re-exported in place on 2026-12-08 from
-  `9410117`; the OFFERINGS copy (`c4db018`) still matches its source. The seven chapters were refreshed in place the
-  same evening for the changes through `9410117` (the 2026-12-04 retirements: `--confirm` is taught as the approval,
-  and no lab relies on the retired gate to stop a spend), each upload proven from DriveFS's database and
-  fileproviderd's log.
+  `9410117`, and ARCHITECTURE, HOW-IT-WORKS and STATUS again later that night from `067f89f`; SYSTEM-REALITY and
+  ENGINE-CODEBASE-MAP are unchanged since `9410117`, and the OFFERINGS copy (`c4db018`) still matches its source.
+  The seven chapters were refreshed in place the same evening for the changes through `9410117` (the 2026-12-04
+  retirements: `--confirm` is taught as the approval, and no lab relies on the retired gate to stop a spend), then
+  chapters 00, 02, 03, 05 and 06 for the changes through `067f89f` (the scout on `claude-sonnet-4-6`, two argv
+  habits, the business-only nightly memory job, the 22:40 bundle and the verify-inside-the-clone restore order);
+  each upload proven from DriveFS's database and fileproviderd's log.
   **Refresh `NotebookLM/` in place**, overwriting each file at its own path: NotebookLM binds a source to one
   Drive file, so a trashed-and-recreated file leaves a dead source in the operator's notebook. Keep one bundle
   version only (two copies of it): superseded bundles go to the Trash once the new one is verified and mirrored.
