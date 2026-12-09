@@ -61,24 +61,30 @@ before asserting how the engine behaves.
   `bash /Users/myhome/TRINC/scripts/trinc-backup.sh --prune` (rewritten 2026-11-05: it writes both copies,
   verifies, compares them byte for byte, and moves superseded bundles to the Trash; the Drive snapshot and
   this line stay manual). A bundle carries no gitignored files.
-  **Current (2026-12-01):** `TRINC-FULL-backup-20261201-0740.bundle`, HEAD `a7a74c7`, sha256 `db19e010…f221`
-  (80,870,460 bytes), "records a complete history", 44 refs, byte-identical in both places. The interim 04:55 pair
-  cut earlier that morning is in the Trash. **Drive:** `TRINC/Monorepo/` is the one snapshot, of the same commit
-  `a7a74c7` (3,332 files + 4 symlinks, exported with `git archive` into a new folder; compared entry by entry with
-  the commit, content by SHA-256, 136 executable bits and symlink targets, with 0 differences; every file and
-  folder accepted by Google, with DriveFS's upload queue empty, before the 2026-11-29 `2e6f822` snapshot was
-  trashed with one `mv`), and `Backups/README-RESTORE.md` + `SHA256SUMS.txt` were rewritten as new files naming
-  the new bundle. DriveFS still keeps 63 orphan local-only rows from the 11-29 upload retries, so the kit's strict
-  `--pre` gate cannot read READY. The swap went ahead on the alternative proof: every file and folder carries an
-  id, no title appears twice in a folder, and nothing is queued.
+  **Current (2026-12-08):** `TRINC-FULL-backup-20261208-1556.bundle`, HEAD `5c42940` (branch
+  `claude/board-2026-12-01`, pushed before the cut), sha256 `b95d6f69…1433` (80,988,718 bytes), "records a
+  complete history", 47 refs, byte-identical in both places. The 2026-12-01 pair went to the Trash with the cut,
+  and the Trash was emptied from Finder at 16:09 the same day, so that pair is gone (no Time Machine destination
+  is configured). **Drive:** `TRINC/Monorepo/` is the one snapshot, of the same commit `5c42940` (3,344 files +
+  4 symlinks, exported with `git archive` and copied into a new folder with one `cp -R`; compared entry by entry
+  with the commit, content by SHA-256, 135 executable bits and symlink targets, with 0 differences; all 3,344 files
+  and 508 folders accepted by Google, no title twice in a folder and DriveFS's upload queue empty, before the
+  2026-12-01 `a7a74c7` snapshot was trashed with one `mv`; the Drive connector still lists it in Drive's trash
+  after the Finder empty), and `Backups/README-RESTORE.md` + `SHA256SUMS.txt` were rewritten as new files naming
+  the new bundle. Their restore command now clones `claude/board-2026-12-01`; a test clone with it checked out
+  `5c42940` clean. DriveFS keeps 69 orphan local-only rows (63 from the 11-29 upload retries, 6 from this upload),
+  none with an item row; the kit's `--pre` gate (`~/.local/share/trinc-rollback/snapshot-5c42940/swap_5c42940.py`)
+  counts only local-only rows that have one, and it read READY. Not refreshed with the snapshot (both open):
+  `Skills-Integrations/` lags the live plugins by `trinc-engineering` 2.1.14 (2026-12-04, 7 of 33 files), and five
+  of the six NotebookLM canon copies predate their sources at `5c42940`.
   Prove acceptance on NEW files: a file rewritten in place can upload and still lack Google's item id locally
   (`stillPending:xattrs`); for a file that must stay in place, prove the upload from a copy of DriveFS's
   database and fileproviderd's log instead. The Drive's `TRINC/` also holds `Skills-Integrations/trinc-local/`,
   the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins live outside the repo, so no bundle
-  covers them; refreshed by hand after skill changes, last on 2026-12-01 in three rounds for `trinc-engineering`
-  2.1.10, 2.1.11 and 2.1.12 (the last for SearXNG's move to `searxng.sock`), the changed files overwritten in place
+  covers them; refreshed by hand after skill changes, last on 2026-12-01 in four rounds for `trinc-engineering`
+  2.1.10 to 2.1.13 (the last for the Security Bridge's move to its socket), the changed files overwritten in place
   with `cp -X` and the folder's own `README.md` and `SHA256SUMS.txt` rewritten as new files after each round; 33 of
-  33 files identical),
+  33 files identical then),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16 and last refreshed in

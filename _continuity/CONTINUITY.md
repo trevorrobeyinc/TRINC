@@ -299,6 +299,14 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-09T00:15Z · Desktop Claude Code (TRINC, side session of the engine-blueprint session) · **Backups refreshed to `5c42940`: a new bundle pair, the Drive snapshot and its restore notes**
+- **SCOPE NOTE:** infra (the monorepo backups). Current focus is unchanged.
+- **Did:** after the operator pushed `5c42940` (15:55 PST), cut `TRINC-FULL-backup-20261208-1556.bundle` with `trinc-backup.sh --prune`; exported `5c42940` with `git archive` into a new Drive folder, trashed the `a7a74c7` snapshot with one `mv`, and wrote `Backups/README-RESTORE.md` + `SHA256SUMS.txt` as new files (the restore command now clones `claude/board-2026-12-01`). Kit: `~/.local/share/trinc-rollback/snapshot-5c42940/`.
+- **Verified:** both bundle copies verify (47 refs) and hash to `b95d6f69…1433`; 3,349 of 3,349 entries match the commit, in staging and in Drive; every file and folder carries a Google id and nothing is queued; the new notes have new ids; a test clone with the README's command checked out `5c42940` clean.
+- **Found:** Finder emptied the Trash at 16:09 PST, after the cut, so the 12-01 bundle pair is gone for good (no Time Machine); the old Drive snapshot and the retired notes are still in Drive's trash. Neither backup has `cfcd9ab` (15:59), the outbound-copy commit `211778c` (16:16, pushed 16:18) or that work's uncommitted round 5.
+- **State:** root `CLAUDE.md`'s Current backup line and this entry are uncommitted, for the operator to sign.
+- **Next:** a fresh cut, both legs, once round 5 and these records are committed and pushed. Separately, refresh `Skills-Integrations/` (`trinc-engineering` 2.1.14) and the five stale NotebookLM canon copies in place; their source files are unchanged since `5c42940`, so that refresh stays valid at the next cut.
+
 ### 2026-12-08T22:50Z · Desktop Claude Code · **Engine Phase 1 + 1b committed as signed `5c42940` on `claude/board-2026-12-01`; not pushed yet**
 - **SCOPE NOTE:** business (the work of the two entries below). Current focus is unchanged.
 - **Did:** at the operator's request, committed both entries' work as one YubiKey-signed commit, `feat(engine): computed numbers and the number check (blueprint Phase 1 + 1b)`: 26 files (the fact compiler, the number check, Phase 1b's sharing, their tests and run #7 fixtures, the two `product-strategy/` docs, SYSTEM-REALITY, ENGINE-CODEBASE-MAP, CHANGELOG, the engine CLAUDE.md and the two entries below), staged by explicit path. Left out on purpose: the October feed-refresh folder (untracked, not this work). None of the outbound-copy session's edits were in the tree at signing time, so the commit holds none of them.
