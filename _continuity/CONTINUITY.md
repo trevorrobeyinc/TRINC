@@ -299,6 +299,27 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-09T02:20Z · Desktop Claude Code (TRINC, side session of the engine-blueprint session) · **NotebookLM's seven chapters refreshed in place for the 2026-12-04 retirements (through `9410117`)**
+- **SCOPE NOTE:** infra (the operator's NotebookLM manual in the business Drive). Current focus is unchanged.
+- **Did:** on the operator's "Yes, do it here" (the 01:10Z entry's Next (2)), made 234 edits to the Word XML of all seven chapters (`00-Start-Here` to `06-Code-Map-Glossary-and-FAQ`) and overwrote each file in place: same file and inode, so each stays the same NotebookLM source.
+  - Two writes. All seven went at 18:19 PST. Chapters 02 and 05 went again at 18:26, because the engine-blueprint session had removed the Security Bridge plugin from My Digital Garden at about 18:00 (operator: "Yes, remove it"). They now say "removed from My Digital Garden on 2026-12-08" and count three Obsidian bridges.
+  - The chapters now teach `--confirm` as the approval. Role-router's `PHASE15` check stays, and `--operator-approve` is accepted and ignored. The gate's arm, ceremony and token steps, its two tables and its troubleshooting rows are gone, or kept only as dated history.
+  - Every exercise that used to stop at the gate now keeps `--provider mock` or says plainly that it would spend. That covers the probe and the research task run without mock, and Lab 4's full command, which now drops `--confirm` and shows the `--confirm is required` refusal.
+  - Security Everything, Falcon, the watchers, the global vault and `yk-aqua-preflight` appear only in the past tense. Chapter 05's restore names the 16:49 bundle and clones `claude/board-2026-12-01`, and chapter 00's update log gains a 12-08 entry.
+  - Kit: `~/.local/share/trinc-rollback/nlm-refresh-20261208b/`. Its `nlm_docx.py` gained `delete_row` and `delete_table`, with a synthetic-table self-test.
+- **Verified:**
+  - Every edit quoted its paragraph's current text and applied, and the XML is well-formed.
+  - The secret scan finds 0 HIGH; its one review item is the public business address, as before.
+  - A lint of the 186 changed paragraphs finds no unbalanced code or bold markers.
+  - Every command that can start a real run sits under a WARNING line or is one of Lab 3's deliberately broken commands.
+  - Each overwrite kept its Drive id and reached Google at its new size (a copy of DriveFS's database, and fileproviderd's `ul:uploaded` with nothing pending).
+- **Found (not edited here):**
+  - Root `CLAUDE.md` still describes Security Everything's pieces as live in several places: the Security section, argv hygiene's Falcon wording, the `security-bridge.sock` row, Xcode's gated launcher (now `xcrun mcpbridge`), the browser gates, `~/.local/share/trevclaw-tls-proxies/` (gone) and the TLS section's Wazuh and obsidianwatch mentions. The engine-blueprint session will clear these, and `ARCHITECTURE.md`'s, after this records commit.
+  - The nightly perseus maintain job still lists the retired global vault.
+  - Chapter 06 says scout runs on Opus; it has run on Sonnet 4.6 since 2026-12-01. That is outside the retirements, so it is unchanged.
+- **State:** this entry and root `CLAUDE.md`'s two NotebookLM sentences are uncommitted, on top of `d5e9448`, for the operator to sign. The 01:10Z entry's records were committed and signed as `d5e9448` (pushed at 17:47 PST), so that entry's State line is out of date.
+- **Next:** (1) the operator signs this and pushes the branch; (2) the engine-blueprint session's root `CLAUDE.md` and `ARCHITECTURE.md` cleanup, then one more in-place re-export of ARCHITECTURE's NotebookLM copy.
+
 ### 2026-12-09T01:10Z · Desktop Claude Code (TRINC, side session of the engine-blueprint session) · **Backups refreshed to `9410117`: bundle, Drive snapshot and restore notes, `Skills-Integrations/` at `trinc-engineering` 2.1.14, and five NotebookLM canon copies**
 - **SCOPE NOTE:** infra (the monorepo backups and the Drive's offsite copies). Current focus is unchanged.
 - **Did:** on the operator's "Pushed, send it" (relayed by the engine-blueprint session), in its order:

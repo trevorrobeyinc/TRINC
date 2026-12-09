@@ -73,8 +73,8 @@ before asserting how the engine behaves.
   `claude/board-2026-12-01`; a test clone with it checked out `9410117` clean. DriveFS keeps 116 orphan local-only
   rows (69 before this upload, 47 that appeared during it), none with an item row; the kit's `--pre` gate
   (`~/.local/share/trinc-rollback/snapshot-9410117/swap_9410117.py`) counts only local-only rows that have one, and
-  it read READY. `Skills-Integrations/` and five of the six NotebookLM canon copies were refreshed the same evening
-  (below).
+  it read READY. `Skills-Integrations/`, five of the six NotebookLM canon copies and all seven NotebookLM chapters
+  were refreshed the same evening (below).
   Prove acceptance on NEW files: a file rewritten in place can upload and still lack Google's item id locally
   (`stillPending:xattrs`); for a file that must stay in place, prove the upload from a copy of DriveFS's
   database and fileproviderd's log instead. The Drive's `TRINC/` also holds `Skills-Integrations/trinc-local/`,
@@ -87,9 +87,10 @@ before asserting how the engine behaves.
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16; each file's banner or
   "As of" line names the commit it reflects). Five canon copies were re-exported in place on 2026-12-08 from
-  `9410117`; the OFFERINGS copy (`c4db018`) still matches its source. The chapters were last refreshed in place on
-  2026-12-01 for `a7a74c7`, so they predate the 2026-12-04 retirements: all seven still describe the YubiKey
-  operator-approve step as current.
+  `9410117`; the OFFERINGS copy (`c4db018`) still matches its source. The seven chapters were refreshed in place the
+  same evening for the changes through `9410117` (the 2026-12-04 retirements: `--confirm` is taught as the approval,
+  and no lab relies on the retired gate to stop a spend), each upload proven from DriveFS's database and
+  fileproviderd's log.
   **Refresh `NotebookLM/` in place**, overwriting each file at its own path: NotebookLM binds a source to one
   Drive file, so a trashed-and-recreated file leaves a dead source in the operator's notebook. Keep one bundle
   version only (two copies of it): superseded bundles go to the Trash once the new one is verified and mirrored.
