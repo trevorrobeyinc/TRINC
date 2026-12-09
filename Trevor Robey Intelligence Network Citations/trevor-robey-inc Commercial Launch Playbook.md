@@ -6,6 +6,14 @@
 >
 > *Elevator:* Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included.
 
+> **WITHDRAWN 2026-12-02: the pharmacovigilance sample this playbook plans around.** Its citations do not match its
+> claims (the check is in [`MANIFEST.md`](workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/MANIFEST.md)).
+> Every step below that publishes, lists, attaches or reuses it is void: the Hugging Face gated dataset, the free AWS
+> listing, the Snowflake free citation-index listing (that pack's citation table) and the Datarade Sample Pack, so a
+> Datarade re-application is no longer "no rework needed". Datarade received the pack with the 2026-05-11
+> application; it was never published on Hugging Face (checked 2026-12-02). A sample for any of these channels must
+> come from a gate-PASS run.
+
 > ### STATUS UPDATE — 2026-05-04 (table kept live; rows current as of 2026-05-26 — see PROGRESS LOG 2026-05-26 below)
 >
 > The April 30 channel sequence (Datarade #1 → AWS DX #2 → HF #3) is partially blocked. Updated standing:
@@ -613,6 +621,10 @@ Strategy: publish executive summaries, methodological teardowns, visually compel
 > **Strategy (2026-06-10):** artifact + direct outbound first. Get one live citable artifact out (zero gatekeeper), then run the **direct-sale motion** — which is both the real near-term revenue source *and* the "establishment" proof that re-opens Datarade and Snowflake. Marketplaces come last, with proof in hand. **All sends/submissions are operator-executed and manual** (per the manual-only external-action rule); this plan prepares the moves, it does not auto-execute them. Log every touch in [`12-pipeline-tracking/`](12-pipeline-tracking/).
 
 ### Week 1 (Jun 10–16) — one live artifact + unblock the stall
+
+> **WITHDRAWN 2026-12-02: step 1 below.** It publishes the withdrawn pharmacovigilance sample pack (see the banner at
+> the top).
+
 1. **Publish the free Pharmacovigilance sample pack on HuggingFace** as a gated dataset. It's the only channel with **zero review gate** → your first public, citable artifact and a lead-capture surface. Artifacts already staged in `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/`; reuse the brand-current Sample Pack + Data Dictionary from the Datarade submission (HubSpot UUID `f2e8abb3-…`). *(recommendation: this is the single highest-leverage move this week.)*
 2. **AWS — verify-first, do not blind-send.** Before sending follow-up #3: (a) check `trevorrobeyinc@gmail.com` (separate alias inbox); (b) sign into the AWS console (IAM Identity Center SSO, acct `833390816446`, [`03-platforms/aws-data-exchange/account-access.md`](03-platforms/aws-data-exchange/account-access.md)) and read the Marketplace/Data Exchange **case history** — the thread most likely lives there, not in email. If found, paste verbatim into [`correspondence-2026-05.md`](03-platforms/aws-data-exchange/correspondence-2026-05.md) then send follow-up #3 / file the Seller-Operations "Onboarding Request" case. If not found, treat AWS as **not actually in progress** and deprioritize behind outbound.
 
@@ -651,6 +663,11 @@ credibility/lead-source play. It still is not the near-term *revenue* motion (th
 outbound), but it is a live asset instead of a blocked one.
 
 ### Week 1 (Jul 22–28) — get the first live artifacts out
+
+> **WITHDRAWN 2026-12-02: steps 1 and 3, and the free pack in step 2.** They publish the withdrawn pharmacovigilance
+> sample or its citation table (see the banner at the top). The first product staged for AWS is now the Trial Graveyard
+> Feed (operator decision 2026-10-20).
+
 1. **Publish the free Pharmacovigilance sample on HuggingFace** (zero gate) — still the fastest first
    public, citable artifact. Bundle staged in `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/`.
 2. **Publish the first AWS listing** now that the account is cleared: the free Pharmacovigilance Sample

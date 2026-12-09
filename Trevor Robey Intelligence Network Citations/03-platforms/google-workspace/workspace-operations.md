@@ -271,6 +271,8 @@ zero activity.**
 2b. ~~**Send-as + signature + reply behavior**~~ ✅ **DONE 2026-07-23** — verified live (§1).
 3. **File the EIN** (free, instant, IRS online) — unblocks banking + the AWS legal-entity field. *(Operator)*
 4. ~~**Change the AWS root email** off `my.strayer.edu` — the actual fix for lost AWS mail. *(Operator, root+MFA)*~~ ✅ **DONE 2026-10-21** — root = `aws@trevorobeyinc.com` (Workspace group).
-5. **Publish the first AWS listing** — the free Pharmacovigilance Sample Pack is closest (blocked on
-   MD→PDF conversion + a MANIFEST byte-count/file-count mismatch). *(Operator + engine)*
+5. **Publish the first AWS listing** — the first product staged for it is the Trial Graveyard Feed (operator decision
+   2026-10-20; `workspace/aws-marketplace-listing/trial-graveyard-feed/`), and its listing decisions are the
+   operator's (the root `STATUS.md`). The free Pharmacovigilance Sample Pack once named here is **WITHDRAWN**
+   (2026-12-02: its citations do not match its claims) and must not be uploaded. *(Operator + engine)*
 6. Build the two Sheets; sweep stale pricing from collateral.

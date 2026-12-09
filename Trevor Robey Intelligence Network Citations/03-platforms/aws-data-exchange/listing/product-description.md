@@ -1,5 +1,9 @@
 # AWS Data Exchange — Listing Copy
 
+> **WITHDRAWN 2026-12-02: the free pack this listing copy is built around.** Its citations do not match its claims
+> (the check is in `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/MANIFEST.md`); never list it or
+> enter this copy for it.
+
 **Product:** Pharmacovigilance Signal Synthesis — Free Citation-Traced Sample Pack (free tier of a single Files-type data set; paid offers attached to the same product)
 **Provider entity:** Trevor Robey Intelligence Network Citations LLC (California LLC, Entity No. B20260217250)
 **Wordmark:** Trevor Robey, INC.

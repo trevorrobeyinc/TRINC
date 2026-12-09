@@ -39,6 +39,11 @@ ToolUniverse is a pinned submodule at [`vendor/tooluniverse/`](vendor/tooluniver
 
 ## 0c. AWS Data Exchange — listing progress (as of 2026-05-07)
 
+> **WITHDRAWN 2026-12-02: the pack this section lists.** Its citations do not match its claims (the check is in
+> [`MANIFEST.md`](workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/MANIFEST.md)); never upload it. The
+> table below is kept as the record. The `listing-and-dsa.zip` it names is not in the folder, and "29
+> verified-identifier rows" was never true: 13 of the pack's 21 checkable identifiers are wrong or do not exist.
+
 **Status**: standards-compliant listing draft complete; awaiting AWS Data Exchange Provider Qualification approval. Scheduled go-live target: Week 3 (May 11–15).
 
 | Item | State |
@@ -372,8 +377,8 @@ Usage records are appended to `state/usage/{api_key}/{yyyy-mm}.jsonl`. Use `expo
 
 | Asset | File | Purpose |
 |-------|------|---------|
-| Sample deliverable (8-12 page) | `workspace/collateral/samples/pharmacovigilance-sample-deliverable.md` | Gated sample for qualified prospects — request via email |
-| 2-page teaser | `workspace/collateral/samples/pharmacovigilance-2page-teaser.md` | Email attachment for Day 7 follow-ups |
+| Sample (ALS proof run) | `workspace/collateral/samples/trial-design-benchmark-sample-als.md` | The sample to send, attach or demo, Day 7 follow-ups included; remove its "Operator notes" part first |
+| Pharmacovigilance sample and 2-page teaser | `workspace/collateral/samples/pharmacovigilance-sample-deliverable.md`, `workspace/collateral/samples/pharmacovigilance-2page-teaser.md` | **WITHDRAWN 2026-12-02**: their citations do not match their claims. Never send, attach or demo them |
 | Landing page | `workspace/collateral/landing-page/index.html` | Static HTML, served from the Cloudflare worker `shy-grass-fccd` at trevorobeyinc.com (steps in the engine `CLAUDE.md`) |
 | Prospect targeting guide | `07-outbound/prospect-targeting-guide.md` | LinkedIn search strings, ICP, week-by-week execution plan, discovery call script |
 | LinkedIn templates | `07-outbound/linkedin-openers/linkedin-connection-templates.md` | 4 connection requests + 4 follow-up messages by persona |
@@ -409,7 +414,7 @@ NOT the business site. Note the spelling: business = `trevorobeyinc` (one r), pe
 | Week | Activity | Target |
 |------|----------|--------|
 | 1 | Build 50-prospect list, send 40 cold emails (10/day) | 40 emails sent |
-| 2 | Day 3 + Day 7 follow-ups, 10 new emails, attach 2-page teaser on Day 7 | All follow-ups complete |
+| 2 | Day 3 + Day 7 follow-ups, 10 new emails, attach the ALS proof-run sample on Day 7 | All follow-ups complete |
 | 3 | Refresh 25 prospects, A/B subject lines, LinkedIn follow-ups | 75 total prospects |
 
 Target: 5-10% reply rate, 2-3 discovery calls/week by Week 3.

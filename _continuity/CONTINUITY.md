@@ -299,6 +299,55 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-09T00:40Z · Desktop Claude Code (TRINC; the outbound-copy side session's work, logged by the engine-blueprint session) · **Outbound copy fixed and the pharmacovigilance-sample withdrawal carried through this branch: 33 files, 25 in `211778c` and 8 in the commit that carries this entry**
+- **SCOPE NOTE:** business. This is the 22:35Z entry's "Next (3)", widened to every instance in the two folders; rounds 2-5 ran on the operator's go. Current focus is unchanged.
+- **Did:**
+  - Round 1 replaced two false claims:
+    - The "cryptographic provenance chain": nothing chain-hashes citations. Replaced with the per-file SHA-256 seal, registry re-resolution when the report is assembled, and the reproducibility manifest.
+    - The unsourced "30-70%": replaced with SourceCheckup (Wu et al., *Nature Communications* 16:3615, 2025, PMID 40240349).
+  - Round 2 applied every brand-check fix that has canonical wording:
+    - added the LLC disclosure;
+    - replaced the "Every claim…" variants;
+    - changed "at delivery" to "when the report is assembled";
+    - removed the evidence appendix, the drug-database row and two landing-page overstatements.
+  - Rounds 3 and 4 brought the relabel's withdrawal of the pharmacovigilance sample (brand snapshot `8da2d60`) into this branch:
+    - WITHDRAWN banners on the sample, the 2-page teaser, the AWS sample pack, the Hugging Face folder and the Datarade application;
+    - every email, LinkedIn message and demo step that sent, attached or described the sample now uses the ALS proof-run sample (`trial-design-benchmark-sample-als.md`), whose two "at delivery" lines are fixed;
+    - `README.brand.md` no longer says to print the teaser to PDF, and names the real landing-page source;
+    - the rendered teaser page and the stale `01-brand-system/landing-page/` copy are deleted;
+    - round 2's wording is applied to the academic and CI-director emails.
+  - Round 5 marked the withdrawal where the relabel's sweep did not reach:
+    - `REVENUE_PLAYBOOK.md`: a banner on the AWS listing section (0c); the collateral table and the outbound cadence (section 10) now name the ALS sample;
+    - the Commercial Launch Playbook: a banner, plus notes on its two Week-1 plans;
+    - `workspace-operations.md` to-do 5 and `seller-registration.md`: the first product staged for AWS is the Trial Graveyard Feed;
+    - `private-offer-tiers.md` no longer calls the pack "the live" free sample;
+    - the AWS listing drafts (`listing/product-description.md`, `listing/data-eligibility-and-compliance.md`) and the pack's paste-ready `listing-copy.txt` carry banners.
+- **Verified (by the copy session):**
+  - The banners and copied blocks match the snapshot's text, except three sentences about when the teaser page went (this branch deletes it only now).
+  - The relabel's brand snapshot is here in full: all 15 files it changes are among the 33.
+  - No outbound template, collateral file or brand README still tells anyone to send, demo or print the withdrawn sample. Every planning-doc step that sends, publishes or lists it sits under a WITHDRAWN note, and no code reads the changed or deleted files.
+  - Left on purpose: counsel-review legal drafts, records of what was sent to AWS, parked Datarade files and the Hugging Face inputs to the bannered dataset card still mention the pack. The engine `CLAUDE.md:503` still describes the samples folder by it (Next 3).
+  - The two demo identifiers were re-checked at their registries: NCT07322003 (Prilenia, Phase 3) and PMID 42348198 (JAMA 2026).
+  - Dollar figures are unchanged in every changed file; LinkedIn connection notes are at most 293 characters.
+  - The round-1 and round-2 landing pages are live, and the landing page source matches the live site.
+- **Re-checked before round 5 was signed (engine-blueprint session):** every dollar figure in the 8 files matches HEAD; `git diff --check` is clean; `secrets:verify` passes; a three-way merge preview against `8da2d60` is clean for all 8; `listing-copy.txt`'s banner is byte-identical to `listing-copy.md`'s; every path the new text names exists; the 2026-10-20 decision is §7 of `_continuity/handoffs/HANDOFF-2026-10-21.md`; the 13-of-21 count and the Hugging Face and Datarade facts match the banner of the pack's `MANIFEST.md`; the Snowflake free listing is that pack's citation table (Commercial Launch Playbook line 322).
+- **State:** on `claude/board-2026-12-01`: rounds 1-4 (25 paths, 23 edited and 2 deleted) are `211778c` (operator, signed, pushed 16:18 PST); round 5's 8 files are committed with this entry. The backup records (root `CLAUDE.md`'s Current line and the 00:15Z entry below) are the signed commit just before this one, so that entry's State line is out of date. Both commits are for the operator to push.
+- **Merge note:** merging the relabel gives six small conflicts; round 5 adds none.
+  - Keep this branch's line at `email-quant-analyst.md:15` and `index.html:701`. The relabel's lines there still carry the "cryptographic evidence ledger" and "real public identifier" claims.
+  - Keep this branch's line at `email-academic-researcher.md:15`, then use the relabel's "powered by TRINC".
+  - Take the relabel's side at `pharmacovigilance-2page-teaser.md:5-6`, `README.brand.md:40-41` and `README.brand.md:68-70`.
+- **Next:**
+  1. Operator: push `claude/board-2026-12-01`.
+  2. Then a fresh backup cut, both legs (the 00:15Z entry's Next): neither backup has `cfcd9ab`, `211778c` or these two commits.
+  3. Optional: the engine `CLAUDE.md:503` folder map still lists the "Redacted sample deliverable, 2-page email teaser" as the samples folder's contents.
+  4. Decisions still open:
+     - MNPI wording;
+     - delivery channels;
+     - prices, unsourced figures and turnarounds;
+     - the target-validation collateral;
+     - SKUs with no buyer-ZIP path;
+     - the CI email's "Clinical Trial Landscape" / "Rare Disease Brief" names.
+
 ### 2026-12-09T00:15Z · Desktop Claude Code (TRINC, side session of the engine-blueprint session) · **Backups refreshed to `5c42940`: a new bundle pair, the Drive snapshot and its restore notes**
 - **SCOPE NOTE:** infra (the monorepo backups). Current focus is unchanged.
 - **Did:** after the operator pushed `5c42940` (15:55 PST), cut `TRINC-FULL-backup-20261208-1556.bundle` with `trinc-backup.sh --prune`; exported `5c42940` with `git archive` into a new Drive folder, trashed the `a7a74c7` snapshot with one `mv`, and wrote `Backups/README-RESTORE.md` + `SHA256SUMS.txt` as new files (the restore command now clones `claude/board-2026-12-01`). Kit: `~/.local/share/trinc-rollback/snapshot-5c42940/`.

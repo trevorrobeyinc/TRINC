@@ -15,7 +15,7 @@ The product is published as a single AWS Data Exchange **Files-type data set** (
 
 | Layer | Visibility | Pricing model | Audience | Purpose |
 |---|---|---|---|---|
-| **A. Public free sample** | Public | Free | All AWS accounts | Top-of-funnel; demonstrates the citation-discipline moat. This is the live **Pharmacovigilance Signal Synthesis — Free Citation-Traced Sample Pack** (10 ICI-class adverse-event signals, 29 verified-identifier rows). |
+| **A. Public free sample** | Public | Free | All AWS accounts | Top-of-funnel; demonstrates the citation-discipline moat. It was to be the **Pharmacovigilance Signal Synthesis — Free Citation-Traced Sample Pack**, which was never listed and is **WITHDRAWN** (2026-12-02; see §2). A Layer-A sample must come from a gate-PASS run. |
 | **B. Public paid offer** | Public | Paid subscription (USD, per-duration, pay-upfront) | All AWS accounts (self-serve) | The standing list-price offer that every public buyer sees. **A public offer is an AWS prerequisite before any private offer can exist for a publicly-visible product.** |
 | **C. Private offers (tiered)** | Private | Negotiated, keyed to deal size | Named AWS account IDs | Custom terms for specific buyers; the **3% / 2% / 1.5%** discount ladder applies here. |
 
@@ -24,6 +24,11 @@ AWS rule that drives this ordering: for a publicly-visible product you **must cr
 ---
 
 ## 2. Layer A — Public free sample
+
+> **WITHDRAWN 2026-12-02: the pack this section describes.** Its citations do not match its claims (the check is in
+> `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/MANIFEST.md`); never list it. The rows below are the
+> plan as written, and "29 verified-identifier rows" was never true: 13 of the pack's 21 checkable identifiers are
+> wrong or do not exist.
 
 | Field | Value | Source |
 |---|---|---|

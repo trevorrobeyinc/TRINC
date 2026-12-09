@@ -1,5 +1,9 @@
 # DATA-ELIGIBILITY ATTESTATION & AWS DATA EXCHANGE COMPLIANCE CHECKLIST
 
+> **WITHDRAWN 2026-12-02: the free pack this attestation covers.** Its citations do not match its claims (the check is
+> in `workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/MANIFEST.md`); never list it or submit this
+> attestation for it.
+
 **Product:** Pharmacovigilance Signal Synthesis — Free Citation-Traced Sample Pack (and the paid offers built on the same methodology)
 **Provider:** Trevor Robey Intelligence Network Citations LLC, a California limited liability company (CA SOS Entity No. B20260217250, filed 2026-05-06), doing business under the wordmark "Trevor Robey, INC." (INC = Intelligence Network Citations)
 **AWS Account:** 833390816446

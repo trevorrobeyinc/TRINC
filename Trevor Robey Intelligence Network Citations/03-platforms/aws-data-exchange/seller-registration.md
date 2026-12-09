@@ -33,4 +33,6 @@
 > Account qualification is DONE. The only thing between here and revenue is
 > **product-side**: create + publish a paid listing (AWS's own product review) —
 > nothing paid is live yet. Listing artifacts for the free Pharmacovigilance
-> Sample Pack are staged (`workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/`).
+> Sample Pack are staged (`workspace/aws-marketplace-listing/pharmacovigilance-sample-pack/`), but that pack is
+> **WITHDRAWN** (2026-12-02: its citations do not match its claims) and must never be listed. The first product
+> staged for AWS is now the Trial Graveyard Feed (operator decision 2026-10-20).
