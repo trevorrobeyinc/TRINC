@@ -1,7 +1,7 @@
 // Tests for src/subprocess/research-notify.ts: the post-run chain's research_notify request to the vault bridge over
 // vault-bridge.sock (bridges-uds, 2026-11-24). Run: npm test
 //
-// openclaw-runner.ts cannot load under node --test (its imports are extensionless), so the request lives in a module
+// trinc-runner.ts cannot load under node --test (its imports are extensionless), so the request lives in a module
 // of its own and the runner only reads the token and calls it; the last test reads the runner's source to keep it
 // that way. A fake vault bridge is served with the bridges' helper on a short /tmp/uds-* home, and every call passes
 // that home: nothing here touches the real run directory or reads a real token.
@@ -88,7 +88,7 @@ const SUCCESS = {
   taskId: "wf-20261124-001",
   title: "trial-design-benchmark complete — 6 notes",
   status: "success" as const,
-  mainNotePath: "OpenClaw/trial-design-benchmark/Overview.md",
+  mainNotePath: "TRINC/trial-design-benchmark/Overview.md",
   vault: "My Digital Garden",
 };
 
@@ -196,11 +196,11 @@ test("a vault bridge that never answers is given up after the timeout, and the r
   assert.equal(received[0].closed, true, "the destroyed request closed the bridge's side too");
 });
 
-test("openclaw-runner.ts sends research_notify only through postResearchNotify: no https, no CA, no TCP address", () => {
-  const runner = fs.readFileSync(join(SRC, "subprocess", "openclaw-runner.ts"), "utf8");
+test("trinc-runner.ts sends research_notify only through postResearchNotify: no https, no CA, no TCP address", () => {
+  const runner = fs.readFileSync(join(SRC, "subprocess", "trinc-runner.ts"), "utf8");
   assert.ok(runner.includes("await postResearchNotify(body, researchNotifyHeaders(body, token));"));
   for (const gone of ['from "https"', "httpsRequest", "rootCA.pem", "caCertPath", "127.0.0.1:8798", "DEFAULT_BRIDGE "]) {
-    assert.equal(runner.includes(gone), false, `openclaw-runner.ts still has ${gone}`);
+    assert.equal(runner.includes(gone), false, `trinc-runner.ts still has ${gone}`);
   }
   const notify = fs.readFileSync(join(SRC, "subprocess", "research-notify.ts"), "utf8");
   assert.equal(/from "(node:)?https"/.test(notify), false, "no https import");

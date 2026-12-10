@@ -48,13 +48,15 @@ require_pattern() {
 }
 
 # 1. The retired YubiKey ceremony stays retired (operator decision, 2026-12-04).
-for retired in scripts/_operator-gate-cli.js openclaw-bridge/core/operator-approve-gate.js; do
+for retired in scripts/_operator-gate-cli.js trinc-bridge/core/operator-approve-gate.js; do
   [[ ! -e "$ROOT/$retired" ]] \
     || fail "operator-gate policy: $retired was retired on 2026-12-04 with the YubiKey gate and must not come back"
 done
-RETIRED_PATTERN='verifyAndConsumeOperatorApproval|enforceOperatorGate|_operator-gate-cli|operator-approved?-gate|openclaw-approve|yk-aqua-preflight'
+# The gate's state directory was ~/.local/state/openclaw-approve/; the 2026-12-02 relabel planned trinc-approve/,
+# which was never created. Either name in code means the gate is back.
+RETIRED_PATTERN='verifyAndConsumeOperatorApproval|enforceOperatorGate|_operator-gate-cli|operator-approved?-gate|(openclaw|trinc)-approve|yk-aqua-preflight'
 RETIRED_HITS="$(grep -rlE --include='*.js' --include='*.cjs' --include='*.mjs' --include='*.sh' -- "$RETIRED_PATTERN" \
-  "$ROOT/scripts" "$ROOT/openclaw-bridge" 2>/dev/null | grep -vF "$ROOT/scripts/verify-operator-gate-policy.sh" || true)"
+  "$ROOT/scripts" "$ROOT/trinc-bridge" 2>/dev/null | grep -vF "$ROOT/scripts/verify-operator-gate-policy.sh" || true)"
 if [[ -n "$RETIRED_HITS" ]]; then
   echo "$RETIRED_HITS" >&2
   fail "operator-gate policy: code still calls the retired YubiKey gate (its CLI, its state directory or its helpers)"

@@ -36,14 +36,14 @@
         "NODE_OPTIONS": "--require /Users/myhome/.claude/mcp/loopback-listen.cjs"
       }
     },
-    "openclaw-obsidian": {
+    "trinc-obsidian": {
       "type": "stdio",
       "command": "/Users/myhome/.nvm/versions/node/v22.13.1/bin/node",
       "args": [
         "/Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-stdio-adapter/index.mjs"
       ],
       "env": {
-        "OBSIDIAN_STDIO_PROFILE": "openclaw",
+        "OBSIDIAN_STDIO_PROFILE": "trinc",
         "NODE_OPTIONS": "--require /Users/myhome/.claude/mcp/loopback-listen.cjs"
       }
     }

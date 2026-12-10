@@ -14,8 +14,8 @@ flight, [`_continuity/CONTINUITY.md`](_continuity/CONTINUITY.md).
 
 > **Brand note.** This is the stack behind **Trevor Robey, INC.**, the wordmark of **Trevor Robey
 > Intelligence Network Citations LLC**, a California limited liability company (CA SOS Entity No.
-> B20260217250, approved 2026-06-18). "OpenClaw" is the open-source agent framework the engine is built
-> on; it is not a brand the operator owns, and the homebrew `openclaw.ai` consumer assistant is unrelated.
+> B20260217250, approved 2026-06-18). "TRINC" names the business's own research engine and
+> this repository; the engine was called OpenClaw until 2026-12-02 and runs no OpenClaw code (`NOTICE.md`).
 
 > **Repository.** One monorepo at `/Users/myhome/TRINC`, pushed to the **private** GitHub repo
 > `trevorrobeyinc/TRINC` over `ssh.github.com:443`. Pushes are operator-run in a real terminal: the only
@@ -35,8 +35,8 @@ flight, [`_continuity/CONTINUITY.md`](_continuity/CONTINUITY.md).
   biomedical (seven templates) and business (three templates, built and unit-tested, never run live).
 - **Obsidian** is the operator's console. Its plugins dispatch runs, receive the results as vault notes,
   render visuals, and provide semantic search and graph analysis over the vault.
-- **Claude reaches Obsidian through one door**, the stdio adapter's `openclaw` profile (server
-  `openclaw-obsidian`). Copilot keeps its own door; Raycast's was retired on 2026-11-21.
+- **Claude reaches Obsidian through one door**, the stdio adapter's `trinc` profile (server
+  `trinc-obsidian`). Copilot keeps its own door; Raycast's was retired on 2026-11-21.
 - **Models.** The engine is **100% Claude**. Obsidian's Copilot chat defaults to hosted
   `copilot-plus-flash`; its agent mode runs on Copilot's claude backend (opencode was removed on 2026-11-28). No local LLM runtime
   remains: Ollama was removed on 2026-11-12, and its last code paths on 2026-12-01 (see Retired).
@@ -57,14 +57,14 @@ Obsidian — owns three bridges, all on Unix sockets; all of them die when Obsid
 │       vault engine: the launcher's fd-3 pipe into app.vault         no TCP port (since the 2026-11-25 deploy; :27124 before)
 │       routes /healthz /metrics /mcp/events POST /mcp/tool; bearer token + replay guard
 ├── command-center ──────────────────> Command Center bridge     command-center.sock  32 tools
-│       7 vault + 16 obsidian_openclaw_* + 7 zk_* + 2 video_pipeline_*; 0600 token file
+│       7 vault + 16 obsidian_trinc_* + 7 zk_* + 2 video_pipeline_*; 0600 token file
 │       └─spawns─> node scripts/run-workflow.js   (the engine, on demand)
 ├── trinc-viz-studio ────────────────> Viz Studio bridge         viz-studio.sock      12 viz_* tools
 │       every render is written under Visualizations/
 ├── copilot (vendored fork)
 │       chat: hosted copilot-plus-flash; MCP client for TOOLS only -> the three bridge sockets (src/mcp/udsClient.ts)
 │       agent mode: Copilot's claude backend (since 2026-11-28; opencode and its :4096 server are gone);
-│       its two Copilot-built servers are openclaw-stdio-proxy.mjs on command-center.sock, the token file
+│       its two Copilot-built servers are trinc-stdio-proxy.mjs on command-center.sock, the token file
 │       read at every call: copilot-video (2026-11-29), limited to the 2 video_pipeline_* tools, and
 │       copilot-zettelkasten (2026-12-01), limited to the 7 zk_* analyses, with chat's timeout per call
 │   (vault-zettelkasten retired 2026-12-01: its ZettelkastenService, LLM linking and scheduled vault scans
@@ -74,8 +74,8 @@ Obsidian — owns three bridges, all on Unix sockets; all of them die when Obsid
 
 Bridge sockets live in ~/.local/state/trinc/run/ (dir 0700, sockets 0600); nothing listens on TCP 8798-8801.
 
-Claude's one door (Claude Code, repo .mcp.json "openclaw-obsidian")
-└── stdio adapter, profile openclaw ──> command-center.sock and viz-studio.sock   (its only profile; it holds no vault-bridge client)
+Claude's one door (Claude Code, repo .mcp.json "trinc-obsidian")
+└── stdio adapter, profile trinc ──> command-center.sock and viz-studio.sock   (its only profile; it holds no vault-bridge client)
 
 vault-search (launchd com.trevorrobey.vault-search, Claude/trinc-vault-search; since 2026-12-01, replacing Miyo)
 └── qmd keyword + vector search, Miyo's API ──> vault-search.sock only   (clients: engine read-back, vault bridge, Copilot fork)
@@ -115,7 +115,7 @@ node scripts/run-workflow.js --template <template_id> --inputs '<json>' --confir
   `--provider mock` workflow run.)
 - The script re-execs itself once with `NODE_EXTRA_CA_CERTS` set to the mkcert root CA so the HTTPS
   loopback proxies validate.
-- From Claude Code, start runs through the door instead (`obsidian_openclaw_run_workflow`): a
+- From Claude Code, start runs through the door instead (`obsidian_trinc_run_workflow`): a
   plugin-dispatched run also gets the post-run chain (§3.7). `status.post_run_done` is the only reliable
   "everything finished" signal; the engine reports `completed` before that chain runs.
 
@@ -146,7 +146,7 @@ research (mission) → quality_check (quality_audit) → build_dataset (dataset)
 Every fallback is empty on purpose: a failure surfaces the real error instead of chasing a backend that no
 longer exists. Billing is the flat Claude Max subscription, not per-token API use.
 
-**How Claude is called** (`openclaw-bridge/core/llm-adapter.js`): the `claude` CLI as a child process,
+**How Claude is called** (`trinc-bridge/core/llm-adapter.js`): the `claude` CLI as a child process,
 prompt on stdin, no tools, and **isolated from the operator's own setup** —
 `claude -p --output-format json --model <id> --allowedTools "" --tools "" --strict-mcp-config --mcp-config
 config/claude-code-print-mcp.json --setting-sources "" --no-session-persistence` with
@@ -162,7 +162,7 @@ identities read by the engine, not opencode instructions.
 
 ### 3.4 Citation integrity — the product's core
 
-Hard gates in `openclaw-bridge/core/workflow-engine.js`; logic in `citation-gate.js` and `section-gate.js`.
+Hard gates in `trinc-bridge/core/workflow-engine.js`; logic in `citation-gate.js` and `section-gate.js`.
 
 - **Runtime grounding.** Every identifier cited in the report must appear among the identifiers actually
   retrieved during that run. `minGroundedCitationRatio` is **0.75**, read fail-closed from
@@ -175,7 +175,7 @@ Hard gates in `openclaw-bridge/core/workflow-engine.js`; logic in `citation-gate
 - **Re-resolution when the report is assembled:** every cited PMID, PMCID, NCT, ISRCTN, EudraCT and DOI
   (and PubChem, UniProt and ChEMBL id), and since 2026-11-16 every NCT number the graveyard memo and the
   design benchmark list, is re-resolved against its issuing registry
-  (`openclaw-bridge/mcp/citation-reresolver/`). Each is stamped VERIFIED / UNRESOLVED / UNCHECKED in the
+  (`trinc-bridge/mcp/citation-reresolver/`). Each is stamped VERIFIED / UNRESOLVED / UNCHECKED in the
   reproducibility manifest; any UNRESOLVED id blocks. This proves an identifier resolves to a real record,
   not that the source's conclusions are right.
 - **Business lane ids:** `WEB:` (a stored snapshot of the exact page text read; re-resolution re-hashes the
@@ -187,7 +187,7 @@ Hard gates in `openclaw-bridge/core/workflow-engine.js`; logic in `citation-gate
   mentioned in text), C (a host on the primary-domain allowlist) or D (dropped). The step fails closed
   (`PHASE30_CITATION_COVERAGE_ZERO`) only when a section's search ran in full and found no A–C source; a
   search that could not run in full and found nothing marks the section UNCHECKED. The `science` topic
-  queries Europe PMC + Crossref directly (`openclaw-bridge/mcp/scholarly-search/`, since 2026-11-15), not
+  queries Europe PMC + Crossref directly (`trinc-bridge/mcp/scholarly-search/`, since 2026-11-15), not
   SearXNG: a genuine zero is only both answering with no hits, one source down while the other found
   nothing is UNCHECKED, and a section counted from one source is recorded (`source_errors`,
   `unanswered_sources`) and marked † in `citation-integrity.md`. Crossref's public pool allows one request
@@ -197,7 +197,7 @@ Blocking codes are all `PHASE30_*`. There are no `PHASE29_*` codes; Phase 29 is 
 
 ### 3.5 Deliverables
 
-`openclaw-bridge/monetization/deliverable-packager.js` writes the bundle into
+`trinc-bridge/monetization/deliverable-packager.js` writes the bundle into
 `workspace/releases/offer-<offerId>/`, sealed by `manifest.json` and `checksums.txt` (SHA-256 per file).
 
 | Deliverable | How it is made |
@@ -215,7 +215,7 @@ Run state (citation verification, seed input, interaction log) stays in `workspa
 
 - **ToolUniverse:** a Python subprocess (`uv run --no-sync --directory vendor/tooluniverse tooluniverse-smcp-stdio
   --compact-mode`), JSON-RPC over stdio, 2,719 tools (v1.5.7).
-- **Adapters** in `openclaw-bridge/mcp/`: Europe PMC preprints, NIH RePORTER, arXiv, Semantic Scholar,
+- **Adapters** in `trinc-bridge/mcp/`: Europe PMC preprints, NIH RePORTER, arXiv, Semantic Scholar,
   Open Targets (GraphQL), SEC EDGAR, the scholarly search (`scholarly-search/`: Europe PMC + Crossref,
   free and keyless, behind the section gate), SearXNG (the business lane's general-web evidence and any
   non-science section search), the business sources (`business-sources/`: web evidence,
@@ -231,7 +231,7 @@ Run state (citation verification, seed input, interaction log) stays in `workspa
 ### 3.7 After a run: the engine writes the vault itself
 
 On a completed, citation-PASS, non-mock run, `run-workflow.js` writes the notes into
-`My Digital Garden/OpenClaw/<template>/<date> <inputs>/` through `openclaw-bridge/vault/workflow-vault-publisher.js`
+`My Digital Garden/TRINC/<template>/<date> <inputs>/` through `trinc-bridge/vault/workflow-vault-publisher.js`
 (path-guarded, headless, `config/vault-publish.json` `enabled: true`), adds a deterministic
 `Graph Analysis.md` (Medical Zettelkasten in-process), and ingests the run into research memory
 (`researchMemory.enabled: true`, offline embedder). The Command Center plugin then **rehydrates** from
@@ -260,7 +260,7 @@ its id stays reserved.
 Production deploys go through `ops/tr-suite/deploy.sh` only (registry `ops/tr-suite/manifest.json`);
 `ops/tr-suite/verify.sh` checks for drift.
 
-**Claude's door in detail** (`Copilot-Everything/bridges/obsidian-stdio-adapter/`, profile `openclaw`,
+**Claude's door in detail** (`Copilot-Everything/bridges/obsidian-stdio-adapter/`, profile `trinc`,
 v0.5.0, 27 tools): run dispatch, status, results, history, artifacts, cancel, citation integrity, delivery
 evidence, memory search, engine health and a restricted vault publish on Command Center's socket; read-only
 `obsidian_search_notes` / `obsidian_read_note`; the 12 `viz_*` renders on Viz Studio's socket, with `folder`,
@@ -341,6 +341,8 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
 
 | Thing | Status |
 |---|---|
+| **The OpenClaw name and credit** ("Powered by OpenClaw"; the door `openclaw-obsidian` and its `obsidian_openclaw_*` tools; `openclaw-bridge/`, `openclaw.json`, `OPENCLAW_*`; `~/.config/openclaw-command-center`; `openclaw-stdio-proxy`; the adapter profile `openclaw`; Command Center's `openclawPath`; the vault folder `OpenClaw/` with front matter `openclaw/*`) | Retired by the operator's decision of 2026-12-02 (everything is **powered by TRINC**; the homepage changed that day) and relabelled on 2026-12-10. The engine never contained OpenClaw code; it borrowed a few conventions from the open-source project (provenance in the engine's `NOTICE.md`). Every name became its TRINC twin (`trinc-obsidian`, `obsidian_trinc_*`, `trinc-bridge/`, `trinc.json`, `TRINC_*`, `~/.config/trinc-command-center`, `trinc-stdio-proxy`, profile `trinc`, `trincPath`, `TRINC/`); cutover runbook `ops/trinc-relabel/README.md`. Kept on purpose: dated history and evidence, and the 33 sealed deliverable copies in the vault. Never reintroduce OpenClaw as a name, credit, door or env prefix; a server registered as `openclaw-obsidian` is an unknown server, not the door. |
+| **The engine's bridge gateway on `127.0.0.1:18789`** (`openclaw-bridge/bridge/server.ts`, `worker.ts`, `state-store.ts`, `types.ts`, `bridge-auth.js`, `bridge-routing.js`, `mcp-transport.js`, `openclaw-bridge/core/runtime-config.js`, the `gateway` sections of `security/runtime-policy.js` and `openclaw.json`, and their tests) | Removed 2026-12-10 with the relabel (operator decision of 2026-12-02). It was modelled on OpenClaw's local gateway and was never started: no npm script or runner launched it, and only policy gates and contract tests named it. The execution router, `research-api.js` and `mcp-method-registry.js` stay. `verify-phase26-policy.sh` FAILs if a removed file comes back, and `runtime-policy.js` / `validate-runtime-policy.js` reject a `gateway` section. Nothing of this repo listens on 18789, so a listener there is not TRINC's. |
 | **SearXNG on TCP** (the plaintext upstream on `:8890`; `Copilot-Everything/scripts/searxng-tls-proxy.mjs`, its `:8891` listener and its launchd unit `com.trevorrobey.searxng-tls-proxy`; `Copilot-Everything/scripts/install-tls-proxies.sh`; the connector's `SEARXNG_BASE_URL` and the searxng-search registrations' `NODE_EXTRA_CA_CERTS`) | Retired 2026-12-01 by operator decision (record `ops/security/searxng-uds-2026-12-01.md`). SearXNG serves only on `searxng.sock`, through `Claude/searxng-search-mcp/searxng/searxng-uds.py`, which binds the socket by the bridges' rules and hands it to Werkzeug; the connector reaches it only through `src/searxng-socket.js`, and the engine through the connector. The proxy's plist and staged copy went to the Trash; the repo files are in `057ad85`. Never put SearXNG back on a port or behind a proxy: a listener on `8890` or `8891` is a finding. |
 | **Miyo, entirely** (Miyo.app and `~/Library/Application Support/Miyo`, `~/.miyo` with its CLI and `miyo-*` skills, the claude.ai/Claude Desktop Miyo extension and the `miyo` MCP server, the `md.miyo.chatsync` native-messaging hosts in six browsers, the `:8742` service with its `:8743` HTTPS proxy, and Miyo's child Qdrant on `:6333`/`:6334` with its `:6433` proxy) | Removed 2026-12-01 by operator decision, because Miyo could not move to a Unix socket: its service binds only `MIYO_HOST`/`MIYO_PORT`, so `:8742` stayed open to every local process. Replaced by `vault-search` (qmd behind the Miyo API on `vault-search.sock`; record `ops/security/vault-search-2026-12-01.md`). Everything went to the Trash first. The same day, research memory's 8 packs were re-ingested into their new node:sqlite store and passed parity. The operator then had the Trash items and the Qdrant backup deleted permanently, so no copy of Miyo's files remains. Never reinstall Miyo or a TCP Qdrant for vault search; a listener on any of those ports is a finding. |
 | **The Security Bridge** (`trinc-security-bridge`, Security Everything's plugin: its HTTPS listener on `127.0.0.1:8801`, then `security-bridge.sock`) | `:8801` retired 2026-11-26 by Security Everything's release OBW-4 (the operator's choice of 2026-11-25; record `~/Security Everything/docs/obsidian-security-bridge.md`), when the bridge moved its HTTPS (pinned certificate, signed requests) onto `~/.local/state/trinc-security-bridge/run/security-bridge.sock`. Its broker and its source went with Security Everything on 2026-12-04. The plugin, still enabled in My Digital Garden with nothing dialling it, was removed on 2026-12-08 (operator decision): it left the vault's `community-plugins.json`, its plugin folder, its state folder (`~/.local/state/trinc-security-bridge/`) and its certificate folder (`~/.config/trinc-security-bridge/`) went to the Trash, which was emptied later that evening, so no copy remains, and its `ops/tr-suite/manifest.json` entry was removed. A listener on 8801, a `security-bridge.sock` or the plugin coming back is a finding. |
@@ -348,7 +350,7 @@ node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # 
 | **The vault bridge's Local REST API backend** (`RestApiBackend`, `src/config/envLocal.ts` and the bridge's `.env.local` loading; its calls to `https://127.0.0.1:27124`) | Retired 2026-11-25 by operator decision (decision record `ops/security/vault-ipc-2026-11-25.md`). The six vault operations run in Obsidian's renderer behind obsidian-bridge-launcher 0.2.0's private fd-3 pipe (`src/vaultIpc.ts`), and commands run only from the launcher's exact-id list (`src/commandPolicy.ts`). The plugin itself was permanently deleted on 2026-11-28 by operator decision, ending the soak early: its API key and its CA private key (the certificate is CA:TRUE) had reached model providers. There is no rollback to it: never route vault operations back through a TCP plugin, and never add a silent fallback to one. |
 | **TCP and mkcert TLS for the three bridges** (`:8798`, `:8799`, `:8800`; `httpTransport.ts`, `start:https` and `--transport=https`, the bridges' TLS env, the `bridgePort` settings, the clients' CA trust, `official-plugin-direct-mcp-cutover.sh` and `official-plugin-enable-write-mcp.sh`) | Retired 2026-11-24 (bridges-uds; decision record `ops/security/bridges-uds-2026-11-24.md`). The bridges serve the same routes on Unix sockets in `~/.local/state/trinc/run/`. Never re-add a TCP listener or a TCP fallback for them: a client that dials the freed ports hands its token to whatever holds them. The two official-plugin scripts refuse to run: they overwrote Copilot's MCP config with one `http://` server and printed the token. Back out only through the record's cold rollback, never piecemeal. |
 | **Ollama model warmer** (`Copilot-Everything/scripts/ollama-preload.sh`, launchd label `com.trevorrobey.ollama-preload`) | Removed 2026-11-04 by operator decision: no plist was installed, nothing called it, and its model is not installed. (The `:11435` TLS proxy went with Ollama on 2026-11-12.) |
-| **Ollama, and the last Ollama / LM Studio code paths** (Ollama itself: the Homebrew service on `:11434` and its `:11435` TLS proxy; then the engine adapter's `local` lane (`callLocalOllama` in `openclaw-bridge/core/llm-adapter.js`) with its only helper `openclaw-bridge/core/tls-diagnostic.js`; `Copilot-Everything/scripts/official-plugin-add-ollama-model.sh`; and the searxng-search connector's local-LLM reranker, `src/rerank.js` with `SEARXNG_RERANK_*` and the search tool's `rerank` option) | Ollama was removed from the Mac on 2026-11-12. The code paths were deleted on 2026-12-01 by operator decision (no Ollama or LM Studio, and nothing tied to them; connector 1.2.0). Kept on purpose: the transport lint's port bans and the brand watch on both names (Security Everything's exposure audit and Falcon's Loopback Upstream Watch went with it on 2026-12-04). Never reinstall either runtime or restore an engine `local` provider; a listener on 11434, 11435, 1234 or 1235 is a finding. The engine's local retrieval models (research memory's embedder, vault-search's) are a separate, deliberate choice and stay. |
+| **Ollama, and the last Ollama / LM Studio code paths** (Ollama itself: the Homebrew service on `:11434` and its `:11435` TLS proxy; then the engine adapter's `local` lane (`callLocalOllama` in `trinc-bridge/core/llm-adapter.js`) with its only helper `trinc-bridge/core/tls-diagnostic.js`; `Copilot-Everything/scripts/official-plugin-add-ollama-model.sh`; and the searxng-search connector's local-LLM reranker, `src/rerank.js` with `SEARXNG_RERANK_*` and the search tool's `rerank` option) | Ollama was removed from the Mac on 2026-11-12. The code paths were deleted on 2026-12-01 by operator decision (no Ollama or LM Studio, and nothing tied to them; connector 1.2.0). Kept on purpose: the transport lint's port bans and the brand watch on both names (Security Everything's exposure audit and Falcon's Loopback Upstream Watch went with it on 2026-12-04). Never reinstall either runtime or restore an engine `local` provider; a listener on 11434, 11435, 1234 or 1235 is a finding. The engine's local retrieval models (research memory's embedder, vault-search's) are a separate, deliberate choice and stay. |
 | **Claude → opencode delegation worker** (`opencode-mcp`, `_opencode-bridge/`, the repo `AGENTS.md` mirrors) | Retired 2026-10-23. opencode itself was removed on 2026-11-28 (next row). |
 | **opencode, entirely** (the Homebrew CLI and `OpenCode.app`, Copilot's opencode backend, `~/.config/opencode` with the se-parity loader, `~/.local/share/opencode`, the vault's `.opencode/`, `opencode serve` on `:4096`) | Removed 2026-11-28 by operator decision (no longer needed at all), after that day's Copilot-agent incident (Security Everything `docs/copilot-agent-audit-2026-11-28.md`): the agent, on opencode with `copilot-plus/deepseek-v4-pro` in auto mode, read the Local REST API key. Copilot's Agent Mode runs on its claude backend. Everything was permanently deleted the same night (Homebrew's records through the `_brew` account). Never reinstall it or re-add an opencode backend; an opencode binary, folder or `:4096` listener reappearing is a finding. |
 | **Stdio adapter `claude` profile** and `Copilot-Everything/.mcp.json` `obsidian-bridge` | Retired 2026-10-23 (unused; was an ungated write lane). |

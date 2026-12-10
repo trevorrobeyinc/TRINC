@@ -2,7 +2,7 @@
  * DIAGNOSTIC (read-only, NOT wired into any workflow) — live end-to-end sanity check of the
  * section-level citation-coverage gate against its REAL search back end. Since 2026-11-15 the
  * `science` topic the gate uses is Europe PMC + Crossref, queried directly
- * (openclaw-bridge/mcp/scholarly-search/); SearXNG is not involved. The file name is historical.
+ * (trinc-bridge/mcp/scholarly-search/); SearXNG is not involved. The file name is historical.
  *
  * It runs the section gate exactly as the engine's executeQualityAuditStep does — same
  * `deriveSectionQuery` (from section-gate.js), same `runCitationGate` input (the report's subject
@@ -22,7 +22,7 @@ import fs from "node:fs";
 
 const require = createRequire(import.meta.url);
 const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const MCP = path.join(ENGINE, "openclaw-bridge", "mcp", "searxng-mcp");
+const MCP = path.join(ENGINE, "trinc-bridge", "mcp", "searxng-mcp");
 const { deriveSectionQuery } = require(path.join(MCP, "section-gate.js"));
 const { runCitationGate } = require(path.join(MCP, "index.js"));
 const { searchFn, getScholarlySearch } = require(path.join(MCP, "searchfn.js"));

@@ -11,7 +11,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createCitationReresolver } = require("../../openclaw-bridge/mcp/citation-reresolver/citation-reresolver.js");
+const { createCitationReresolver } = require("../../trinc-bridge/mcp/citation-reresolver/citation-reresolver.js");
 
 const PROBE = JSON.parse(fs.readFileSync(
   path.join(__dirname, "..", "fixtures", "crossref-probe-2026-11-14", "agency-probe.json"), "utf8"));

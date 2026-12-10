@@ -1,10 +1,10 @@
 /**
- * OpenClaw Command Center — Type Definitions
+ * TRINC Command Center — Type Definitions
  *
- * Source of truth: /Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/openclaw-shared-types/index.d.ts
+ * Source of truth: /Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/trinc-shared-types/index.d.ts
  * Last synced: 2026-04-06
  *
- * Types below are aligned with the shared types package. When OpenClaw adds fields
+ * Types below are aligned with the shared types package. When TRINC adds fields
  * (especially to PipelineStep or WorkflowState), update from the shared types source.
  */
 
@@ -31,7 +31,7 @@ export interface QualityReport {
 }
 
 /**
- * The runtime citation-INTEGRITY gate (openclaw-bridge core/citation-gate.js).
+ * The runtime citation-INTEGRITY gate (trinc-bridge core/citation-gate.js).
  * This is the TRUTH gate: every cited identifier is cross-checked against the
  * evidence actually fetched at runtime. `verdict === "PASS"` (grounded_ratio >=
  * min_grounded_ratio) is the only shippable state — this is the number that
@@ -51,7 +51,7 @@ export interface CitationVerification {
 
 /**
  * Written by the ENGINE's post-run vault publisher (2026-09-22,
- * openclaw-bridge/vault/workflow-vault-publisher.js) into workflow.json after
+ * trinc-bridge/vault/workflow-vault-publisher.js) into workflow.json after
  * it wrote the run's notes. The plugin rehydrates its enrichment stages from
  * this record instead of generating the notes a second time.
  */
@@ -240,8 +240,8 @@ export interface AgentMetadata {
 
 // ── Plugin Settings ──────────────────────────────────────────────
 
-export interface OpenClawSettings {
-  openclawPath: string;
+export interface TrincSettings {
+  trincPath: string;
   nodePath: string;
   vaultOutputFolder: string;
   autoGenerateNotes: boolean;
@@ -289,7 +289,7 @@ export interface OpenClawSettings {
   // stored in data.json is ignored and NOT scrubbed: code does not rewrite
   // operator-owned settings for this.)
   // (bridgeToken removed 2026-08-20: the bearer token lives ONLY in the 0600
-  // file ~/.config/openclaw-command-center/bridge-token — it must never return
+  // file ~/.config/trinc-command-center/bridge-token — it must never return
   // to data.json, which Obsidian persists world-readably with .bak copies.
   // vaultZKPreferPlugin removed same day; since 2026-12-01 the engine runs inside
   // this plugin, so there is no other plugin to prefer.)

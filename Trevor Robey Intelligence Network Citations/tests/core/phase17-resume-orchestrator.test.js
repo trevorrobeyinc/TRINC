@@ -6,15 +6,15 @@ const path = require("node:path");
 const os = require("node:os");
 const fsp = require("node:fs/promises");
 
-const { registerOpenLoop } = require("../../openclaw-bridge/state/persistent-store.js");
-const { createStateHydrator } = require("../../openclaw-bridge/state/state-hydrator.js");
-const { createOpenLoopManager } = require("../../openclaw-bridge/state/open-loop-manager.js");
-const { createLaneQueue } = require("../../openclaw-bridge/core/lane-queue.js");
-const { createRestartResumeOrchestrator } = require("../../openclaw-bridge/core/restart-resume-orchestrator.js");
-const { validateToolImagePolicy } = require("../../openclaw-bridge/execution/tool-image-catalog.js");
+const { registerOpenLoop } = require("../../trinc-bridge/state/persistent-store.js");
+const { createStateHydrator } = require("../../trinc-bridge/state/state-hydrator.js");
+const { createOpenLoopManager } = require("../../trinc-bridge/state/open-loop-manager.js");
+const { createLaneQueue } = require("../../trinc-bridge/core/lane-queue.js");
+const { createRestartResumeOrchestrator } = require("../../trinc-bridge/core/restart-resume-orchestrator.js");
+const { validateToolImagePolicy } = require("../../trinc-bridge/execution/tool-image-catalog.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase17-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase17-"));
 }
 
 test("phase17 resume orchestrator requeues open loops deterministically", async () => {

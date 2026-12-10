@@ -45,7 +45,7 @@ function runWorkflowCli(args) {
     const preload = path.join(dir, "stub-runtime.js");
     const out = path.join(dir, "captured.json");
     fs.writeFileSync(preload, PRELOAD);
-    const env = { ...process.env, __OPENCLAW_CA_REEXEC: "1", RUN_WORKFLOW_STUB_OUT: out };
+    const env = { ...process.env, __TRINC_CA_REEXEC: "1", RUN_WORKFLOW_STUB_OUT: out };
     const proc = spawnSync(process.execPath, ["--require", preload, "scripts/run-workflow.js", ...args], {
       cwd: ENGINE_ROOT, env, encoding: "utf8", timeout: 60000
     });

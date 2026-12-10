@@ -61,16 +61,16 @@ REQUIRED_FILES=(
   "$ROOT/README.md"
   "$ROOT/docs/attack-surface.md"
   "$ROOT/docs/supervisor-architecture.md"
-  "$ROOT/openclaw-bridge/dataset/dataset-builder.js"
-  "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js"
-  "$ROOT/openclaw-bridge/dataset/dataset-validator.js"
-  "$ROOT/openclaw-bridge/dataset/dataset-deduper.js"
-  "$ROOT/openclaw-bridge/dataset/dataset-scorer.js"
-  "$ROOT/openclaw-bridge/dataset/license-review.js"
-  "$ROOT/openclaw-bridge/dataset/provenance-tracker.js"
-  "$ROOT/openclaw-bridge/monetization/offer-builder.js"
-  "$ROOT/openclaw-bridge/monetization/deliverable-packager.js"
-  "$ROOT/openclaw-bridge/monetization/release-approval-manager.js"
+  "$ROOT/trinc-bridge/dataset/dataset-builder.js"
+  "$ROOT/trinc-bridge/dataset/dataset-output-manager.js"
+  "$ROOT/trinc-bridge/dataset/dataset-validator.js"
+  "$ROOT/trinc-bridge/dataset/dataset-deduper.js"
+  "$ROOT/trinc-bridge/dataset/dataset-scorer.js"
+  "$ROOT/trinc-bridge/dataset/license-review.js"
+  "$ROOT/trinc-bridge/dataset/provenance-tracker.js"
+  "$ROOT/trinc-bridge/monetization/offer-builder.js"
+  "$ROOT/trinc-bridge/monetization/deliverable-packager.js"
+  "$ROOT/trinc-bridge/monetization/release-approval-manager.js"
   "$ROOT/scripts/build-verify.sh"
   "$ROOT/scripts/generate-offer.js"
   "$ROOT/scripts/approve-release.js"
@@ -85,8 +85,8 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/dataset"
-  "$ROOT/openclaw-bridge/monetization"
+  "$ROOT/trinc-bridge/dataset"
+  "$ROOT/trinc-bridge/monetization"
   "$ROOT/scripts/generate-offer.js"
   "$ROOT/scripts/approve-release.js"
   "$ROOT/scripts/export-release.js"
@@ -98,23 +98,23 @@ if [[ -n "$UNSAFE_NETWORK" ]]; then
   fail "Phase 20 modules must remain free of direct network or browser automation paths"
 fi
 
-TIMESTAMP_SCAN="$(search_lines 'mtime|birthtime|ctime|statSync|lstatSync' "$ROOT/openclaw-bridge/dataset" "$ROOT/openclaw-bridge/monetization/offer-builder.js")"
+TIMESTAMP_SCAN="$(search_lines 'mtime|birthtime|ctime|statSync|lstatSync' "$ROOT/trinc-bridge/dataset" "$ROOT/trinc-bridge/monetization/offer-builder.js")"
 if [[ -n "$TIMESTAMP_SCAN" ]]; then
   echo "$TIMESTAMP_SCAN" >&2
   fail "Phase 20 latest-build resolution must remain index-based and must not drift into filesystem timestamp scanning"
 fi
 
-search_quiet 'resolveLatestCommercializationReadyBuild' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must provide resolveLatestCommercializationReadyBuild"
-search_quiet 'latest_commercialization_ready_build_id' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must track latest_commercialization_ready_build_id"
-search_quiet 'latest_validated_build_id' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must track latest_validated_build_id"
-search_quiet 'commercialization_ready' "$ROOT/openclaw-bridge/dataset/dataset-builder.js" || fail "Dataset builder must compute commercialization_ready"
-search_quiet 'resolveLatestCommercializationReadyBuild' "$ROOT/openclaw-bridge/monetization/offer-builder.js" || fail "Dataset-backed offers must resolve the latest commercialization-ready build from the dataset index"
-search_quiet 'validateDatasetPhase20State' "$ROOT/openclaw-bridge/monetization/release-approval-manager.js" || fail "Release approval must enforce Phase 20 dataset state"
-search_quiet 'validation-report\.json' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist validation-report.json"
-search_quiet 'dedupe-report\.json' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist dedupe-report.json"
-search_quiet 'provenance\.json' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist provenance.json"
-search_quiet 'quality-report\.json' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist quality-report.json"
-search_quiet 'license-report\.json' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist license-report.json"
+search_quiet 'resolveLatestCommercializationReadyBuild' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must provide resolveLatestCommercializationReadyBuild"
+search_quiet 'latest_commercialization_ready_build_id' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must track latest_commercialization_ready_build_id"
+search_quiet 'latest_validated_build_id' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must track latest_validated_build_id"
+search_quiet 'commercialization_ready' "$ROOT/trinc-bridge/dataset/dataset-builder.js" || fail "Dataset builder must compute commercialization_ready"
+search_quiet 'resolveLatestCommercializationReadyBuild' "$ROOT/trinc-bridge/monetization/offer-builder.js" || fail "Dataset-backed offers must resolve the latest commercialization-ready build from the dataset index"
+search_quiet 'validateDatasetPhase20State' "$ROOT/trinc-bridge/monetization/release-approval-manager.js" || fail "Release approval must enforce Phase 20 dataset state"
+search_quiet 'validation-report\.json' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist validation-report.json"
+search_quiet 'dedupe-report\.json' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist dedupe-report.json"
+search_quiet 'provenance\.json' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist provenance.json"
+search_quiet 'quality-report\.json' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist quality-report.json"
+search_quiet 'license-report\.json' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must persist license-report.json"
 search_quiet 'manual-only' "$ROOT/README.md" || fail "README must preserve the manual-only external action boundary"
 search_quiet 'allowed' "$ROOT/README.md" || fail "README must document allowed/review_required/blocked dataset states"
 search_quiet 'review_required' "$ROOT/README.md" || fail "README must document allowed/review_required/blocked dataset states"
@@ -158,10 +158,10 @@ const qualityRules = readJson("config/dataset-quality-rules.json");
 const licenseRules = readJson("config/dataset-license-rules.json");
 const packageJson = readJson("package.json");
 const workflowSource = readText(".github/workflows/ci-enforcement.yml");
-const builderSource = readText("openclaw-bridge/dataset/dataset-builder.js");
-const outputManagerSource = readText("openclaw-bridge/dataset/dataset-output-manager.js");
-const offerBuilderSource = readText("openclaw-bridge/monetization/offer-builder.js");
-const releaseApprovalSource = readText("openclaw-bridge/monetization/release-approval-manager.js");
+const builderSource = readText("trinc-bridge/dataset/dataset-builder.js");
+const outputManagerSource = readText("trinc-bridge/dataset/dataset-output-manager.js");
+const offerBuilderSource = readText("trinc-bridge/monetization/offer-builder.js");
+const releaseApprovalSource = readText("trinc-bridge/monetization/release-approval-manager.js");
 const runtimeVerifierSource = readText("scripts/verify-node-runtime.js");
 
 if (datasetSchemas.schema_version !== "phase20-dataset-schemas-v1") {

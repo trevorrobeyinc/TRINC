@@ -8,11 +8,11 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createDatasetOutputManager } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-output-manager.js"));
+const { createDatasetOutputManager } = require(path.join(root, "trinc-bridge", "dataset", "dataset-output-manager.js"));
 const { createDatasetBuildInput } = require(path.join(root, "tests", "helpers", "phase20-fixtures.js"));
 
 test("phase20 dataset output manager persists Phase 20 reports and commercialization-ready index pointers", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase20-dataset-output-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase20-dataset-output-"));
   const manager = createDatasetOutputManager({ rootDir: tmp });
 
   manager.saveBuild(createDatasetBuildInput({

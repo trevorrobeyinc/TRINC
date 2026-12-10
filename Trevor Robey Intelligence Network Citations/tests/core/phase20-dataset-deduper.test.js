@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createDatasetDeduper } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-deduper.js"));
+const { createDatasetDeduper } = require(path.join(root, "trinc-bridge", "dataset", "dataset-deduper.js"));
 
 test("phase20 dataset deduper removes exact duplicates and preserves aggregated lineage inputs", () => {
   const deduper = createDatasetDeduper();

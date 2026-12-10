@@ -1,6 +1,6 @@
 # trevor-robey-inc
 
-Business workspace for **Trevor Robey, INC.** — citation-traced biomedical due diligence at **trevorobeyinc.com**. Powered by OpenClaw (open-source agent framework).
+Business workspace for **Trevor Robey, INC.** — citation-traced biomedical due diligence at **trevorobeyinc.com**. Powered by TRINC.
 
 > *Trevor Robey, INC. is the wordmark of **Trevor Robey Intelligence Network Citations LLC**, a California limited liability company (filed 2026-05-06; **CA SOS Entity No. B20260217250**, approved 2026-06-18). INC = Intelligence Network Citations. See [`00-business-formation/llc/certificate-of-formation.md`](./00-business-formation/llc/certificate-of-formation.md).*
 
@@ -65,8 +65,8 @@ These paths are referenced by other systems in the monorepo. Files were **copied
 
 | Original (do not move) | Used by |
 |---|---|
-| `~/openclaw-landing-deploy/index.html` — **STALE: prior machine; not found on current machine (2026-06-30) — confirm current deploy source** | Cloudflare Worker `shy-grass-fccd` deploys trevorobeyinc.com from here. (External to monorepo — not consolidated.) |
-| `Trevor Robey Intelligence Network Citations/workspace/collateral/` (this monorepo) | Command Center plugin (powered by OpenClaw) reads from here. (Path migrated from `~/Code/trevor-robey-inc-agents/workspace/collateral/` on the prior machine during the 2026-05-07 consolidation, then flat-merged into the current folder 2026-05-19.) |
+| `/Users/myhome/trinc-landing-deploy/public/index.html` (the folder was `openclaw-landing-deploy` until 2026-12-10) | Cloudflare Worker `shy-grass-fccd` deploys trevorobeyinc.com from here. (External to monorepo — not consolidated.) |
+| `Trevor Robey Intelligence Network Citations/workspace/collateral/` (this monorepo) | Command Center plugin (powered by TRINC) reads from here. (Path migrated from `~/Code/trevor-robey-inc-agents/workspace/collateral/` on the prior machine during the 2026-05-07 consolidation, then flat-merged into the current folder 2026-05-19.) |
 
 Edit the brand kit (`brand-system.md` and the other `01-brand-system/` documents) directly in `01-brand-system/`: it is canonical, and the older `workspace/collateral/brand-system.md` copy was removed 2026-11-04. Landing-page and other collateral copy is still edited at `Trevor Robey Intelligence Network Citations/workspace/collateral/` (relative to the monorepo root) and copied back here.
 

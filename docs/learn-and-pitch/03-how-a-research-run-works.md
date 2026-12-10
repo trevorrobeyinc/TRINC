@@ -57,7 +57,7 @@ flowchart TD
 8. **A sealed bundle.** The ZIP holds the report and the audit files (list in `04`), each with a checksum,
    so any later change is detectable. [src: `HOW-IT-WORKS.md` §3, §5]
 9. **Notes land in Obsidian.** The engine writes the run's notes into the vault itself, under
-   `OpenClaw/<template>/<date> <inputs>/`, only for a completed, gate-passing, non-mock run, and Obsidian does
+   `TRINC/<template>/<date> <inputs>/`, only for a completed, gate-passing, non-mock run, and Obsidian does
    not need to be open. When Claude starts a run through its door, the Command Center plugin also runs its
    follow-up chain (chat notice, search index, linking, research memory). [src: `ENGINE/CLAUDE.md` → "Engine → Obsidian vault"; `CLAUDE.md` → Obsidian]
 

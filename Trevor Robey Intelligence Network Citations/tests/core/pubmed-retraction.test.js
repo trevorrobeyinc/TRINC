@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const {
   createPubmedRetraction,
   isRetractedPubtype
-} = require("../../openclaw-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
-const { checkRetractions } = require("../../openclaw-bridge/core/citation-gate.js");
+} = require("../../trinc-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
+const { checkRetractions } = require("../../trinc-bridge/core/citation-gate.js");
 
 // Fixtures captured from live E-utilities esummary on 2026-07-10.
 //   9500320  — Wakefield 1998 (Lancet, retracted 2010). NOTE: Crossref reports this DOI as CLEAN
@@ -100,13 +100,13 @@ describe("pubmed-retraction — isRetractedPubtype (exact-match rule)", () => {
 
 describe("pubmed-retraction — isNoticePubtype", () => {
   it("flags 'Retraction Notice' exactly", () => {
-    assert.equal(require("../../openclaw-bridge/mcp/pubmed-retraction/pubmed-retraction.js").isNoticePubtype(["Retraction Notice"]), true);
+    assert.equal(require("../../trinc-bridge/mcp/pubmed-retraction/pubmed-retraction.js").isNoticePubtype(["Retraction Notice"]), true);
   });
   it("does NOT flag a retracted paper as a notice", () => {
-    assert.equal(require("../../openclaw-bridge/mcp/pubmed-retraction/pubmed-retraction.js").isNoticePubtype(["Retracted Publication"]), false);
+    assert.equal(require("../../trinc-bridge/mcp/pubmed-retraction/pubmed-retraction.js").isNoticePubtype(["Retracted Publication"]), false);
   });
   it("non-array → null", () => {
-    assert.equal(require("../../openclaw-bridge/mcp/pubmed-retraction/pubmed-retraction.js").isNoticePubtype("Retraction Notice"), null);
+    assert.equal(require("../../trinc-bridge/mcp/pubmed-retraction/pubmed-retraction.js").isNoticePubtype("Retraction Notice"), null);
   });
 });
 

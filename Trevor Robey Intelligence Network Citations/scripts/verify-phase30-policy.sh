@@ -38,12 +38,12 @@ echo "=== Phase 30 Policy Verification ==="
 echo ""
 
 # 1. Core module: workflow-engine.js
-check "openclaw-bridge/core/workflow-engine.js exists" \
-  test -f "$ROOT_DIR/openclaw-bridge/core/workflow-engine.js"
+check "trinc-bridge/core/workflow-engine.js exists" \
+  test -f "$ROOT_DIR/trinc-bridge/core/workflow-engine.js"
 
 # 2. Core module: workflow-schema.js
-check "openclaw-bridge/core/workflow-schema.js exists" \
-  test -f "$ROOT_DIR/openclaw-bridge/core/workflow-schema.js"
+check "trinc-bridge/core/workflow-schema.js exists" \
+  test -f "$ROOT_DIR/trinc-bridge/core/workflow-schema.js"
 
 # 3. Core module: _workflow-runtime.js
 check "scripts/_workflow-runtime.js exists" \

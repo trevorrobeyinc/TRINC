@@ -1,6 +1,6 @@
 /**
  * The viz_* tool declarations served by tools/list — the CONTRACT OF RECORD
- * for every consumer (Copilot Agent Mode and Claude's openclaw-obsidian door
+ * for every consumer (Copilot Agent Mode and Claude's trinc-obsidian door
  * discover these live; the Copilot fork's catalog.ts mirrors them).
  * Keep in sync with:
  *   Copilot-Everything/repos/obsidian-copilot-mcp-v4/src/mcp/catalog.ts (Lane A zod)

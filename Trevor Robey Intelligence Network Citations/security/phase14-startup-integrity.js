@@ -4,8 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { safeString } = require("../workflows/governance-automation/common.js");
-const { createInteractionLog } = require("../openclaw-bridge/core/interaction-log.js");
-const { createLLMAdapter } = require("../openclaw-bridge/core/llm-adapter.js");
+const { createInteractionLog } = require("../trinc-bridge/core/interaction-log.js");
+const { createLLMAdapter } = require("../trinc-bridge/core/llm-adapter.js");
 
 function makeError(code, message, details) {
   const error = new Error(String(message || "Phase 14 startup integrity failure"));
@@ -18,13 +18,13 @@ function makeError(code, message, details) {
 
 function requiredFiles(rootDir) {
   return [
-    "openclaw-bridge/core/agent-engine.js",
-    "openclaw-bridge/core/governance-bridge.js",
-    "openclaw-bridge/core/supervisor-authority.js",
-    "openclaw-bridge/core/llm-adapter.js",
-    "openclaw-bridge/core/interaction-log.js",
-    "openclaw-bridge/core/task-definition-schema.js",
-    "openclaw-bridge/core/research-output-manager.js",
+    "trinc-bridge/core/agent-engine.js",
+    "trinc-bridge/core/governance-bridge.js",
+    "trinc-bridge/core/supervisor-authority.js",
+    "trinc-bridge/core/llm-adapter.js",
+    "trinc-bridge/core/interaction-log.js",
+    "trinc-bridge/core/task-definition-schema.js",
+    "trinc-bridge/core/research-output-manager.js",
     "scripts/run-research-task.js",
     "scripts/verify-phase14-policy.sh",
     "config/agent-config.json",

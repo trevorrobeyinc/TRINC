@@ -7,11 +7,11 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { buildPhase14Runtime } = require("../../scripts/_phase14-agent-utils.js");
-const { createTaskDefinition } = require("../../openclaw-bridge/core/task-definition-schema.js");
+const { createTaskDefinition } = require("../../trinc-bridge/core/task-definition-schema.js");
 
 test("phase18 compatibility preserves the legacy single-task execution lifecycle", async () => {
-  const inputDir = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase18-compat-input-"));
-  const outputDir = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase18-compat-output-"));
+  const inputDir = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase18-compat-input-"));
+  const outputDir = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase18-compat-output-"));
   await fsp.writeFile(path.join(inputDir, "source.txt"), "sample input", "utf8");
 
   const runtime = await buildPhase14Runtime({
@@ -51,7 +51,7 @@ test("phase18 mission mode is enabled after live evidence promotion", async () =
   // Redirect only the spawner's write paths. `enabled` still comes from the real
   // config/agent-spawner.json, which is what this test asserts on — overriding rootDir
   // instead would make the spawner load defaults (enabled:false) and pass vacuously.
-  const stateDir = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase18-compat-state-"));
+  const stateDir = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase18-compat-state-"));
   const runtime = await buildPhase14Runtime({
     spawnerConfig: {
       missionWorkspaceDir: path.join(stateDir, "missions"),

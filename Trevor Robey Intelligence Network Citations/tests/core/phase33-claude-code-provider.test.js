@@ -17,12 +17,12 @@ const {
   SPAWN_TIMEOUT_MS,
   DEFAULT_EXECUTION_TIMEOUT_MS,
   MCP_PROTOCOL_VERSION
-} = require("../../openclaw-bridge/mcp/claude-code-mcp/cc-schema.js");
+} = require("../../trinc-bridge/mcp/claude-code-mcp/cc-schema.js");
 
 const {
   createLLMAdapter,
   resolveProviderConfig
-} = require("../../openclaw-bridge/core/llm-adapter.js");
+} = require("../../trinc-bridge/core/llm-adapter.js");
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -202,7 +202,7 @@ describe("Phase 33 — Claude Code MCP Provider", () => {
 
   describe("claude -p argv isolation (2026-09-22, first gated smoke run through Copilot chat)", () => {
     const fs = require("node:fs");
-    const { buildClaudeCodeArgs, buildClaudeCodeEnv, CLAUDE_CODE_EMPTY_MCP_CONFIG } = require("../../openclaw-bridge/core/llm-adapter.js");
+    const { buildClaudeCodeArgs, buildClaudeCodeEnv, CLAUDE_CODE_EMPTY_MCP_CONFIG } = require("../../trinc-bridge/core/llm-adapter.js");
 
     it("loads NO instruction files and writes NO transcript: memory kill switch, empty setting sources, no persistence", () => {
       // Probed 2026-09-22 from this folder under the operator's OAuth session: the control call

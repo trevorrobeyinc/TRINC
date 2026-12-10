@@ -6,8 +6,8 @@ const os = require("node:os");
 const path = require("node:path");
 const fsp = require("node:fs/promises");
 
-const { createInteractionLog } = require("../openclaw-bridge/core/interaction-log.js");
-const { createLLMAdapter, resolveProviderConfig } = require("../openclaw-bridge/core/llm-adapter.js");
+const { createInteractionLog } = require("../trinc-bridge/core/interaction-log.js");
+const { createLLMAdapter, resolveProviderConfig } = require("../trinc-bridge/core/llm-adapter.js");
 const { canonicalize, safeString, sha256 } = require("../workflows/governance-automation/common.js");
 const {
   createMemoryLogger,
@@ -93,7 +93,7 @@ function isRetryableLlmError(error) {
 }
 
 async function makeInteractionLog(provider) {
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), `openclaw-live-llm-${provider}-`));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), `trinc-live-llm-${provider}-`));
   return createInteractionLog({
     storePath: path.join(dir, "interaction-log.json"),
     timeProvider: { nowIso: () => new Date().toISOString() }

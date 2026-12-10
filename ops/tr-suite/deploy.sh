@@ -18,7 +18,7 @@
 #   3. a target that is a SYMLINK is replaced by a real folder (its data.json carried over)
 #   4. copies only the registry's deploy files — data.json (plugin settings) is never written.
 #      A copy is 0755 when its source is executable, else 0644 (opencode execs the deployed
-#      openclaw-stdio-proxy.mjs directly; until bridges-uds, 2026-11-24, every copy was 0644)
+#      trinc-stdio-proxy.mjs directly; until bridges-uds, 2026-11-24, every copy was 0644)
 #   5. re-reads every copied file and checks its sha256 and executable bit against the source
 #
 # (Until 2026-12-04 every deploy of a protected plugin raised a CRITICAL obsidianwatch

@@ -27,7 +27,7 @@ here. **Length:** 26 slides. **Tone:** a patient teacher; plain words first, the
 | # | Slide | Content | From |
 |---|---|---|---|
 | 1 | Learn TRINC | Title; "how Trevor Robey, INC. works, as of 2026-10-23"; internal | — |
-| 2 | Four names | Wordmark, LLC (CA No. B20260217250), TRINC, OpenClaw; the disclosure line and why it exists | `01` |
+| 2 | Three names | Wordmark, LLC (CA No. B20260217250), TRINC; the disclosure line and why it exists | `01` |
 | 3 | The business in one sentence | The sentence; tagline; elevator | `01` |
 | 4 | One engine, two lanes | Side-by-side table: biomedical flagship vs business lane (evidence, templates, state, prices) | `01` |
 | 5 | Who buys | Five biomedical segments + the any-field business buyer; a red-flag note that the ICP market statistics are unverified | `01` |
@@ -135,7 +135,7 @@ The last caption is mandatory (it is the claim's bound, `04`).
 | Time | Visual | On-screen text |
 |---|---|---|
 | 0–6 s | Obsidian drawn as a building with three rooms: Vault (vault-bridge.sock), Command Center (command-center.sock), Viz Studio (viz-studio.sock) | "Obsidian is the console." |
-| 6–14 s | A Claude figure walks to a single door marked `openclaw-obsidian`; the door opens onto Command Center and Viz Studio only | "Claude has exactly one door." |
+| 6–14 s | A Claude figure walks to a single door marked `trinc-obsidian`; the door opens onto Command Center and Viz Studio only | "Claude has exactly one door." |
 | 14–22 s | Allowed actions light up: start a run, watch it, read notes, draw a diagram. Blocked actions bounce off: edit a note, run a command, enter the vault bridge | "Read, run, draw. Nothing else." |
 | 22–30 s | A diagram lands on a shelf labelled `Visualizations/`; other shelves stay locked | "Every drawing lands in one folder." |
 

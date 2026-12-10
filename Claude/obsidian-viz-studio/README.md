@@ -183,9 +183,9 @@ verbatim, so calling agents can self-correct.
 
 1. **Copilot Agent Mode (opencode/codex, ACP)** — dynamic discovery. The fork's
    `acpMcpServers.ts` allow-set contains `viz-studio`; per session the generic
-   `openclaw-stdio-proxy.mjs` (deployed with the copilot plugin) is spawned with
-   `OPENCLAW_BRIDGE_SOCKET` (the resolved socket path, whose name must be `viz-studio.sock`) and
-   `OPENCLAW_BRIDGE_TOKEN`. **Future tools added here appear in Agent Mode with zero fork
+   `trinc-stdio-proxy.mjs` (deployed with the copilot plugin) is spawned with
+   `TRINC_BRIDGE_SOCKET` (the resolved socket path, whose name must be `viz-studio.sock`) and
+   `TRINC_BRIDGE_TOKEN`. **Future tools added here appear in Agent Mode with zero fork
    changes.** Note the proxy's 8 s per-request timeout — tools must answer inside it
    (rasterization is capped accordingly).
 2. **Classic chat-pane autonomous agent (Lane A)** — static catalog entries in the fork's
@@ -194,8 +194,8 @@ verbatim, so calling agents can self-correct.
    `mcp_viz-studio_*` ids in `autonomousAgentEnabledToolIds`. Obsidian's `requestUrl` cannot
    reach a Unix socket, so the fork calls the bridge with Node `http` over the socket
    (`src/mcp/udsClient.ts`).
-3. **Claude (since 2026-10-23)** — the stdio adapter's `openclaw` profile, registered as
-   `openclaw-obsidian` in the monorepo `.mcp.json`: all twelve tools, schemas taken live from
+3. **Claude (since 2026-10-23)** — the stdio adapter's `trinc` profile, registered as
+   `trinc-obsidian` in the monorepo `.mcp.json`: all twelve tools, schemas taken live from
    `tools/list`, with `folder`, `targetNote`, `targetCanvas`, `useActiveTab`/`useActiveNote` and
    `overwrite` stripped and refused, so Claude's renders land only in `Visualizations/`. It
    reaches `viz-studio.sock` under its own `os.homedir()`; there is no URL override any more.

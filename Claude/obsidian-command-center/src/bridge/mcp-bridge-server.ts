@@ -4,7 +4,7 @@ import * as path from "path";
 import { readFileSync, writeFileSync, mkdirSync, chmodSync } from "fs";
 import { createHash, timingSafeEqual, randomBytes } from "crypto";
 import { App, Notice, TFile, normalizePath } from "obsidian";
-import type { OpenClawSettings } from "../types";
+import type { TrincSettings } from "../types";
 import type { PipelineStep, VaultZettelkastenAPI } from "../zettelkasten/engine/api";
 import type { ZettelkastenCommandRequest } from "../zettelkasten/engine/zettelkasten-types";
 import type { EngineScriptResult } from "../util/engine-spawn";
@@ -199,7 +199,7 @@ const ZK_REPORT_NAMES: Record<string, string> = {
 // which leaked the live token. Keep it in a dedicated 0600 file under ~/.config
 // (outside the synced vault) instead.
 function bridgeTokenFilePath(): string {
-  return path.join(os.homedir(), ".config", "openclaw-command-center", "bridge-token");
+  return path.join(os.homedir(), ".config", "trinc-command-center", "bridge-token");
 }
 
 function loadOrCreateBridgeToken(): string {
@@ -325,7 +325,7 @@ export interface BridgeOwner {
  */
 function warnCloseFailed(which: string): (err: unknown) => void {
   return (err) => {
-    console.warn(`[OpenClaw] Bridge close failed (${which}): ${err instanceof Error ? err.message : String(err)}`);
+    console.warn(`[TRINC] Bridge close failed (${which}): ${err instanceof Error ? err.message : String(err)}`);
   };
 }
 
@@ -337,7 +337,7 @@ function warnCloseFailed(which: string): (err: unknown) => void {
  * no Advanced URI subprocess spawning.
  *
  * Replicates the exact HTTP contract of the standalone bridge at
- * openclaw-bridge/obsidian-mcp-bridge.js so the Copilot MCP config
+ * trinc-bridge/obsidian-mcp-bridge.js so the Copilot MCP config
  * works without changes. Since bridges-uds (2026-11-24) it serves that
  * contract on the Unix socket command-center.sock, never on TCP.
  */
@@ -353,7 +353,7 @@ export class McpBridgeServer {
 
   constructor(
     private app: App,
-    private settings: OpenClawSettings,
+    private settings: TrincSettings,
     private pluginActions?: PluginActions,
     private owner?: BridgeOwner
   ) {}
@@ -416,12 +416,12 @@ export class McpBridgeServer {
     this.listener = listener;
     this.owner?.register(() => void listener.close().catch(warnCloseFailed("on the plugin's unload")));
     listener.server.on("error", (err: Error) => {
-      console.error(`[OpenClaw] Bridge server error: ${err.message}`);
+      console.error(`[TRINC] Bridge server error: ${err.message}`);
     });
     // Log listener.socketPath: the server's own address is the hidden name the helper bound first (the kernel keeps it).
-    console.log(`[OpenClaw] MCP bridge started on unix:${listener.socketPath}`);
+    console.log(`[TRINC] MCP bridge started on unix:${listener.socketPath}`);
     console.log(
-      `[OpenClaw] Vault: ${this.app.vault.getName()} | Tools: ${(this.handleHealth().tools as string[]).length}`
+      `[TRINC] Vault: ${this.app.vault.getName()} | Tools: ${(this.handleHealth().tools as string[]).length}`
     );
     return listener;
   }
@@ -449,7 +449,7 @@ export class McpBridgeServer {
     this.listener = null;
     if (!l) return;
     await l.close();
-    console.log("[OpenClaw] MCP bridge stopped");
+    console.log("[TRINC] MCP bridge stopped");
   }
 
   /** The published name was removed or replaced (another process took it): close this server and say so. */
@@ -457,7 +457,7 @@ export class McpBridgeServer {
     const l = this.listener;
     this.listener = null;
     void l?.close().catch(warnCloseFailed("after its socket name was lost"));
-    console.warn(`[OpenClaw] MCP bridge stopped: ${reason}`);
+    console.warn(`[TRINC] MCP bridge stopped: ${reason}`);
     new Notice(`Bridge stopped: ${reason}`);
   }
 
@@ -472,7 +472,7 @@ export class McpBridgeServer {
     // legitimate client is a program, so the bridge sends no CORS headers and answers no preflight.
     const refusal = refuseBrowserRequest(req.headers, req.socket.localPort);
     if (refusal) {
-      console.warn(`[OpenClaw] Bridge refused a ${refusal.code} request (${refusal.reason})`);
+      console.warn(`[TRINC] Bridge refused a ${refusal.code} request (${refusal.reason})`);
       this.sendJson(res, refusal.status, {
         ok: false,
         error: {
@@ -661,37 +661,37 @@ export class McpBridgeServer {
         return await this.handleCreateNote(input);
       case "obsidian_append_note":
         return await this.handleAppendNote(input);
-      case "obsidian_openclaw_run_workflow":
+      case "obsidian_trinc_run_workflow":
         return await this.handleRunWorkflow(input);
-      case "obsidian_openclaw_status":
+      case "obsidian_trinc_status":
         return this.handleGetStatus(input);
-      case "obsidian_openclaw_results":
+      case "obsidian_trinc_results":
         return this.handleGetResults();
-      case "obsidian_openclaw_templates":
+      case "obsidian_trinc_templates":
         return this.handleListTemplates();
-      case "obsidian_openclaw_cancel":
+      case "obsidian_trinc_cancel":
         return this.handleCancelWorkflow();
-      case "obsidian_openclaw_history":
+      case "obsidian_trinc_history":
         return this.handleHistory(input);
-      case "obsidian_openclaw_artifacts":
+      case "obsidian_trinc_artifacts":
         return this.handleArtifacts(input);
-      case "obsidian_openclaw_engine_health":
+      case "obsidian_trinc_engine_health":
         return await this.handleEngineHealth();
-      case "obsidian_openclaw_research_task":
+      case "obsidian_trinc_research_task":
         return await this.handleResearchTask(input);
-      case "obsidian_openclaw_research_tasks_list":
+      case "obsidian_trinc_research_tasks_list":
         return await this.handleResearchTasksList();
-      case "obsidian_openclaw_research_output":
+      case "obsidian_trinc_research_output":
         return await this.handleResearchOutput(input);
-      case "obsidian_openclaw_delivery_evidence":
+      case "obsidian_trinc_delivery_evidence":
         return await this.handleDeliveryEvidence(input);
-      case "obsidian_openclaw_citation_integrity":
+      case "obsidian_trinc_citation_integrity":
         return this.handleCitationIntegrity(input);
-      case "obsidian_openclaw_feed_stats":
+      case "obsidian_trinc_feed_stats":
         return this.handleFeedStats();
-      case "obsidian_openclaw_publish_vault":
+      case "obsidian_trinc_publish_vault":
         return await this.handlePublishVault(input);
-      case "obsidian_openclaw_research_memory_search":
+      case "obsidian_trinc_research_memory_search":
         return await this.handleResearchMemorySearch(input);
       case "video_pipeline_run":
         return await this.handleVideoPipelineRun(input);
@@ -731,22 +731,22 @@ export class McpBridgeServer {
         "obsidian_execute_command",
         "obsidian_create_note",
         "obsidian_append_note",
-        "obsidian_openclaw_run_workflow",
-        "obsidian_openclaw_status",
-        "obsidian_openclaw_results",
-        "obsidian_openclaw_templates",
-        "obsidian_openclaw_cancel",
-        "obsidian_openclaw_history",
-        "obsidian_openclaw_artifacts",
-        "obsidian_openclaw_engine_health",
-        "obsidian_openclaw_research_task",
-        "obsidian_openclaw_research_tasks_list",
-        "obsidian_openclaw_research_output",
-        "obsidian_openclaw_delivery_evidence",
-        "obsidian_openclaw_citation_integrity",
-        "obsidian_openclaw_feed_stats",
-        "obsidian_openclaw_publish_vault",
-        "obsidian_openclaw_research_memory_search",
+        "obsidian_trinc_run_workflow",
+        "obsidian_trinc_status",
+        "obsidian_trinc_results",
+        "obsidian_trinc_templates",
+        "obsidian_trinc_cancel",
+        "obsidian_trinc_history",
+        "obsidian_trinc_artifacts",
+        "obsidian_trinc_engine_health",
+        "obsidian_trinc_research_task",
+        "obsidian_trinc_research_tasks_list",
+        "obsidian_trinc_research_output",
+        "obsidian_trinc_delivery_evidence",
+        "obsidian_trinc_citation_integrity",
+        "obsidian_trinc_feed_stats",
+        "obsidian_trinc_publish_vault",
+        "obsidian_trinc_research_memory_search",
         "video_pipeline_run",
         "video_pipeline_status",
         "zk_serendipity",
@@ -868,7 +868,7 @@ export class McpBridgeServer {
     // Security (audit P0): enforce the command allowlist (no open dispatch).
     if (!isCommandAllowed(commandId)) {
       throw new Error(
-        `Command '${commandId}' is not permitted by the OpenClaw bridge. ` +
+        `Command '${commandId}' is not permitted by the TRINC bridge. ` +
           `Only ${ALLOWED_COMMAND_PREFIXES.join(", ")}* commands are allowed.`
       );
     }
@@ -964,7 +964,7 @@ export class McpBridgeServer {
     };
   }
 
-  // ─── OpenClaw Workflow Tools ─────────────────────────────────
+  // ─── TRINC Workflow Tools ─────────────────────────────────
 
   private async handleRunWorkflow(
     params: Record<string, unknown>
@@ -972,14 +972,14 @@ export class McpBridgeServer {
     const actions = this.requireActions();
     if (actions.isRunning()) {
       throw new Error(
-        "A workflow is already running. Cancel it with obsidian_openclaw_cancel or wait for it to complete."
+        "A workflow is already running. Cancel it with obsidian_trinc_cancel or wait for it to complete."
       );
     }
 
     const templateId = this.validateId(params.template, "template");
     if (!templateId) {
       throw new Error(
-        "template is required. Use obsidian_openclaw_templates to list available templates."
+        "template is required. Use obsidian_trinc_templates to list available templates."
       );
     }
     const rawInputs = (params.inputs || {}) as Record<string, unknown>;
@@ -997,7 +997,7 @@ export class McpBridgeServer {
     const template = actions.listTemplates().find((t) => t.id === templateId);
     if (!template) {
       throw new Error(
-        `Unknown template '${templateId}'. Use obsidian_openclaw_templates to list valid ids.`
+        `Unknown template '${templateId}'. Use obsidian_trinc_templates to list valid ids.`
       );
     }
     const missing = (template.requiredInputs || []).filter((key) => {
@@ -1065,8 +1065,8 @@ export class McpBridgeServer {
         `Workflow '${templateId}' started` +
         (workflowId
           ? ` (workflow_id ${workflowId}).`
-          : " (id not yet visible — obsidian_openclaw_status will carry it shortly).") +
-        " Poll obsidian_openclaw_status; stop with obsidian_openclaw_cancel. Runs typically take 5-10 minutes.",
+          : " (id not yet visible — obsidian_trinc_status will carry it shortly).") +
+        " Poll obsidian_trinc_status; stop with obsidian_trinc_cancel. Runs typically take 5-10 minutes.",
       template: templateId,
       inputs,
     };
@@ -1074,7 +1074,7 @@ export class McpBridgeServer {
 
   private handleGetStatus(input: Record<string, unknown> = {}): Record<string, unknown> {
     if (!this.pluginActions) {
-      throw new Error("OpenClaw plugin actions not available");
+      throw new Error("TRINC plugin actions not available");
     }
 
     const running = this.pluginActions.isRunning();
@@ -1113,13 +1113,13 @@ export class McpBridgeServer {
     };
     // 2026-10-08: a finished research step carries every rendered deliverable inline (run #2's reply was 518 KB), so
     // oversized step results and artifacts become size summaries unless the caller asks for `verbose:true`. The
-    // content itself is served by obsidian_openclaw_results / _artifacts / _citation_integrity.
+    // content itself is served by obsidian_trinc_results / _artifacts / _citation_integrity.
     return input.verbose === true ? body : compactWorkflowState(body);
   }
 
   private handleGetResults(): Record<string, unknown> {
     if (!this.pluginActions) {
-      throw new Error("OpenClaw plugin actions not available");
+      throw new Error("TRINC plugin actions not available");
     }
 
     const result = this.pluginActions.getLastResult();
@@ -1135,13 +1135,13 @@ export class McpBridgeServer {
 
   private handleListTemplates(): Record<string, unknown> {
     if (!this.pluginActions) {
-      throw new Error("OpenClaw plugin actions not available");
+      throw new Error("TRINC plugin actions not available");
     }
 
     return { templates: this.pluginActions.listTemplates() };
   }
 
-  // ─── OpenClaw Engine Suite (added 2026-08-20) ────────────────
+  // ─── TRINC Engine Suite (added 2026-08-20) ────────────────
   // Client-edge validation lives HERE (the bridge previously forwarded inputs
   // unvalidated): ids match a strict token pattern, enums are literal lists,
   // free text is length-capped and control-stripped, and every engine call is
@@ -1158,7 +1158,7 @@ export class McpBridgeServer {
 
   private requireActions(): PluginActions {
     if (!this.pluginActions) {
-      throw new Error("OpenClaw plugin actions not available");
+      throw new Error("TRINC plugin actions not available");
     }
     return this.pluginActions;
   }
@@ -1242,7 +1242,7 @@ export class McpBridgeServer {
       args.push("--workflow-id", id);
     } else {
       throw new Error(
-        "Provide workflow_id (see obsidian_openclaw_history) or all:true to backfill every completed run."
+        "Provide workflow_id (see obsidian_trinc_history) or all:true to backfill every completed run."
       );
     }
     if (force) args.push("--force");
@@ -1261,7 +1261,7 @@ export class McpBridgeServer {
     return {
       ...parsed,
       note:
-        "The engine writes OpenClaw/<template>/<date> <inputs>/ (Overview, role notes, Quality Audit, Dataset Card, " +
+        "The engine writes TRINC/<template>/<date> <inputs>/ (Overview, role notes, Quality Audit, Dataset Card, " +
         "the integrity deliverables verbatim, Graph Analysis). Only completed + citation-PASS + non-mock runs are " +
         "written; a skip is a recorded reason, not a failure. Obsidian will index the new notes on its own.",
     };
@@ -1834,21 +1834,21 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_run_workflow",
+          name: "obsidian_trinc_run_workflow",
           description:
-            "Start an OpenClaw research workflow. Returns immediately; use obsidian_openclaw_status to track progress. Workflows take 5-10 minutes. Use obsidian_openclaw_templates to discover available templates and their required inputs. Pass dry_run:true to run every pre-start check without spawning anything.",
+            "Start a TRINC research workflow. Returns immediately; use obsidian_trinc_status to track progress. Workflows take 5-10 minutes. Use obsidian_trinc_templates to discover available templates and their required inputs. Pass dry_run:true to run every pre-start check without spawning anything.",
           inputSchema: {
             type: "object",
             properties: {
               template: {
                 type: "string",
                 description:
-                  "Workflow template ID — list available ids and their required inputs with obsidian_openclaw_templates (do not guess; the set changes as templates are added)",
+                  "Workflow template ID — list available ids and their required inputs with obsidian_trinc_templates (do not guess; the set changes as templates are added)",
               },
               inputs: {
                 type: "object",
                 description:
-                  "Template inputs as key-value pairs of strings. obsidian_openclaw_templates lists each template's requiredInputs and optionalInputs. Biomedical lane: general-research-pack { topic }; drug-discovery-full { compound_name, indication }; pharmacovigilance-report { drug_class }. Business lane (researchProfile 'business': business-research-pack, cost-reduction-analysis, market-landscape): { topic: the business question in one or two sentences } plus, when the operator gives them, industry, country (ISO code, default US), company (business-research-pack, cost-reduction-analysis) or competitors (market-landscape) — SEC filings are fetched only when a company or competitor is named. Take every value from the operator's own words; never invent a company, competitor or country.",
+                  "Template inputs as key-value pairs of strings. obsidian_trinc_templates lists each template's requiredInputs and optionalInputs. Biomedical lane: general-research-pack { topic }; drug-discovery-full { compound_name, indication }; pharmacovigilance-report { drug_class }. Business lane (researchProfile 'business': business-research-pack, cost-reduction-analysis, market-landscape): { topic: the business question in one or two sentences } plus, when the operator gives them, industry, country (ISO code, default US), company (business-research-pack, cost-reduction-analysis) or competitors (market-landscape) — SEC filings are fetched only when a company or competitor is named. Take every value from the operator's own words; never invent a company, competitor or country.",
               },
               dry_run: {
                 type: "boolean",
@@ -1860,9 +1860,9 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_status",
+          name: "obsidian_trinc_status",
           description:
-            "Get the current status of a running or recently completed OpenClaw workflow, including step progress, pipeline state and the post-run ledger. Large step results and artifacts are replaced by size summaries (a finished research step can be ~0.5 MB); pass verbose:true for the full payload.",
+            "Get the current status of a running or recently completed TRINC workflow, including step progress, pipeline state and the post-run ledger. Large step results and artifacts are replaced by size summaries (a finished research step can be ~0.5 MB); pass verbose:true for the full payload.",
           inputSchema: {
             type: "object",
             properties: {
@@ -1875,25 +1875,25 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_results",
+          name: "obsidian_trinc_results",
           description:
-            "Get the results of the most recently completed OpenClaw workflow, including artifact paths and quality metrics.",
+            "Get the results of the most recently completed TRINC workflow, including artifact paths and quality metrics.",
           inputSchema: { type: "object", properties: {} },
         },
         {
-          name: "obsidian_openclaw_templates",
+          name: "obsidian_trinc_templates",
           description:
-            "List all available OpenClaw workflow templates with their IDs, descriptions, and required input fields.",
+            "List all available TRINC workflow templates with their IDs, descriptions, and required input fields.",
           inputSchema: { type: "object", properties: {} },
         },
         {
-          name: "obsidian_openclaw_cancel",
+          name: "obsidian_trinc_cancel",
           description:
-            "Cancel the currently running OpenClaw workflow (SIGTERM, then SIGKILL after 5s). The runner's timeout is warn-only, so this is the ONLY way to stop a run.",
+            "Cancel the currently running TRINC workflow (SIGTERM, then SIGKILL after 5s). The runner's timeout is warn-only, so this is the ONLY way to stop a run.",
           inputSchema: { type: "object", properties: {} },
         },
         {
-          name: "obsidian_openclaw_history",
+          name: "obsidian_trinc_history",
           description:
             "List past workflow runs from the engine workspace, newest first: workflow_id, template, status, created/completed timestamps, inputs.",
           inputSchema: {
@@ -1904,7 +1904,7 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_artifacts",
+          name: "obsidian_trinc_artifacts",
           description:
             "Artifacts of a workflow run: engine run-dir file list, artifact ids, the vault notes folder and its notes (read them with obsidian_read_note). Defaults to the most recent run.",
           inputSchema: {
@@ -1915,13 +1915,13 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_engine_health",
+          name: "obsidian_trinc_engine_health",
           description:
             "Engine health check, read-only and ungated: Node runtime verification, a mock-provider LLM probe (never real model spend), and the connector-coverage audit.",
           inputSchema: { type: "object", properties: {} },
         },
         {
-          name: "obsidian_openclaw_research_task",
+          name: "obsidian_trinc_research_task",
           description:
             "Run a single ad-hoc research task on the engine (run-research-task.js). provider 'mock' is fast and makes no model call (pipeline test); provider 'real' uses the engine's default provider chain and makes a real model call.",
           inputSchema: {
@@ -1943,12 +1943,12 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_research_tasks_list",
+          name: "obsidian_trinc_research_tasks_list",
           description: "List past ad-hoc research tasks (read-only, instant).",
           inputSchema: { type: "object", properties: {} },
         },
         {
-          name: "obsidian_openclaw_research_output",
+          name: "obsidian_trinc_research_output",
           description:
             "Read one ad-hoc research task's stored output by task id (read-only; large outputs are truncated at 100k chars).",
           inputSchema: {
@@ -1960,7 +1960,7 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_delivery_evidence",
+          name: "obsidian_trinc_delivery_evidence",
           description:
             "Verify delivery evidence for a shipped offer (verify-delivery-evidence.js). Modes: full or incremental only — rebuild is operator-only and not exposed.",
           inputSchema: {
@@ -1976,7 +1976,7 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_citation_integrity",
+          name: "obsidian_trinc_citation_integrity",
           description:
             "Read a run's citation-integrity record: the runtime verification verdict (grounded_ratio vs min_grounded_ratio gate), ungrounded/retracted lists, and the reproducibility manifest summary. These are the honest fields — never quote extraction tallies as accuracy claims.",
           inputSchema: {
@@ -1987,13 +1987,13 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_publish_vault",
+          name: "obsidian_trinc_publish_vault",
           description:
-            "Write (or backfill) a completed, citation-PASS run's notes into the vault through the engine's own publisher: OpenClaw/<template>/<date> <inputs>/ with Overview, role notes, Quality Audit, Dataset Card, the integrity deliverables verbatim and a Graph Analysis note. No model spend and no operator gate. Runs already in the vault are skipped unless force; failed, UNVERIFIED and mock runs are always skipped (a recorded reason, not an error). Use dry_run to preview.",
+            "Write (or backfill) a completed, citation-PASS run's notes into the vault through the engine's own publisher: TRINC/<template>/<date> <inputs>/ with Overview, role notes, Quality Audit, Dataset Card, the integrity deliverables verbatim and a Graph Analysis note. No model spend and no operator gate. Runs already in the vault are skipped unless force; failed, UNVERIFIED and mock runs are always skipped (a recorded reason, not an error). Use dry_run to preview.",
           inputSchema: {
             type: "object",
             properties: {
-              workflow_id: { type: "string", description: "Workflow id to publish (see obsidian_openclaw_history)" },
+              workflow_id: { type: "string", description: "Workflow id to publish (see obsidian_trinc_history)" },
               all: { type: "boolean", description: "Backfill every completed run on disk instead of one id" },
               force: { type: "boolean", description: "Rewrite notes that already exist for the run" },
               dry_run: { type: "boolean", description: "List what would be written; write nothing" },
@@ -2001,7 +2001,7 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_research_memory_search",
+          name: "obsidian_trinc_research_memory_search",
           description:
             "Search the research-memory pack store — what earlier engine runs concluded about a similar indication (synthesizer packs, Qdrant over the :6433 HTTPS proxy). CONTEXT ONLY: never cite an identifier from a pack without a live source. While the lane is disabled in the engine config the result reports enabled:false with the operator's action, and nothing is downloaded or spawned.",
           inputSchema: {
@@ -2014,7 +2014,7 @@ export class McpBridgeServer {
           },
         },
         {
-          name: "obsidian_openclaw_feed_stats",
+          name: "obsidian_trinc_feed_stats",
           description:
             "Read-only profile of the shipped Trial Graveyard Feed registers: per indication, paid/free row counts, as_of dates, status and amendment-risk distributions.Never rebuilds or modifies feed data.",
           inputSchema: { type: "object", properties: {} },

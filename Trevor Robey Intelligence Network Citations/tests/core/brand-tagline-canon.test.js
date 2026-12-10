@@ -29,7 +29,7 @@ describe("the company tagline agrees with OFFERINGS.md:3 wherever it is pinned",
   });
 
   it("the engine's social adapter closes company copy on the canon", () => {
-    const { COMPANY_TAGLINE } = require("../../openclaw-bridge/monetization/adapters/social-content-adapter.js");
+    const { COMPANY_TAGLINE } = require("../../trinc-bridge/monetization/adapters/social-content-adapter.js");
     assert.equal(COMPANY_TAGLINE, canon);
   });
 

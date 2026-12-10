@@ -55,10 +55,10 @@ describe("miyo_search_context asks vault-search over its socket", () => {
   it("POSTs the Miyo-compatible body to /v0/search with no token and returns the results", async () => {
     const dir = home();
     const seen: Seen[] = [];
-    await fakeVaultSearch(dir, 200, { results: [{ path: "OpenClaw/x/Analyst.md", score: 0.7, chunk_text: "hit" }] }, seen);
+    await fakeVaultSearch(dir, 200, { results: [{ path: "TRINC/x/Analyst.md", score: 0.7, chunk_text: "hit" }] }, seen);
     const r = await miyoSearchContextTool(runtime, "req-1", undefined, undefined, { query: "aspirin", vault: "My Digital Garden", limit: 3 }, { home: dir });
     expect(r.ok).toBe(true);
-    expect(r.ok ? r.data.results?.[0]?.path : null).toBe("OpenClaw/x/Analyst.md");
+    expect(r.ok ? r.data.results?.[0]?.path : null).toBe("TRINC/x/Analyst.md");
     expect(seen).toHaveLength(1);
     expect(seen[0].method).toBe("POST");
     expect(seen[0].url).toBe("/v0/search");

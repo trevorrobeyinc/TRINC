@@ -268,11 +268,11 @@ export class McpToolProvider {
           }
 
           // Response-shape normalization (fixed 2026-08-12).
-          // The canonical bridge (:8798) answers {ok, data, meta}. The OpenClaw
+          // The canonical bridge (:8798) answers {ok, data, meta}. The TRINC
           // Command Center (:8799) answers with its payload at the TOP LEVEL
           // instead — e.g. {ok: true, templates: [...]} with no `data` key — so
           // `parsed.data ?? null` silently handed the model null for every
-          // obsidian_openclaw_* tool. Verified live against :8799.
+          // obsidian_trinc_* tool. Verified live against :8799.
           // Prefer `data` when present (unchanged for :8798); otherwise surface
           // the remaining top-level fields.
           const RESERVED_RESPONSE_KEYS = new Set(["ok", "error", "meta", "data"]);

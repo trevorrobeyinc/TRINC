@@ -4,7 +4,7 @@
 
 A standalone MCP server that combines InfraNodus-style text network analysis (reimplemented from academic papers, in-memory, zero Neo4J) with five Zettelkasten analytical commands, exposed as 10 MCP tools. Bridges two existing systems:
 
-- **OpenClaw Research Agents** — consumes ToolUniverse biomedical query results, producing graph-powered research intelligence
+- **TRINC Research Agents** — consumes ToolUniverse biomedical query results, producing graph-powered research intelligence
 - **Copilot MCP (Obsidian)** — outputs Obsidian-compatible markdown with wikilinks, Dataview properties, and tag suggestions
 
 All graph analysis is algorithmic (no LLM calls) and runs in-memory per-request (no persistent storage).
@@ -30,8 +30,8 @@ npm test
 # Start MCP server (stdio transport)
 npm start
 
-# Demo: OpenClaw pipeline
-node scripts/demo-openclaw-pipeline.js
+# Demo: TRINC pipeline
+node scripts/demo-trinc-pipeline.js
 
 # Export analysis as Obsidian-compatible notes
 node scripts/export-to-obsidian.js --input <file> --output <dir> --confirm
@@ -54,7 +54,7 @@ node scripts/export-to-obsidian.js --input <file> --output <dir> --confirm
 
 All tools accept:
 - `text` (string) — raw text or JSON-stringified data
-- `input_type` (enum) — `"text"`, `"tooluniverse_json"`, `"pubmed_abstracts"`, `"openclaw_report"`
+- `input_type` (enum) — `"text"`, `"tooluniverse_json"`, `"pubmed_abstracts"`, `"trinc_report"`
 
 ## Key Directories
 
@@ -63,9 +63,9 @@ All tools accept:
 | `lib/` | Graph algorithms: graph.js, text-to-graph.js, centrality.js, community-detection.js, gap-detection.js, diversity.js |
 | `lib/graph-engine.js` | Unified engine orchestrating all algorithms |
 | `lib/zettelkasten/` | Five Zettelkasten analytical commands |
-| `lib/biomedical-adapter.js` | Input normalization for ToolUniverse, PubMed, OpenClaw |
+| `lib/biomedical-adapter.js` | Input normalization for ToolUniverse, PubMed, TRINC |
 | `lib/biomedical-stopwords.js` | Curated biomedical stopword list |
-| `lib/openclaw-bridge-adapter.js` | OpenClaw agent integration adapter |
+| `lib/trinc-bridge-adapter.js` | TRINC agent integration adapter |
 | `lib/copilot-bridge.js` | Copilot MCP integration adapter |
 | `lib/obsidian-formatter.js` | Graph analysis → Obsidian markdown/wikilinks/Dataview |
 | `src/server.js` | MCP server entry point (stdio transport) |
@@ -73,7 +73,7 @@ All tools accept:
 | `src/handlers/` | Tool handler dispatch and common utilities |
 | `config/` | Biomedical entities (`biomedical-entities.json`) |
 | `tests/` | 111 tests (unit + integration); includes `tests/integration/export-to-obsidian.test.js` (export pipeline tests) |
-| `scripts/` | OpenClaw demo pipeline (`demo-openclaw-pipeline.js`) |
+| `scripts/` | TRINC demo pipeline (`demo-trinc-pipeline.js`) |
 | `scripts/export-to-obsidian.js` | CLI: reads input, runs full analysis, writes Obsidian markdown notes (main analysis, concept notes, MOC) |
 
 ## Architecture
@@ -105,7 +105,7 @@ All reimplemented from academic papers, not extracted from InfraNodus source:
 
 ### Integration Points
 
-**OpenClaw** (`lib/openclaw-bridge-adapter.js`):
+**TRINC** (`lib/trinc-bridge-adapter.js`):
 - In-process adapter wrapping all 10 MCP tools as async functions
 - `analyzeToolUniverseData(json)` convenience method for the most common use case
 

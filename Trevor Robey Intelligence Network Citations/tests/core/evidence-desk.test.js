@@ -13,26 +13,26 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-process.env.OPENCLAW_INPUT_ROOTS = os.tmpdir();
+process.env.TRINC_INPUT_ROOTS = os.tmpdir();
 
 const ROOT_DIR = path.resolve(__dirname, "../..");
 
-const { createPoliteHttp } = require("../../openclaw-bridge/mcp/business-sources/polite-http.js");
-const seriesMapModule = require("../../openclaw-bridge/mcp/business-sources/series-map.js");
-const { createBls, SERIES_RE } = require("../../openclaw-bridge/mcp/business-sources/bls.js");
-const { createEurostat, DATASET_RE } = require("../../openclaw-bridge/mcp/business-sources/eurostat.js");
-const { createCensus } = require("../../openclaw-bridge/mcp/business-sources/census.js");
-const { createEia } = require("../../openclaw-bridge/mcp/business-sources/eia.js");
-const { condensePage, splitPassages, numericSignal } = require("../../openclaw-bridge/mcp/business-sources/passage-condenser.js");
-const { createEvidenceDesk } = require("../../openclaw-bridge/mcp/business-sources/evidence-desk.js");
-const { createWebEvidence } = require("../../openclaw-bridge/mcp/business-sources/web-evidence.js");
-const { createWebSnapshotStore } = require("../../openclaw-bridge/mcp/business-sources/web-snapshot-store.js");
-const { toSearchTerms } = require("../../openclaw-bridge/mcp/business-sources/search-terms.js");
-const { extractCitations, deduplicateCitations } = require("../../openclaw-bridge/core/citation-extractor.js");
-const { createCitationReresolver } = require("../../openclaw-bridge/mcp/citation-reresolver/citation-reresolver.js");
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
-const { getResearchProfile, deriveBusinessInputs } = require("../../openclaw-bridge/core/research-profiles.js");
-const { verifyReportCitations, isDeskAuthoredSubtask } = require("../../openclaw-bridge/core/citation-gate.js");
+const { createPoliteHttp } = require("../../trinc-bridge/mcp/business-sources/polite-http.js");
+const seriesMapModule = require("../../trinc-bridge/mcp/business-sources/series-map.js");
+const { createBls, SERIES_RE } = require("../../trinc-bridge/mcp/business-sources/bls.js");
+const { createEurostat, DATASET_RE } = require("../../trinc-bridge/mcp/business-sources/eurostat.js");
+const { createCensus } = require("../../trinc-bridge/mcp/business-sources/census.js");
+const { createEia } = require("../../trinc-bridge/mcp/business-sources/eia.js");
+const { condensePage, splitPassages, numericSignal } = require("../../trinc-bridge/mcp/business-sources/passage-condenser.js");
+const { createEvidenceDesk } = require("../../trinc-bridge/mcp/business-sources/evidence-desk.js");
+const { createWebEvidence } = require("../../trinc-bridge/mcp/business-sources/web-evidence.js");
+const { createWebSnapshotStore } = require("../../trinc-bridge/mcp/business-sources/web-snapshot-store.js");
+const { toSearchTerms } = require("../../trinc-bridge/mcp/business-sources/search-terms.js");
+const { extractCitations, deduplicateCitations } = require("../../trinc-bridge/core/citation-extractor.js");
+const { createCitationReresolver } = require("../../trinc-bridge/mcp/citation-reresolver/citation-reresolver.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
+const { getResearchProfile, deriveBusinessInputs } = require("../../trinc-bridge/core/research-profiles.js");
+const { verifyReportCitations, isDeskAuthoredSubtask } = require("../../trinc-bridge/core/citation-gate.js");
 
 const logger = { info() {}, warn() {}, error() {} };
 const UA = "Trevor Robey Intelligence Network Citations LLC trevor@trevorobeyinc.com";
@@ -567,13 +567,13 @@ describe("Evidence Desk brief", () => {
 
 describe("agent engine: the business scout is desk-authored", () => {
   const { createMutableTimeProvider, makeTmpDir } = require("./_phase14-helpers.js");
-  const { createTaskDefinition } = require("../../openclaw-bridge/core/task-definition-schema.js");
-  const { createAgentEngine } = require("../../openclaw-bridge/core/agent-engine.js");
-  const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
+  const { createTaskDefinition } = require("../../trinc-bridge/core/task-definition-schema.js");
+  const { createAgentEngine } = require("../../trinc-bridge/core/agent-engine.js");
+  const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
 
   async function run({ profile, role, desk }) {
     const timeProvider = createMutableTimeProvider();
-    const outputDir = await makeTmpDir("openclaw-desk-");
+    const outputDir = await makeTmpDir("trinc-desk-");
     let llmCalls = 0;
     const engine = createAgentEngine({
       timeProvider,

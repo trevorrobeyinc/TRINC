@@ -16,7 +16,7 @@ Indexed vaults:
 - **TRINC**: the business folder's documents (canon, docs, platforms, legal, outbound, ops records, the
   continuity board). The engine's generated `workspace`, vendored code and Copilot's own folder are not
   indexed.
-- **My Digital Garden**: the user's garden, including the engine's published run notes under `OpenClaw/`
+- **My Digital Garden**: the user's garden, including the engine's published run notes under `TRINC/`
   and the text of its PDFs.
 
 When to use it: for any vault-search intent, reach for this when your builtin `grep` search is too slow or

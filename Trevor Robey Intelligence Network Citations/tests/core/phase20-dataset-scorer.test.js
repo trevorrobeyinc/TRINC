@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createSchemaEngine } = require(path.join(root, "openclaw-bridge", "dataset", "schema-engine.js"));
-const { createDatasetScorer } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-scorer.js"));
+const { createSchemaEngine } = require(path.join(root, "trinc-bridge", "dataset", "schema-engine.js"));
+const { createDatasetScorer } = require(path.join(root, "trinc-bridge", "dataset", "dataset-scorer.js"));
 
 test("phase20 dataset scorer produces deterministic row and build scores", () => {
   const scorer = createDatasetScorer({

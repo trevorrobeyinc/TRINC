@@ -59,13 +59,13 @@ node /Users/myhome/TRINC/Xcode/TRINCKit/Scripts/make-engine-fixtures.js
 - **No new dependencies** (remote Swift packages included) without a recorded `stack-decision`.
 - **Bundle format follows the engine.** What the app reads, and where the engine writes it:
   - `manifest.json` (`phase19-release-manifest-v1`) and `checksums.txt` (`<sha256>  <file>`): `finalizeBundle` in
-    `openclaw-bridge/monetization/deliverable-packager.js`. The engine fingerprints each file as UTF-8 **text**
+    `trinc-bridge/monetization/deliverable-packager.js`. The engine fingerprints each file as UTF-8 **text**
     (`sha256(readFileSync(path, "utf8"))`); TRINCKit hashes the same way (`IntegrityVerifier.engineSHA256`).
   - The post-seal records the seal leaves out on purpose: `release-approval.json`, `submission-evidence/`,
     `delivery-evidence/`. `release-approval.json`'s `hash_of_release_bundle` is
     `sha256("phase19-release-bundle-v1|" + JSON.stringify(files))` (`release-approval-manager.js` `computeBundleHash`).
   - `metadata.json` (`phase21-release-metadata-v1`).
-  - `deliverables/reproducibility-manifest.json`: `openclaw-bridge/core/reproducibility-manifest.js`, including
+  - `deliverables/reproducibility-manifest.json`: `trinc-bridge/core/reproducibility-manifest.js`, including
     `flag_reasons`, `summary.attribution_check` and per-citation `attribution` (2026-11-04). Bundles sealed before Q8
     (July 2026) record a shipped report's flag under `block_reasons`; `DeliveryVerdict` reads it as a flag. The app
     re-derives the engine's delivery policy from the ledger (`LedgerCheck`) and shows any contradiction.

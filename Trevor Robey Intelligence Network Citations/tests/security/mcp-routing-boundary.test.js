@@ -7,10 +7,10 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { createMcpService } = require("../../openclaw-bridge/mcp/mcp-service.js");
+const { createMcpService } = require("../../trinc-bridge/mcp/mcp-service.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase3-routing-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase3-routing-"));
 }
 
 function createService(dir) {

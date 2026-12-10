@@ -8,15 +8,15 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createOfferBuilder } = require(path.join(root, "openclaw-bridge", "monetization", "offer-builder.js"));
-const { createDatasetOutputManager } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-output-manager.js"));
+const { createOfferBuilder } = require(path.join(root, "trinc-bridge", "monetization", "offer-builder.js"));
+const { createDatasetOutputManager } = require(path.join(root, "trinc-bridge", "dataset", "dataset-output-manager.js"));
 const {
   createDatasetBuildInput,
   writeJson,
   writeTaskOutput
 } = require(path.join(root, "tests", "helpers", "phase20-fixtures.js"));
 const { writePassingCitationRecord } = require(path.join(root, "tests", "helpers", "mission-citation-record-fixture.js"));
-const { writeMissionCitationRecord } = require(path.join(root, "openclaw-bridge", "core", "mission-citation-record.js"));
+const { writeMissionCitationRecord } = require(path.join(root, "trinc-bridge", "core", "mission-citation-record.js"));
 
 function readJson(relPath) {
   return JSON.parse(fs.readFileSync(path.join(root, relPath), "utf8"));
@@ -24,7 +24,7 @@ function readJson(relPath) {
 
 // A hand-built mission fixture: sections, mission.json, status.json and mission-summary.json.
 async function makeMission(missionId, { status = "completed" } = {}) {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-offer-builder-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-offer-builder-"));
   const outputPath = writeTaskOutput(tmp, "task-offer-builder-1", "sample-research-output.md");
   const missionRoot = path.join(tmp, "workspace", "missions", missionId);
   fs.mkdirSync(path.join(missionRoot, "artifacts"), { recursive: true });
@@ -118,7 +118,7 @@ test("phase19 offer builder creates deterministic mission-backed offers", async 
 });
 
 test("phase19 offer builder resolves dataset offers from the latest commercialization-ready build in the index", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-offer-builder-dataset-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-offer-builder-dataset-"));
   const outputManager = createDatasetOutputManager({ rootDir: tmp });
   outputManager.saveBuild(createDatasetBuildInput({
     dataset_id: "dataset-offer-builder-demo",

@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createSchemaEngine } = require(path.join(root, "openclaw-bridge", "dataset", "schema-engine.js"));
-const { createDatasetValidator } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-validator.js"));
+const { createSchemaEngine } = require(path.join(root, "trinc-bridge", "dataset", "schema-engine.js"));
+const { createDatasetValidator } = require(path.join(root, "trinc-bridge", "dataset", "dataset-validator.js"));
 
 test("phase20 dataset validator emits row-level violations and preserves passing builds with valid minimum completeness", () => {
   const validator = createDatasetValidator({

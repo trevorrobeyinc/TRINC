@@ -1,6 +1,6 @@
 /**
  * Grammar-drift guard: the connector's citation grammar (src/citation-grammar.js) and the engine's
- * report-level gate grammar (Trevor Robey…/openclaw-bridge/core/citation-extractor.js) are two copies
+ * report-level gate grammar (Trevor Robey…/trinc-bridge/core/citation-extractor.js) are two copies
  * that MUST agree on the load-bearing common cases, or the retrieval layer and the no-hallucinations
  * gate speak different languages. This runs a canonical fixture through both and fails on divergence.
  *
@@ -16,7 +16,7 @@ const { extractCitations: connectorExtract } = require("../src/citation-grammar.
 
 // Relative to this test file: test → searxng-search-mcp → Claude → repo-root → engine package.
 const ENGINE_PATH =
-  "../../../Trevor Robey Intelligence Network Citations/openclaw-bridge/core/citation-extractor.js";
+  "../../../Trevor Robey Intelligence Network Citations/trinc-bridge/core/citation-extractor.js";
 
 test("grammar drift guard: connector and engine agree on canonical ids", (t) => {
   let engineExtract;

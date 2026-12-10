@@ -4,14 +4,14 @@
 Phase 17 extends runtime hardening with deterministic persistent state and restart/resume orchestration.
 
 ## Runtime Modules
-- `openclaw-bridge/execution/tool-image-catalog.js`
-- `openclaw-bridge/execution/container-runtime.js`
+- `trinc-bridge/execution/tool-image-catalog.js`
+- `trinc-bridge/execution/container-runtime.js`
 
 State/resume modules:
-- `openclaw-bridge/state/persistent-store.js`
-- `openclaw-bridge/state/state-hydrator.js`
-- `openclaw-bridge/state/open-loop-manager.js`
-- `openclaw-bridge/core/restart-resume-orchestrator.js`
+- `trinc-bridge/state/persistent-store.js`
+- `trinc-bridge/state/state-hydrator.js`
+- `trinc-bridge/state/open-loop-manager.js`
+- `trinc-bridge/core/restart-resume-orchestrator.js`
 
 State paths:
 - Runtime store (gitignored): `state/runtime/state.json`

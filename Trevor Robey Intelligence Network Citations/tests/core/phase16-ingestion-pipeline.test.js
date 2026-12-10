@@ -11,7 +11,7 @@ const { createIngestionPipeline } = require("../../workflows/research-ingestion/
 const { createSourceLedger } = require("../../workflows/research-ingestion/source-ledger.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase16-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase16-"));
 }
 
 test("phase16 ingestion pipeline dedupes deterministically and writes source ledger", async () => {

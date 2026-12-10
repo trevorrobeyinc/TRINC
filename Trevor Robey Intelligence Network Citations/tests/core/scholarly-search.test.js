@@ -7,11 +7,11 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createScholarlySearch, europePmcRows, crossrefRows, europePmcQuery, normalizeDoi } = require("../../openclaw-bridge/mcp/scholarly-search/scholarly-search.js");
-const { createSearchFn } = require("../../openclaw-bridge/mcp/searxng-mcp/searchfn.js");
-const { runCitationGate } = require("../../openclaw-bridge/mcp/searxng-mcp/index.js");
-const { runSectionGate, assertCoverageOrThrow } = require("../../openclaw-bridge/mcp/searxng-mcp/section-gate.js");
-const { buildIntegrityReport } = require("../../openclaw-bridge/monetization/integrity-rating.js");
+const { createScholarlySearch, europePmcRows, crossrefRows, europePmcQuery, normalizeDoi } = require("../../trinc-bridge/mcp/scholarly-search/scholarly-search.js");
+const { createSearchFn } = require("../../trinc-bridge/mcp/searxng-mcp/searchfn.js");
+const { runCitationGate } = require("../../trinc-bridge/mcp/searxng-mcp/index.js");
+const { runSectionGate, assertCoverageOrThrow } = require("../../trinc-bridge/mcp/searxng-mcp/section-gate.js");
+const { buildIntegrityReport } = require("../../trinc-bridge/monetization/integrity-rating.js");
 
 const EPMC = {
   resultList: {

@@ -6,18 +6,18 @@ const path = require("node:path");
 const os = require("node:os");
 const fsp = require("node:fs/promises");
 
-const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
-const { createLaneQueue } = require("../../openclaw-bridge/core/lane-queue.js");
-const { createCommsBus } = require("../../openclaw-bridge/core/comms-bus.js");
-const { createAutonomyLadder } = require("../../openclaw-bridge/core/autonomy-ladder.js");
-const { createAgentRegistry } = require("../../openclaw-bridge/core/agent-registry.js");
-const { createRoleRouter } = require("../../openclaw-bridge/core/role-router.js");
-const { createSkillProvider } = require("../../openclaw-bridge/core/skill-provider.js");
-const { createSpawnPlanner } = require("../../openclaw-bridge/core/spawn-planner.js");
-const { createSpawnOrchestrator } = require("../../openclaw-bridge/core/spawn-orchestrator.js");
-const { createAgentSpawner } = require("../../openclaw-bridge/core/agent-spawner.js");
-const { validateMissionEnvelope } = require("../../openclaw-bridge/core/mission-envelope-schema.js");
-const { loadRuntimeState, loadMissionRuntime } = require("../../openclaw-bridge/state/persistent-store.js");
+const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
+const { createLaneQueue } = require("../../trinc-bridge/core/lane-queue.js");
+const { createCommsBus } = require("../../trinc-bridge/core/comms-bus.js");
+const { createAutonomyLadder } = require("../../trinc-bridge/core/autonomy-ladder.js");
+const { createAgentRegistry } = require("../../trinc-bridge/core/agent-registry.js");
+const { createRoleRouter } = require("../../trinc-bridge/core/role-router.js");
+const { createSkillProvider } = require("../../trinc-bridge/core/skill-provider.js");
+const { createSpawnPlanner } = require("../../trinc-bridge/core/spawn-planner.js");
+const { createSpawnOrchestrator } = require("../../trinc-bridge/core/spawn-orchestrator.js");
+const { createAgentSpawner } = require("../../trinc-bridge/core/agent-spawner.js");
+const { validateMissionEnvelope } = require("../../trinc-bridge/core/mission-envelope-schema.js");
+const { loadRuntimeState, loadMissionRuntime } = require("../../trinc-bridge/state/persistent-store.js");
 
 function createTimeProvider() {
   return {
@@ -36,7 +36,7 @@ function createMovingTimeProvider() {
 }
 
 async function makeRoot() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase18-root-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase18-root-"));
 }
 
 test("phase18 spawn planner is deterministic for the same mission envelope", () => {
@@ -179,7 +179,7 @@ test("phase18 agent spawner writes mission artifacts and leaves global runtime s
     spawnPlanner: planner,
     spawnOrchestrator: orchestrator,
     persistentStore: {
-      upsertMissionRuntime: (record) => require("../../openclaw-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
+      upsertMissionRuntime: (record) => require("../../trinc-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
       loadMissionRuntime: (missionId) => loadMissionRuntime(missionId, { path: runtimeStatePath })
     },
     config: {
@@ -317,7 +317,7 @@ test("phase18 agent spawner records rejected lifecycle when governance approval 
     spawnPlanner: planner,
     spawnOrchestrator: orchestrator,
     persistentStore: {
-      upsertMissionRuntime: (record) => require("../../openclaw-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
+      upsertMissionRuntime: (record) => require("../../trinc-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
       loadMissionRuntime: (missionId) => loadMissionRuntime(missionId, { path: runtimeStatePath })
     },
     config: {
@@ -469,7 +469,7 @@ test("phase18 spawn orchestration dispatches independent subtasks with bounded l
     spawnPlanner: planner,
     spawnOrchestrator: orchestrator,
     persistentStore: {
-      upsertMissionRuntime: (record) => require("../../openclaw-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
+      upsertMissionRuntime: (record) => require("../../trinc-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
       loadMissionRuntime: (missionId) => loadMissionRuntime(missionId, { path: runtimeStatePath })
     },
     config: {
@@ -583,7 +583,7 @@ test("phase18 timeout handling pauses mission and preserves open loops for resum
     spawnPlanner: planner,
     spawnOrchestrator: orchestrator,
     persistentStore: {
-      upsertMissionRuntime: (record) => require("../../openclaw-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
+      upsertMissionRuntime: (record) => require("../../trinc-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
       loadMissionRuntime: (missionId) => loadMissionRuntime(missionId, { path: runtimeStatePath })
     },
     config: {
@@ -705,7 +705,7 @@ test("phase18 stall detection pauses mission when queued work stops making progr
     spawnPlanner: planner,
     spawnOrchestrator: orchestrator,
     persistentStore: {
-      upsertMissionRuntime: (record) => require("../../openclaw-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
+      upsertMissionRuntime: (record) => require("../../trinc-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
       loadMissionRuntime: (missionId) => loadMissionRuntime(missionId, { path: runtimeStatePath })
     },
     config: {
@@ -851,7 +851,7 @@ test("phase18 checkpoint synthesis writes deterministic intermediate summaries",
     spawnPlanner: planner,
     spawnOrchestrator: orchestrator,
     persistentStore: {
-      upsertMissionRuntime: (record) => require("../../openclaw-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
+      upsertMissionRuntime: (record) => require("../../trinc-bridge/state/persistent-store.js").upsertMissionRuntime(record, { path: runtimeStatePath }),
       loadMissionRuntime: (missionId) => loadMissionRuntime(missionId, { path: runtimeStatePath })
     },
     config: {

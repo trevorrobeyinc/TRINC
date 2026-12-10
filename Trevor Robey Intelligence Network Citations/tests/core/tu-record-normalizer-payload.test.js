@@ -16,10 +16,10 @@ const {
   normalizeToolList,
   extractIdentifiers,
   isErrorOnlyRow
-} = require("../../openclaw-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js");
-const { createToolUniverseMcp } = require("../../openclaw-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js");
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
-const { extractCitations, deduplicateCitations } = require("../../openclaw-bridge/core/citation-extractor.js");
+} = require("../../trinc-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js");
+const { createToolUniverseMcp } = require("../../trinc-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
+const { extractCitations, deduplicateCitations } = require("../../trinc-bridge/core/citation-extractor.js");
 
 // Europe PMC's answer to an upstream HTTP 503, exactly as ToolUniverse v1.5.7 returned it (live
 // 2026-10-24, both EuropePMC_search_articles calls of a metformin / type 2 diabetes run): the failure

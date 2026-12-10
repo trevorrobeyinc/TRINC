@@ -2,7 +2,7 @@
 //
 // The post-run chain's chat bubble: Command Center tells the vault bridge (the canonical obsidian-copilot-bridge,
 // :8798 until bridges-uds) that a run finished, and its emit-only research_notify tool renders a `research_arrived`
-// bubble in the Copilot chat. This lives apart from openclaw-runner.ts so node --test can load it: it imports only
+// bubble in the Copilot chat. This lives apart from trinc-runner.ts so node --test can load it: it imports only
 // node built-ins and the bridges' uds-listener.ts (with explicit .ts specifiers), never "obsidian".
 //
 // The request goes through requestOverSocket, the only way this package makes a bridge request. It checks the exact

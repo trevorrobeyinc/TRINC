@@ -8,10 +8,10 @@ const fsp = require("node:fs/promises");
 
 const {
   createPhase24OperatorBriefingWriter
-} = require("../../openclaw-bridge/mutation/phase24-operator-briefing.js");
+} = require("../../trinc-bridge/mutation/phase24-operator-briefing.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase24-briefing-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase24-briefing-"));
 }
 
 async function readArtifactSet(dirPath, files) {

@@ -2,7 +2,7 @@
 # tls-diagnostic.sh — sourced helper, not invoked directly.
 #
 # Structured root-cause diagnostic for HTTPS-proxy call failures, as one
-# JSON line. (Its engine twin, openclaw-bridge/core/tls-diagnostic.js, was
+# JSON line. (Its engine twin, trinc-bridge/core/tls-diagnostic.js, was
 # deleted on 2026-12-01 with the engine's local Ollama lane.)
 #
 # HTTPS-only invariant: NEVER fall back to plaintext. If a curl fails,

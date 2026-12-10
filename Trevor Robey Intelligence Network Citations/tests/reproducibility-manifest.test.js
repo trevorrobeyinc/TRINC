@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
-const { buildReproducibilityManifest, renderManifestMarkdown } = require("../openclaw-bridge/core/reproducibility-manifest.js");
+const { buildReproducibilityManifest, renderManifestMarkdown } = require("../trinc-bridge/core/reproducibility-manifest.js");
 
 const META = { reportId: "r1", deliveryId: "d1", asOf: "2026-06-19", startedAt: "t0", completedAt: "t1" };
 function cit(type, id, status, reason) {

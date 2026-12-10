@@ -9,7 +9,7 @@ export function workflowFrontmatter(state: WorkflowState): string {
   const qr = state.artifacts?.quality_report;
   const cv = state.artifacts?.citation_verification;
   const fields: Record<string, unknown> = {
-    type: "openclaw/workflow",
+    type: "trinc/workflow",
     workflow_id: state.workflow_id,
     template: state.template_id,
     status: state.status,
@@ -44,7 +44,7 @@ export function agentFrontmatter(opts: {
   missionNoteLink: string;
 }): string {
   const fields: Record<string, unknown> = {
-    type: "openclaw/agent-output",
+    type: "trinc/agent-output",
     mission_id: opts.missionId,
     agent_role: opts.role,
     agent_id: opts.agentId,
@@ -54,7 +54,7 @@ export function agentFrontmatter(opts: {
     token_count: opts.tokenCount,
     workflow: `"${opts.workflowNoteLink}"`,
     mission: `"${opts.missionNoteLink}"`,
-    tags: ["openclaw", "agent-output", opts.role],
+    tags: ["trinc", "agent-output", opts.role],
   };
   return renderYaml(fields);
 }
@@ -65,7 +65,7 @@ export function qualityFrontmatter(
   cv?: CitationVerification
 ): string {
   const fields: Record<string, unknown> = {
-    type: "openclaw/quality-report",
+    type: "trinc/quality-report",
     workflow_id: workflowId,
     // Citation INTEGRITY gate (truth-based verification).
     citation_integrity: cv?.verdict ?? null,
@@ -77,7 +77,7 @@ export function qualityFrontmatter(
     density_pass: qr.pass,
     total_claims: qr.total_claims,
     verified_claims: qr.verified_claims,
-    tags: ["openclaw", "quality"],
+    tags: ["trinc", "quality"],
   };
   return renderYaml(fields);
 }
@@ -88,17 +88,17 @@ export function datasetFrontmatter(
   rowCount?: number
 ): string {
   const fields: Record<string, unknown> = {
-    type: "openclaw/dataset",
+    type: "trinc/dataset",
     workflow_id: workflowId,
     dataset_id: datasetId,
     row_count: rowCount ?? null,
-    tags: ["openclaw", "dataset"],
+    tags: ["trinc", "dataset"],
   };
   return renderYaml(fields);
 }
 
 function buildTags(state: WorkflowState): string[] {
-  const tags = ["openclaw", state.template_id.replace(/-/g, "_")];
+  const tags = ["trinc", state.template_id.replace(/-/g, "_")];
   for (const val of Object.values(state.inputs || {})) {
     if (typeof val === "string" && val.length < 40 && !val.includes("/")) {
       tags.push(val.toLowerCase().replace(/\s+/g, "_"));

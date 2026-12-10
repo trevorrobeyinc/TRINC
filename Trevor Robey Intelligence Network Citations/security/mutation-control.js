@@ -11,7 +11,7 @@ const {
   preparePinnedEgressTarget,
   assertOutboundMethodAllowed,
   logOutboundAttempt
-} = require("../openclaw-bridge/execution/egress-policy.js");
+} = require("../trinc-bridge/execution/egress-policy.js");
 const { getLegacyAccessBridge } = require("../workflows/access-control/legacy-access-bridge.js");
 const { createApiGovernance } = require("./api-governance.js");
 const { createOperatorAuthorization } = require("./operator-authorization.js");

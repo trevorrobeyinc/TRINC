@@ -34,7 +34,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { z } = require("zod");
 
-const { createObsidianBridgeMcp } = require("../../openclaw-bridge/mcp/obsidian-bridge-mcp/index.js");
+const { createObsidianBridgeMcp } = require("../../trinc-bridge/mcp/obsidian-bridge-mcp/index.js");
 
 const BRIDGE_SRC = path.resolve(__dirname, "..", "..", "..", "Copilot-Everything", "bridges", "obsidian-copilot-bridge", "src");
 const VAULT = "My Digital Garden";
@@ -338,9 +338,9 @@ test("every envelope the adapter sends passes the dispatcher's request schema, a
     await mcp.health();
     await mcp.searchNotes({ query: "aspirin", limit: 3 });
     await mcp.miyoSearchContext({ query: "aspirin", limit: 3 });
-    await mcp.readNote({ notePath: "OpenClaw/x/Overview.md" });
-    await mcp.createNote({ notePath: "OpenClaw/x/New.md", content: "body" });
-    await mcp.appendNote({ notePath: "OpenClaw/x/Log.md", content: "one more line" });
+    await mcp.readNote({ notePath: "TRINC/x/Overview.md" });
+    await mcp.createNote({ notePath: "TRINC/x/New.md", content: "body" });
+    await mcp.appendNote({ notePath: "TRINC/x/Log.md", content: "one more line" });
   });
   assert.deepEqual(
     bodies.map((b) => [b.tool, b.operation]),
@@ -362,33 +362,33 @@ test("every envelope the adapter sends passes the dispatcher's request schema, a
 });
 
 test("read_note: the adapter's input passes the real schema; the input it sent before 2026-11-25 is refused", async () => {
-  const [body] = await bodiesFrom((mcp) => mcp.readNote({ notePath: "OpenClaw/x/Overview.md" }));
+  const [body] = await bodiesFrom((mcp) => mcp.readNote({ notePath: "TRINC/x/Overview.md" }));
   assert.deepEqual([body.tool, body.operation], ["obsidian_read_note", "read_note"]);
   const schema = loadSchema(handlerFile(body.tool));
   const parsed = assertParses(schema, body.input, "read_note");
-  assert.deepEqual(parsed, { vault: VAULT, vaultRoot: VAULT_ROOT, path: "OpenClaw/x/Overview.md" });
+  assert.deepEqual(parsed, { vault: VAULT, vaultRoot: VAULT_ROOT, path: "TRINC/x/Overview.md" });
   assert.deepEqual(droppedKeys(schema, body.input), []);
 
-  const before = schema.safeParse({ vault: VAULT, path: "OpenClaw/x/Overview.md" });
+  const before = schema.safeParse({ vault: VAULT, path: "TRINC/x/Overview.md" });
   assert.equal(before.success, false, "the old input must fail, or this test is not reading the real requirement");
   assert.ok(before.error.issues.some((issue) => issue.path.join(".") === "vaultRoot"));
 });
 
 test("create_note: the input passes the real schema; mode is the one key the bridge drops", async () => {
-  const [body] = await bodiesFrom((mcp) => mcp.createNote({ notePath: "OpenClaw/x/New.md", content: "body" }));
+  const [body] = await bodiesFrom((mcp) => mcp.createNote({ notePath: "TRINC/x/New.md", content: "body" }));
   assert.deepEqual([body.tool, body.operation], ["obsidian_create_note", "create_note"]);
   const schema = loadSchema(handlerFile(body.tool));
   const parsed = assertParses(schema, body.input, "create_note");
-  assert.deepEqual(parsed, { vault: VAULT, vaultRoot: VAULT_ROOT, path: "OpenClaw/x/New.md", content: "body" });
+  assert.deepEqual(parsed, { vault: VAULT, vaultRoot: VAULT_ROOT, path: "TRINC/x/New.md", content: "body" });
   // Known and left as it was: the adapter's `mode` ("create") was never a bridge field (the bridge's
   // flag is `overwrite`), so zod drops it and every create refuses an existing note. A follow-up
   // decides whether the engine may overwrite at all; until then this pins the one dropped key.
   assert.deepEqual(droppedKeys(schema, body.input), ["mode"]);
-  assert.equal(schema.safeParse({ vault: VAULT, path: "OpenClaw/x/New.md", content: "body" }).success, false);
+  assert.equal(schema.safeParse({ vault: VAULT, path: "TRINC/x/New.md", content: "body" }).success, false);
 });
 
 test("append_note: the input passes the real schema and carries the idempotencyKey the tool requires", async () => {
-  const [body] = await bodiesFrom((mcp) => mcp.appendNote({ notePath: "OpenClaw/x/Log.md", content: "one more line" }));
+  const [body] = await bodiesFrom((mcp) => mcp.appendNote({ notePath: "TRINC/x/Log.md", content: "one more line" }));
   assert.deepEqual([body.tool, body.operation], ["obsidian_append_note", "append_note"]);
   const relFile = handlerFile(body.tool);
   const schema = loadSchema(relFile);
@@ -396,10 +396,10 @@ test("append_note: the input passes the real schema and carries the idempotencyK
   assert.match(readSource(path.join(BRIDGE_SRC, relFile)), /IDEMPOTENCY_KEY_REQUIRED_FOR_RETRY/);
   const parsed = assertParses(schema, body.input, "append_note");
   const { idempotencyKey, ...rest } = parsed;
-  assert.deepEqual(rest, { vault: VAULT, vaultRoot: VAULT_ROOT, path: "OpenClaw/x/Log.md", content: "one more line" });
+  assert.deepEqual(rest, { vault: VAULT, vaultRoot: VAULT_ROOT, path: "TRINC/x/Log.md", content: "one more line" });
   assert.match(idempotencyKey, /^engine-append-v1:[0-9a-f]{64}$/);
   assert.deepEqual(droppedKeys(schema, body.input), []);
-  assert.equal(schema.safeParse({ vault: VAULT, path: "OpenClaw/x/Log.md", content: "one more line" }).success, false);
+  assert.equal(schema.safeParse({ vault: VAULT, path: "TRINC/x/Log.md", content: "one more line" }).success, false);
 });
 
 test("search_notes and miyo_search_context: the inputs pass their schemas unchanged, with no vaultRoot", async () => {

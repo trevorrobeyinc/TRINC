@@ -11,9 +11,9 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { writeMissionCitationRecord, listMissionOutputs } = require("../../openclaw-bridge/core/mission-citation-record.js");
-const { extractCitations, deduplicateCitations } = require("../../openclaw-bridge/core/citation-extractor.js");
-const { buildReproducibilityManifest } = require("../../openclaw-bridge/core/reproducibility-manifest.js");
+const { writeMissionCitationRecord, listMissionOutputs } = require("../../trinc-bridge/core/mission-citation-record.js");
+const { extractCitations, deduplicateCitations } = require("../../trinc-bridge/core/citation-extractor.js");
+const { buildReproducibilityManifest } = require("../../trinc-bridge/core/reproducibility-manifest.js");
 
 const FIXTURE_CLOCK = Object.freeze({ nowIso: () => "2026-03-05T00:00:00.000Z" });
 

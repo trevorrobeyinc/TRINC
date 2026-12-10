@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { buildGraveyardMemo, buildAmendmentRisk } = require("../../openclaw-bridge/monetization/graveyard-memo.js");
+const { buildGraveyardMemo, buildAmendmentRisk } = require("../../trinc-bridge/monetization/graveyard-memo.js");
 
 const TRIALS = [
   {

@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-const { createInteractionLog } = require("../../openclaw-bridge/core/interaction-log.js");
+const { createInteractionLog } = require("../../trinc-bridge/core/interaction-log.js");
 const { makeTmpDir, createMutableTimeProvider } = require("./_phase14-helpers.js");
 
 test("phase14 interaction log appends with valid chain integrity", async () => {

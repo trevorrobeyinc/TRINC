@@ -21,8 +21,8 @@ const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
 
-const { createObsidianBridgeMcp } = require("../../openclaw-bridge/mcp/obsidian-bridge-mcp/index.js");
-const { bridgeSocketPath, bridgeSocketRequest, vaultSearchSocketPath } = require("../../openclaw-bridge/mcp/base-mcp.js");
+const { createObsidianBridgeMcp } = require("../../trinc-bridge/mcp/obsidian-bridge-mcp/index.js");
+const { bridgeSocketPath, bridgeSocketRequest, vaultSearchSocketPath } = require("../../trinc-bridge/mcp/base-mcp.js");
 
 const TOKEN = "socket-test-token";
 
@@ -91,7 +91,7 @@ function answerJson(res, status, payload) {
 function vaultBridge(record, res) {
   const tool = record.url === "/mcp/tool" ? JSON.parse(record.body).tool : "";
   if (tool === "miyo_search_context") {
-    answerJson(res, 200, { ok: true, data: { results: [{ path: "OpenClaw/x/Analyst.md", chunk_text: "socket hit", score: 0.5 }] } });
+    answerJson(res, 200, { ok: true, data: { results: [{ path: "TRINC/x/Analyst.md", chunk_text: "socket hit", score: 0.5 }] } });
     return;
   }
   answerJson(res, 200, { ok: true, data: { status: "healthy" } });
@@ -304,7 +304,7 @@ test("priorResearch falls back from vault-search to the vault socket, in order, 
     bridge = await startFakeBridge(h.sock, vaultBridge);
     const { mcp } = adapter();
     const out = await mcp.priorResearch({ topic: "aspirin" });
-    assert.deepEqual(out.map((r) => [r.path, r.context_only]), [["OpenClaw/x/Analyst.md", true]]);
+    assert.deepEqual(out.map((r) => [r.path, r.context_only]), [["TRINC/x/Analyst.md", true]]);
     assert.deepEqual(bridge.seen.map((r) => JSON.parse(r.body).tool), ["obsidian_health", "miyo_search_context"]);
   } finally {
     if (bridge) await bridge.close();
@@ -509,7 +509,7 @@ test("the semantic lane goes over vault-search.sock with a Miyo-compatible body,
       answerJson(res, 200, {
         results: [
           { path: "Books/Some Book.pdf", chunk_text: "pdf hit", score: 0.9 },
-          { path: "OpenClaw/drug-discovery-full/2026-11-16 x/Synthesizer.md", title: "Synthesizer", chunk_text: "prior run", score: 0.7 },
+          { path: "TRINC/drug-discovery-full/2026-11-16 x/Synthesizer.md", title: "Synthesizer", chunk_text: "prior run", score: 0.7 },
         ],
       });
     });
@@ -519,7 +519,7 @@ test("the semantic lane goes over vault-search.sock with a Miyo-compatible body,
     const dialed = await watchDialers(async () => {
       out = await mcp.semanticDirectSearch({ query: "semaglutide alcohol", limit: 2 });
     });
-    assert.deepEqual(out.map((r) => [r.path, r.context_only, r.source]), [["OpenClaw/drug-discovery-full/2026-11-16 x/Synthesizer.md", true, "obsidian-vault-semantic"]]);
+    assert.deepEqual(out.map((r) => [r.path, r.context_only, r.source]), [["TRINC/drug-discovery-full/2026-11-16 x/Synthesizer.md", true, "obsidian-vault-semantic"]]);
     assert.equal(vs.seen.length, 1);
     const got = vs.seen[0];
     assert.equal(got.method, "POST");

@@ -7,11 +7,11 @@ const fsp = require("node:fs/promises");
 const path = require("node:path");
 const os = require("node:os");
 
-const { createPersistentStore } = require("../../openclaw-bridge/state/persistent-store.js");
-const { createStateManager } = require("../../openclaw-bridge/state/state-manager.js");
+const { createPersistentStore } = require("../../trinc-bridge/state/persistent-store.js");
+const { createStateManager } = require("../../trinc-bridge/state/state-manager.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase2-state-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase2-state-"));
 }
 
 test("persistent store writes canonical sorted-key JSON", async () => {

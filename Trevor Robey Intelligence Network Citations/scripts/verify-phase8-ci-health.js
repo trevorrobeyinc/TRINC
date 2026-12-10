@@ -69,7 +69,7 @@ async function readJsonFile(filePath) {
 function requestJson(url, token) {
   return new Promise((resolve, reject) => {
     const headers = {
-      "User-Agent": "openclaw-phase8-ci-health",
+      "User-Agent": "trinc-phase8-ci-health",
       "Accept": "application/vnd.github+json"
     };
     if (token) {

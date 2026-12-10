@@ -1,7 +1,7 @@
 # Attack Surface Enumeration (Phase 17)
 
 ## Open Ports
-- `127.0.0.1:18789` (bridge control plane)
+- (none on TCP: the `127.0.0.1:18789` bridge control plane was removed on 2026-12-10)
 - No non-localhost bind allowed.
 
 ## MCP Routing Surface
@@ -173,9 +173,9 @@ Mitigation:
 ## Phase 14 Core Agent Engine Surface
 - New local execution surface:
   - `scripts/run-research-task.js`
-  - `openclaw-bridge/core/*` Phase 14 modules
+  - `trinc-bridge/core/*` Phase 14 modules
 - LLM interaction surface is explicitly constrained:
-  - network allowed only in `openclaw-bridge/core/llm-adapter.js`
+  - network allowed only in `trinc-bridge/core/llm-adapter.js`
   - providers are operator-configured, default `mock`
 - Supervisor approval receipt is mandatory before execution.
 - Governance approval is mandatory after supervisor approval.
@@ -255,11 +255,11 @@ Mitigation:
 
 ## Phase 20 commercialization gate surface
 - Phase 20 commercialization gate surface is local-only and deterministic:
-  - `openclaw-bridge/dataset/dataset-validator.js`
-  - `openclaw-bridge/dataset/dataset-deduper.js`
-  - `openclaw-bridge/dataset/provenance-tracker.js`
-  - `openclaw-bridge/dataset/dataset-scorer.js`
-  - `openclaw-bridge/dataset/license-review.js`
+  - `trinc-bridge/dataset/dataset-validator.js`
+  - `trinc-bridge/dataset/dataset-deduper.js`
+  - `trinc-bridge/dataset/provenance-tracker.js`
+  - `trinc-bridge/dataset/dataset-scorer.js`
+  - `trinc-bridge/dataset/license-review.js`
 - Dataset validation, dedupe, provenance, scoring, and license review do not add new outbound hosts or browser/login automation.
 - Unknown license or rights state is blocked fail-closed and does not silently pass to `allowed`.
 - Commercialization-ready resolution remains index-based through `workspace/datasets/index/datasets-index.json`.
@@ -268,12 +268,12 @@ Mitigation:
 
 ## Phase 21 publisher adapter surface
 - Phase 21 publisher adapter surface is local-only and deterministic:
-  - `openclaw-bridge/monetization/publisher-adapter-contract.js`
-  - `openclaw-bridge/monetization/publisher-adapter-registry.js`
-  - `openclaw-bridge/monetization/adapters/*-manual-adapter.js`
-  - `openclaw-bridge/monetization/publisher-adapter-manifest-validator.js`
-  - `openclaw-bridge/monetization/publisher-adapter-snapshot-validator.js`
-  - `openclaw-bridge/monetization/phase21-release-approval-validator.js`
+  - `trinc-bridge/monetization/publisher-adapter-contract.js`
+  - `trinc-bridge/monetization/publisher-adapter-registry.js`
+  - `trinc-bridge/monetization/adapters/*-manual-adapter.js`
+  - `trinc-bridge/monetization/publisher-adapter-manifest-validator.js`
+  - `trinc-bridge/monetization/publisher-adapter-snapshot-validator.js`
+  - `trinc-bridge/monetization/phase21-release-approval-validator.js`
 - Runtime enforces exactly one registered adapter per configured `platform_targets` entry and fails closed on mismatches.
 - Adapter writes are confined to `submission/<platform>/...`; undeclared outputs and path escapes are denied.
 - Adapter manifests are deterministic (`phase21-publisher-adapter-manifest-v1`) and include `generated_files_sha256`.
@@ -281,10 +281,10 @@ Mitigation:
 
 ## Phase 22 manual submission evidence surface
 - Phase 22 adds deterministic local-only post-export evidence governance:
-  - `openclaw-bridge/monetization/submission-evidence-schema.js`
-  - `openclaw-bridge/monetization/manual-fulfillment-state-machine.js`
-  - `openclaw-bridge/monetization/submission-evidence-ledger.js`
-  - `openclaw-bridge/monetization/submission-evidence-manager.js`
+  - `trinc-bridge/monetization/submission-evidence-schema.js`
+  - `trinc-bridge/monetization/manual-fulfillment-state-machine.js`
+  - `trinc-bridge/monetization/submission-evidence-ledger.js`
+  - `trinc-bridge/monetization/submission-evidence-manager.js`
   - `scripts/record-submission-outcome.js`
   - `scripts/verify-submission-evidence.js`
 - Authoritative append-only stores:
@@ -322,9 +322,9 @@ Mitigation:
 
 ## Phase 24 operator sync and briefing surface
 - Phase 24 activates operator-gated lifecycle handling for the existing newsletter and notion mutation MCPs:
-  - `openclaw-bridge/mutation/phase24-operator-briefing.js`
-  - `openclaw-bridge/mcp/newsletter-mcp.js`
-  - `openclaw-bridge/mcp/notion-mcp.js`
+  - `trinc-bridge/mutation/phase24-operator-briefing.js`
+  - `trinc-bridge/mcp/newsletter-mcp.js`
+  - `trinc-bridge/mcp/notion-mcp.js`
 - Successful `prepare` calls write deterministic local-only briefing bundles under:
   - `audit/evidence/phase24/<provider>/sequence-<NNNNNN>/request-snapshot.json`
   - `audit/evidence/phase24/<provider>/sequence-<NNNNNN>/sanitized-payload.json`
@@ -343,9 +343,9 @@ Mitigation:
 
 ## Phase 25 credential broker and delegated session surface
 - Phase 25 extends the existing broker boundary through:
-  - `openclaw-bridge/security/credential-broker.js`
-  - `openclaw-bridge/security/credential-broker-boundary.md`
-  - `openclaw-bridge/security/credential-broker-threat-model.md`
+  - `trinc-bridge/security/credential-broker.js`
+  - `trinc-bridge/security/credential-broker-boundary.md`
+  - `trinc-bridge/security/credential-broker-threat-model.md`
   - `docs/phase25-credential-broker-and-session-governance.md`
 - Temporary credential handles remain local-only and in-memory; no repo-tracked credential or session store is introduced.
 - Governed handle issuance requires the Phase 25 approval scope:
@@ -388,10 +388,10 @@ Mitigation:
 
 ## Phase 28 direct-delivery evidence surface
 - Phase 28 adds deterministic local-only direct-delivery governance:
-  - `openclaw-bridge/monetization/delivery-evidence-schema.js`
-  - `openclaw-bridge/monetization/manual-delivery-state-machine.js`
-  - `openclaw-bridge/monetization/delivery-evidence-ledger.js`
-  - `openclaw-bridge/monetization/delivery-evidence-manager.js`
+  - `trinc-bridge/monetization/delivery-evidence-schema.js`
+  - `trinc-bridge/monetization/manual-delivery-state-machine.js`
+  - `trinc-bridge/monetization/delivery-evidence-ledger.js`
+  - `trinc-bridge/monetization/delivery-evidence-manager.js`
   - `scripts/record-delivery-outcome.js`
   - `scripts/verify-delivery-evidence.js`
 - Direct-delivery contracts are deterministic bundle artifacts under:

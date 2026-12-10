@@ -3,7 +3,7 @@
 Phase 25 formalizes local-only credential brokering and approval-backed delegated connector sessions for future integrations without weakening the repository's manual-only external boundary.
 
 ## Scope
-- Extend `openclaw-bridge/security/credential-broker.js` with governed handle issuance.
+- Extend `trinc-bridge/security/credential-broker.js` with governed handle issuance.
 - Add delegated connector sessions that are scoped to:
   - one connector
   - explicit allowed operations

@@ -20,7 +20,7 @@ function runNode(scriptRelPath, args, cwd) {
 }
 
 async function createFixture() {
-  const fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase28-integration-"));
+  const fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase28-integration-"));
   await copyMonetizationConfigs(fixtureRoot);
 
   const missionId = "mission-phase28-integration-demo";

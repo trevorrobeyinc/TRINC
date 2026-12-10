@@ -8,7 +8,7 @@ const path = require("node:path");
 const {
   BUILTIN_TOOL_IMAGES,
   assertCatalogDigestOnly,
-} = require(path.join(process.argv[2], "openclaw-bridge", "execution", "tool-image-catalog.js"));
+} = require(path.join(process.argv[2], "trinc-bridge", "execution", "tool-image-catalog.js"));
 
 assertCatalogDigestOnly(BUILTIN_TOOL_IMAGES);
 for (const [slug, image] of Object.entries(BUILTIN_TOOL_IMAGES)) {

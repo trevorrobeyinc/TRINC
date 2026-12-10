@@ -9,7 +9,7 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { checkRetractions, SCREEN_CHUNK, MAX_SCREEN_IDS_PER_CLASS } = require("../../openclaw-bridge/core/citation-gate.js");
+const { checkRetractions, SCREEN_CHUNK, MAX_SCREEN_IDS_PER_CLASS } = require("../../trinc-bridge/core/citation-gate.js");
 
 const doiList = (n, prefix = "10.5555/cov") => Array.from({ length: n }, (_, i) => `${prefix}.${i + 1}`);
 const report = (dois, pmids = []) => [...dois.map((d) => `doi: ${d}`), ...pmids.map((p) => `PMID: ${p}`)].join("; ");

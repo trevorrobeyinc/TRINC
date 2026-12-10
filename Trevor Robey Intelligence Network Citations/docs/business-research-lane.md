@@ -24,8 +24,8 @@ business lane adds new **identifier types** the existing gate already knows how 
 | `doi: 10.x/...` | OpenAlex (has_doi only) | existing DOI path | existing Crossref path + retraction screen |
 
 ## Where it lives
-- `openclaw-bridge/core/research-profiles.js` — the profile table (prefetch map, SOUL file, citation instruction, section-gate topic and primary domains, derived inputs, desk-authored roles).
-- `openclaw-bridge/mcp/business-sources/` — `web-snapshot-store.js`, `web-evidence.js`, `sec-filings.js`, `world-bank.js`, `openalex.js`, `search-terms.js`, and the Evidence Desk: `polite-http.js`, `series-map.js`, `bls.js`, `eurostat.js`, `census.js`, `eia.js`, `passage-condenser.js`, `evidence-desk.js`.
+- `trinc-bridge/core/research-profiles.js` — the profile table (prefetch map, SOUL file, citation instruction, section-gate topic and primary domains, derived inputs, desk-authored roles).
+- `trinc-bridge/mcp/business-sources/` — `web-snapshot-store.js`, `web-evidence.js`, `sec-filings.js`, `world-bank.js`, `openalex.js`, `search-terms.js`, and the Evidence Desk: `polite-http.js`, `series-map.js`, `bls.js`, `eurostat.js`, `census.js`, `eia.js`, `passage-condenser.js`, `evidence-desk.js`.
 - `config/tool-prefetch-map.business.json`, `config/business-series-map.json`, `config/agents/{scout,analyst,synthesizer}/SOUL.business.md`.
 - Templates: `business-research-pack`, `cost-reduction-analysis`, `market-landscape`.
 - Seams: `citation-extractor.js` (7 patterns), `citation-reresolver.js` (7 resolvers), `tool-prefetch.js` (`requires`, `local_only`, attached records), `agent-context-loader.js`, `role-router.js`, `agent-engine.js` (desk-authored roles), `citation-gate.js` (model-text-only ratio), `research-output-manager.js` (`authored_by`), `workflow-engine.js` (defaults and derived inputs, quality audit, section gate, packager hand-off), `workflow-schema.js`, `section-gate.js`, `scripts/_workflow-runtime.js`.
@@ -135,7 +135,7 @@ reduced to its content words (`toSearchQuery`), the same grading and the same th
 SearXNG's science category until 2026-11-15 (its engines: PubMed, Europe PMC, Semantic Scholar, Crossref,
 OpenAlex, eLife and OpenAIRE among them; arXiv had been disabled since 2026-09-19), when every one of its
 engines timed out at once; it is now Europe PMC + Crossref queried directly
-(`openclaw-bridge/mcp/scholarly-search/`, free and keyless). For a business section Crossref carries the
+(`trinc-bridge/mcp/scholarly-search/`, free and keyless). For a business section Crossref carries the
 load, since Europe PMC indexes the life sciences only. Two consequences (S1 review, 2026-11-15):
 - a Crossref outage cannot fail a business section: one source down while the other found nothing marks
   the section UNCHECKED, never zero coverage;

@@ -28,10 +28,10 @@ flowchart TB
     VZ["Viz Studio (viz-studio.sock)<br/>diagrams and charts"]
     CP["Copilot plugin<br/>chat + agent"]
   end
-  CL["Claude (Claude Code)"] -- "one door: openclaw-obsidian" --> CC
+  CL["Claude (Claude Code)"] -- "one door: trinc-obsidian" --> CC
   CL -- "same door" --> VZ
   CC -- "spawns per run" --> EN["Research engine<br/>(run-workflow.js)"]
-  EN -- "writes notes directly" --> VAULT[("Vault:<br/>OpenClaw/ folder")]
+  EN -- "writes notes directly" --> VAULT[("Vault:<br/>TRINC/ folder")]
   CP --> VB
   CP --> CC
   CP --> VZ
@@ -47,7 +47,7 @@ flowchart TB
 
 ## Claude's one door
 
-Claude reaches Obsidian through **exactly one door**, called `openclaw-obsidian` (27 tools). Through it Claude
+Claude reaches Obsidian through **exactly one door**, called `trinc-obsidian` (27 tools). Through it Claude
 can:
 
 - start, watch, cancel and read research runs;

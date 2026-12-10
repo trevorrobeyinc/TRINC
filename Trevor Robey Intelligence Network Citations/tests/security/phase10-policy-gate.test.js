@@ -23,7 +23,7 @@ const REQUIRED_FIXTURE_FILES = [
   "workflows/attestation/external-attestation-anchor.js",
   "security/phase10-startup-integrity.js",
   "security/phase10-attestation-egress-allowlist.json",
-  "openclaw-bridge/mcp/mcp-service.js",
+  "trinc-bridge/mcp/mcp-service.js",
   "security/runtime-policy.js",
   "scripts/runbook-orchestrator.js",
   "scripts/incident-trigger.sh",
@@ -44,7 +44,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase10-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase10-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);

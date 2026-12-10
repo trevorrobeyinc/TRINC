@@ -32,7 +32,7 @@ Both sockets live in the run directory `<home>/.local/state/trinc/run`, where `<
   directory granting them nothing, no ACL allow entry), then the socket itself (a socket of this uid,
   mode `0600`). The connection is pinned to that socket, and no code path can dial TCP.
 - **Tokens.** The adapter reads each bridge's `0600` bearer token at call time
-  (`~/.config/openclaw-command-center/bridge-token`, `~/.config/trinc-viz-studio/bridge-token`), so a
+  (`~/.config/trinc-command-center/bridge-token`, `~/.config/trinc-viz-studio/bridge-token`), so a
   token rotation never needs a restart. It sends it only as `Authorization: Bearer`, never as
   `X-MCP-Token`, and reads no other secret and no config file.
 - **Health check.** `node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs` prints one status line per
@@ -40,7 +40,7 @@ Both sockets live in the run directory `<home>/.local/state/trinc/run`, where `<
 
 ## Required environment
 
-- `OBSIDIAN_STDIO_PROFILE=openclaw`. Required: there is no default.
+- `OBSIDIAN_STDIO_PROFILE=trinc`. Required: there is no default.
 - Nothing else. No CA is needed: `NODE_EXTRA_CA_CERTS` is not read. The old upstream overrides
   `OBSIDIAN_STDIO_COMMAND_CENTER_URL` and `OBSIDIAN_STDIO_VIZ_URL` went with TCP: if either one is set,
   the adapter refuses to start and says so.
@@ -49,7 +49,7 @@ Both sockets live in the run directory `<home>/.local/state/trinc/run`, where `<
 
 | Profile | Tools | Upstream |
 |---|---|---|
-| `openclaw` | **Claude's one door**, 27 tools: `obsidian_health`, 12 `obsidian_openclaw_*` tools (start/watch/cancel a research run, read results, history, artifacts, citation integrity, memory search, engine health, delivery evidence, a restricted `publish_vault`), read-only `obsidian_search_notes` + `obsidian_read_note`, and the 12 `viz_*` renders | Command Center bridge (`command-center.sock`) and Viz Studio bridge (`viz-studio.sock`) (`Authorization: Bearer`, each token read per-call). |
+| `trinc` | **Claude's one door**, 27 tools: `obsidian_health`, 12 `obsidian_trinc_*` tools (start/watch/cancel a research run, read results, history, artifacts, citation integrity, memory search, engine health, delivery evidence, a restricted `publish_vault`), read-only `obsidian_search_notes` + `obsidian_read_note`, and the 12 `viz_*` renders | Command Center bridge (`command-center.sock`) and Viz Studio bridge (`viz-studio.sock`) (`Authorization: Bearer`, each token read per-call). |
 
 Retired, and refused at startup:
 
@@ -63,15 +63,15 @@ decision. `npm run test:profiles` asserts the surface exactly, that both retired
 start, that the video tools are unknown on this door, and that the source holds no vault-bridge
 client (see "Tests" below).
 
-### The `openclaw` profile — Claude's one door into Obsidian
+### The `trinc` profile — Claude's one door into Obsidian
 
-Purpose: let a Claude Code session start and watch OpenClaw research runs through the
+Purpose: let a Claude Code session start and watch TRINC research runs through the
 **same door the Copilot agent uses**, so the run is dispatched by the command-center
 plugin and its post-run chain (notes, chat bubble, Miyo index, Zettelkasten linking,
 research-memory ingest) fires with nobody operating Obsidian. Runbook and the exact
-call sequence: the `openclaw-dispatch` skill (see the monorepo `CLAUDE.md`).
+call sequence: the `trinc-dispatch` skill (see the monorepo `CLAUDE.md`).
 
-- **A real `obsidian_openclaw_run_workflow` starts the run and spends model capacity.** The
+- **A real `obsidian_trinc_run_workflow` starts the run and spends model capacity.** The
   engine's YubiKey operator-approve gate (and its one-shot token) was retired with Security
   Everything on 2026-12-04, so start a run only when the operator asked for one, and use
   `dry_run:true` to check the door and the inputs without starting anything.
@@ -85,7 +85,7 @@ call sequence: the `openclaw-dispatch` skill (see the monorepo `CLAUDE.md`).
   bridge that closed cleanly leaves), or a socket file nobody serves (`ECONNREFUSED`, left
   behind by a crash). A timeout or dropped connection during `run_workflow` returns
   `bridge_timeout_outcome_unknown` / `bridge_connection_lost_outcome_unknown` with the
-  instruction to call `obsidian_openclaw_status` and **never re-send**. The adapter never
+  instruction to call `obsidian_trinc_status` and **never re-send**. The adapter never
   retries.
 - **Refused sockets.** A socket that fails the client block's checks (`SOCKET_UNTRUSTED`,
   `SOCKET_PATH_TOO_LONG`) or that the system refuses (`EACCES`, `EPERM`, `ENOTSOCK`) is
@@ -111,24 +111,24 @@ call sequence: the `openclaw-dispatch` skill (see the monorepo `CLAUDE.md`).
   property that is not on the block list.
 - **Deliberately absent:** `execute_command`, `create_note`, `append_note`, `open_vault`, the
   dev-console tools, `research_task`, `zk_*`, `video_pipeline_*`, and `publish_vault`
-  `force`/`all`. The reasons are in the comment block above `OPENCLAW_SPECS` in `index.mjs`.
+  `force`/`all`. The reasons are in the comment block above `TRINC_SPECS` in `index.mjs`.
 - **Gating (history).** Until 2026-12-04 Security Everything's Claude Code hook matched the
-  `mcp__openclaw-obsidian__` prefix, barring every tool here to sub-agents and `run_workflow`,
+  `mcp__trinc-obsidian__` prefix, barring every tool here to sub-agents and `run_workflow`,
   `cancel` and `publish_vault` during Ralph loops. That hook was retired with Security
-  Everything. The server key is `openclaw-obsidian`, so its tools are
-  `mcp__openclaw-obsidian__*`.
+  Everything. The server key is `trinc-obsidian`, so its tools are
+  `mcp__trinc-obsidian__*`.
 
 Failure isolation: the Command Center and Viz Studio proxies are per-call — if one bridge
 is down, its tools return a clean MCP `isError` result (`obsidian_not_running` on the
-`openclaw` profile) and the other upstream keeps working. There is no socket or URL
+`trinc` profile) and the other upstream keeps working. There is no socket or URL
 override: the socket paths always come from `os.homedir()`, and the tests point `HOME` at a
 temporary directory instead.
 
 ### Adding a tool
 
-1. Add its spec to `OPENCLAW_SPECS` in `index.mjs` (mirror the upstream daemon's schema verbatim, with a
+1. Add its spec to `TRINC_SPECS` in `index.mjs` (mirror the upstream daemon's schema verbatim, with a
    provenance comment and a `validate` function), or its name to `VIZ_TOOL_NAMES` for a Viz Studio tool.
-2. `handleOpenclawCall` routes every spec through `callBridgeTool(COMMAND_CENTER | VIZ_STUDIO, …)`
+2. `handleTrincCall` routes every spec through `callBridgeTool(COMMAND_CENTER | VIZ_STUDIO, …)`
    (an MCP tools/call over that bridge's socket). A new upstream is one more descriptor object like
    `VIZ_STUDIO`, with its socket name.
 3. Update the table above and extend `scripts/test-profiles.mjs`'s expected set. The test fails on any
@@ -139,14 +139,14 @@ temporary directory instead.
 Client-edge guardrails run before anything leaves the adapter, and the daemons re-validate
 independently.
 
-- **Per-tool validation**: each spec's `validate` function (see the `openclaw` section above).
+- **Per-tool validation**: each spec's `validate` function (see the `trinc` section above).
 - **Argument size cap** (`MAX_ARGS_BYTES`): every tool call is rejected if its serialized arguments
   exceed 1 MB, which protects against runaway or buggy client payloads before any network call.
 
 ### Adding a profile
 
 A second client gets a profile only by operator decision. Add its name to the `PROFILE` validation,
-build its tool list beside `OPENCLAW_TOOLS`, and add an expected-set assertion in
+build its tool list beside `TRINC_TOOLS`, and add an expected-set assertion in
 `scripts/test-profiles.mjs`. Never touch the daemons, and never merge them to widen a client's tool
 list: aggregate per client here.
 
@@ -182,17 +182,17 @@ Claude Code session so the host respawns the adapter.
 
 ## MCP host configurations
 
-### Claude Code (this monorepo's `.mcp.json`, server `openclaw-obsidian`)
+### Claude Code (this monorepo's `.mcp.json`, server `trinc-obsidian`)
 
 ```json
 {
   "mcpServers": {
-    "openclaw-obsidian": {
+    "trinc-obsidian": {
       "type": "stdio",
       "command": "/Users/myhome/.nvm/versions/node/v22.13.1/bin/node",
       "args": ["/Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-stdio-adapter/index.mjs"],
       "env": {
-        "OBSIDIAN_STDIO_PROFILE": "openclaw",
+        "OBSIDIAN_STDIO_PROFILE": "trinc",
         "NODE_OPTIONS": "--require /Users/myhome/.claude/mcp/loopback-listen.cjs"
       }
     }
@@ -204,7 +204,7 @@ Claude Code session so the host respawns the adapter.
 never touches the adapter's outbound socket connections. The adapter needs no CA, so the entry carries
 no `NODE_EXTRA_CA_CERTS`.
 
-Keep the server key `openclaw-obsidian`: TRINC's `.claude/settings.local.json`
+Keep the server key `trinc-obsidian`: TRINC's `.claude/settings.local.json`
 `enabledMcpjsonServers` and Copilot's local-scope registration for the vault folder name it. A
 session sees new tools only after it restarts. Claude Desktop is not wired to
 this adapter; it reaches the vault through FilesystemPlus and miyo.

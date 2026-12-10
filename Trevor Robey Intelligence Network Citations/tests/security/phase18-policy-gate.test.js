@@ -16,14 +16,14 @@ const REQUIRED_FIXTURE_FILES = [
   "config/agent-spawner.json",
   "config/mission-templates.json",
   "security/skill-registry.lock.json",
-  "openclaw-bridge/core/mission-envelope-schema.js",
-  "openclaw-bridge/core/agent-engine.js",
-  "openclaw-bridge/core/agent-spawner.js",
-  "openclaw-bridge/core/spawn-planner.js",
-  "openclaw-bridge/core/spawn-orchestrator.js",
-  "openclaw-bridge/core/skill-provider.js",
-  "openclaw-bridge/core/skill-providers/openclaw-skill-provider.js",
-  "openclaw-bridge/core/skill-providers/openai-skill-provider.js",
+  "trinc-bridge/core/mission-envelope-schema.js",
+  "trinc-bridge/core/agent-engine.js",
+  "trinc-bridge/core/agent-spawner.js",
+  "trinc-bridge/core/spawn-planner.js",
+  "trinc-bridge/core/spawn-orchestrator.js",
+  "trinc-bridge/core/skill-provider.js",
+  "trinc-bridge/core/skill-providers/trinc-skill-provider.js",
+  "trinc-bridge/core/skill-providers/openai-skill-provider.js",
   "scripts/_research-runtime.js",
   "scripts/run-research-task.js",
   "scripts/verify-phase18-policy.sh",
@@ -41,7 +41,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase18-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase18-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);
@@ -71,7 +71,7 @@ test("phase18 policy gate passes for valid repository layout", async () => {
 
 test("phase18 policy gate fails when phase18 modules gain direct network execution", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "core", "spawn-orchestrator.js");
+  const file = path.join(fixture, "trinc-bridge", "core", "spawn-orchestrator.js");
   fs.appendFileSync(file, "\nconst _bad = fetch('http://127.0.0.1');\n", "utf8");
 
   const run = runPolicy(fixture);

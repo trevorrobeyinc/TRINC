@@ -12,21 +12,21 @@ Execution flow:
 6. Governance bridge records execution and emits RLHF dual-write artifacts.
 
 ## Core Modules
-- `openclaw-bridge/core/agent-engine.js`
-- `openclaw-bridge/core/governance-bridge.js`
-- `openclaw-bridge/core/supervisor-authority.js`
-- `openclaw-bridge/core/llm-adapter.js`
-- `openclaw-bridge/core/interaction-log.js`
-- `openclaw-bridge/core/task-definition-schema.js`
-- `openclaw-bridge/core/research-output-manager.js`
-- `openclaw-bridge/core/citation-gate.js`
-- `openclaw-bridge/core/citation-extractor.js`
+- `trinc-bridge/core/agent-engine.js`
+- `trinc-bridge/core/governance-bridge.js`
+- `trinc-bridge/core/supervisor-authority.js`
+- `trinc-bridge/core/llm-adapter.js`
+- `trinc-bridge/core/interaction-log.js`
+- `trinc-bridge/core/task-definition-schema.js`
+- `trinc-bridge/core/research-output-manager.js`
+- `trinc-bridge/core/citation-gate.js`
+- `trinc-bridge/core/citation-extractor.js`
 
 Citation-integrity layer (post-research engine):
-- `openclaw-bridge/mcp/crossref-retraction/crossref-retraction.js`
-- `openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js`
-- `openclaw-bridge/monetization/integrity-rating.js`
-- `openclaw-bridge/monetization/graveyard-memo.js`
+- `trinc-bridge/mcp/crossref-retraction/crossref-retraction.js`
+- `trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js`
+- `trinc-bridge/monetization/integrity-rating.js`
+- `trinc-bridge/monetization/graveyard-memo.js`
 
 ## LLM Provider Configuration
 Committed template:
@@ -44,7 +44,7 @@ Supported providers:
 
 (`local`, the Ollama lane, was deleted on 2026-12-01: no Ollama or LM Studio is used.)
 
-Network calls are isolated to `openclaw-bridge/core/llm-adapter.js`.
+Network calls are isolated to `trinc-bridge/core/llm-adapter.js`.
 
 ## Task Definition Reference
 Schema version:
@@ -91,10 +91,10 @@ RLHF mode:
 
 ## Cline Supervisor Authority Enforcement
 - Supervisor authority composes:
-  - `openclaw-bridge/supervisor/supervisor-v1.js`
-  - `openclaw-bridge/supervisor/request-queue.js`
-  - `openclaw-bridge/supervisor/circuit-breaker.js`
-  - `openclaw-bridge/supervisor/supervisor-registry.json`
+  - `trinc-bridge/supervisor/supervisor-v1.js`
+  - `trinc-bridge/supervisor/request-queue.js`
+  - `trinc-bridge/supervisor/circuit-breaker.js`
+  - `trinc-bridge/supervisor/supervisor-registry.json`
 - Engine execution requires `context.supervisorDecision.approved === true`.
 - Missing receipt fails closed with `SUPERVISOR_APPROVAL_REQUIRED`.
 - Denied supervisor path terminates before LLM execution.
@@ -104,7 +104,7 @@ The post-research engine adds a zero-fabrication citation-integrity layer. Citat
 shipped report are grounded in the source records actually retrieved at runtime, plus a
 DOI retraction screen against Crossref, and — since the post-research integrity layer (validated
 2026-07-10) — each cited PMID / NCT / DOI is re-resolved against its issuing public registry at
-delivery (`openclaw-bridge/mcp/citation-reresolver/`; VERIFIED / UNRESOLVED / UNCHECKED in the
+delivery (`trinc-bridge/mcp/citation-reresolver/`; VERIFIED / UNRESOLVED / UNCHECKED in the
 reproducibility manifest, any UNRESOLVED id blocks delivery). Grounding and re-resolution are two
 different checks; both ship. Ground truth: `SYSTEM-REALITY.md` → "GAP CLOSED".
 

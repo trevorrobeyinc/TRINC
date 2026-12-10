@@ -61,8 +61,8 @@ REQUIRED_FILES=(
   ".github/workflows/ci-enforcement.yml"
   "security/mutation-control.js"
   "security/operator-authorization.js"
-  "openclaw-bridge/src/core/execution-router.ts"
-  "openclaw-bridge/mcp/mcp-service.js"
+  "trinc-bridge/src/core/execution-router.ts"
+  "trinc-bridge/mcp/mcp-service.js"
   "scripts/build-verify.sh"
   "package.json"
 )
@@ -211,8 +211,8 @@ contains_fixed "verify-cline-supervisor-policy.sh" "$ROOT/scripts/build-verify.s
 contains_fixed "verify:cline-supervisor" "$ROOT/package.json" || fail "package.json missing verify:cline-supervisor script"
 contains_fixed "verify-cline-supervisor-policy.sh" "$ROOT/package.json" || fail "package.json script chain missing cline supervisor policy invocation"
 
-contains_fixed "canExecuteTools: false" "$ROOT/openclaw-bridge/src/core/execution-router.ts" || fail "execution router missing supervisor non-execution boundary"
-contains_fixed "assertOperatorRole" "$ROOT/openclaw-bridge/mcp/mcp-service.js" || fail "mcp service missing operator-only mutation assertion"
+contains_fixed "canExecuteTools: false" "$ROOT/trinc-bridge/src/core/execution-router.ts" || fail "execution router missing supervisor non-execution boundary"
+contains_fixed "assertOperatorRole" "$ROOT/trinc-bridge/mcp/mcp-service.js" || fail "mcp service missing operator-only mutation assertion"
 contains_fixed "consumeApprovalToken" "$ROOT/security/operator-authorization.js" || fail "operator authorization missing approval token consumption"
 contains_fixed "requireKillSwitchOpen" "$ROOT/security/mutation-control.js" || fail "mutation-control missing kill-switch enforcement"
 

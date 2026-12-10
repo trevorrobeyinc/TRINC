@@ -55,4 +55,4 @@ Email **trevor@trevorobeyinc.com** with the indication. Name it exactly as you w
 
 *Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.*
 
-Powered by OpenClaw (open-source agent framework).
+Powered by TRINC.

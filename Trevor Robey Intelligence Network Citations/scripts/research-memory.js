@@ -3,7 +3,7 @@
 
 /**
  * research-memory — operator / bridge CLI over the engine's research-memory client
- * (openclaw-bridge/mcp/research-memory-mcp/index.js), which is a thin client of the pack store's
+ * (trinc-bridge/mcp/research-memory-mcp/index.js), which is a thin client of the pack store's
  * own CLI (Claude/trevorobeyinc-research-memory-mcp/dist/cli.js) over the :6433 HTTPS proxy.
  *
  * WHY THIS EXISTS. The Command Center bridge (command-center.sock) exposes research-memory search
@@ -27,7 +27,7 @@
  * Exit codes: 0 = ok (a disabled lane is a recorded skip, still 0); 1 = failure; 2 = usage.
  */
 
-const { createResearchMemory } = require("../openclaw-bridge/mcp/research-memory-mcp/index.js");
+const { createResearchMemory } = require("../trinc-bridge/mcp/research-memory-mcp/index.js");
 
 const ENABLE_ACTION =
   "Operator: run `node scripts/research-memory.js health` (creates the Qdrant collection over :6433), then " +

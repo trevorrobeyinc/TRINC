@@ -2,7 +2,7 @@
 
 /**
  * Biomedical text adapter — normalizes ToolUniverse JSON, PubMed abstracts,
- * and OpenClaw reports into text suitable for graph analysis.
+ * and TRINC reports into text suitable for graph analysis.
  *
  * @module biomedical-adapter
  */
@@ -100,12 +100,12 @@ function extractFromPubmedAbstracts(data) {
 }
 
 /**
- * Extract text from OpenClaw agent reports (markdown).
+ * Extract text from TRINC agent reports (markdown).
  * Strips markdown formatting, preserves citation blocks.
  * @param {string} report
  * @returns {string}
  */
-function extractFromOpenClawReport(report) {
+function extractFromTrincReport(report) {
   if (!report || typeof report !== "string") return "";
   let text = report;
   // Remove markdown headers but keep content
@@ -128,7 +128,7 @@ function extractFromOpenClawReport(report) {
  * Normalize input to text based on input_type.
  *
  * @param {string} input - Raw input (text or JSON string)
- * @param {string} inputType - "text", "tooluniverse_json", "pubmed_abstracts", "openclaw_report"
+ * @param {string} inputType - "text", "tooluniverse_json", "pubmed_abstracts", "trinc_report"
  * @returns {string}
  */
 function normalizeInput(input, inputType) {
@@ -141,8 +141,8 @@ function normalizeInput(input, inputType) {
       return extractFromToolUniverseJson(input);
     case "pubmed_abstracts":
       return extractFromPubmedAbstracts(input);
-    case "openclaw_report":
-      return extractFromOpenClawReport(input);
+    case "trinc_report":
+      return extractFromTrincReport(input);
     case "text":
     default:
       return input;
@@ -164,6 +164,6 @@ module.exports = {
   getPreserveEntities,
   extractFromToolUniverseJson,
   extractFromPubmedAbstracts,
-  extractFromOpenClawReport,
+  extractFromTrincReport,
   loadEntityConfig,
 };

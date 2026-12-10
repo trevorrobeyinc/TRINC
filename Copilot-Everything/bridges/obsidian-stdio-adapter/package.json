@@ -8,7 +8,7 @@
     "obsidian-bridge-adapter": "./index.mjs"
   },
   "scripts": {
-    "start:openclaw": "OBSIDIAN_STDIO_PROFILE=openclaw node index.mjs",
+    "start:trinc": "OBSIDIAN_STDIO_PROFILE=trinc node index.mjs",
     "test:profiles": "node scripts/test-profiles.mjs"
   },
   "files": [

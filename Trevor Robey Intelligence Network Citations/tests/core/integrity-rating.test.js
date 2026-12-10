@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { buildIntegrityReport } = require("../../openclaw-bridge/monetization/integrity-rating.js");
+const { buildIntegrityReport } = require("../../trinc-bridge/monetization/integrity-rating.js");
 
 describe("integrity-rating — buildIntegrityReport", () => {
   it("grade A for high grounding, with the provenance table", () => {

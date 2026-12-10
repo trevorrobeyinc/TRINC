@@ -1,6 +1,6 @@
 "use strict";
 
-// Customer runs (2026-11-06, operator decision #4; openclaw-bridge/core/customer-run.js). A paying
+// Customer runs (2026-11-06, operator decision #4; trinc-bridge/core/customer-run.js). A paying
 // client's run must read nothing from earlier runs (prior-research read-back, research-memory
 // priors, the "Recent sessions" digest) and leave nothing behind (session record, vault notes,
 // research-memory pack), now or through any later backfill. One test per switch point. Every test
@@ -23,17 +23,17 @@ const {
   excludedFieldsFor,
   excludedToolsFor,
   customerRunSkip
-} = require("../../openclaw-bridge/core/customer-run.js");
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
-const { createAgentContextLoader } = require("../../openclaw-bridge/core/agent-context-loader.js");
-const { createRoleRouter } = require("../../openclaw-bridge/core/role-router.js");
-const { createAgentRegistry } = require("../../openclaw-bridge/core/agent-registry.js");
-const { createWorkflowEngine } = require("../../openclaw-bridge/core/workflow-engine.js");
+} = require("../../trinc-bridge/core/customer-run.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
+const { createAgentContextLoader } = require("../../trinc-bridge/core/agent-context-loader.js");
+const { createRoleRouter } = require("../../trinc-bridge/core/role-router.js");
+const { createAgentRegistry } = require("../../trinc-bridge/core/agent-registry.js");
+const { createWorkflowEngine } = require("../../trinc-bridge/core/workflow-engine.js");
 const {
   assessShippability,
   createWorkflowVaultPublisher
-} = require("../../openclaw-bridge/vault/workflow-vault-publisher.js");
-const { createResearchMemory } = require("../../openclaw-bridge/mcp/research-memory-mcp/index.js");
+} = require("../../trinc-bridge/vault/workflow-vault-publisher.js");
+const { createResearchMemory } = require("../../trinc-bridge/mcp/research-memory-mcp/index.js");
 
 const ENGINE_ROOT = path.resolve(__dirname, "..", "..");
 const quiet = { info() {}, warn() {}, error() {} };
@@ -187,7 +187,7 @@ describe("customer run", () => {
     const sources = [
       ...Object.values(rolePrompts).map((p) => String((p && p.system_prefix) || "")),
       ...["scout", "analyst", "synthesizer"].map((role) => fs.readFileSync(path.join(ENGINE_ROOT, "config", "agents", role, "SOUL.md"), "utf8")),
-      fs.readFileSync(path.join(ENGINE_ROOT, "openclaw-bridge", "core", "agent-engine.js"), "utf8")
+      fs.readFileSync(path.join(ENGINE_ROOT, "trinc-bridge", "core", "agent-engine.js"), "utf8")
     ].join("\n");
     for (const [from, to] of CUSTOMER_RUN_PHRASES) {
       assert.ok(sources.includes(from), `no instruction text still says: ${from}`);
@@ -296,7 +296,7 @@ describe("customer run", () => {
         enabled: true,
         vaultRoot: vault,
         allowedVaultRoots: [vault],
-        vaultOutputFolder: "OpenClaw",
+        vaultOutputFolder: "TRINC",
         requireCitationPass: true,
         deliverables: [],
         graphAnalysis: { enabled: false },
@@ -318,7 +318,7 @@ describe("customer run", () => {
   });
 
   it("the CLI accepts --customer-run and documents it; a bad template stops at the preflight", () => {
-    const env = { ...process.env, __OPENCLAW_CA_REEXEC: "1" };
+    const env = { ...process.env, __TRINC_CA_REEXEC: "1" };
     const run = (args) => spawnSync(process.execPath, ["scripts/run-workflow.js", ...args], { cwd: ENGINE_ROOT, env, encoding: "utf8", timeout: 60000 });
 
     const usage = run([]);

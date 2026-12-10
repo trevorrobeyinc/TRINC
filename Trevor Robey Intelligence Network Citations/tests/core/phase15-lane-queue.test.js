@@ -7,13 +7,13 @@ const os = require("node:os");
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 
-const { createLaneQueue } = require("../../openclaw-bridge/core/lane-queue.js");
-const { createRoleRouter } = require("../../openclaw-bridge/core/role-router.js");
-const { createAgentRegistry } = require("../../openclaw-bridge/core/agent-registry.js");
-const { createCommsBus } = require("../../openclaw-bridge/core/comms-bus.js");
+const { createLaneQueue } = require("../../trinc-bridge/core/lane-queue.js");
+const { createRoleRouter } = require("../../trinc-bridge/core/role-router.js");
+const { createAgentRegistry } = require("../../trinc-bridge/core/agent-registry.js");
+const { createCommsBus } = require("../../trinc-bridge/core/comms-bus.js");
 
 async function makeTmpPath() {
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase15-"));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase15-"));
   return path.join(dir, "lane-queue.json");
 }
 
@@ -46,7 +46,7 @@ test("phase15 role router requires supervisor approval", async () => {
       canRolePerform: () => true,
       requireHumanApproval: () => false
     },
-    rootDir: await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase15-router-"))
+    rootDir: await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase15-router-"))
   });
 
   await assert.rejects(async () => router.dispatch({ role: "scout", actionType: "execute_task" }, {}), (error) => error && error.code === "SUPERVISOR_APPROVAL_REQUIRED");
@@ -64,7 +64,7 @@ test("phase15 role router enforces autonomy ladder boundaries", async () => {
       canRolePerform: () => false,
       requireHumanApproval: () => false
     },
-    rootDir: await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase15-router-"))
+    rootDir: await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase15-router-"))
   });
 
   await assert.rejects(
@@ -77,7 +77,7 @@ test("phase15 role router enforces autonomy ladder boundaries", async () => {
 });
 
 test("phase15 comms bus detects tampered envelopes", async () => {
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase15-comms-"));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase15-comms-"));
   const bus = createCommsBus({
     basePath: path.join(dir, "comms"),
     timeProvider: { nowIso: () => "2026-03-05T00:00:00.000Z" }

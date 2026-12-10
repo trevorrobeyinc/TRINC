@@ -3,7 +3,7 @@
 const path = require("node:path");
 
 const { createApiGovernance } = require("../security/api-governance.js");
-const { nowIso } = require("../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../trinc-bridge/core/time-provider.js");
 const { safeString } = require("../workflows/governance-automation/common.js");
 const { createRolePermissionRegistry } = require("../workflows/access-control/role-permission-registry.js");
 const { createScopeRegistry } = require("../workflows/access-control/scope-registry.js");

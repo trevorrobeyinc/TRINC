@@ -65,17 +65,16 @@ carrying it is blocked. That database is deliberately not named in this pack; ne
 | **Socket** | The private file a bridge answers on; only Trevor's account can open it, and no web page can reach it |
 | **Command Center** | The plugin and bridge (`command-center.sock`) that start runs and receive results |
 | **Viz Studio** | The plugin and bridge (`viz-studio.sock`) that draw diagrams into `Visualizations/` |
-| **The door** | `openclaw-obsidian`, Claude's single, limited way into Obsidian |
+| **The door** | `trinc-obsidian`, Claude's single, limited way into Obsidian |
 | **Copilot** | The chat and agent plugin inside Obsidian |
 | **YubiKey touch** | The physical approval a signed commit and a push to GitHub need (it also gated real runs until 2026-12-04) |
-| **OpenClaw** | The open-source agent framework the engine is built on |
 
 ## The business
 
 | Term | Meaning |
 |---|---|
 | **Trevor Robey, INC.** | The wordmark (INC = Intelligence Network Citations) |
-| **TRINC** | Trevor Robey Intelligence Network Citations; also the repository's name |
+| **TRINC** | Trevor Robey Intelligence Network Citations: the business's own research engine and the repository it lives in |
 | **ICP** | Ideal customer profile: a named buyer segment |
 | **SKU** | A priced product on the ladder |
 | **Ladder** | The priced list in `ENGINE/OFFERINGS.md` |

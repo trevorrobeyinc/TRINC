@@ -64,7 +64,7 @@ REQUIRED_FILES=(
   "$ROOT/scripts/build-verify.sh"
   "$ROOT/package.json"
   "$ROOT/.github/workflows/ci-enforcement.yml"
-  "$ROOT/future openclaw research agents phases to be implemented."
+  "$ROOT/future trinc research agents phases to be implemented."
 )
 
 for file in "${REQUIRED_FILES[@]}"; do
@@ -124,7 +124,7 @@ function readText(rel) {
 }
 
 const packageJson = readJson("package.json");
-const futureRoadmap = readText("future openclaw research agents phases to be implemented.");
+const futureRoadmap = readText("future trinc research agents phases to be implemented.");
 
 if (!packageJson.scripts || !packageJson.scripts["phase23:verify"]) {
   fail("package.json must define phase23:verify");

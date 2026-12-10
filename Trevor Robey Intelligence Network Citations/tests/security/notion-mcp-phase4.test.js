@@ -6,10 +6,10 @@ const path = require("node:path");
 const os = require("node:os");
 const fsp = require("node:fs/promises");
 
-const { NotionMcp } = require("../../openclaw-bridge/mcp/notion-mcp.js");
+const { NotionMcp } = require("../../trinc-bridge/mcp/notion-mcp.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-notion-mcp-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-notion-mcp-"));
 }
 
 test("notion MCP enforces database/property allowlists and uses preparePublication", async () => {
@@ -43,7 +43,7 @@ test("notion MCP enforces database/property allowlists and uses preparePublicati
   await assert.rejects(
     () =>
       mcp.preparePublish({
-        databaseId: "db_openclaw_publications",
+        databaseId: "db_trinc_publications",
         properties: { Name: { title: [] } },
         approvalToken: "cred_token_123456"
       }, { role: "supervisor" }),
@@ -63,7 +63,7 @@ test("notion MCP enforces database/property allowlists and uses preparePublicati
   await assert.rejects(
     () =>
       mcp.preparePublish({
-        databaseId: "db_openclaw_publications",
+        databaseId: "db_trinc_publications",
         properties: { Dangerous: { rich_text: [] } },
         approvalToken: "cred_token_123456"
       }, { role: "operator" }),
@@ -71,7 +71,7 @@ test("notion MCP enforces database/property allowlists and uses preparePublicati
   );
 
   const prepared = await mcp.preparePublish({
-    databaseId: "db_openclaw_publications",
+    databaseId: "db_trinc_publications",
     properties: { Name: { title: [] }, Summary: { rich_text: [] } },
     content: [],
     approvalToken: "cred_token_123456"

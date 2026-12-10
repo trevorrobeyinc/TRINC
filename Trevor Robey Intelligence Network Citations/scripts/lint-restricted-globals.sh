@@ -10,13 +10,13 @@ has_rg() {
 }
 
 if has_rg; then
-  MATCHES="$(rg -n -S "$FORBIDDEN_PATTERN" "$ROOT/openclaw-bridge" \
+  MATCHES="$(rg -n -S "$FORBIDDEN_PATTERN" "$ROOT/trinc-bridge" \
     --glob '!**/core/time-provider.js' \
     --glob '!**/core/entropy-provider.js' \
     --glob '!**/docs/**' || true)"
 else
   # Fallback: grep -E (no ripgrep installed)
-  MATCHES="$(grep -RnE "$FORBIDDEN_PATTERN" "$ROOT/openclaw-bridge" \
+  MATCHES="$(grep -RnE "$FORBIDDEN_PATTERN" "$ROOT/trinc-bridge" \
     --include='*.js' \
     --exclude-dir=docs || true)"
   # Exclude the provider files that are allowed to use these globals

@@ -167,7 +167,7 @@ function renderDerivedBlock(rootDir = ROOT) {
   L.push("| Switch | Value |");
   L.push("|---|---|");
   L.push(`| Engine writes vault notes after a gate-PASS run (headless) | ${vaultPublish.enabled === true ? "on" : "off"} |`);
-  L.push(`| Vault folder scheme | \`${vaultPublish.vaultOutputFolder || "OpenClaw"}/<template>/<date> <inputs>/\` |`);
+  L.push(`| Vault folder scheme | \`${vaultPublish.vaultOutputFolder || "TRINC"}/<template>/<date> <inputs>/\` |`);
   L.push(`| Deliverables mirrored verbatim into the vault | ${(vaultPublish.deliverables || []).join(", ") || "none"} |`);
   L.push(`| Deterministic graph analysis note (Medical Zettelkasten MCP, no LLM) | ${ga.enabled === true ? "on" : "off"} |`);
   L.push(`| Research-memory ingest + priors (Qdrant via :6433) | ${rm.enabled === true ? "on" : "off (operator must let the CLI fetch its embedding model once, then enable)"} |`);

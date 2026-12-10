@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { createCtgovSupplemental } = require("../../openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js");
+const { createCtgovSupplemental } = require("../../trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js");
 
 function mockFetch(payload, { ok = true, status = 200 } = {}) {
   const calls = [];

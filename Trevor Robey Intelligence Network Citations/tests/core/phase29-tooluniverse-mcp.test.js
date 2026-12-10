@@ -3,7 +3,7 @@
 const { describe, it, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { ToolUniverseInputSchema } = require("../../openclaw-bridge/mcp/tooluniverse-mcp/tu-schema.js");
+const { ToolUniverseInputSchema } = require("../../trinc-bridge/mcp/tooluniverse-mcp/tu-schema.js");
 const {
   normalizeToolRecord,
   normalizeToolList,
@@ -11,7 +11,7 @@ const {
   extractTitle,
   extractAbstract,
   extractAuthors
-} = require("../../openclaw-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js");
+} = require("../../trinc-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js");
 
 describe("Phase 29: ToolUniverse MCP - Input Schema", () => {
   it("accepts valid findTool input", () => {
@@ -193,7 +193,7 @@ describe("Phase 29: ToolUniverse MCP - Record Normalizer", () => {
 describe("Phase 29: ToolUniverse MCP - Method Registry Integration", () => {
   it("method registry contains all ToolUniverse methods", () => {
     const { MCP_METHODS, MCP_METHOD_ALLOWLIST, MCP_OPERATOR_METHOD_ALLOWLIST } =
-      require("../../openclaw-bridge/bridge/mcp-method-registry.js");
+      require("../../trinc-bridge/bridge/mcp-method-registry.js");
 
     assert.equal(MCP_METHODS.RESEARCH_FIND_TOOL, "research_findTool");
     assert.equal(MCP_METHODS.RESEARCH_GET_TOOL_INFO, "research_getToolInfo");
@@ -211,7 +211,7 @@ describe("Phase 29: ToolUniverse MCP - Method Registry Integration", () => {
   });
 
   it("method aliases resolve correctly", () => {
-    const { normalizeMcpMethodName } = require("../../openclaw-bridge/bridge/mcp-method-registry.js");
+    const { normalizeMcpMethodName } = require("../../trinc-bridge/bridge/mcp-method-registry.js");
 
     assert.equal(normalizeMcpMethodName("research.findTool"), "research_findTool");
     assert.equal(normalizeMcpMethodName("research.executeTool"), "research_executeTool");
@@ -221,7 +221,7 @@ describe("Phase 29: ToolUniverse MCP - Method Registry Integration", () => {
 
 describe("Phase 29: ToolUniverse MCP - Egress Policy", () => {
   it("tooluniverse-mcp egress policy exists with deny-all", () => {
-    const { TOOL_EGRESS_POLICIES } = require("../../openclaw-bridge/execution/egress-policy.js");
+    const { TOOL_EGRESS_POLICIES } = require("../../trinc-bridge/execution/egress-policy.js");
 
     assert.ok(TOOL_EGRESS_POLICIES["tooluniverse-mcp"]);
     assert.equal(TOOL_EGRESS_POLICIES["tooluniverse-mcp"].defaultAction, "deny");
@@ -233,11 +233,11 @@ describe("Phase 29: ToolUniverse MCP - Egress Policy", () => {
 
 describe("Phase 29: ToolUniverse MCP - MCP Protocol Helpers", () => {
   const { unwrapMcpToolResult, MCP_PROTOCOL_VERSION } =
-    require("../../openclaw-bridge/mcp/tooluniverse-mcp/tu-process-manager.js");
+    require("../../trinc-bridge/mcp/tooluniverse-mcp/tu-process-manager.js");
   const {
     McpToolCallResultSchema,
     McpInitializeResultSchema
-  } = require("../../openclaw-bridge/mcp/tooluniverse-mcp/tu-schema.js");
+  } = require("../../trinc-bridge/mcp/tooluniverse-mcp/tu-schema.js");
 
   it("exports MCP_PROTOCOL_VERSION", () => {
     assert.equal(typeof MCP_PROTOCOL_VERSION, "string");

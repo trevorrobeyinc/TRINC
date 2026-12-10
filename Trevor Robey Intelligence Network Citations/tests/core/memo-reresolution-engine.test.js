@@ -20,7 +20,7 @@ const {
   makeEngine,
   workflowDef
 } = require("../helpers/workflow-bundle-harness.js");
-const { createCitationReresolver } = require("../../openclaw-bridge/mcp/citation-reresolver/citation-reresolver.js");
+const { createCitationReresolver } = require("../../trinc-bridge/mcp/citation-reresolver/citation-reresolver.js");
 
 const INDICATION = "test indication";
 const MEMO_ONLY = "NCT02222222";

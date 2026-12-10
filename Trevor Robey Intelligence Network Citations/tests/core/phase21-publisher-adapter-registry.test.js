@@ -9,8 +9,8 @@ const root = path.resolve(__dirname, "../..");
 const {
   createDefaultPublisherAdapterRegistry,
   createPublisherAdapterRegistry
-} = require(path.join(root, "openclaw-bridge", "monetization", "publisher-adapter-registry.js"));
-const { createManualPlaceholderAdapter } = require(path.join(root, "openclaw-bridge", "monetization", "adapters", "manual-placeholder-adapter.js"));
+} = require(path.join(root, "trinc-bridge", "monetization", "publisher-adapter-registry.js"));
+const { createManualPlaceholderAdapter } = require(path.join(root, "trinc-bridge", "monetization", "adapters", "manual-placeholder-adapter.js"));
 
 function readJson(relPath) {
   return JSON.parse(fs.readFileSync(path.join(root, relPath), "utf8"));

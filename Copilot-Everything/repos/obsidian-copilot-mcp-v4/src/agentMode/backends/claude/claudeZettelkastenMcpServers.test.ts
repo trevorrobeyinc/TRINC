@@ -86,14 +86,14 @@ describe("claudeZettelkastenMcpServers", () => {
       expect(claudeZettelkastenMcpServers(settings([server()]), "/plugins/copilot", HOME)).toEqual({
         [CLAUDE_ZETTELKASTEN_SERVER_NAME]: {
           type: "stdio",
-          command: "/plugins/copilot/openclaw-stdio-proxy.mjs",
+          command: "/plugins/copilot/trinc-stdio-proxy.mjs",
           args: [],
           env: {
-            OPENCLAW_BRIDGE_SOCKET: `${RUN}/command-center.sock`,
-            OPENCLAW_BRIDGE_TOKEN_FILE: `${HOME}/.config/openclaw-command-center/bridge-token`,
-            OPENCLAW_BRIDGE_TOOLS:
+            TRINC_BRIDGE_SOCKET: `${RUN}/command-center.sock`,
+            TRINC_BRIDGE_TOKEN_FILE: `${HOME}/.config/trinc-command-center/bridge-token`,
+            TRINC_BRIDGE_TOOLS:
               "zk_serendipity,zk_cross_domain,zk_echo_chamber,zk_semantic_linker,zk_orphan_rescue,zk_vault_health,zk_full_pipeline",
-            OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: "180000",
+            TRINC_BRIDGE_CALL_TIMEOUT_MS: "180000",
             PATH: expect.any(String),
           },
         },
@@ -119,8 +119,8 @@ describe("claudeZettelkastenMcpServers", () => {
         claudeZettelkastenMcpServers(settings([server({ timeoutMs })]), "/plugins/copilot", HOME)[
           CLAUDE_ZETTELKASTEN_SERVER_NAME
         ];
-      expect(env(300000)).toMatchObject({ env: { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: "300000" } });
-      expect(env(0)).toMatchObject({ env: { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: "20000" } });
+      expect(env(300000)).toMatchObject({ env: { TRINC_BRIDGE_CALL_TIMEOUT_MS: "300000" } });
+      expect(env(0)).toMatchObject({ env: { TRINC_BRIDGE_CALL_TIMEOUT_MS: "20000" } });
     });
 
     it("never carries the bridge token, which would land on the claude command line", () => {
@@ -128,7 +128,7 @@ describe("claudeZettelkastenMcpServers", () => {
         claudeZettelkastenMcpServers(settings([server()]), "/plugins/copilot", HOME)
       );
       expect(serialized).not.toContain("token-abc");
-      expect(serialized).not.toContain('"OPENCLAW_BRIDGE_TOKEN"');
+      expect(serialized).not.toContain('"TRINC_BRIDGE_TOKEN"');
     });
 
     it("attaches nothing when Command Center is not routable, sharing the video lane's frozen empty record", () => {

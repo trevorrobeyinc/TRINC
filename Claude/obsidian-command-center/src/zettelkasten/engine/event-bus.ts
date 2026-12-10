@@ -49,7 +49,7 @@ export class EventBus {
         try {
           cb(data);
         } catch (e) {
-          console.error(`[OpenClaw:ZK] Error in listener for ${event}:`, e);
+          console.error(`[TRINC:ZK] Error in listener for ${event}:`, e);
         }
       }
     }

@@ -4,8 +4,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-const { createLLMAdapter } = require("../../openclaw-bridge/core/llm-adapter.js");
-const { createInteractionLog } = require("../../openclaw-bridge/core/interaction-log.js");
+const { createLLMAdapter } = require("../../trinc-bridge/core/llm-adapter.js");
+const { createInteractionLog } = require("../../trinc-bridge/core/interaction-log.js");
 const { makeTmpDir, createMutableTimeProvider } = require("./_phase14-helpers.js");
 
 test("phase14 mock provider returns deterministic response", async () => {

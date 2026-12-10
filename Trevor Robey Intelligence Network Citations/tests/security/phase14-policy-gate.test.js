@@ -13,16 +13,16 @@ const scriptPath = path.join(root, "scripts", "verify-phase14-policy.sh");
 
 const REQUIRED_FIXTURE_FILES = [
   ".gitignore",
-  "openclaw-bridge/mcp/mcp-service.js",
+  "trinc-bridge/mcp/mcp-service.js",
   "config/agent-config.json",
   "config/llm-providers.json",
-  "openclaw-bridge/core/agent-engine.js",
-  "openclaw-bridge/core/governance-bridge.js",
-  "openclaw-bridge/core/supervisor-authority.js",
-  "openclaw-bridge/core/llm-adapter.js",
-  "openclaw-bridge/core/interaction-log.js",
-  "openclaw-bridge/core/task-definition-schema.js",
-  "openclaw-bridge/core/research-output-manager.js",
+  "trinc-bridge/core/agent-engine.js",
+  "trinc-bridge/core/governance-bridge.js",
+  "trinc-bridge/core/supervisor-authority.js",
+  "trinc-bridge/core/llm-adapter.js",
+  "trinc-bridge/core/interaction-log.js",
+  "trinc-bridge/core/task-definition-schema.js",
+  "trinc-bridge/core/research-output-manager.js",
   "security/phase14-startup-integrity.js",
   "scripts/run-research-task.js",
   "scripts/verify-phase14-policy.sh",
@@ -31,7 +31,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase14-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase14-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);
@@ -61,7 +61,7 @@ test("phase14 policy gate passes for valid repository layout", async () => {
 
 test("phase14 policy gate fails when supervisor mediation marker is missing", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "core", "agent-engine.js");
+  const file = path.join(fixture, "trinc-bridge", "core", "agent-engine.js");
   const current = fs.readFileSync(file, "utf8");
   fs.writeFileSync(file, current.replace(/context\.supervisorDecision/g, "context.supervisorReceiptRemoved"), "utf8");
 
@@ -75,7 +75,7 @@ test("phase14 policy gate deterministic fallback works without rg", async () => 
   const passRun = runPolicy(fixture, { PHASE14_POLICY_FORCE_NO_RG: "1" });
   assert.equal(passRun.status, 0, passRun.stderr || passRun.stdout);
 
-  const file = path.join(fixture, "openclaw-bridge", "core", "task-definition-schema.js");
+  const file = path.join(fixture, "trinc-bridge", "core", "task-definition-schema.js");
   fs.appendFileSync(file, "\nconst _bad = fetch('http://127.0.0.1');\n", "utf8");
   const failRun = runPolicy(fixture, { PHASE14_POLICY_FORCE_NO_RG: "1" });
   assert.notEqual(failRun.status, 0);

@@ -19,8 +19,8 @@ const {
   findMissingRequiredInputs,
   formatMissingRequiredInputs,
   resolveTemplateVariables
-} = require("../../openclaw-bridge/core/workflow-schema.js");
-const { createWorkflowEngine } = require("../../openclaw-bridge/core/workflow-engine.js");
+} = require("../../trinc-bridge/core/workflow-schema.js");
+const { createWorkflowEngine } = require("../../trinc-bridge/core/workflow-engine.js");
 
 function makeTemplate(overrides = {}) {
   return {

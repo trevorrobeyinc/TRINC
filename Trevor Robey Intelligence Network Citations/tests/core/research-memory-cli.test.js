@@ -1,6 +1,6 @@
 "use strict";
 
-// The bridge's `obsidian_openclaw_research_memory_search` tool spawns scripts/research-memory.js,
+// The bridge's `obsidian_trinc_research_memory_search` tool spawns scripts/research-memory.js,
 // which must honour the engine's single `researchMemory.enabled` gate. These tests pin that a
 // disabled lane is a recorded, machine-readable skip (never a spawn of the pack store's CLI —
 // which would download its embedding model), and that a bad invocation is a usage error.

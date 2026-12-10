@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createSchemaEngine } = require(path.join(root, "openclaw-bridge", "dataset", "schema-engine.js"));
+const { createSchemaEngine } = require(path.join(root, "trinc-bridge", "dataset", "schema-engine.js"));
 
 test("phase19 schema engine exposes expected dataset types", () => {
   const engine = createSchemaEngine({ rootDir: root });

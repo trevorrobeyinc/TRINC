@@ -12,7 +12,7 @@ const {
   validateMonetizationMap,
   validateOfferDefinition,
   validatePlatformTargets
-} = require(path.join(root, "openclaw-bridge", "monetization", "offer-schema.js"));
+} = require(path.join(root, "trinc-bridge", "monetization", "offer-schema.js"));
 
 function readJson(relPath) {
   return JSON.parse(fs.readFileSync(path.join(root, relPath), "utf8"));

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-citation_validator.py — Reproducibility Manifest builder for OpenClaw research packs.
+citation_validator.py — Reproducibility Manifest builder for TRINC research packs.
 
 Extracts every citable identifier from a pack (PMID, NCT, DOI, RxCUI, ChEMBL ID,
 PubChem CID, UniProt ID), validates each against its source database, and emits
@@ -34,7 +34,7 @@ try:
 except ImportError:
     sys.exit("missing dep: pip install httpx[http2]")
 
-UA = "OpenClawCitationValidator/1.0 (mailto:trevor@trevorobeyinc.com)"
+UA = "TrincCitationValidator/1.0 (mailto:trevor@trevorobeyinc.com)"
 TIMEOUT = httpx.Timeout(15.0, connect=10.0)
 UNPAYWALL_EMAIL = os.environ.get("UNPAYWALL_EMAIL", "trevor@trevorobeyinc.com")
 

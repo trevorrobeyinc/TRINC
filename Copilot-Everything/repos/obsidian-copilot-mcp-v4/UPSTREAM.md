@@ -63,7 +63,7 @@ Everything else is stock upstream. The MCP delta is:
 | `src/mcp/socketMigration.ts` | on every load, idempotent: `http` entries of the three bridges become `uds` (`socketPath` `""` for the known ids, `~/.local/state/trinc/run/<name>` for others), token and every other field kept; a known id whose port disagrees is left and reported; persisted by the normal settings save; never logs a token or an endpoint |
 | `src/mcp/udsClient.test.ts`, `src/mcp/McpEventClient.test.ts` | real-socket suites (`@jest-environment node`, `/tmp/uds-*` homes) |
 | `src/mcp/socketMigration.test.ts`, `src/mcp/McpEventBridge.test.ts` | unit tests |
-| `src/agentMode/acp/acpMcpServers.ts` (+ `.test.ts`) | fork addition of 2026-08-14 (called from `AcpBackendProcess.mcpServersField`), missing from this table until now. **bridges-uds**: routes enabled `uds` entries of `command-center` / `viz-studio` whose socket resolves; the proxy env is `OPENCLAW_BRIDGE_SOCKET` (resolved absolute path), `OPENCLAW_BRIDGE_TOKEN` and `PATH` only (no `OPENCLAW_BRIDGE_URL`, no `NODE_EXTRA_CA_CERTS`) |
+| `src/agentMode/acp/acpMcpServers.ts` (+ `.test.ts`) | fork addition of 2026-08-14 (called from `AcpBackendProcess.mcpServersField`), missing from this table until now. **bridges-uds**: routes enabled `uds` entries of `command-center` / `viz-studio` whose socket resolves; the proxy env is `TRINC_BRIDGE_SOCKET` (resolved absolute path), `TRINC_BRIDGE_TOKEN` and `PATH` only (no `TRINC_BRIDGE_URL`, no `NODE_EXTRA_CA_CERTS`) |
 
 **Modified upstream files** (10). Note `src/mcp/McpToolProvider.test.ts` was additionally adapted to
 upstream's obsidian mock API — see bug 3 below; `__mocks__/obsidian.js` itself is left stock:
@@ -105,9 +105,9 @@ defects a UI smoke test would likely have masked:
    `tool` anyway. (`obsidian_health` works precisely because it sends no `operation`.) Fixed by
    dropping the field from the `miyo_search_context` catalog entry.
 2. **Response shape differs between the two bridges.** The canonical bridge (`:8798`) answers
-   `{ok, data, meta}`, but the OpenClaw Command Center (`:8799`) puts its payload at the **top
+   `{ok, data, meta}`, but the TRINC Command Center (`:8799`) puts its payload at the **top
    level** — `{ok: true, templates: [...]}` with no `data` key. `McpToolProvider` did
-   `data: parsed.data ?? null`, so **every `obsidian_openclaw_*` tool handed the model `null`.**
+   `data: parsed.data ?? null`, so **every `obsidian_trinc_*` tool handed the model `null`.**
    This was pre-existing in the 3.3.3 fork, not introduced by the port. Fixed by preferring `data`
    when present and otherwise surfacing the remaining top-level fields.
 3. **The fork had also patched `__mocks__/obsidian.js`** — a fourth modified file the delta table
@@ -122,7 +122,7 @@ defects a UI smoke test would likely have masked:
 
 Verified live after the fixes — all 5 exercised tools return HTTP 200 `ok:true`:
 `obsidian_health`, `obsidian_search_notes`, `obsidian_read_note`, `miyo_search_context` (:8798)
-and `obsidian_openclaw_templates` (:8799, returns the 7 real workflow templates).
+and `obsidian_trinc_templates` (:8799, returns the 7 real workflow templates).
 
 ## ⚠️ The 3.3.3 delta table was INCOMPLETE — verify against the tree, not the doc
 
@@ -152,8 +152,8 @@ actually there.
 
 `obsidian_health`, `obsidian_open_vault`, `obsidian_create_note`, `obsidian_append_note`,
 `obsidian_read_note`, `obsidian_search_notes`, `obsidian_execute_command`,
-`obsidian_openclaw_templates`, `obsidian_openclaw_run_workflow`, `obsidian_openclaw_status`,
-`obsidian_openclaw_results`, **`miyo_search_context`** (added 2026-08-12).
+`obsidian_trinc_templates`, `obsidian_trinc_run_workflow`, `obsidian_trinc_status`,
+`obsidian_trinc_results`, **`miyo_search_context`** (added 2026-08-12).
 
 `McpToolProvider` posts `{tool, operation?, input}`. The dispatcher keys on the **full tool name**
 (`tool`), which is why a non-`obsidian_`-prefixed tool like `miyo_search_context` routes fine — but
@@ -172,7 +172,7 @@ npm run build            # tsc -noEmit -skipLibCheck && esbuild production
 Deploy to the vault slot (`.obsidian/plugins/copilot/`): copy `main.js`, `manifest.json`,
 `styles.css`. **Never copy `data.json`** — the live one holds real bridge auth tokens and the
 BYOK provider registry. The production path is `ops/tr-suite/deploy.sh`, which also places
-`openclaw-stdio-proxy.mjs`; opencode executes that file directly, so it must stay 0755. The first
+`trinc-stdio-proxy.mjs`; opencode executes that file directly, so it must stay 0755. The first
 load of a bridges-uds build rewrites the `mcp` block of `data.json` itself (`http` → `uds`, see
 `src/mcp/socketMigration.ts`); `deploy.sh` keeps a copy of the previous `data.json` for a rollback.
 

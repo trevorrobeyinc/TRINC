@@ -11,7 +11,7 @@ const crypto = require("node:crypto");
 const { buildManualPackage, verifyManualPackage } = require("../../workflows/rlhf-generator/manual-package-builder.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase5-manual-package-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase5-manual-package-"));
 }
 
 function sha256File(filePath) {

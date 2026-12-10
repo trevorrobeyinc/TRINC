@@ -40,14 +40,6 @@ function canonicalStringify(value) {
 
 const RUNTIME_POLICY = deepFreeze({
   schemaVersion: 2,
-  gateway: {
-    host: "127.0.0.1",
-    port: 18789,
-    allowDynamicPort: false,
-    allowNonLocalhostBind: false,
-    corsAllowlist: ["https://127.0.0.1:18789"],
-    wsOriginAllowlist: ["https://127.0.0.1:18789"],
-  },
   supplyChain: {
     requiredInstallCommand: "npm ci --offline --ignore-scripts",
     pinnedRegistryUrl: "https://registry.npmjs.org/",
@@ -122,13 +114,10 @@ function validateRuntimePolicy(policyInput = RUNTIME_POLICY) {
     errors.push("schemaVersion must be 2");
   }
 
-  if (!isPlainObject(policy.gateway)) {
-    errors.push("gateway policy missing");
-  } else {
-    if (policy.gateway.host !== "127.0.0.1") errors.push("gateway.host must be 127.0.0.1");
-    if (policy.gateway.port !== 18789) errors.push("gateway.port must be 18789");
-    if (policy.gateway.allowDynamicPort !== false) errors.push("dynamic port override must be disabled");
-    if (policy.gateway.allowNonLocalhostBind !== false) errors.push("non-localhost bind must be disabled");
+  // The gateway section (127.0.0.1:18789) went with the bridge gateway on 2026-12-10; a policy that
+  // still carries one is stale.
+  if (Object.prototype.hasOwnProperty.call(policy, "gateway")) {
+    errors.push("gateway policy is retired (the bridge gateway was removed 2026-12-10)");
   }
 
   if (!isPlainObject(policy.supervisor) || policy.supervisor.allowToolExecution !== false) {
@@ -224,20 +213,6 @@ function assertSupervisorBoundary(role, toolName) {
   }
 }
 
-function assertGatewayBinding(host, port) {
-  if (host !== RUNTIME_POLICY.gateway.host || Number(port) !== RUNTIME_POLICY.gateway.port) {
-    const error = new Error("Gateway binding violates fixed runtime policy");
-    error.code = "GATEWAY_BINDING_POLICY_VIOLATION";
-    error.details = {
-      expectedHost: RUNTIME_POLICY.gateway.host,
-      expectedPort: RUNTIME_POLICY.gateway.port,
-      host,
-      port,
-    };
-    throw error;
-  }
-}
-
 function assertContainerSecurityConfig(config) {
   const source = isPlainObject(config) ? config : {};
   const checks = [
@@ -288,7 +263,6 @@ module.exports = {
   calculatePolicyChecksum,
   validateRuntimePolicy,
   assertSupervisorBoundary,
-  assertGatewayBinding,
   assertContainerSecurityConfig,
   assertDigestPinnedImageReference,
 };

@@ -10,7 +10,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createCitationReresolver } = require("../../openclaw-bridge/mcp/citation-reresolver/citation-reresolver.js");
+const { createCitationReresolver } = require("../../trinc-bridge/mcp/citation-reresolver/citation-reresolver.js");
 const { FULL_PIPELINE, makeEngine, workflowDef } = require("../helpers/workflow-bundle-harness.js");
 const { writeJson, writeTaskText } = require("../helpers/phase20-fixtures.js");
 

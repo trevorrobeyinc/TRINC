@@ -92,7 +92,7 @@ bash scripts/setup-git-hooks.sh
 Once enabled, commits on `main` are blocked locally unless you explicitly bypass the guard with:
 
 ```bash
-OPENCLAW_ALLOW_MAIN_COMMIT=1 git commit ...
+TRINC_ALLOW_MAIN_COMMIT=1 git commit ...
 ```
 
 Use that bypass only for true emergencies.

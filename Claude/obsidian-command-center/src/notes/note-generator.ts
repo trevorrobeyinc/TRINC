@@ -55,10 +55,10 @@ export function computeNotesFolderPath(
  * research-memory ingest stage run independently of the notes stage.
  */
 export function readSynthesizerOutput(
-  openclawPath: string,
+  trincPath: string,
   workflowId: string
 ): string | null {
-  const resolver = new PathResolver(openclawPath);
+  const resolver = new PathResolver(trincPath);
   const state = readJsonFile<WorkflowState>(resolver.workflowStateFile(workflowId));
   const missionId = state?.artifacts?.mission_id;
   if (!missionId) return null;
@@ -99,12 +99,12 @@ export function readSynthesizerOutput(
  * check the disk for an engine-written folder.
  */
 export async function waitForEngineVaultNotes(
-  openclawPath: string,
+  trincPath: string,
   workflowId: string,
   waitMs: number,
   pollMs = 500
 ): Promise<WorkflowState | null> {
-  const resolver = new PathResolver(openclawPath);
+  const resolver = new PathResolver(trincPath);
   const deadline = Date.now() + Math.max(0, waitMs);
   let state: WorkflowState | null = null;
   for (;;) {
@@ -126,7 +126,7 @@ export async function waitForEngineVaultNotes(
 export async function rehydrateEngineNotes(
   vault: Vault,
   state: WorkflowState,
-  openclawPath: string,
+  trincPath: string,
   vaultOutputFolder: string
 ): Promise<GeneratedNotes | null> {
   const record = state.artifacts?.vault_notes;
@@ -142,7 +142,7 @@ export async function rehydrateEngineNotes(
     path: a.path,
   }));
   if (agentPaths.length === 0) {
-    const resolver = new PathResolver(openclawPath);
+    const resolver = new PathResolver(trincPath);
     const agents = await readAgentData(resolver, state.artifacts?.mission_id);
     for (const a of agents) {
       const p = `${folder}/${capitalize(a.role)}.md`;
@@ -158,7 +158,7 @@ export async function rehydrateEngineNotes(
 
   // The RAW synthesizer output (what Zettelkasten + research-memory consumed before) comes from
   // the engine's own artifact; the vault note is the sanitized rendering and is the fallback.
-  let synthesizerContent = readSynthesizerOutput(openclawPath, state.workflow_id);
+  let synthesizerContent = readSynthesizerOutput(trincPath, state.workflow_id);
   if (!synthesizerContent) {
     const synthNote = agentPaths.find((a) => a.role === "synthesizer")?.path;
     if (synthNote && (await vault.adapter.exists(synthNote))) {
@@ -182,23 +182,23 @@ export function stripNoteScaffolding(text: string): string {
 }
 
 /**
- * Generate vault notes from a completed OpenClaw workflow.
+ * Generate vault notes from a completed TRINC workflow.
  *
  * Reads workflow state, mission status, and agent outputs from the
- * OpenClaw workspace, then creates structured Obsidian notes with
+ * TRINC workspace, then creates structured Obsidian notes with
  * frontmatter, wikilinks, and verbatim research content.
  *
  * Since 2026-09-22 this is the FALLBACK path: the engine writes the same note
- * set itself (openclaw-bridge/vault/workflow-vault-publisher.js) and the plugin
+ * set itself (trinc-bridge/vault/workflow-vault-publisher.js) and the plugin
  * rehydrates from it. This runs only when the engine wrote nothing.
  */
 export async function generateWorkflowNotes(
   vault: Vault,
   result: WorkflowResult,
-  openclawPath: string,
+  trincPath: string,
   vaultOutputFolder: string
 ): Promise<GeneratedNotes> {
-  const resolver = new PathResolver(openclawPath);
+  const resolver = new PathResolver(trincPath);
 
   // 1. Read workflow state
   const state = readJsonFile<WorkflowState>(

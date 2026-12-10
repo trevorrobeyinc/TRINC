@@ -16,7 +16,7 @@ const {
   filingUrl,
   describeItems,
   MAX_LIMIT
-} = require("../../openclaw-bridge/mcp/sec-edgar/sec-edgar.js");
+} = require("../../trinc-bridge/mcp/sec-edgar/sec-edgar.js");
 
 function mockFetch(payload, { ok = true, status = 200 } = {}) {
   const calls = [];

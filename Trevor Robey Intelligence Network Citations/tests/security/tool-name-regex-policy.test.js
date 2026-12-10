@@ -14,7 +14,7 @@ const {
 const {
   sanitizeToolLikeName,
   MCP_METHOD_ALIASES
-} = require("../../openclaw-bridge/bridge/mcp-method-registry.js");
+} = require("../../trinc-bridge/bridge/mcp-method-registry.js");
 
 test("tool name regex policy script passes", () => {
   const run = spawnSync("node", ["scripts/verify-tool-name-regex.js"], {

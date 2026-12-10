@@ -8,19 +8,19 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createSubmissionPackGenerator } = require(path.join(root, "openclaw-bridge", "monetization", "submission-pack-generator.js"));
+const { createSubmissionPackGenerator } = require(path.join(root, "trinc-bridge", "monetization", "submission-pack-generator.js"));
 const {
   createDefaultPublisherAdapterRegistry,
   createPublisherAdapterRegistry
-} = require(path.join(root, "openclaw-bridge", "monetization", "publisher-adapter-registry.js"));
-const { createManualPlaceholderAdapter } = require(path.join(root, "openclaw-bridge", "monetization", "adapters", "manual-placeholder-adapter.js"));
+} = require(path.join(root, "trinc-bridge", "monetization", "publisher-adapter-registry.js"));
+const { createManualPlaceholderAdapter } = require(path.join(root, "trinc-bridge", "monetization", "adapters", "manual-placeholder-adapter.js"));
 
 function readJson(relPath) {
   return JSON.parse(fs.readFileSync(path.join(root, relPath), "utf8"));
 }
 
 test("phase19 submission pack generator creates platform-specific placeholder files", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-submission-pack-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-submission-pack-"));
   const platformTargets = readJson("config/platform-targets.json");
   const generator = createSubmissionPackGenerator({
     platformTargets,
@@ -55,7 +55,7 @@ test("phase19 submission pack generator creates platform-specific placeholder fi
 });
 
 test("phase19 submission pack generator enforces required placeholders from config", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-submission-pack-missing-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-submission-pack-missing-"));
   const platformTargets = {
     platform_targets: {
       kaggle: {
@@ -98,7 +98,7 @@ test("phase19 submission pack generator enforces required placeholders from conf
 });
 
 test("phase21 submission pack generator fails closed when adapter emits path outside submission/<platform>", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase21-submission-pack-path-escape-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase21-submission-pack-path-escape-"));
   const platformTargets = {
     platform_targets: {
       kaggle: {
@@ -145,7 +145,7 @@ test("phase21 submission pack generator fails closed when adapter emits path out
 });
 
 test("phase21 submission pack generator fails when adapter declared outputs do not match emitted files", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase21-submission-pack-declared-files-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase21-submission-pack-declared-files-"));
   const platformTargets = {
     platform_targets: {
       kaggle: {

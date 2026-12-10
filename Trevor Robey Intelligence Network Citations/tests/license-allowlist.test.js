@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
-const g = require("../openclaw-bridge/distribution/license-allowlist.js");
+const g = require("../trinc-bridge/distribution/license-allowlist.js");
 
 test("blocks a DrugBank citation type (fail closed)", () => {
   assert.throws(

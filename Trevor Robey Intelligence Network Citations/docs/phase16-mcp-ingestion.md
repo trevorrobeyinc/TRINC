@@ -21,15 +21,15 @@ Output paths:
 
 ## Local-Fetcher Ingestion Seam (post-research engine, 2026-06-12)
 Separate from the connectors above, the active workflow research path
-(`openclaw-bridge/core/tool-prefetch.js`) gained a generic local-fetcher seam
+(`trinc-bridge/core/tool-prefetch.js`) gained a generic local-fetcher seam
 (`createToolPrefetch` `options.localFetchers`: `tool_name` → async fetcher) that runs alongside the
 ToolUniverse SMCP, so a local source plugs into role prefetch as a normal tool. Two local fetchers ship:
-- `openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js` (tool `ctgov_stopped_trials`) —
+- `trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js` (tool `ctgov_stopped_trials`) —
   searches ClinicalTrials.gov API v2 for TERMINATED/WITHDRAWN/SUSPENDED trials in a condition and
   returns each trial's sponsor-stated `whyStopped` plus protocol change-history (version count +
   most-amended modules, from the internal `/api/int/.../history` endpoint); session-cached; every
   record NCT-traced. Fail-soft (network/parse error → `[]`, never breaks a run).
-- `openclaw-bridge/mcp/crossref-retraction/crossref-retraction.js` — checks each cited DOI against
+- `trinc-bridge/mcp/crossref-retraction/crossref-retraction.js` — checks each cited DOI against
   Crossref `/works/{DOI}` for retraction; consumed by the report-level citation gate.
 
 These feed (a) the zero-fabrication citation gate (`core/citation-gate.js` `verifyReportCitations`, run
@@ -49,7 +49,7 @@ re-resolved against a live external database.
 
 ## Network Isolation
 Allowed network paths for Phase 14–17 code:
-- `openclaw-bridge/core/llm-adapter.js`
+- `trinc-bridge/core/llm-adapter.js`
 - `integrations/mcp/*`
 
 All other newly added modules are network-free.

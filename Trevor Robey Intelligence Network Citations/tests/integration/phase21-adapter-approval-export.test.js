@@ -15,7 +15,7 @@ const { copyMonetizationConfigs, writeJson, writeTaskOutput } = require(path.joi
 const { writePassingCitationRecord } = require(path.join(root, "tests", "helpers", "mission-citation-record-fixture.js"));
 
 async function createRepoFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase21-adapter-export-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase21-adapter-export-"));
   await copyMonetizationConfigs(tmp);
   return tmp;
 }

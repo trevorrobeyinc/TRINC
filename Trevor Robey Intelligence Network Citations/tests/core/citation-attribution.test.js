@@ -9,7 +9,7 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const A = require("../../openclaw-bridge/core/citation-attribution.js");
+const A = require("../../trinc-bridge/core/citation-attribution.js");
 
 const FELDMAN_DOI = "10.1016/s0140-6736(22)01272-7";
 const BROWN_DOI = "10.1056/nejmra1603471";
@@ -282,7 +282,7 @@ describe("citation-attribution — marking the shipped text", () => {
     // gate's own re-read accepts (citation-gate.js ALREADY_MARKED), so the mention still counts as marked.
     assert.ok(out.includes("PMID: 31234567 [ATTRIBUTION MISMATCH: registry lists Jones et al., 2019] [UNVERIFIED]"), out);
     assert.equal(A.annotateAttributionText(out, [jones]), out, "a second pass changes nothing");
-    const { countUnmarkedUntraced } = require("../../openclaw-bridge/core/citation-gate.js");
+    const { countUnmarkedUntraced } = require("../../trinc-bridge/core/citation-gate.js");
     assert.equal(countUnmarkedUntraced(untraced, new Set(["PMID:31234567"])), 1, "control: the unmarked line counts as unmarked");
     assert.equal(countUnmarkedUntraced(out, new Set(["PMID:31234567"])), 0, "the [UNVERIFIED] mark still reads as placed");
   });

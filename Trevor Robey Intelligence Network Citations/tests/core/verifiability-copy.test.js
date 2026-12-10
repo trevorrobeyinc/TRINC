@@ -7,9 +7,9 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { verifiabilitySentence } = require("../../openclaw-bridge/monetization/verifiability-copy.js");
-const { createManualPlaceholderAdapter } = require("../../openclaw-bridge/monetization/adapters/manual-placeholder-adapter.js");
-const { createSocialContentAdapter } = require("../../openclaw-bridge/monetization/adapters/social-content-adapter.js");
+const { verifiabilitySentence } = require("../../trinc-bridge/monetization/verifiability-copy.js");
+const { createManualPlaceholderAdapter } = require("../../trinc-bridge/monetization/adapters/manual-placeholder-adapter.js");
+const { createSocialContentAdapter } = require("../../trinc-bridge/monetization/adapters/social-content-adapter.js");
 const platformTargetsConfig = require("../../config/platform-targets.json");
 
 const BANNED = [

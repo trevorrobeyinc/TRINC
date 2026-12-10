@@ -1,15 +1,15 @@
 import { Modal, Setting, App, Notice } from "obsidian";
-import type OpenClawPlugin from "../main";
+import type TrincPlugin from "../main";
 import type { WorkflowTemplate, InputProperty } from "../types";
 import { loadTemplates } from "../util/template-loader";
 
 export class WorkflowModal extends Modal {
-  private plugin: OpenClawPlugin;
+  private plugin: TrincPlugin;
   private templates: WorkflowTemplate[] = [];
   private selectedTemplate: WorkflowTemplate | null = null;
   private inputValues: Record<string, string> = {};
 
-  constructor(app: App, plugin: OpenClawPlugin) {
+  constructor(app: App, plugin: TrincPlugin) {
     super(app);
     this.plugin = plugin;
   }
@@ -18,7 +18,7 @@ export class WorkflowModal extends Modal {
     this.templates = this.loadTemplates();
     if (this.templates.length === 0) {
       this.contentEl.createEl("p", {
-        text: "No workflow templates found. Check your OpenClaw path in settings.",
+        text: "No workflow templates found. Check your TRINC path in settings.",
       });
       return;
     }
@@ -32,13 +32,13 @@ export class WorkflowModal extends Modal {
   private loadTemplates(): WorkflowTemplate[] {
     // Shared loader (util/template-loader.ts) — includes the sort guard for
     // templates without the optional `name` field.
-    return loadTemplates(this.plugin.settings.openclawPath);
+    return loadTemplates(this.plugin.settings.trincPath);
   }
 
   private renderTemplateList(): void {
     const { contentEl } = this;
     contentEl.empty();
-    contentEl.createEl("h2", { text: "Run OpenClaw Workflow" });
+    contentEl.createEl("h2", { text: "Run TRINC Workflow" });
     contentEl.createEl("p", {
       text: "Select a workflow template:",
       cls: "oc-modal-subtitle",

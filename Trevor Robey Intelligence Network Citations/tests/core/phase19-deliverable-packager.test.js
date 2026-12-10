@@ -8,11 +8,11 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createDeliverablePackager } = require(path.join(root, "openclaw-bridge", "monetization", "deliverable-packager.js"));
+const { createDeliverablePackager } = require(path.join(root, "trinc-bridge", "monetization", "deliverable-packager.js"));
 const {
   PHASE21_PUBLISHER_ADAPTER_SNAPSHOT_SCHEMA,
   buildPublisherAdapterSnapshotHash
-} = require(path.join(root, "openclaw-bridge", "monetization", "publisher-adapter-contract.js"));
+} = require(path.join(root, "trinc-bridge", "monetization", "publisher-adapter-contract.js"));
 
 function createMissionFixture() {
   return {
@@ -79,7 +79,7 @@ function createPublisherAdapterSnapshot(targets) {
 }
 
 test("phase19 deliverable packager writes deterministic manifests and checksums", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-packager-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
 
@@ -117,7 +117,7 @@ test("phase19 deliverable packager writes deterministic manifests and checksums"
 });
 
 test("Q37: a prose 'DrugBank' mention in the report body blocks the primary manual-ZIP bundle (full-text parity with AWS-DX)", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-q37-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-q37-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const bundle = packager.createBundleWorkspace(fixture.offer.offer_id);
@@ -138,7 +138,7 @@ test("Q37: a prose 'DrugBank' mention in the report body blocks the primary manu
 });
 
 test("Q37: a bare DrugBank accession id (DB#####) in the report body also blocks the primary path", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-q37b-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-q37b-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const bundle = packager.createBundleWorkspace(fixture.offer.offer_id);
@@ -154,7 +154,7 @@ test("Q37: a bare DrugBank accession id (DB#####) in the report body also blocks
 });
 
 test("Q37: bundle-wide seal scan catches DrugBank in an offer-derived header (not just artifact bodies)", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-q37c-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-q37c-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   // Artifacts are CLEAN (the research-branch input gate passes), but the offer TITLE — which derives
@@ -172,7 +172,7 @@ test("Q37: bundle-wide seal scan catches DrugBank in an offer-derived header (no
 });
 
 test("phase19 deliverable packager ships the graveyard memo + amendment-risk when present (Slice 3 v2)", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-graveyard-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-packager-graveyard-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   fixture.sourceContext.graveyard_memo = {
@@ -194,7 +194,7 @@ test("phase19 deliverable packager ships the graveyard memo + amendment-risk whe
 });
 
 test("phase19 deliverable packager ships the fact table beside the design benchmark (Phase 1, 2026-12-08)", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-fact-table-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-packager-fact-table-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   fixture.sourceContext.design_benchmark = {
@@ -215,7 +215,7 @@ test("phase19 deliverable packager ships the fact table beside the design benchm
 });
 
 test("phase19 deliverable packager writes no fact table without a design benchmark", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-no-fact-table-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-packager-no-fact-table-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   fixture.sourceContext.fact_table = { markdown: "# Fact Table", json: "{}\n" };
@@ -226,7 +226,7 @@ test("phase19 deliverable packager writes no fact table without a design benchma
 });
 
 test("phase19 deliverable packager omits the graveyard memo when no stopped trials were found", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-no-graveyard-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-packager-no-graveyard-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture(); // no graveyard_memo in sourceContext
   const bundleDir = packager.createBundleWorkspace(fixture.offer.offer_id);
@@ -236,7 +236,7 @@ test("phase19 deliverable packager omits the graveyard memo when no stopped tria
 });
 
 test("phase19 deliverable packager fails when a required artifact slot is not produced", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-packager-missing-slot-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-packager-missing-slot-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   fixture.offer.artifact_slots = ["primary_deliverable", "nonexistent_slot"];
@@ -275,7 +275,7 @@ function withResolution(fixture, summary) {
 }
 
 async function renderStoreCopyFor(slug, summary) {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), `openclaw-phase19-${slug}-`));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), `trinc-phase19-${slug}-`));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const bundleDir = packager.createBundleWorkspace(fixture.offer.offer_id);
@@ -378,7 +378,7 @@ test("NO deliverable in the bundle reintroduces retired or extraction-as-verifie
     /Every citation includes a verifiable identifier/i,
     /at delivery/i
   ];
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-banned-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-banned-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const bundleDir = packager.createBundleWorkspace(fixture.offer.offer_id);
@@ -420,7 +420,7 @@ test("a BLOCK delivery decision is never rendered as a normal bounded claim", as
 });
 
 test("the primary deliverable's header reports the real split, not the extraction tally", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-report-hdr-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-report-hdr-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const bundleDir = packager.createBundleWorkspace(fixture.offer.offer_id);
@@ -450,7 +450,7 @@ test("store copy reads at full strength only when the manifest is 100% VERIFIED"
 // T1-8 (2026-11-14): the engine always attaches a manifest (a fallback when the re-resolution pass
 // crashed), so a gate record without one means the manifest was lost; the bundle is refused.
 test("a gated bundle without a reproducibility manifest is refused before any file is written", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-no-manifest-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-no-manifest-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const bundleDir = packager.createBundleWorkspace(fixture.offer.offer_id);
@@ -464,7 +464,7 @@ test("a gated bundle without a reproducibility manifest is refused before any fi
 
 // T1-7: "retraction-screened" is printed only when the screen covered every cited DOI and PMID.
 test("the store copy's retraction bullet follows the screen's coverage", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-retraction-coverage-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-retraction-coverage-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const render = (cv) => {
     const fixture = createMissionFixture();
@@ -487,7 +487,7 @@ test("the store copy's retraction bullet follows the screen's coverage", async (
 // T1-9: gate sentences only for a record that passed (the dataset-scoped sentence is pinned in
 // tests/core/verifiability-copy.test.js; a dataset bundle needs real dataset files to package).
 test("the store copy's gate bullets follow the record: passed or not passed", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-gate-bullets-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-gate-bullets-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const render = (label, mutate) => {
     const fixture = createMissionFixture();
@@ -506,7 +506,7 @@ test("the store copy's gate bullets follow the record: passed or not passed", as
 });
 
 test("the methodology statement describes the bundle seal and the real density rule", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-methodology-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-methodology-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const offer = { ...fixture.offer, tier: "premium" }; // the statement ships with premium / enterprise tiers
@@ -523,7 +523,7 @@ test("the methodology statement describes the bundle seal and the real density r
 });
 
 test("the citation-integrity ledger claims only the retraction screens actually queried", () => {
-  const { buildIntegrityReport } = require(path.join(root, "openclaw-bridge", "monetization", "integrity-rating.js"));
+  const { buildIntegrityReport } = require(path.join(root, "trinc-bridge", "monetization", "integrity-rating.js"));
   const md = buildIntegrityReport({ cited: 4, grounded: 4, ungrounded: 0, retracted_dois: [] }).markdown;
   assert.match(md, /Crossref for DOIs, PubMed for PMIDs/, "names only the screens actually queried");
   // Retraction Watch may appear ONLY as the documented coverage bound, never as a screen we run.
@@ -534,7 +534,7 @@ test("the citation-integrity ledger claims only the retraction screens actually 
 // ── Tier 1 review fixes (2026-11-14) ─────────────────────────────────────────────────────────────
 
 test("review: a PREMIUM bundle (methodology + schema files) reintroduces no retired claim, and the schema declares grounded_in_run", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-premium-banned-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-premium-banned-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const offer = { ...fixture.offer, tier: "premium" };
@@ -559,7 +559,7 @@ test("review: a PREMIUM bundle (methodology + schema files) reintroduces no reti
 });
 
 test("review: the sample preview never cuts an untraced identifier off from its [UNVERIFIED] mark", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-preview-cut-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-preview-cut-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   // The id ends at character 1500 of a long line: the old 1500-character slice kept the id and cut
@@ -595,7 +595,7 @@ test("review: after a crashed re-resolution pass the store copy says nothing was
 });
 
 test("review: the retraction bullet says which cited DOIs were screened against Crossref alone", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-crossref-only-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-crossref-only-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   const fixture = createMissionFixture();
   const ctx = withResolution(fixture, CLEAN_SUMMARY);
@@ -618,7 +618,7 @@ function writeDatasetFiles(dir) {
 }
 
 test("review: a dataset-sourced bundle names its own files and states only what its record says", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-dataset-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-dataset-"));
   const packager = createDeliverablePackager({ rootDir: tmp });
   // The premium tier's real required slots (config/monetization-map.json), schema_definition included.
   const premiumSlots = require(path.join(root, "config", "monetization-map.json")).tiers.premium.required_artifact_slots;

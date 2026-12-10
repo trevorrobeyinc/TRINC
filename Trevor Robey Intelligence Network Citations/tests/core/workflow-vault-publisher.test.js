@@ -11,8 +11,8 @@ const {
   createWorkflowVaultPublisher,
   computeNotesFolderPath,
   guardVaultRelativePath
-} = require("../../openclaw-bridge/vault/workflow-vault-publisher.js");
-const { createTimeProvider } = require("../../openclaw-bridge/core/time-provider.js");
+} = require("../../trinc-bridge/vault/workflow-vault-publisher.js");
+const { createTimeProvider } = require("../../trinc-bridge/core/time-provider.js");
 
 const FIXED_NOW_MS = Date.UTC(2026, 8, 22, 12, 0, 0);
 
@@ -42,7 +42,7 @@ function makeFixture({ status = "completed", verdict = "PASS", provider = "claud
     enabled: true,
     vaultRoot: vault,
     allowedVaultRoots: [vault],
-    vaultOutputFolder: "OpenClaw",
+    vaultOutputFolder: "TRINC",
     requireCitationPass: true,
     deliverables: ["citation-integrity", "graveyard-memo", "search-coverage", "reproducibility-manifest", "design-benchmark"]
   }, null, 2));
@@ -150,9 +150,9 @@ describe("workflow-vault-publisher", () => {
       { ...fx.state, created_at: "2026-01-01T00:00:00.000Z", inputs: {} }
     ];
     for (const state of cases) {
-      assert.equal(computeNotesFolderPath(state, "OpenClaw", timeProvider), pluginFolderFormula(state, "OpenClaw"));
+      assert.equal(computeNotesFolderPath(state, "TRINC", timeProvider), pluginFolderFormula(state, "TRINC"));
     }
-    assert.throws(() => computeNotesFolderPath({ ...fx.state, created_at: "not a date" }, "OpenClaw", timeProvider), /created_at/);
+    assert.throws(() => computeNotesFolderPath({ ...fx.state, created_at: "not a date" }, "TRINC", timeProvider), /created_at/);
   });
 
   it("writes the plugin's note set plus the deliverables verbatim, and records artifacts.vault_notes", async () => {
@@ -160,7 +160,7 @@ describe("workflow-vault-publisher", () => {
     const r = await publisher.publishWorkflow(fx.workflowId);
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.equal(r.action, "written");
-    assert.equal(r.folder, "OpenClaw/trial-design-benchmark/2026-07-31 non-small cell lung cancer osimertinib EGFR");
+    assert.equal(r.folder, "TRINC/trial-design-benchmark/2026-07-31 non-small cell lung cancer osimertinib EGFR");
 
     const names = fs.readdirSync(path.join(fx.vault, r.folder)).sort();
     assert.deepEqual(names, [
@@ -169,7 +169,7 @@ describe("workflow-vault-publisher", () => {
     ]);
 
     const overview = readNote(fx.vault, `${r.folder}/Overview.md`);
-    assert.match(overview, /^---\ntype: openclaw\/workflow\nworkflow_id: workflow-0123456789abcdef01234567\n/);
+    assert.match(overview, /^---\ntype: trinc\/workflow\nworkflow_id: workflow-0123456789abcdef01234567\n/);
     assert.match(overview, /\ncitation_integrity: PASS\n/);
     assert.match(overview, /\nwritten_by: engine\n/);
     assert.match(overview, /\npublished_at: "2026-09-22T12:00:00.000Z"\n/);
@@ -218,7 +218,7 @@ describe("workflow-vault-publisher", () => {
 
   it("refuses to overwrite another run's folder and lands in a suffixed sibling instead", async () => {
     const publisher = createWorkflowVaultPublisher({ rootDir: fx.root, timeProvider });
-    const folder = computeNotesFolderPath(fx.state, "OpenClaw", timeProvider);
+    const folder = computeNotesFolderPath(fx.state, "TRINC", timeProvider);
     fs.mkdirSync(path.join(fx.vault, folder), { recursive: true });
     fs.writeFileSync(path.join(fx.vault, folder, "Overview.md"), "---\nworkflow_id: workflow-someone-else\n---\n# other\n");
     const r = await publisher.publishWorkflow(fx.workflowId);
@@ -232,7 +232,7 @@ describe("workflow-vault-publisher", () => {
     const r = await publisher.publishWorkflow(fx.workflowId, { dryRun: true });
     assert.equal(r.action, "dry-run");
     assert.equal(r.files.length, 10);
-    assert.equal(fs.existsSync(path.join(fx.vault, "OpenClaw")), false);
+    assert.equal(fs.existsSync(path.join(fx.vault, "TRINC")), false);
     const state = JSON.parse(fs.readFileSync(path.join(fx.root, "workspace", "workflows", fx.workflowId, "workflow.json"), "utf8"));
     assert.equal(state.artifacts.vault_notes, undefined);
   });
@@ -245,7 +245,7 @@ describe("workflow-vault-publisher", () => {
         const r = await publisher.publishWorkflow(local.workflowId);
         assert.equal(r.ok, true);
         assert.equal(r.action, "skipped", JSON.stringify(variant));
-        assert.equal(fs.existsSync(path.join(local.vault, "OpenClaw")), false);
+        assert.equal(fs.existsSync(path.join(local.vault, "TRINC")), false);
       } finally {
         fs.rmSync(local.root, { recursive: true, force: true });
         fs.rmSync(local.vault, { recursive: true, force: true });
@@ -253,20 +253,20 @@ describe("workflow-vault-publisher", () => {
     }
   });
 
-  it("skips when disabled, when OPENCLAW_VAULT_PUBLISH=0, and when the vault root is absent", async () => {
+  it("skips when disabled, when TRINC_VAULT_PUBLISH=0, and when the vault root is absent", async () => {
     const disabled = createWorkflowVaultPublisher({ rootDir: fx.root, timeProvider, configOverride: { enabled: false } });
     assert.equal((await disabled.publishWorkflow(fx.workflowId)).action, "skipped");
 
-    const previous = process.env.OPENCLAW_VAULT_PUBLISH;
-    process.env.OPENCLAW_VAULT_PUBLISH = "0";
+    const previous = process.env.TRINC_VAULT_PUBLISH;
+    process.env.TRINC_VAULT_PUBLISH = "0";
     try {
       const env = createWorkflowVaultPublisher({ rootDir: fx.root, timeProvider });
       const r = await env.publishWorkflow(fx.workflowId);
       assert.equal(r.action, "skipped");
-      assert.match(r.reason, /OPENCLAW_VAULT_PUBLISH/);
+      assert.match(r.reason, /TRINC_VAULT_PUBLISH/);
     } finally {
-      if (previous === undefined) delete process.env.OPENCLAW_VAULT_PUBLISH;
-      else process.env.OPENCLAW_VAULT_PUBLISH = previous;
+      if (previous === undefined) delete process.env.TRINC_VAULT_PUBLISH;
+      else process.env.TRINC_VAULT_PUBLISH = previous;
     }
 
     const missing = path.join(fx.vault, "not-mounted");
@@ -292,10 +292,10 @@ describe("workflow-vault-publisher", () => {
   it("path guard rejects escapes, absolute paths and .obsidian/", () => {
     const root = fs.realpathSync(fx.vault);
     assert.throws(() => guardVaultRelativePath(root, "../outside/Overview.md"), /refused/);
-    assert.throws(() => guardVaultRelativePath(root, "OpenClaw/../../x.md"), /refused/);
+    assert.throws(() => guardVaultRelativePath(root, "TRINC/../../x.md"), /refused/);
     assert.throws(() => guardVaultRelativePath(root, "/etc/passwd"), /relative/);
     assert.throws(() => guardVaultRelativePath(root, ".obsidian/plugins/x.md"), /refused/);
-    assert.equal(guardVaultRelativePath(root, "OpenClaw/t/2026-01-01 x/Overview.md").absolutePath, path.join(root, "OpenClaw/t/2026-01-01 x/Overview.md"));
+    assert.equal(guardVaultRelativePath(root, "TRINC/t/2026-01-01 x/Overview.md").absolutePath, path.join(root, "TRINC/t/2026-01-01 x/Overview.md"));
   });
 
   it("a template_id that escapes the vault is refused at write time, not written", async () => {
@@ -323,7 +323,7 @@ describe("workflow-vault-publisher", () => {
 
   it("adds a wikilink-free Graph Analysis note when graphAnalysis is enabled and the package is present", async () => {
     const zkRoot = "/Users/myhome/TRINC/Claude/Medical-Zettelkasten-MCP";
-    if (!fs.existsSync(path.join(zkRoot, "lib", "openclaw-bridge-adapter.js"))) return; // package not on this machine
+    if (!fs.existsSync(path.join(zkRoot, "lib", "trinc-bridge-adapter.js"))) return; // package not on this machine
     // Give the synthesizer enough science text for a graph.
     const synthOut = path.join(fx.root, "workspace", "research-output", "task-synth0001", "output.md");
     fs.writeFileSync(synthOut, [
@@ -343,7 +343,7 @@ describe("workflow-vault-publisher", () => {
     const names = fs.readdirSync(path.join(fx.vault, r.folder));
     assert.ok(names.includes("Graph Analysis.md"));
     const ga = readNote(fx.vault, `${r.folder}/Graph Analysis.md`);
-    assert.match(ga, /^---\ntype: openclaw\/graph-analysis\n/);
+    assert.match(ga, /^---\ntype: trinc\/graph-analysis\n/);
     assert.match(ga, /## Central concepts/);
     // Every wikilink in the note is an Overview backlink (frontmatter + body) — never a graph term.
     assert.equal((ga.match(/\[\[/g) || []).length, (ga.match(/\[\[Overview\]\]/g) || []).length, "only Overview backlinks");

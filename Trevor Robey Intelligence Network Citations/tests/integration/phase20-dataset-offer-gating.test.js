@@ -9,14 +9,14 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "../..");
-const { createDatasetOutputManager } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-output-manager.js"));
+const { createDatasetOutputManager } = require(path.join(root, "trinc-bridge", "dataset", "dataset-output-manager.js"));
 const {
   copyMonetizationConfigs,
   createDatasetBuildInput
 } = require(path.join(root, "tests", "helpers", "phase20-fixtures.js"));
 
 async function createRepoFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase20-dataset-offer-gating-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase20-dataset-offer-gating-"));
   await copyMonetizationConfigs(tmp);
   return tmp;
 }

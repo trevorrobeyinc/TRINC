@@ -6,7 +6,7 @@ const os = require("node:os");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createWorkflowEngine } = require("../../openclaw-bridge/core/workflow-engine.js");
+const { createWorkflowEngine } = require("../../trinc-bridge/core/workflow-engine.js");
 
 function makeMockLogger() {
   const logs = [];
@@ -282,7 +282,7 @@ describe("Phase 30: Workflow Engine — section citation-coverage gate (executeQ
   // Stub the connector-backed searchFn OFFLINE by overriding require.cache for searchfn.js — no live
   // SearXNG call, no production-only injection seam. executeQualityAuditStep lazily requires the same
   // resolved path, so the override is what it gets.
-  const searchfnPath = require.resolve("../../openclaw-bridge/mcp/searxng-mcp/searchfn.js");
+  const searchfnPath = require.resolve("../../trinc-bridge/mcp/searxng-mcp/searchfn.js");
   let searchCalls;
   let searchImpl;
   let savedCacheEntry;

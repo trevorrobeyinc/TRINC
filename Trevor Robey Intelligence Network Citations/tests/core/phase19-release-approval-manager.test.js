@@ -8,10 +8,10 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createDeliverablePackager } = require(path.join(root, "openclaw-bridge", "monetization", "deliverable-packager.js"));
-const { createReleaseApprovalManager } = require(path.join(root, "openclaw-bridge", "monetization", "release-approval-manager.js"));
-const { createSubmissionPackGenerator } = require(path.join(root, "openclaw-bridge", "monetization", "submission-pack-generator.js"));
-const { createDefaultPublisherAdapterRegistry } = require(path.join(root, "openclaw-bridge", "monetization", "publisher-adapter-registry.js"));
+const { createDeliverablePackager } = require(path.join(root, "trinc-bridge", "monetization", "deliverable-packager.js"));
+const { createReleaseApprovalManager } = require(path.join(root, "trinc-bridge", "monetization", "release-approval-manager.js"));
+const { createSubmissionPackGenerator } = require(path.join(root, "trinc-bridge", "monetization", "submission-pack-generator.js"));
+const { createDefaultPublisherAdapterRegistry } = require(path.join(root, "trinc-bridge", "monetization", "publisher-adapter-registry.js"));
 
 function readJson(relPath) {
   return JSON.parse(fs.readFileSync(path.join(root, relPath), "utf8"));
@@ -125,7 +125,7 @@ function createBundleFixture(rootDir, options = {}) {
 }
 
 test("phase19 release approval manager validates bundle hashes and fails on post-approval changes", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-release-approval-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-release-approval-"));
   const bundleDir = createBundleFixture(tmp);
   const manager = createReleaseApprovalManager({
     releasesDir: path.join(tmp, "workspace", "releases"),
@@ -146,7 +146,7 @@ test("phase19 release approval manager validates bundle hashes and fails on post
 });
 
 test("phase21 release approval manager fails closed when adapter manifest manual_only drifts", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase21-release-approval-adapter-drift-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase21-release-approval-adapter-drift-"));
   const bundleDir = createBundleFixture(tmp);
   const manager = createReleaseApprovalManager({
     releasesDir: path.join(tmp, "workspace", "releases"),
@@ -167,7 +167,7 @@ test("phase21 release approval manager fails closed when adapter manifest manual
 });
 
 test("phase21 release approval manager keeps backward compatibility for legacy bundles without phase21 metadata marker", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase21-release-approval-legacy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase21-release-approval-legacy-"));
   createBundleFixture(tmp, { legacy_mode: true });
   const manager = createReleaseApprovalManager({
     releasesDir: path.join(tmp, "workspace", "releases"),

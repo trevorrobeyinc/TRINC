@@ -10,30 +10,30 @@ const { createTelemetryEmitter } = require("../workflows/observability/telemetry
 const { createOperationalDecisionLedger } = require("../workflows/observability/operational-decision-ledger.js");
 const { buildPhase13Runtime, logCliRejection } = require("./_phase13-access-utils.js");
 const { canonicalize, safeString } = require("../workflows/governance-automation/common.js");
-const { createInteractionLog } = require("../openclaw-bridge/core/interaction-log.js");
-const { createLLMAdapter } = require("../openclaw-bridge/core/llm-adapter.js");
-const { createGovernanceBridge } = require("../openclaw-bridge/core/governance-bridge.js");
-const { createResearchOutputManager } = require("../openclaw-bridge/core/research-output-manager.js");
-const { createAgentEngine } = require("../openclaw-bridge/core/agent-engine.js");
-const { createSupervisorAuthority } = require("../openclaw-bridge/core/supervisor-authority.js");
-const { createLaneQueue } = require("../openclaw-bridge/core/lane-queue.js");
-const { createAutonomyLadder } = require("../openclaw-bridge/core/autonomy-ladder.js");
-const { createRoleRouter } = require("../openclaw-bridge/core/role-router.js");
-const { createAgentRegistry } = require("../openclaw-bridge/core/agent-registry.js");
-const { createCommsBus } = require("../openclaw-bridge/core/comms-bus.js");
-const { createStateHydrator } = require("../openclaw-bridge/state/state-hydrator.js");
-const { createOpenLoopManager } = require("../openclaw-bridge/state/open-loop-manager.js");
-const { createRestartResumeOrchestrator } = require("../openclaw-bridge/core/restart-resume-orchestrator.js");
-const { createSkillProvider } = require("../openclaw-bridge/core/skill-provider.js");
-const { createSpawnPlanner } = require("../openclaw-bridge/core/spawn-planner.js");
-const { createSpawnOrchestrator } = require("../openclaw-bridge/core/spawn-orchestrator.js");
-const { createAgentSpawner } = require("../openclaw-bridge/core/agent-spawner.js");
+const { createInteractionLog } = require("../trinc-bridge/core/interaction-log.js");
+const { createLLMAdapter } = require("../trinc-bridge/core/llm-adapter.js");
+const { createGovernanceBridge } = require("../trinc-bridge/core/governance-bridge.js");
+const { createResearchOutputManager } = require("../trinc-bridge/core/research-output-manager.js");
+const { createAgentEngine } = require("../trinc-bridge/core/agent-engine.js");
+const { createSupervisorAuthority } = require("../trinc-bridge/core/supervisor-authority.js");
+const { createLaneQueue } = require("../trinc-bridge/core/lane-queue.js");
+const { createAutonomyLadder } = require("../trinc-bridge/core/autonomy-ladder.js");
+const { createRoleRouter } = require("../trinc-bridge/core/role-router.js");
+const { createAgentRegistry } = require("../trinc-bridge/core/agent-registry.js");
+const { createCommsBus } = require("../trinc-bridge/core/comms-bus.js");
+const { createStateHydrator } = require("../trinc-bridge/state/state-hydrator.js");
+const { createOpenLoopManager } = require("../trinc-bridge/state/open-loop-manager.js");
+const { createRestartResumeOrchestrator } = require("../trinc-bridge/core/restart-resume-orchestrator.js");
+const { createSkillProvider } = require("../trinc-bridge/core/skill-provider.js");
+const { createSpawnPlanner } = require("../trinc-bridge/core/spawn-planner.js");
+const { createSpawnOrchestrator } = require("../trinc-bridge/core/spawn-orchestrator.js");
+const { createAgentSpawner } = require("../trinc-bridge/core/agent-spawner.js");
 const {
   loadRuntimeState,
   upsertMissionRuntime,
   loadMissionRuntime
-} = require("../openclaw-bridge/state/persistent-store.js");
-const defaultTimeProvider = require("../openclaw-bridge/core/time-provider.js");
+} = require("../trinc-bridge/state/persistent-store.js");
+const defaultTimeProvider = require("../trinc-bridge/core/time-provider.js");
 
 function readJson(filePath, fallback) {
   try {

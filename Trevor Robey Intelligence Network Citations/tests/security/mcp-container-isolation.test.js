@@ -3,10 +3,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createContainerRuntime } = require("../../openclaw-bridge/execution/container-runtime.js");
-const { DEFAULT_SANDBOX_POLICY } = require("../../openclaw-bridge/execution/sandbox-policy.js");
-const { BUILTIN_TOOL_IMAGES } = require("../../openclaw-bridge/execution/tool-image-catalog.js");
-const { MCP_CONTAINER_PROFILES } = require("../../openclaw-bridge/execution/mcp-container-profiles.js");
+const { createContainerRuntime } = require("../../trinc-bridge/execution/container-runtime.js");
+const { DEFAULT_SANDBOX_POLICY } = require("../../trinc-bridge/execution/sandbox-policy.js");
+const { BUILTIN_TOOL_IMAGES } = require("../../trinc-bridge/execution/tool-image-catalog.js");
+const { MCP_CONTAINER_PROFILES } = require("../../trinc-bridge/execution/mcp-container-profiles.js");
 
 function mcpInput() {
   return {

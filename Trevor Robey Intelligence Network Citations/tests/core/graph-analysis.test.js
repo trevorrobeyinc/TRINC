@@ -4,10 +4,10 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
-const { createGraphAnalysis, precleanForGraph } = require("../../openclaw-bridge/vault/graph-analysis.js");
+const { createGraphAnalysis, precleanForGraph } = require("../../trinc-bridge/vault/graph-analysis.js");
 
 const ZK_ROOT = "/Users/myhome/TRINC/Claude/Medical-Zettelkasten-MCP";
-const zkPresent = fs.existsSync(`${ZK_ROOT}/lib/openclaw-bridge-adapter.js`);
+const zkPresent = fs.existsSync(`${ZK_ROOT}/lib/trinc-bridge-adapter.js`);
 
 const SAMPLE = [
   "# Phase 3 trial-design benchmark for non-small cell lung cancer",

@@ -64,12 +64,12 @@ describe("claudeVideoMcpServers", () => {
       expect(servers).toEqual({
         [CLAUDE_VIDEO_SERVER_NAME]: {
           type: "stdio",
-          command: "/plugins/copilot/openclaw-stdio-proxy.mjs",
+          command: "/plugins/copilot/trinc-stdio-proxy.mjs",
           args: [],
           env: {
-            OPENCLAW_BRIDGE_SOCKET: `${RUN}/command-center.sock`,
-            OPENCLAW_BRIDGE_TOKEN_FILE: `${HOME}/.config/openclaw-command-center/bridge-token`,
-            OPENCLAW_BRIDGE_TOOLS: "video_pipeline_run,video_pipeline_status",
+            TRINC_BRIDGE_SOCKET: `${RUN}/command-center.sock`,
+            TRINC_BRIDGE_TOKEN_FILE: `${HOME}/.config/trinc-command-center/bridge-token`,
+            TRINC_BRIDGE_TOOLS: "video_pipeline_run,video_pipeline_status",
             PATH: expect.any(String),
           },
         },
@@ -81,7 +81,7 @@ describe("claudeVideoMcpServers", () => {
       const servers = claudeVideoMcpServers(settings([server()]), "/plugins/copilot", HOME);
       const serialized = JSON.stringify(servers);
       expect(serialized).not.toContain("token-abc");
-      expect(serialized).not.toContain('"OPENCLAW_BRIDGE_TOKEN"');
+      expect(serialized).not.toContain('"TRINC_BRIDGE_TOKEN"');
     });
 
     it("attaches only Command Center, never Viz Studio", () => {

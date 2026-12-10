@@ -13,7 +13,7 @@ const scriptPath = path.join(root, "scripts", "verify-phase13-policy.sh");
 
 const REQUIRED_FIXTURE_FILES = [
   ".gitignore",
-  "openclaw-bridge/mcp/mcp-service.js",
+  "trinc-bridge/mcp/mcp-service.js",
   "workflows/access-control/access-control-schema.js",
   "workflows/access-control/access-control-common.js",
   "workflows/access-control/role-permission-registry.js",
@@ -53,7 +53,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase13-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase13-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);

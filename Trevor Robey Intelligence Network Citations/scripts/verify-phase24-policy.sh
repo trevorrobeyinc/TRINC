@@ -56,19 +56,19 @@ REQUIRED_FILES=(
   "$ROOT/docs/attack-surface.md"
   "$ROOT/docs/supervisor-architecture.md"
   "$ROOT/docs/phase24-operator-sync-and-briefing.md"
-  "$ROOT/openclaw-bridge/mutation/phase24-operator-briefing.js"
-  "$ROOT/openclaw-bridge/mcp/newsletter-mcp.js"
-  "$ROOT/openclaw-bridge/mcp/notion-mcp.js"
-  "$ROOT/openclaw-bridge/mcp/mcp-service.js"
-  "$ROOT/openclaw-bridge/mcp/newsletter-publisher-mcp/contract.json"
-  "$ROOT/openclaw-bridge/mcp/notion-sync-mcp/contract.json"
-  "$ROOT/openclaw-bridge/execution/egress-policy.js"
-  "$ROOT/openclaw-bridge/docs/mcp-contracts-phase1.md"
+  "$ROOT/trinc-bridge/mutation/phase24-operator-briefing.js"
+  "$ROOT/trinc-bridge/mcp/newsletter-mcp.js"
+  "$ROOT/trinc-bridge/mcp/notion-mcp.js"
+  "$ROOT/trinc-bridge/mcp/mcp-service.js"
+  "$ROOT/trinc-bridge/mcp/newsletter-publisher-mcp/contract.json"
+  "$ROOT/trinc-bridge/mcp/notion-sync-mcp/contract.json"
+  "$ROOT/trinc-bridge/execution/egress-policy.js"
+  "$ROOT/trinc-bridge/docs/mcp-contracts-phase1.md"
   "$ROOT/scripts/verify-phase24-policy.sh"
   "$ROOT/scripts/build-verify.sh"
   "$ROOT/package.json"
   "$ROOT/.github/workflows/ci-enforcement.yml"
-  "$ROOT/future openclaw research agents phases to be implemented."
+  "$ROOT/future trinc research agents phases to be implemented."
   "$ROOT/audit/evidence/phase24/.gitkeep"
 )
 
@@ -77,9 +77,9 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 PHASE24_SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/mutation/phase24-operator-briefing.js"
-  "$ROOT/openclaw-bridge/mcp/newsletter-mcp.js"
-  "$ROOT/openclaw-bridge/mcp/notion-mcp.js"
+  "$ROOT/trinc-bridge/mutation/phase24-operator-briefing.js"
+  "$ROOT/trinc-bridge/mcp/newsletter-mcp.js"
+  "$ROOT/trinc-bridge/mcp/notion-mcp.js"
 )
 
 UNSAFE_AUTOMATION="$(search_lines 'fetch\(|axios|http\.request\(|https\.request\(|node:http|node:https|WebSocket|browser\.launch|playwright|puppeteer|selenium|setInterval\(' "${PHASE24_SCAN_TARGETS[@]}")"
@@ -94,22 +94,22 @@ if [[ -n "$SESSION_OR_CREDENTIAL_EXPANSION" ]]; then
   fail "Phase 24 must not introduce credential or session broker logic"
 fi
 
-search_quiet 'phase24-operator-request-snapshot-v1' "$ROOT/openclaw-bridge/mutation/phase24-operator-briefing.js" || fail "Phase 24 request snapshot schema marker missing"
-search_quiet 'phase24-operator-sanitized-payload-v1' "$ROOT/openclaw-bridge/mutation/phase24-operator-briefing.js" || fail "Phase 24 sanitized payload schema marker missing"
-search_quiet 'phase24-operator-briefing-manifest-v1' "$ROOT/openclaw-bridge/mutation/phase24-operator-briefing.js" || fail "Phase 24 hash manifest schema marker missing"
-search_quiet 'operatorBriefing' "$ROOT/openclaw-bridge/mcp/newsletter-mcp.js" || fail "Newsletter MCP must return operatorBriefing references"
-search_quiet 'operatorBriefing' "$ROOT/openclaw-bridge/mcp/notion-mcp.js" || fail "Notion MCP must return operatorBriefing references"
-search_quiet 'assertOperatorContext' "$ROOT/openclaw-bridge/mcp/newsletter-mcp.js" || fail "Newsletter MCP must enforce operator role"
-search_quiet 'assertOperatorContext' "$ROOT/openclaw-bridge/mcp/notion-mcp.js" || fail "Notion MCP must enforce operator role"
-search_quiet 'provider is stub-only in research methods' "$ROOT/openclaw-bridge/mcp/mcp-service.js" || fail "Research methods must keep newsletter/notion disabled"
-search_quiet 'prepare_publish' "$ROOT/openclaw-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose prepare_publish"
-search_quiet 'commit_publish' "$ROOT/openclaw-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose commit_publish"
-search_quiet 'retry_publish' "$ROOT/openclaw-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose retry_publish"
-search_quiet 'reconcile_publish' "$ROOT/openclaw-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose reconcile_publish"
-search_quiet 'prepare_publish' "$ROOT/openclaw-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose prepare_publish"
-search_quiet 'commit_publish' "$ROOT/openclaw-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose commit_publish"
-search_quiet 'retry_publish' "$ROOT/openclaw-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose retry_publish"
-search_quiet 'reconcile_publish' "$ROOT/openclaw-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose reconcile_publish"
+search_quiet 'phase24-operator-request-snapshot-v1' "$ROOT/trinc-bridge/mutation/phase24-operator-briefing.js" || fail "Phase 24 request snapshot schema marker missing"
+search_quiet 'phase24-operator-sanitized-payload-v1' "$ROOT/trinc-bridge/mutation/phase24-operator-briefing.js" || fail "Phase 24 sanitized payload schema marker missing"
+search_quiet 'phase24-operator-briefing-manifest-v1' "$ROOT/trinc-bridge/mutation/phase24-operator-briefing.js" || fail "Phase 24 hash manifest schema marker missing"
+search_quiet 'operatorBriefing' "$ROOT/trinc-bridge/mcp/newsletter-mcp.js" || fail "Newsletter MCP must return operatorBriefing references"
+search_quiet 'operatorBriefing' "$ROOT/trinc-bridge/mcp/notion-mcp.js" || fail "Notion MCP must return operatorBriefing references"
+search_quiet 'assertOperatorContext' "$ROOT/trinc-bridge/mcp/newsletter-mcp.js" || fail "Newsletter MCP must enforce operator role"
+search_quiet 'assertOperatorContext' "$ROOT/trinc-bridge/mcp/notion-mcp.js" || fail "Notion MCP must enforce operator role"
+search_quiet 'provider is stub-only in research methods' "$ROOT/trinc-bridge/mcp/mcp-service.js" || fail "Research methods must keep newsletter/notion disabled"
+search_quiet 'prepare_publish' "$ROOT/trinc-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose prepare_publish"
+search_quiet 'commit_publish' "$ROOT/trinc-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose commit_publish"
+search_quiet 'retry_publish' "$ROOT/trinc-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose retry_publish"
+search_quiet 'reconcile_publish' "$ROOT/trinc-bridge/mcp/newsletter-publisher-mcp/contract.json" || fail "Newsletter contract must expose reconcile_publish"
+search_quiet 'prepare_publish' "$ROOT/trinc-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose prepare_publish"
+search_quiet 'commit_publish' "$ROOT/trinc-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose commit_publish"
+search_quiet 'retry_publish' "$ROOT/trinc-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose retry_publish"
+search_quiet 'reconcile_publish' "$ROOT/trinc-bridge/mcp/notion-sync-mcp/contract.json" || fail "Notion contract must expose reconcile_publish"
 search_quiet 'verify-phase24-policy\.sh' "$ROOT/scripts/build-verify.sh" || fail "build-verify.sh must include verify-phase24-policy.sh"
 search_quiet 'npm run phase24:verify' "$ROOT/.github/workflows/ci-enforcement.yml" || fail "CI must run npm run phase24:verify"
 search_quiet 'Phase 24' "$ROOT/README.md" || fail "README must document Phase 24 boundary"
@@ -137,10 +137,10 @@ function readText(rel) {
 }
 
 const packageJson = readJson("package.json");
-const futureRoadmap = readText("future openclaw research agents phases to be implemented.");
-const newsletterContract = readJson("openclaw-bridge/mcp/newsletter-publisher-mcp/contract.json");
-const notionContract = readJson("openclaw-bridge/mcp/notion-sync-mcp/contract.json");
-const egressPolicy = require(path.join(root, "openclaw-bridge", "execution", "egress-policy.js"));
+const futureRoadmap = readText("future trinc research agents phases to be implemented.");
+const newsletterContract = readJson("trinc-bridge/mcp/newsletter-publisher-mcp/contract.json");
+const notionContract = readJson("trinc-bridge/mcp/notion-sync-mcp/contract.json");
+const egressPolicy = require(path.join(root, "trinc-bridge", "execution", "egress-policy.js"));
 
 if (!packageJson.scripts || !packageJson.scripts["phase24:verify"]) {
   fail("package.json must define phase24:verify");

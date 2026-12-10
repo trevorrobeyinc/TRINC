@@ -43,11 +43,11 @@ const result = dispatch("full_zettelkasten_analysis", {
 const analysis = JSON.parse(result.content[0].text);
 ```
 
-### With OpenClaw
+### With TRINC
 
 ```javascript
-const { createOpenClawBridgeAdapter } = require("./lib/openclaw-bridge-adapter.js");
-const adapter = createOpenClawBridgeAdapter();
+const { createTrincBridgeAdapter } = require("./lib/trinc-bridge-adapter.js");
+const adapter = createTrincBridgeAdapter();
 const result = await adapter.analyzeToolUniverseData(toolUniverseJson);
 ```
 

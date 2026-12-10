@@ -1,12 +1,12 @@
 import { FileSystemAdapter, Notice, Plugin } from "obsidian";
 import type {
-  OpenClawSettings,
+  TrincSettings,
   WorkflowResult,
   StderrEvent,
 } from "./types";
 import { DEFAULT_SETTINGS, VIEW_TYPE_WORKFLOW } from "./constants";
-import { OpenClawSettingTab } from "./settings";
-import { OpenClawRunner, notifyResearchArrived } from "./subprocess/openclaw-runner";
+import { TrincSettingTab } from "./settings";
+import { TrincRunner, notifyResearchArrived } from "./subprocess/trinc-runner";
 import { WorkflowTracker } from "./workflow/workflow-tracker";
 import {
   abortPending,
@@ -38,6 +38,7 @@ import {
 } from "./semantic-search/semantic-search";
 import { VaultSearchClient } from "./semantic-search/vault-search-client";
 import { migrateMiyoSettings } from "./semantic-search/settings-migration";
+import { migrateLegacyEngineSettings } from "./legacy-engine-settings";
 import { McpBridgeServer } from "./bridge/mcp-bridge-server";
 import type { PluginActions } from "./bridge/mcp-bridge-server";
 import { socketPathFor, SOCKET_NAMES } from "./bridge/uds-listener";
@@ -63,9 +64,9 @@ import { tmpdir } from "os";
 import { readJsonFile } from "./util/json-reader";
 import type { WorkflowState } from "./types";
 
-export default class OpenClawPlugin extends Plugin {
-  settings: OpenClawSettings = DEFAULT_SETTINGS;
-  runner: OpenClawRunner = new OpenClawRunner();
+export default class TrincPlugin extends Plugin {
+  settings: TrincSettings = DEFAULT_SETTINGS;
+  runner: TrincRunner = new TrincRunner();
   private tracker: WorkflowTracker | null = null;
   /** One bridge object per plugin instance, so every start shares the one in flight (bridges-uds D3). */
   private bridgeServer: McpBridgeServer | null = null;
@@ -143,7 +144,7 @@ export default class OpenClawPlugin extends Plugin {
 
     // Status bar
     this.statusBarItem = this.addStatusBarItem();
-    this.statusBarItem.setText("OpenClaw: idle");
+    this.statusBarItem.setText("TRINC: idle");
 
     // Commands
     this.addCommand({
@@ -192,7 +193,7 @@ export default class OpenClawPlugin extends Plugin {
     });
 
     // Settings tab
-    this.addSettingTab(new OpenClawSettingTab(this.app, this));
+    this.addSettingTab(new TrincSettingTab(this.app, this));
 
     // MCP bridge for Copilot integration — wait for layout to be ready
     this.app.workspace.onLayoutReady(() => {
@@ -200,7 +201,7 @@ export default class OpenClawPlugin extends Plugin {
       // Migrate (audit P0): the bridge token lives in a 0600 file outside
       // data.json. Scrub any legacy `bridgeToken` key out of stored settings so
       // it stops leaking via data.json (and Obsidian's auto-generated .bak
-      // copies). The field itself was removed from OpenClawSettings 2026-08-20.
+      // copies). The field itself was removed from TrincSettings 2026-08-20.
       const legacy = this.settings as unknown as { bridgeToken?: string; videoBackend?: string };
       if (typeof legacy.bridgeToken === "string") {
         delete legacy.bridgeToken;
@@ -214,7 +215,7 @@ export default class OpenClawPlugin extends Plugin {
       }
       if (this.settings.enableCopilotBridge) {
         this.startBridge().catch((err) => {
-          console.error("[OpenClaw] Bridge failed to start:", err.message);
+          console.error("[TRINC] Bridge failed to start:", err.message);
         });
       }
 
@@ -242,14 +243,14 @@ export default class OpenClawPlugin extends Plugin {
         "vaultZK:analysis:complete",
         (data: { command: string; notePath: string | null; durationMs: number }) => {
           console.log(
-            `[OpenClaw:ZK] analysis complete: ${data.command} (${(data.durationMs / 1000).toFixed(1)}s)`
+            `[TRINC:ZK] analysis complete: ${data.command} (${(data.durationMs / 1000).toFixed(1)}s)`
           );
           if (this.statusBarItem) {
             this.statusBarItem.setText(
-              `OpenClaw: ZK → ${data.command}`
+              `TRINC: ZK → ${data.command}`
             );
             setTimeout(() => {
-              this.statusBarItem?.setText("OpenClaw: idle");
+              this.statusBarItem?.setText("TRINC: idle");
             }, 5000);
           }
         }
@@ -331,7 +332,10 @@ export default class OpenClawPlugin extends Plugin {
   async loadSettings(): Promise<void> {
     const stored = ((await this.loadData()) ?? {}) as Record<string, unknown>;
     // 2026-12-01: the miyo* keys became semantic* (values kept), and miyoPort went (the backend is a socket).
-    const migrated = migrateMiyoSettings(stored);
+    const migratedMiyo = migrateMiyoSettings(stored);
+    // 2026-12-10 (decided 2026-12-02): openclawPath became trincPath, and the default run folder OpenClaw/ became TRINC/.
+    const migratedEngine = migrateLegacyEngineSettings(stored);
+    const migrated = migratedMiyo || migratedEngine;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, stored);
     if (migrated) await this.saveSettings();
   }
@@ -358,14 +362,14 @@ export default class OpenClawPlugin extends Plugin {
     } catch (err: unknown) {
       adopted = [];
       console.warn(
-        "[OpenClaw:ZK] vault-zettelkasten's settings could not be read; the defaults stand:",
+        "[TRINC:ZK] vault-zettelkasten's settings could not be read; the defaults stand:",
         err instanceof Error ? err.message : String(err)
       );
     }
     this.settings.zkLegacySettingsImported = true;
     await this.saveSettings();
     console.log(
-      `[OpenClaw:ZK] settings imported from vault-zettelkasten: ${adopted.length ? adopted.join(", ") : "none"}`
+      `[TRINC:ZK] settings imported from vault-zettelkasten: ${adopted.length ? adopted.join(", ") : "none"}`
     );
   }
 
@@ -374,12 +378,12 @@ export default class OpenClawPlugin extends Plugin {
   }
 
   /**
-   * Run an OpenClaw workflow. Called by the WorkflowModal after
+   * Run a TRINC workflow. Called by the WorkflowModal after
    * the user selects a template and fills in inputs.
    */
   runWorkflow(templateId: string, inputs: Record<string, string>): void {
-    console.log("[OpenClaw:Main] ========== WORKFLOW START ==========");
-    console.log("[OpenClaw:Main] Template:", templateId, "Inputs:", JSON.stringify(inputs));
+    console.log("[TRINC:Main] ========== WORKFLOW START ==========");
+    console.log("[TRINC:Main] Template:", templateId, "Inputs:", JSON.stringify(inputs));
 
     // A new run invalidates the previous run's ledger (see the field comment).
     this.postRunLedger = null;
@@ -390,12 +394,12 @@ export default class OpenClawPlugin extends Plugin {
     // Shared completion handler — called from EITHER tracker or runner exit
     const handleCompletion = async (result: WorkflowResult, source: string) => {
       if (completionHandled) {
-        console.log(`[OpenClaw:Main] handleCompletion called from ${source} but already handled — skipping`);
+        console.log(`[TRINC:Main] handleCompletion called from ${source} but already handled — skipping`);
         return;
       }
       completionHandled = true;
-      console.log(`[OpenClaw:Main] handleCompletion called from: ${source}`);
-      console.log("[OpenClaw:Main] Result:", result.workflow_id, result.status, "ok:", result.ok);
+      console.log(`[TRINC:Main] handleCompletion called from: ${source}`);
+      console.log("[TRINC:Main] Result:", result.workflow_id, result.status, "ok:", result.ok);
 
       // Cancel timeout and stop tracker
       this.runner.clearTimeout();
@@ -414,14 +418,14 @@ export default class OpenClawPlugin extends Plugin {
         new Notice(`Workflow complete: ${result.workflow_id}`);
         this.updateStatusBar("complete");
         this.getSidebarView()?.showResult(result);
-        console.log("[OpenClaw:Main] Starting post-completion pipeline (notes, ZK)...");
+        console.log("[TRINC:Main] Starting post-completion pipeline (notes, ZK)...");
         try {
           await this.onWorkflowComplete(result, ledger);
         } catch (err: unknown) {
           // Without this the unstarted stages would sit at "pending" forever and a caller polling
-          // obsidian_openclaw_status would wait on a chain that can never finish.
+          // obsidian_trinc_status would wait on a chain that can never finish.
           const msg = err instanceof Error ? err.message : String(err);
-          console.error("[OpenClaw:Main] post-completion pipeline aborted:", msg);
+          console.error("[TRINC:Main] post-completion pipeline aborted:", msg);
           abortPending(ledger, `chain aborted: ${msg}`);
         }
       } else {
@@ -448,7 +452,7 @@ export default class OpenClawPlugin extends Plugin {
           markStage(ledger, "notify", "ok", "failure notice emitted");
         } catch (notifyErr: unknown) {
           const notifyMsg = notifyErr instanceof Error ? notifyErr.message : String(notifyErr);
-          console.warn("[OpenClaw:Main] failure notify failed (non-fatal):", notifyMsg);
+          console.warn("[TRINC:Main] failure notify failed (non-fatal):", notifyMsg);
           markStage(ledger, "notify", "failed", notifyMsg);
         }
       }
@@ -456,7 +460,7 @@ export default class OpenClawPlugin extends Plugin {
 
     // Create tracker for this run
     this.tracker = new WorkflowTracker(
-      this.settings.openclawPath,
+      this.settings.trincPath,
       this.settings.pollIntervalMs
     );
 
@@ -474,7 +478,7 @@ export default class OpenClawPlugin extends Plugin {
 
     // PATH A (primary): Tracker detects completion from workflow.json polling
     this.tracker.onWorkflowDone = (state) => {
-      console.log("[OpenClaw:Main] PATH A: Tracker detected workflow done:", state.workflow_id, state.status);
+      console.log("[TRINC:Main] PATH A: Tracker detected workflow done:", state.workflow_id, state.status);
       const result: WorkflowResult = {
         ok: state.status === "completed",
         workflow_id: state.workflow_id,
@@ -494,20 +498,20 @@ export default class OpenClawPlugin extends Plugin {
 
     // PATH B (fallback): Runner exit with disk-based result reading
     this.runner.onComplete = (result: WorkflowResult) => {
-      console.log("[OpenClaw:Main] PATH B: Runner exit (onComplete):", result.workflow_id, result.status);
+      console.log("[TRINC:Main] PATH B: Runner exit (onComplete):", result.workflow_id, result.status);
       handleCompletion(result, "runner-exit");
     };
 
     this.runner.onError = (error: Error) => {
-      console.error("[OpenClaw:Main] Runner error:", error.message);
+      console.error("[TRINC:Main] Runner error:", error.message);
 
       // Before giving up, try one last disk read — the workflow may have
       // completed even though the subprocess reported an error/timeout
       if (!completionHandled) {
-        console.log("[OpenClaw:Main] Runner error fallback: attempting disk read...");
+        console.log("[TRINC:Main] Runner error fallback: attempting disk read...");
         const diskResult = this.runner.readResultFromDisk();
         if (diskResult && (diskResult.status === "completed" || diskResult.status === "failed")) {
-          console.log("[OpenClaw:Main] Runner error fallback: found result on disk:", diskResult.status);
+          console.log("[TRINC:Main] Runner error fallback: found result on disk:", diskResult.status);
           handleCompletion(diskResult, "runner-error-fallback");
           return;
         }
@@ -529,7 +533,7 @@ export default class OpenClawPlugin extends Plugin {
     // Start directory scanning IMMEDIATELY as a fallback.
     // If stderr provides workflow_id, the dir scan stops automatically.
     // If stderr fails, the dir scan will detect the new workflow directory.
-    console.log("[OpenClaw:Main] Starting tracker dir scan (fallback for stderr)...");
+    console.log("[TRINC:Main] Starting tracker dir scan (fallback for stderr)...");
     this.tracker.startDirScan();
   }
 
@@ -538,7 +542,7 @@ export default class OpenClawPlugin extends Plugin {
    * Generates vault notes and optionally runs Zettelkasten linking.
    */
   private async onWorkflowComplete(result: WorkflowResult, ledger: PostRunLedger): Promise<void> {
-    console.log("[OpenClaw:Main] onWorkflowComplete called for:", result.workflow_id);
+    console.log("[TRINC:Main] onWorkflowComplete called for:", result.workflow_id);
 
     // Independently-gated, fail-soft stages (decoupled 2026-08-20). The old
     // single `if (autoGenerateNotes)` umbrella silently disabled Miyo indexing,
@@ -550,7 +554,7 @@ export default class OpenClawPlugin extends Plugin {
 
     // ── Stage 1: vault notes ──
     // Since 2026-09-22 the ENGINE writes the note set itself after the citation
-    // gate passes (openclaw-bridge/vault/workflow-vault-publisher.js) and records
+    // gate passes (trinc-bridge/vault/workflow-vault-publisher.js) and records
     // `artifacts.vault_notes` in workflow.json. This stage REHYDRATES from that
     // record — one writer per run, one folder scheme — and generates notes
     // in-plugin only when the engine wrote nothing (publishing disabled, or a
@@ -562,7 +566,7 @@ export default class OpenClawPlugin extends Plugin {
       try {
         this.updateStatusBar("locating notes...");
         const state = await waitForEngineVaultNotes(
-          this.settings.openclawPath,
+          this.settings.trincPath,
           result.workflow_id,
           this.settings.engineNotesWaitMs
         );
@@ -570,7 +574,7 @@ export default class OpenClawPlugin extends Plugin {
           notes = await rehydrateEngineNotes(
             this.app.vault,
             state,
-            this.settings.openclawPath,
+            this.settings.trincPath,
             this.settings.vaultOutputFolder
           );
         }
@@ -578,7 +582,7 @@ export default class OpenClawPlugin extends Plugin {
           noteCount =
             state?.artifacts?.vault_notes?.files?.length ??
             1 + notes.agentPaths.length + (notes.qualityPath ? 1 : 0) + (notes.datasetPath ? 1 : 0);
-          console.log("[OpenClaw:Main] Stage 1 notes: engine-written, rehydrated", noteCount, notes.overviewPath);
+          console.log("[TRINC:Main] Stage 1 notes: engine-written, rehydrated", noteCount, notes.overviewPath);
           new Notice(`Engine wrote ${noteCount} research notes.`);
           markStage(ledger, "notes", "ok", `engine-written, ${noteCount} notes`);
         } else {
@@ -586,24 +590,24 @@ export default class OpenClawPlugin extends Plugin {
           notes = await generateWorkflowNotes(
             this.app.vault,
             result,
-            this.settings.openclawPath,
+            this.settings.trincPath,
             this.settings.vaultOutputFolder
           );
           noteCount =
             1 + notes.agentPaths.length + (notes.qualityPath ? 1 : 0) + (notes.datasetPath ? 1 : 0);
-          console.log("[OpenClaw:Main] Stage 1 notes: generated in-plugin (engine wrote nothing)", noteCount);
+          console.log("[TRINC:Main] Stage 1 notes: generated in-plugin (engine wrote nothing)", noteCount);
           new Notice(`Created ${noteCount} research notes.`);
           markStage(ledger, "notes", "ok", `generated in-plugin, ${noteCount} notes`);
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.error("[OpenClaw:Main] Stage 1 notes FAILED (continuing):", msg);
+        console.error("[TRINC:Main] Stage 1 notes FAILED (continuing):", msg);
         new Notice(`Note generation failed: ${msg}`);
         this.updateStatusBar("notes failed");
         markStage(ledger, "notes", "failed", msg);
       }
     } else {
-      console.log("[OpenClaw:Main] Stage 1 notes: disabled");
+      console.log("[TRINC:Main] Stage 1 notes: disabled");
       markStage(ledger, "notes", "skipped", "autoGenerateNotes disabled");
     }
 
@@ -617,11 +621,11 @@ export default class OpenClawPlugin extends Plugin {
         ...(notes ? { mainNotePath: notes.overviewPath } : {}),
         vault: this.app.vault.getName(),
       });
-      console.log("[OpenClaw:Main] Stage 2 notify: research_notify emitted");
+      console.log("[TRINC:Main] Stage 2 notify: research_notify emitted");
       markStage(ledger, "notify", "ok", "research_notify emitted");
     } catch (notifyErr: unknown) {
       const notifyMsg = notifyErr instanceof Error ? notifyErr.message : String(notifyErr);
-      console.warn("[OpenClaw:Main] Stage 2 notify FAILED (non-fatal):", notifyMsg);
+      console.warn("[TRINC:Main] Stage 2 notify FAILED (non-fatal):", notifyMsg);
       markStage(ledger, "notify", "failed", notifyMsg);
     }
 
@@ -632,7 +636,7 @@ export default class OpenClawPlugin extends Plugin {
       markStage(ledger, "miyo", "running");
       try {
         if (!(await this.semanticSearch.isHealthy())) {
-          console.log("[OpenClaw:Main] Stage 3 index: skipped — vault-search is not running");
+          console.log("[TRINC:Main] Stage 3 index: skipped — vault-search is not running");
           markStage(ledger, "miyo", "skipped", "vault-search not running (no socket or no health answer)");
         } else {
           const notePaths = [
@@ -641,14 +645,14 @@ export default class OpenClawPlugin extends Plugin {
             ...(notes.qualityPath ? [notes.qualityPath] : []),
             ...(notes.datasetPath ? [notes.datasetPath] : []),
           ];
-          console.log("[OpenClaw:Main] Stage 3 index: waiting for", notePaths.length, "notes...");
+          console.log("[TRINC:Main] Stage 3 index: waiting for", notePaths.length, "notes...");
           const indexResult = await this.semanticSearch.indexNotes!(notePaths, {
             vault: this.app.vault.getName(),
             waitMs: this.settings.semanticIndexWaitMs,
             pollMs: this.settings.semanticIndexPollIntervalMs,
           });
           console.log(
-            `[OpenClaw:Main] Stage 3 index: indexed ${indexResult.indexed.length}/${notePaths.length}` +
+            `[TRINC:Main] Stage 3 index: indexed ${indexResult.indexed.length}/${notePaths.length}` +
               (indexResult.missing.length > 0 ? ` (${indexResult.missing.length} still pending)` : "")
           );
           // Notes not yet indexed when the wait expires are not a failure: the backend's own indexer keeps
@@ -663,18 +667,18 @@ export default class OpenClawPlugin extends Plugin {
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.warn("[OpenClaw:Main] Stage 3 index FAILED (non-fatal):", msg);
+        console.warn("[TRINC:Main] Stage 3 index FAILED (non-fatal):", msg);
         markStage(ledger, "miyo", "failed", msg);
       }
     } else {
       const why = !this.settings.semanticSearchEnabled ? "disabled" : "no notes generated";
-      console.log("[OpenClaw:Main] Stage 3 index: skipped —", why);
+      console.log("[TRINC:Main] Stage 3 index: skipped —", why);
       markStage(ledger, "miyo", "skipped", why);
     }
 
     // ── Stage 4: Zettelkasten linking (appends to the synthesizer note) ──
     if (this.settings.autoRunZettelkasten && notes?.synthesizerContent) {
-      console.log("[OpenClaw:Main] Stage 4 ZK: running graph analysis...");
+      console.log("[TRINC:Main] Stage 4 ZK: running graph analysis...");
       markStage(ledger, "zk", "running");
       // runZettelkastenOnNotes swallows its own errors (it must never break the chain), so the
       // ledger takes its returned outcome rather than assuming success.
@@ -682,7 +686,7 @@ export default class OpenClawPlugin extends Plugin {
       markStage(ledger, "zk", zk.outcome, zk.detail);
     } else {
       const why = !this.settings.autoRunZettelkasten ? "disabled" : "no synthesizer note";
-      console.log("[OpenClaw:Main] Stage 4 ZK: skipped —", why);
+      console.log("[TRINC:Main] Stage 4 ZK: skipped —", why);
       markStage(ledger, "zk", "skipped", why);
     }
 
@@ -690,9 +694,9 @@ export default class OpenClawPlugin extends Plugin {
     if (this.settings.autoIngestToResearchMemory) {
       const content =
         notes?.synthesizerContent ??
-        readSynthesizerOutput(this.settings.openclawPath, result.workflow_id);
+        readSynthesizerOutput(this.settings.trincPath, result.workflow_id);
       if (content) {
-        console.log("[OpenClaw:Main] Stage 5 RM: starting auto-ingest...");
+        console.log("[TRINC:Main] Stage 5 RM: starting auto-ingest...");
         // Deliberately not awaited (it can take a while and must not hold the chain), so this stage
         // stays "running" in the ledger until the promise settles — which is exactly why
         // `post_run_done` can lag the rest of the chain.
@@ -704,23 +708,23 @@ export default class OpenClawPlugin extends Plugin {
         )
           .then((ingest) => {
             console.log(
-              "[OpenClaw:Main] Stage 5 RM: SUCCESS",
+              "[TRINC:Main] Stage 5 RM: SUCCESS",
               `(action=${ingest.action}, pack_id=${ingest.pack_id})`
             );
             markStage(ledger, "memory", "ok", `action=${ingest.action}`);
           })
           .catch((err: Error) => {
-            console.warn("[OpenClaw:Main] Stage 5 RM FAILED (non-fatal):", err.message);
+            console.warn("[TRINC:Main] Stage 5 RM FAILED (non-fatal):", err.message);
             markStage(ledger, "memory", "failed", err.message);
           });
       } else {
         console.log(
-          "[OpenClaw:Main] Stage 5 RM: skipped — no synthesizer output in vault notes or on disk"
+          "[TRINC:Main] Stage 5 RM: skipped — no synthesizer output in vault notes or on disk"
         );
         markStage(ledger, "memory", "skipped", "no synthesizer output in vault notes or on disk");
       }
     } else {
-      console.log("[OpenClaw:Main] Stage 5 RM: disabled");
+      console.log("[TRINC:Main] Stage 5 RM: disabled");
       markStage(ledger, "memory", "skipped", "autoIngestToResearchMemory disabled");
     }
 
@@ -740,7 +744,7 @@ export default class OpenClawPlugin extends Plugin {
           markStage(ledger, "open", "ok");
         } catch (err: unknown) {
           const msg = err instanceof Error ? err.message : String(err);
-          console.warn("[OpenClaw:Main] Stage 6 open FAILED (non-fatal):", msg);
+          console.warn("[TRINC:Main] Stage 6 open FAILED (non-fatal):", msg);
           markStage(ledger, "open", "failed", msg);
         }
       } else {
@@ -751,7 +755,7 @@ export default class OpenClawPlugin extends Plugin {
     }
 
     this.updateStatusBar("complete");
-    console.log("[OpenClaw:Main] ========== WORKFLOW PIPELINE COMPLETE ==========");
+    console.log("[TRINC:Main] ========== WORKFLOW PIPELINE COMPLETE ==========");
   }
 
   /**
@@ -784,20 +788,20 @@ export default class OpenClawPlugin extends Plugin {
           workflowId = m ? m[1].trim() : null;
         }
         const content =
-          (workflowId ? readSynthesizerOutput(this.settings.openclawPath, workflowId) : null) ??
+          (workflowId ? readSynthesizerOutput(this.settings.trincPath, workflowId) : null) ??
           stripNoteScaffolding(noteText);
         if (!content || content.trim().length < 200) continue;
-        console.log("[OpenClaw:Main] zk catch-up: linking", file.path);
+        console.log("[TRINC:Main] zk catch-up: linking", file.path);
         await this.runZettelkastenOnNotes({
           synthesizerContent: content,
           agentPaths: [{ role: "synthesizer", path: file.path }],
         });
         linked += 1;
       } catch (err: unknown) {
-        console.warn("[OpenClaw:Main] zk catch-up failed for", file.path, err instanceof Error ? err.message : String(err));
+        console.warn("[TRINC:Main] zk catch-up failed for", file.path, err instanceof Error ? err.message : String(err));
       }
     }
-    console.log(`[OpenClaw:Main] zk catch-up: ${linked} synthesizer note(s) linked (cap ${max})`);
+    console.log(`[TRINC:Main] zk catch-up: ${linked} synthesizer note(s) linked (cap ${max})`);
   }
 
   /**
@@ -806,20 +810,20 @@ export default class OpenClawPlugin extends Plugin {
    */
   private async backfillVaultNotes(): Promise<void> {
     if (this.runner.isRunning) {
-      console.log("[OpenClaw:Main] backfill: a workflow is running — skipping this pass");
+      console.log("[TRINC:Main] backfill: a workflow is running — skipping this pass");
       return;
     }
     try {
       const nodeBin = resolveNodeBin(this.settings.nodePath);
       const res = await runEngineScript({
-        openclawPath: this.settings.openclawPath,
+        trincPath: this.settings.trincPath,
         nodeBin,
         scriptRel: "scripts/publish-workflow-to-vault.js",
         args: ["--all", "--json"],
         timeoutMs: 180000,
       });
       if (res.timedOut) {
-        console.warn("[OpenClaw:Main] backfill: timed out");
+        console.warn("[TRINC:Main] backfill: timed out");
         return;
       }
       // Tolerate any stray lines a dependency prints before the JSON (parse from the first "{").
@@ -836,15 +840,15 @@ export default class OpenClawPlugin extends Plugin {
       }
       const s = parsed?.summary;
       if (!s) {
-        console.warn("[OpenClaw:Main] backfill: no summary (exit", res.code, ")", res.stderr.slice(0, 300));
+        console.warn("[TRINC:Main] backfill: no summary (exit", res.code, ")", res.stderr.slice(0, 300));
         return;
       }
-      console.log(`[OpenClaw:Main] backfill: ${s.written ?? 0} written, ${s.skipped ?? 0} skipped, ${s.failed ?? 0} failed`);
+      console.log(`[TRINC:Main] backfill: ${s.written ?? 0} written, ${s.skipped ?? 0} skipped, ${s.failed ?? 0} failed`);
       if ((s.written ?? 0) > 0) {
         new Notice(`Engine backfilled ${s.written} research run${s.written === 1 ? "" : "s"} into the vault.`);
       }
     } catch (err: unknown) {
-      console.warn("[OpenClaw:Main] backfill failed (non-fatal):", err instanceof Error ? err.message : String(err));
+      console.warn("[TRINC:Main] backfill failed (non-fatal):", err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -883,7 +887,7 @@ export default class OpenClawPlugin extends Plugin {
       return { outcome: "ok" };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.error("[OpenClaw:Main] Zettelkasten analysis failed:", msg);
+      console.error("[TRINC:Main] Zettelkasten analysis failed:", msg);
       new Notice(`Zettelkasten analysis failed: ${msg}`);
       return { outcome: "failed", detail: msg };
     }
@@ -952,7 +956,7 @@ export default class OpenClawPlugin extends Plugin {
   }
 
   private updateStatusBar(text: string): void {
-    this.statusBarItem?.setText(`OpenClaw: ${text}`);
+    this.statusBarItem?.setText(`TRINC: ${text}`);
   }
 
   private getSidebarView(): WorkflowStatusView | null {
@@ -1014,15 +1018,15 @@ export default class OpenClawPlugin extends Plugin {
         return this.readWorkflowStateFromDisk();
       },
       getPostRunLedger: () => (this.postRunLedger ? summarizeLedger(this.postRunLedger) : null),
-      listTemplates: () => listTemplateSummaries(this.settings.openclawPath),
+      listTemplates: () => listTemplateSummaries(this.settings.trincPath),
       getHistory: (limit) =>
-        getWorkflowHistory(this.settings.openclawPath, limit) as unknown as Array<
+        getWorkflowHistory(this.settings.trincPath, limit) as unknown as Array<
           Record<string, unknown>
         >,
       getArtifacts: (workflowId) => this.readWorkflowArtifacts(workflowId),
       runEngineScript: (spec) =>
         runEngineScript({
-          openclawPath: this.settings.openclawPath,
+          trincPath: this.settings.trincPath,
           nodeBin: resolveNodeBin(this.settings.nodePath),
           scriptRel: spec.scriptRel,
           args: spec.args,
@@ -1045,7 +1049,7 @@ export default class OpenClawPlugin extends Plugin {
   private resolveWorkflowId(workflowId?: string): string | null {
     if (workflowId) return workflowId;
     if (this.lastWorkflowId) return this.lastWorkflowId;
-    const history = getWorkflowHistory(this.settings.openclawPath, 1);
+    const history = getWorkflowHistory(this.settings.trincPath, 1);
     return history[0]?.workflowId ?? null;
   }
 
@@ -1057,7 +1061,7 @@ export default class OpenClawPlugin extends Plugin {
         message: "No workflow id known — pass workflow_id or run a workflow first.",
       };
     }
-    const runDir = join(this.settings.openclawPath, "workspace", "workflows", id);
+    const runDir = join(this.settings.trincPath, "workspace", "workflows", id);
     const state = readJsonFile<WorkflowState>(join(runDir, "workflow.json"));
     if (!state) {
       return { error: "not_found", workflow_id: id, message: `No workflow.json under ${id}` };
@@ -1096,7 +1100,7 @@ export default class OpenClawPlugin extends Plugin {
         message: "No workflow id known — pass workflow_id or run a workflow first.",
       };
     }
-    const runDir = join(this.settings.openclawPath, "workspace", "workflows", id);
+    const runDir = join(this.settings.trincPath, "workspace", "workflows", id);
     const state = readJsonFile<WorkflowState>(join(runDir, "workflow.json"));
     const cv = readJsonFile<Record<string, unknown>>(join(runDir, "citation-verification.json"));
     const manifest = readJsonFile<{ summary?: Record<string, unknown> }>(
@@ -1119,7 +1123,7 @@ export default class OpenClawPlugin extends Plugin {
 
   private readFeedStats(): Record<string, unknown> {
     const base = join(
-      this.settings.openclawPath,
+      this.settings.trincPath,
       "workspace",
       "aws-marketplace-listing",
       "trial-graveyard-feed",
@@ -1183,7 +1187,7 @@ export default class OpenClawPlugin extends Plugin {
   private readWorkflowStateFromDisk(): Record<string, unknown> | null {
     if (!this.lastWorkflowId) return null;
     const statePath = join(
-      this.settings.openclawPath,
+      this.settings.trincPath,
       "workspace",
       "workflows",
       this.lastWorkflowId,
@@ -1208,7 +1212,7 @@ export default class OpenClawPlugin extends Plugin {
   ): Promise<{ action: string; pack_id: string; content_sha256: string }> {
     const tmpFile = join(
       tmpdir(),
-      `openclaw-pack-${workflowId.slice(0, 8)}-${Date.now()}.md`
+      `trinc-pack-${workflowId.slice(0, 8)}-${Date.now()}.md`
     );
     writeFileSync(tmpFile, synthesizerContent, "utf8");
     // Idempotent cleanup — previously the timeout path leaked the temp file
@@ -1223,7 +1227,7 @@ export default class OpenClawPlugin extends Plugin {
 
     const today = new Date().toISOString().slice(0, 10);
     const packId = `pack-${today}-${templateId}-${workflowId.slice(0, 8)}`;
-    const tags = ["openclaw", "synthesizer", templateId].join(",");
+    const tags = ["trinc", "synthesizer", templateId].join(",");
 
     // Fixed 2026-08-20: this spawn previously passed NO env (so no mkcert CA —
     // the CLI could never validate HTTPS Qdrant :6433 from a Finder-launched
@@ -1242,7 +1246,7 @@ export default class OpenClawPlugin extends Plugin {
           "--topic", templateId,
           "--tags", tags,
           "--source-uri", `file://${tmpFile}`,
-          "--synthesizer-version", "openclaw-auto",
+          "--synthesizer-version", "trinc-auto",
           "--pack-id", packId,
         ],
         { stdio: ["ignore", "pipe", "pipe"], env: buildEngineEnv(nodeBin) }

@@ -11,7 +11,7 @@ const {
   createCtgovDesignBenchmark,
   SELECTION_RULE,
   COHORT_SORT
-} = require("../../openclaw-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
+} = require("../../trinc-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
 
 function study(overrides = {}) {
   return {

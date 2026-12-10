@@ -1,7 +1,7 @@
 # DATA DICTIONARY: TARGET VALIDATION PACK
 
 **Platform Integration:** Snowflake Information Schema / AWS Data Exchange
-**Schema:** OPENCLAW_BIOMED.PUBLIC
+**Schema:** TRINC_BIOMED.PUBLIC
 **Table:** TARGET_VALIDATION_MATRIX
 
 | Column Name | Data Type | Nullable | Business Definition & Validation Logic |

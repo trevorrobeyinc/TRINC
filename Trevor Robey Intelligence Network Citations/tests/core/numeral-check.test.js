@@ -12,8 +12,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const FC = require("../../openclaw-bridge/core/fact-compiler.js");
-const NC = require("../../openclaw-bridge/core/numeral-check.js");
+const FC = require("../../trinc-bridge/core/fact-compiler.js");
+const NC = require("../../trinc-bridge/core/numeral-check.js");
 
 const FIXTURE_DIR = path.join(__dirname, "..", "fixtures", "run7-als-benchmark");
 const EXCERPT = fs.readFileSync(path.join(FIXTURE_DIR, "report-excerpt.md"), "utf8");

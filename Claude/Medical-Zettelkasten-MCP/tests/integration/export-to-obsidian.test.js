@@ -123,11 +123,11 @@ describe("Export to Obsidian — Full Pipeline", () => {
     }
   });
 
-  it("analysis handles openclaw_report input type", async () => {
+  it("analysis handles trinc_report input type", async () => {
     const report = `# Research Report\n\n**Key Finding**: Aspirin reduces COX-2 expression.\n\n[PMID:12345678] supports this claim.`;
     const result = await dispatch("full_zettelkasten_analysis", {
       text: report,
-      input_type: "openclaw_report"
+      input_type: "trinc_report"
     });
     assert.ok(!result.isError);
     const data = JSON.parse(result.content[0].text);

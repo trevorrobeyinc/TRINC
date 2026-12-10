@@ -4,10 +4,10 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const crypto = require("node:crypto");
 
-const { nowMs: runtimeNowMs, nowIso: runtimeNowIso } = require("../openclaw-bridge/core/time-provider.js");
-const { randomHex } = require("../openclaw-bridge/core/entropy-provider.js");
-const { createStateTransactionWrapper } = require("../openclaw-bridge/state/state-manager.js");
-const { createCircuitBreaker } = require("../openclaw-bridge/supervisor/circuit-breaker.js");
+const { nowMs: runtimeNowMs, nowIso: runtimeNowIso } = require("../trinc-bridge/core/time-provider.js");
+const { randomHex } = require("../trinc-bridge/core/entropy-provider.js");
+const { createStateTransactionWrapper } = require("../trinc-bridge/state/state-manager.js");
+const { createCircuitBreaker } = require("../trinc-bridge/supervisor/circuit-breaker.js");
 
 const DEFAULT_LIMITS = Object.freeze({
   perMcpRequestsPerMinute: 20,

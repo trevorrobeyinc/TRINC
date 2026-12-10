@@ -12,7 +12,7 @@ const { createReleaseGateGovernor } = require("../../workflows/compliance-govern
 const { verifyPhase8StartupIntegrity } = require("../../security/phase8-startup-integrity.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase8-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase8-"));
 }
 
 function fixedTimeProvider() {

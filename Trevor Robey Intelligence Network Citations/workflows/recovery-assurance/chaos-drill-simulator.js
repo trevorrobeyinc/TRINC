@@ -1,6 +1,6 @@
 "use strict";
 
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
 const { safeString, canonicalize } = require("../governance-automation/common.js");
 const { canonicalHash, deriveDeterministicId } = require("./recovery-common.js");
 const { RECOVERY_SCHEMA_VERSION, validateRecoveryPayload } = require("./recovery-schema.js");

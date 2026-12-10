@@ -25,7 +25,7 @@ function finishedRun() {
     artifacts: {
       mission_id: "mission-1",
       citation_verification: { detail: big(19_000) },
-      vault_notes: { folder: "OpenClaw/x", files: ["a.md", "b.md"] },
+      vault_notes: { folder: "TRINC/x", files: ["a.md", "b.md"] },
     },
   };
 }
@@ -39,7 +39,7 @@ test("an oversized step result becomes a size summary; every other step field su
   assert.ok(research.result.chars > 400_000);
   assert.ok(research.result.fields.graveyard_memo > 399_000, "says which field was the big one");
   assert.equal(research.result.fields.tiny, '"ok"'.length);
-  assert.match(research.result.hint, /obsidian_openclaw_results/);
+  assert.match(research.result.hint, /obsidian_trinc_results/);
   assert.match(research.result.hint, /verbose:true/);
 });
 
@@ -57,7 +57,7 @@ test("an oversized artifact is summarized, a small one is kept whole", () => {
   const out = compactWorkflowState(finishedRun()) as any;
   assert.equal(out.artifacts.citation_verification.trimmed, true);
   assert.equal(out.artifacts.mission_id, "mission-1");
-  assert.deepEqual(out.artifacts.vault_notes, { folder: "OpenClaw/x", files: ["a.md", "b.md"] });
+  assert.deepEqual(out.artifacts.vault_notes, { folder: "TRINC/x", files: ["a.md", "b.md"] });
 });
 
 test("the reply for a run like run #2 shrinks from ~0.5 MB to a few KB", () => {

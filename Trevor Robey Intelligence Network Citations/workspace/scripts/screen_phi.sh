@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# screen_phi.sh — PHI/PII screening gate for OpenClaw research packs.
+# screen_phi.sh — PHI/PII screening gate for TRINC research packs.
 #
 # Runs Microsoft Presidio's HIPAA Safe Harbor 18-PHI-type recognizers over a
 # deliverable PDF (or text file) and FAILS THE BUILD if any high-confidence

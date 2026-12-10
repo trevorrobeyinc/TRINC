@@ -56,9 +56,9 @@ REQUIRED_FILES=(
   "$ROOT/docs/attack-surface.md"
   "$ROOT/docs/supervisor-architecture.md"
   "$ROOT/docs/phase25-credential-broker-and-session-governance.md"
-  "$ROOT/openclaw-bridge/security/credential-broker.js"
-  "$ROOT/openclaw-bridge/security/credential-broker-boundary.md"
-  "$ROOT/openclaw-bridge/security/credential-broker-threat-model.md"
+  "$ROOT/trinc-bridge/security/credential-broker.js"
+  "$ROOT/trinc-bridge/security/credential-broker-boundary.md"
+  "$ROOT/trinc-bridge/security/credential-broker-threat-model.md"
   "$ROOT/scripts/verify-phase25-policy.sh"
   "$ROOT/scripts/build-verify.sh"
   "$ROOT/package.json"
@@ -66,7 +66,7 @@ REQUIRED_FILES=(
   "$ROOT/security/scope-registry.json"
   "$ROOT/tests/security/phase25-credential-broker.test.js"
   "$ROOT/tests/security/phase25-policy-gate.test.js"
-  "$ROOT/future openclaw research agents phases to be implemented."
+  "$ROOT/future trinc research agents phases to be implemented."
   "$ROOT/audit/evidence/phase25/.gitkeep"
 )
 
@@ -75,7 +75,7 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 PHASE25_SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/security/credential-broker.js"
+  "$ROOT/trinc-bridge/security/credential-broker.js"
 )
 
 UNSAFE_PHASE25="$(search_lines 'require\(["'"'"']node:fs|fs\.|fetch\(|axios|http\.request\(|https\.request\(|node:http|node:https|browser\.launch|playwright|puppeteer|selenium|child_process|spawn\(' "${PHASE25_SCAN_TARGETS[@]}")"
@@ -84,10 +84,10 @@ if [[ -n "$UNSAFE_PHASE25" ]]; then
   fail "Phase 25 broker modules must remain free of filesystem persistence, network, browser, or subprocess automation logic"
 fi
 
-BROKER="$ROOT/openclaw-bridge/security/credential-broker.js"
+BROKER="$ROOT/trinc-bridge/security/credential-broker.js"
 GUIDE="$ROOT/docs/phase25-credential-broker-and-session-governance.md"
-BOUNDARY="$ROOT/openclaw-bridge/security/credential-broker-boundary.md"
-THREAT="$ROOT/openclaw-bridge/security/credential-broker-threat-model.md"
+BOUNDARY="$ROOT/trinc-bridge/security/credential-broker-boundary.md"
+THREAT="$ROOT/trinc-bridge/security/credential-broker-threat-model.md"
 
 search_quiet 'issueGovernedHandle' "$BROKER" || fail "Credential broker must implement issueGovernedHandle"
 search_quiet 'issueDelegatedSession' "$BROKER" || fail "Credential broker must implement issueDelegatedSession"
@@ -130,7 +130,7 @@ function readText(rel) {
 
 const packageJson = readJson("package.json");
 const scopeRegistry = readJson("security/scope-registry.json");
-const futureRoadmap = readText("future openclaw research agents phases to be implemented.");
+const futureRoadmap = readText("future trinc research agents phases to be implemented.");
 
 if (!packageJson.scripts || !packageJson.scripts["phase25:verify"]) {
   fail("package.json must define phase25:verify");

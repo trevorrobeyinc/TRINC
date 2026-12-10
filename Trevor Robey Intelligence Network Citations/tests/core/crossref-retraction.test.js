@@ -4,8 +4,8 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { createCrossrefRetraction, classifyCrossrefRecord } = require("../../openclaw-bridge/mcp/crossref-retraction/crossref-retraction.js");
-const { checkRetractions } = require("../../openclaw-bridge/core/citation-gate.js");
+const { createCrossrefRetraction, classifyCrossrefRecord } = require("../../trinc-bridge/mcp/crossref-retraction/crossref-retraction.js");
+const { checkRetractions } = require("../../trinc-bridge/core/citation-gate.js");
 
 // Route the mock by which DOI substring is in the URL.
 function fetchReturning(map) {

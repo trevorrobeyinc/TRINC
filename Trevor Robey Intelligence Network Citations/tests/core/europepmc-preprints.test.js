@@ -15,7 +15,7 @@ const {
   subjectFrom,
   PREPRINT_FILTER,
   ABSTRACT_CHARS
-} = require("../../openclaw-bridge/mcp/europepmc-preprints/europepmc-preprints.js");
+} = require("../../trinc-bridge/mcp/europepmc-preprints/europepmc-preprints.js");
 
 function mockFetch(payload, { ok = true, status = 200 } = {}) {
   const calls = [];

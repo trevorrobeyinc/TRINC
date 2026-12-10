@@ -8,9 +8,9 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
-const { collectEvidenceContent, buildPrompt } = require("../../openclaw-bridge/core/agent-engine.js");
-const { extractCitations } = require("../../openclaw-bridge/core/citation-extractor.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
+const { collectEvidenceContent, buildPrompt } = require("../../trinc-bridge/core/agent-engine.js");
+const { extractCitations } = require("../../trinc-bridge/core/citation-extractor.js");
 
 const ROOT_DIR = path.resolve(__dirname, "..", "..");
 
@@ -25,7 +25,7 @@ function quietLogger() {
 }
 
 const PRIOR_NOTE = {
-  path: "OpenClaw/clinical-trial-landscape/2026-07-16 heart failure/Synthesizer.md",
+  path: "TRINC/clinical-trial-landscape/2026-07-16 heart failure/Synthesizer.md",
   text: "Prior run concluded sacubitril/valsartan reduced hospitalization (PMID: 25176015; NCT01035255; doi: 10.1056/NEJMoa1409077; CHEMBL2028661).",
   score: 0.71,
   source: "obsidian-vault-semantic"
@@ -53,7 +53,7 @@ describe("vault read-back is context-only (never citation evidence)", () => {
     assert.match(doc.content, /Prior Context \(NOT evidence\)/);
     assert.match(doc.content, /CONTEXT ONLY - NOT EVIDENCE/);
     // A read-back record has no title, so its vault path becomes the record heading.
-    assert.match(doc.content, /### OpenClaw\/clinical-trial-landscape\/2026-07-16 heart failure\/Synthesizer\.md/);
+    assert.match(doc.content, /### TRINC\/clinical-trial-landscape\/2026-07-16 heart failure\/Synthesizer\.md/);
     assert.match(doc.content, /\*score 0\.71\*/);
     for (const raw of ["25176015", "NCT01035255", "10.1056/NEJMoa1409077", "CHEMBL2028661"]) {
       assert.doesNotMatch(doc.content, new RegExp(raw.replace(/[.\/]/g, "\\$&")), `identifier ${raw} must be withheld`);
@@ -80,7 +80,7 @@ describe("vault read-back is context-only (never citation evidence)", () => {
   // cells under a PMID column, and the PMID rows of the reproducibility manifest the vault mirrors.
   it("T2-18: table cells, manifest rows, Citation Summary lists and the newer forms are withheld too", async () => {
     const note = {
-      path: "OpenClaw/drug-discovery-full/2026-11-16 semaglutide/Reproducibility Manifest.md",
+      path: "TRINC/drug-discovery-full/2026-11-16 semaglutide/Reproducibility Manifest.md",
       text: [
         "| Study | PMID |", "|---|---|", "| Smith 2020 | 31111111 |",
         "| Type | Identifier | Status |", "|---|---|---|", "| PMID | 42977546 | VERIFIED |",

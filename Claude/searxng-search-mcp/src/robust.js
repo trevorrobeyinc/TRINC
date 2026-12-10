@@ -9,7 +9,7 @@
  * Every primitive is fail-soft by construction: a cache miss, an exhausted retry, or an
  * empty dedup all leave the caller on the connector's original (pre-enhancement) behavior.
  * Uses Date.now()/Math.random() freely — the ENGINE's no-Date/no-random lint scope is
- * `openclaw-bridge/`, not this stand-alone connector (which also uses Date.now in searxng.js).
+ * `trinc-bridge/`, not this stand-alone connector (which also uses Date.now in searxng.js).
  *
  * @module robust
  */

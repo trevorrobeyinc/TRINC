@@ -58,11 +58,11 @@ REQUIRED_FILES=(
   "$ROOT/README.md"
   "$ROOT/docs/attack-surface.md"
   "$ROOT/docs/supervisor-architecture.md"
-  "$ROOT/openclaw-bridge/core/mission-envelope-schema.js"
-  "$ROOT/openclaw-bridge/dataset/schema-engine.js"
-  "$ROOT/openclaw-bridge/dataset/dataset-builder.js"
-  "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js"
-  "$ROOT/openclaw-bridge/monetization/offer-builder.js"
+  "$ROOT/trinc-bridge/core/mission-envelope-schema.js"
+  "$ROOT/trinc-bridge/dataset/schema-engine.js"
+  "$ROOT/trinc-bridge/dataset/dataset-builder.js"
+  "$ROOT/trinc-bridge/dataset/dataset-output-manager.js"
+  "$ROOT/trinc-bridge/monetization/offer-builder.js"
   "$ROOT/scripts/build-dataset-from-task.js"
   "$ROOT/scripts/run-dataset-mission.js"
   "$ROOT/scripts/verify-phase19-policy.sh"
@@ -77,7 +77,7 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/dataset"
+  "$ROOT/trinc-bridge/dataset"
   "$ROOT/scripts/build-dataset-from-task.js"
   "$ROOT/scripts/run-dataset-mission.js"
 )
@@ -88,19 +88,19 @@ if [[ -n "$UNSAFE_NETWORK" ]]; then
   fail "Phase 19 dataset modules must remain free of direct network or browser automation paths"
 fi
 
-TIMESTAMP_SCAN="$(search_lines 'mtime|birthtime|ctime|statSync|lstatSync' "$ROOT/openclaw-bridge/dataset" "$ROOT/openclaw-bridge/monetization/offer-builder.js")"
+TIMESTAMP_SCAN="$(search_lines 'mtime|birthtime|ctime|statSync|lstatSync' "$ROOT/trinc-bridge/dataset" "$ROOT/trinc-bridge/monetization/offer-builder.js")"
 if [[ -n "$TIMESTAMP_SCAN" ]]; then
   echo "$TIMESTAMP_SCAN" >&2
   fail "Phase 19 latest-build lookup must not rely on filesystem timestamp scanning"
 fi
 
-search_quiet 'datasets-index\.json' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must be stored at workspace/datasets/index/datasets-index.json"
-search_quiet 'latest_successful_build_id' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must track latest_successful_build_id"
-search_quiet 'resolveLatestSuccessfulBuild' "$ROOT/openclaw-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must provide resolveLatestSuccessfulBuild"
-search_quiet 'resolveLatest(Successful|CommercializationReady)Build' "$ROOT/openclaw-bridge/monetization/offer-builder.js" || fail "Dataset-backed offers must resolve latest builds from the dataset index"
-search_quiet 'mission_type' "$ROOT/openclaw-bridge/core/mission-envelope-schema.js" || fail "Mission envelope must include mission_type"
-search_quiet 'dataset_type' "$ROOT/openclaw-bridge/core/mission-envelope-schema.js" || fail "Mission envelope must include dataset_type"
-search_quiet 'dataset_id' "$ROOT/openclaw-bridge/core/mission-envelope-schema.js" || fail "Mission envelope must include dataset_id"
+search_quiet 'datasets-index\.json' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must be stored at workspace/datasets/index/datasets-index.json"
+search_quiet 'latest_successful_build_id' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset index must track latest_successful_build_id"
+search_quiet 'resolveLatestSuccessfulBuild' "$ROOT/trinc-bridge/dataset/dataset-output-manager.js" || fail "Dataset output manager must provide resolveLatestSuccessfulBuild"
+search_quiet 'resolveLatest(Successful|CommercializationReady)Build' "$ROOT/trinc-bridge/monetization/offer-builder.js" || fail "Dataset-backed offers must resolve latest builds from the dataset index"
+search_quiet 'mission_type' "$ROOT/trinc-bridge/core/mission-envelope-schema.js" || fail "Mission envelope must include mission_type"
+search_quiet 'dataset_type' "$ROOT/trinc-bridge/core/mission-envelope-schema.js" || fail "Mission envelope must include dataset_type"
+search_quiet 'dataset_id' "$ROOT/trinc-bridge/core/mission-envelope-schema.js" || fail "Mission envelope must include dataset_id"
 search_quiet 'Outer Operator Workflow \(Cline-compatible\)' "$ROOT/README.md" || fail "README must document outer Cline-compatible operator workflow"
 search_quiet 'Final release approval remains human-only\.' "$ROOT/README.md" || fail "README must keep final release approval human-only"
 search_quiet 'packaging artifacts, not proof of publication' "$ROOT/README.md" || fail "README must keep packaging-not-publication boundary explicit"

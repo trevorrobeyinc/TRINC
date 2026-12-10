@@ -1,7 +1,7 @@
 /**
  * Post-run stage ledger (added 2026-10-07).
  *
- * Why this exists. `obsidian_openclaw_status` used to be unable to say whether a run's chain was
+ * Why this exists. `obsidian_trinc_status` used to be unable to say whether a run's chain was
  * finished: the engine's workflow.json goes terminal BEFORE the plugin's enrichment stages (vault
  * note rehydrate, chat bubble, Miyo index, Zettelkasten linking, research-memory ingest, open note)
  * run, and those stages only wrote to the console. A caller that polled `status` and saw

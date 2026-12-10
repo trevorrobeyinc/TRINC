@@ -26,11 +26,11 @@ const REQUIRED_FIXTURE_FILES = [
   "scripts/verify-phase23-policy.sh",
   "scripts/build-verify.sh",
   "package.json",
-  "future openclaw research agents phases to be implemented."
+  "future trinc research agents phases to be implemented."
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase23-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase23-policy-"));
   await copyRepoFiles(tmp, REQUIRED_FIXTURE_FILES);
   return tmp;
 }

@@ -13,7 +13,7 @@ const {
   exportAsJsonl,
   splitSections,
   extractFactualClaims
-} = require("../../openclaw-bridge/distribution/training-data-generator.js");
+} = require("../../trinc-bridge/distribution/training-data-generator.js");
 
 const SAMPLE_REPORT = [
   "## Executive Summary",
@@ -166,7 +166,7 @@ describe("training-data-generator", () => {
 
       // First line is metadata
       const meta = JSON.parse(lines[0]);
-      assert.equal(meta.generator, "openclaw-training-data");
+      assert.equal(meta.generator, "trinc-training-data");
       assert.equal(meta.record_count, 2);
 
       // Remaining lines are records

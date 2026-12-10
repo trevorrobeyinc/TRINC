@@ -121,7 +121,7 @@ protocol-churn statistics and an amendment-risk band.
 
 **Why it transfers:** it is the only founder-relevant SKU with a verified coded path. It runs as the
 `clinical-trial-landscape` template; `buildGraveyardMemo` and `buildAmendmentRisk`
-(`openclaw-bridge/monetization/graveyard-memo.js:11-38` and `:40-68`) are deterministic, no-LLM renderers
+(`trinc-bridge/monetization/graveyard-memo.js:11-38` and `:40-68`) are deterministic, no-LLM renderers
 that fire off the buyer's own `therapeutic_area` input and fail soft.
 
 ### Three corrections the adversarial review forced — all now binding copy rules

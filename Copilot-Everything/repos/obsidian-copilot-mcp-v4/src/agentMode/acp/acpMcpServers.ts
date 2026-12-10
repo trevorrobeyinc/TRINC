@@ -4,7 +4,7 @@
  * Quick Chat reaches the bridges through `McpToolProvider`, a bespoke HTTP client. Agent mode
  * instead speaks ACP, which carries MCP servers in the `session/new`|`resume`|`load` payload —
  * and the fork was sending a hardcoded empty array, so agent sessions saw no vault tools and no
- * OpenClaw pipeline tools at all. This module translates the fork's persisted MCP settings into
+ * TRINC pipeline tools at all. This module translates the fork's persisted MCP settings into
  * ACP `McpServer` entries.
  *
  * Scoping matters here: the servers are attached per ACP session, so they reach only the
@@ -25,7 +25,7 @@ const EMPTY_ACP_MCP_SERVERS: readonly McpServer[] = Object.freeze([]);
  * can therefore complete an agent's MCP handshake.
  *
  * The Command Center bridge (command-center.sock) does, and its catalog already covers both the
- * OpenClaw workflow tools and the standard `obsidian_*` vault tools. The Viz Studio bridge
+ * TRINC workflow tools and the standard `obsidian_*` vault tools. The Viz Studio bridge
  * (viz-studio.sock, trinc-viz-studio plugin) does too — 6 `viz_*` visualization tools, JSON-RPC
  * verified live 2026-08-16. The vault bridge (vault-bridge.sock) does NOT — it serves a custom REST
  * surface (`/mcp/tool`, `/mcp/events`, `/healthz`) with no JSON-RPC handler, so declaring it would
@@ -38,7 +38,7 @@ const ACP_MCP_CAPABLE_SERVER_IDS: ReadonlySet<string> = new Set(["command-center
  * Path of the stdio proxy, relative to the vault's plugin directory. Shipped with the plugin so
  * it travels with a deploy and needs no separate install step.
  */
-const OPENCLAW_STDIO_PROXY_FILE = "openclaw-stdio-proxy.mjs";
+const TRINC_STDIO_PROXY_FILE = "trinc-stdio-proxy.mjs";
 
 /**
  * Directories prepended to the proxy's PATH so its `#!/usr/bin/env node` shebang resolves.
@@ -85,8 +85,8 @@ export function acpMcpServersFromSettings(
     // proxy sidesteps transport negotiation entirely and forwards frames verbatim. The proxy
     // checks the socket itself before it sends the token (bridges-uds client v1).
     const env = [
-      { name: "OPENCLAW_BRIDGE_SOCKET", value: socket.socketPath },
-      { name: "OPENCLAW_BRIDGE_TOKEN", value: server.authToken },
+      { name: "TRINC_BRIDGE_SOCKET", value: socket.socketPath },
+      { name: "TRINC_BRIDGE_TOKEN", value: server.authToken },
       {
         name: "PATH",
         value: [...NODE_PATH_CANDIDATES, process.env.PATH ?? ""].filter(Boolean).join(":"),
@@ -94,7 +94,7 @@ export function acpMcpServersFromSettings(
     ];
     servers.push({
       name: server.id,
-      command: `${pluginDir}/${OPENCLAW_STDIO_PROXY_FILE}`,
+      command: `${pluginDir}/${TRINC_STDIO_PROXY_FILE}`,
       args: [],
       env,
     });

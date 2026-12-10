@@ -8,10 +8,10 @@ const fsp = require("node:fs/promises");
 
 const { createApiGovernance } = require("../../security/api-governance.js");
 const { createMonetizationEngine } = require("../../analytics/monetization-engine.js");
-const { BaseMcp } = require("../../openclaw-bridge/mcp/base-mcp.js");
+const { BaseMcp } = require("../../trinc-bridge/mcp/base-mcp.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase4-monetization-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase4-monetization-"));
 }
 
 test("monetization engine computes deterministic score from ingestion and committed publications", async () => {

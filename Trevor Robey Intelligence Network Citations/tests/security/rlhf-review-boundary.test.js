@@ -12,7 +12,7 @@ const { createRlhfReviewWorkflow } = require("../../workflows/rlhf-review.js");
 const { computeDraftContentHash } = require("../../workflows/rlhf-generator/rlhf-schema.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase5-review-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase5-review-"));
 }
 
 async function seedDraft(governance) {

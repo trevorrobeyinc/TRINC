@@ -706,9 +706,9 @@ describe("ClaudeSdkBackendProcess", () => {
       const video = {
         "copilot-video": {
           type: "stdio" as const,
-          command: "/plugins/copilot/openclaw-stdio-proxy.mjs",
+          command: "/plugins/copilot/trinc-stdio-proxy.mjs",
           args: [],
-          env: { OPENCLAW_BRIDGE_TOOLS: "video_pipeline_run,video_pipeline_status" },
+          env: { TRINC_BRIDGE_TOOLS: "video_pipeline_run,video_pipeline_status" },
         },
       };
       const proc = new ClaudeSdkBackendProcess({

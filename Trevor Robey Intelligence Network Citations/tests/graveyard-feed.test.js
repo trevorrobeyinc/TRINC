@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const {
   buildGraveyardFeed, renderSampleNotice, historyOutcome, FEED_FILES,
-} = require("../openclaw-bridge/monetization/graveyard-feed.js");
+} = require("../trinc-bridge/monetization/graveyard-feed.js");
 
 const SAMPLE = [
   { nctId: "NCT00000001", title: "Trial A", status: "TERMINATED", phase: "PHASE2",

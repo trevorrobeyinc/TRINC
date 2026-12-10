@@ -39,12 +39,12 @@ function parseArgs(argv) {
 function usage() {
   return [
     "Usage:",
-    "  node scripts/export-to-obsidian.js --input <file> --output <dir> [--input-type text|openclaw_report] --confirm",
+    "  node scripts/export-to-obsidian.js --input <file> --output <dir> [--input-type text|trinc_report] --confirm",
     "",
     "Options:",
     "  --input       Input file path (text, markdown, or JSON)",
     "  --output      Output directory for Obsidian notes (default: workspace/obsidian-export/)",
-    "  --input-type  Format: text, openclaw_report, tooluniverse_json, pubmed_abstracts",
+    "  --input-type  Format: text, trinc_report, tooluniverse_json, pubmed_abstracts",
     "  --confirm     Required to execute",
     "",
     "Examples:",

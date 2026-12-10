@@ -14,7 +14,7 @@ const { createPhaseCompletenessValidator } = require("../../workflows/governance
 const { buildBaselineContracts } = require("../../workflows/governance-automation/phase9-baseline-contracts.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase9-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase9-"));
 }
 
 function fixedTimeProvider() {

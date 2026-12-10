@@ -10,7 +10,7 @@
 // already set (e.g. a direct `node scripts/run-workflow.js` rather than via run-workflow.sh or
 // the Command Center plugin, which both set it), re-exec ourselves ONCE with it set. Guarded by
 // a sentinel so it never loops, and a no-op when the CA file is absent.
-if (!process.env.NODE_EXTRA_CA_CERTS && !process.env.__OPENCLAW_CA_REEXEC) {
+if (!process.env.NODE_EXTRA_CA_CERTS && !process.env.__TRINC_CA_REEXEC) {
   const _caPath = require("path").join(
     require("os").homedir(),
     "Library/Application Support/mkcert/rootCA.pem"
@@ -18,7 +18,7 @@ if (!process.env.NODE_EXTRA_CA_CERTS && !process.env.__OPENCLAW_CA_REEXEC) {
   if (require("fs").existsSync(_caPath)) {
     const _r = require("child_process").spawnSync(process.execPath, process.argv.slice(1), {
       stdio: "inherit",
-      env: { ...process.env, NODE_EXTRA_CA_CERTS: _caPath, __OPENCLAW_CA_REEXEC: "1" },
+      env: { ...process.env, NODE_EXTRA_CA_CERTS: _caPath, __TRINC_CA_REEXEC: "1" },
     });
     process.exit(_r.status === null ? 1 : _r.status);
   }
@@ -28,8 +28,8 @@ const { buildWorkflowRuntime, loadWorkflowTemplate } = require("./_workflow-runt
 const {
   findMissingRequiredInputs,
   formatMissingRequiredInputs
-} = require("../openclaw-bridge/core/workflow-schema.js");
-const { customerRunSkip } = require("../openclaw-bridge/core/customer-run.js");
+} = require("../trinc-bridge/core/workflow-schema.js");
+const { customerRunSkip } = require("../trinc-bridge/core/customer-run.js");
 
 function parseArgs(argv) {
   const out = {
@@ -53,7 +53,7 @@ function parseArgs(argv) {
     // Retired 2026-12-04 with the YubiKey operator-approve gate (Security Everything was retired).
     // Still accepted, and ignored, so commands copied from older notes keep working.
     if (token === "--operator-approve") { out.legacyOperatorApprove = true; continue; }
-    // A paying client's run (2026-11-06, openclaw-bridge/core/customer-run.js): reads nothing from
+    // A paying client's run (2026-11-06, trinc-bridge/core/customer-run.js): reads nothing from
     // earlier runs and leaves nothing for later ones. Customer runs start here, never through the door.
     if (token === "--customer-run") { out.customerRun = true; continue; }
     out.unknown.push(token);
@@ -172,12 +172,12 @@ async function main() {
   // Post-run vault write (2026-09-22, Obsidian re-integration plan D1-A). Until now a headless run
   // wrote NOTHING to the Obsidian vault — the only writer was the Command Center plugin, which fires
   // only for runs it dispatched itself while Obsidian is open. The engine now writes the same
-  // `OpenClaw/<template>/<date> <label>/` note set itself, after the citation gate passed, and
+  // `TRINC/<template>/<date> <label>/` note set itself, after the citation gate passed, and
   // records `artifacts.vault_notes` in workflow.json so the plugin rehydrates instead of writing
   // twice. Fail-soft and gated inside the publisher (completed + PASS + not mock + vault present):
   // its assessShippability reads each agent's provider from the run itself, so a mock run is a
   // recorded skip, and no vault problem can fail a research run.
-  // Config: config/vault-publish.json (or OPENCLAW_VAULT_PUBLISH=0 to switch it off).
+  // Config: config/vault-publish.json (or TRINC_VAULT_PUBLISH=0 to switch it off).
   // A customer run skips both post-run steps here; workflow.json's customer_run marker makes the
   // publisher refuse it later too (any backfill, any plugin load).
   if (result && result.ok && args.customerRun) {
@@ -185,7 +185,7 @@ async function main() {
     result.research_memory_ingest = customerRunSkip("research-memory ingest");
   } else if (result && result.ok) {
     try {
-      const { createWorkflowVaultPublisher } = require("../openclaw-bridge/vault/workflow-vault-publisher.js");
+      const { createWorkflowVaultPublisher } = require("../trinc-bridge/vault/workflow-vault-publisher.js");
       const publisher = createWorkflowVaultPublisher({ rootDir: process.cwd(), logger });
       result.vault_publish = await publisher.publishWorkflow(result.workflow_id);
     } catch (publishError) {
@@ -202,7 +202,7 @@ async function main() {
   // --allow-remote-model`.
   if (result && result.ok && !args.customerRun) {
     try {
-      const { createResearchMemory } = require("../openclaw-bridge/mcp/research-memory-mcp/index.js");
+      const { createResearchMemory } = require("../trinc-bridge/mcp/research-memory-mcp/index.js");
       result.research_memory_ingest = await createResearchMemory({ rootDir: process.cwd(), logger }).ingestWorkflow(result.workflow_id);
     } catch (ingestError) {
       logger.warn({ event: "research_memory_ingest_failed", workflow_id: result.workflow_id, error: String(ingestError && ingestError.message || ingestError) });

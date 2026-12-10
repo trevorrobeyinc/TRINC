@@ -10,7 +10,7 @@ const {
   BUILTIN_TOOL_IMAGES,
   calculateToolRegistryChecksum,
   assertRegistryChecksumLocked,
-} = require("../../openclaw-bridge/execution/tool-image-catalog.js");
+} = require("../../trinc-bridge/execution/tool-image-catalog.js");
 
 test("registry checksum lock validates baseline catalog", () => {
   const lockPath = path.join(process.cwd(), "security", "tool-registry.lock.json");
@@ -21,7 +21,7 @@ test("registry checksum lock validates baseline catalog", () => {
 });
 
 test("registry tamper attempt is detected", () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-registry-lock-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "trinc-registry-lock-"));
   const badLockPath = path.join(tempDir, "tool-registry.lock.json");
   fs.writeFileSync(
     badLockPath,

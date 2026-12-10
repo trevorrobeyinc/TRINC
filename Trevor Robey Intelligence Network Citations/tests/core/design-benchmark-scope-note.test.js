@@ -7,7 +7,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { buildDesignBenchmark } = require("../../openclaw-bridge/monetization/design-benchmark.js");
+const { buildDesignBenchmark } = require("../../trinc-bridge/monetization/design-benchmark.js");
 
 const RECORDS = [
   { nctId: "NCT00000011", title: "Fixture trial A", phase: "PHASE3", status: "COMPLETED", sponsor: "Example Pharma", sponsorClass: "INDUSTRY" },

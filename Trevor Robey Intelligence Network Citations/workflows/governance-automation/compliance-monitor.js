@@ -325,15 +325,15 @@ function createComplianceMonitor(options = {}) {
       }
     }
 
-    const executionRouterText = readTextIfExists(path.join(rootDir, "openclaw-bridge/src/core/execution-router.ts"));
+    const executionRouterText = readTextIfExists(path.join(rootDir, "trinc-bridge/src/core/execution-router.ts"));
     const mutationControlText = readTextIfExists(path.join(rootDir, "security/mutation-control.js"));
-    const mcpServiceText = readTextIfExists(path.join(rootDir, "openclaw-bridge/mcp/mcp-service.js"));
+    const mcpServiceText = readTextIfExists(path.join(rootDir, "trinc-bridge/mcp/mcp-service.js"));
 
     if (!executionRouterText.includes("canExecuteTools: false")) {
       pushViolation(violations, {
         id: "kill-switch-or-supervisor-boundary-weakened",
         severity: "critical",
-        file: "openclaw-bridge/src/core/execution-router.ts",
+        file: "trinc-bridge/src/core/execution-router.ts",
         line: 1,
         clause: "Supervisor non-mutation boundary",
         message: "Supervisor non-execution boundary marker missing",
@@ -355,7 +355,7 @@ function createComplianceMonitor(options = {}) {
       pushViolation(violations, {
         id: "operator-boundary-missing",
         severity: "critical",
-        file: "openclaw-bridge/mcp/mcp-service.js",
+        file: "trinc-bridge/mcp/mcp-service.js",
         line: 1,
         clause: "Operator-only protected mutation boundary",
         message: "Operator role boundary marker missing in mcp-service",

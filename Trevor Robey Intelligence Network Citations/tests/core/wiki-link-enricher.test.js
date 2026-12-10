@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { enrichWithWikiLinks } = require("../../openclaw-bridge/core/wiki-link-enricher.js");
+const { enrichWithWikiLinks } = require("../../trinc-bridge/core/wiki-link-enricher.js");
 
 describe("wiki-link-enricher", () => {
   it("wraps PMID, NCT, ChEMBL, CID, DrugBank, UniProt, DOI", () => {

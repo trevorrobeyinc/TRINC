@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { URL } = require("node:url");
 
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
 const {
   assertOperatorRole,
   assertKillSwitchOpen,

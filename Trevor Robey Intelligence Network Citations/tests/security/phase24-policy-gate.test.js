@@ -19,23 +19,23 @@ const REQUIRED_FIXTURE_FILES = [
   "docs/attack-surface.md",
   "docs/supervisor-architecture.md",
   "docs/phase24-operator-sync-and-briefing.md",
-  "openclaw-bridge/mutation/phase24-operator-briefing.js",
-  "openclaw-bridge/mcp/newsletter-mcp.js",
-  "openclaw-bridge/mcp/notion-mcp.js",
-  "openclaw-bridge/mcp/mcp-service.js",
-  "openclaw-bridge/mcp/newsletter-publisher-mcp/contract.json",
-  "openclaw-bridge/mcp/notion-sync-mcp/contract.json",
-  "openclaw-bridge/execution/egress-policy.js",
-  "openclaw-bridge/docs/mcp-contracts-phase1.md",
+  "trinc-bridge/mutation/phase24-operator-briefing.js",
+  "trinc-bridge/mcp/newsletter-mcp.js",
+  "trinc-bridge/mcp/notion-mcp.js",
+  "trinc-bridge/mcp/mcp-service.js",
+  "trinc-bridge/mcp/newsletter-publisher-mcp/contract.json",
+  "trinc-bridge/mcp/notion-sync-mcp/contract.json",
+  "trinc-bridge/execution/egress-policy.js",
+  "trinc-bridge/docs/mcp-contracts-phase1.md",
   "scripts/verify-phase24-policy.sh",
   "scripts/build-verify.sh",
   "package.json",
-  "future openclaw research agents phases to be implemented.",
+  "future trinc research agents phases to be implemented.",
   "audit/evidence/phase24/.gitkeep"
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase24-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase24-policy-"));
   await copyRepoFiles(tmp, REQUIRED_FIXTURE_FILES);
   return tmp;
 }
@@ -72,7 +72,7 @@ test("phase24 policy gate fails when phase24 script wiring is removed from packa
 
 test("phase24 policy gate fails when contracts revert to stub_only", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "mcp", "newsletter-publisher-mcp", "contract.json");
+  const file = path.join(fixture, "trinc-bridge", "mcp", "newsletter-publisher-mcp", "contract.json");
   const contract = JSON.parse(fs.readFileSync(file, "utf8"));
   contract.status = "stub_only";
   fs.writeFileSync(file, `${JSON.stringify(contract, null, 2)}\n`, "utf8");
@@ -84,7 +84,7 @@ test("phase24 policy gate fails when contracts revert to stub_only", async () =>
 
 test("phase24 policy gate fails when unsafe automation logic is introduced", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "mutation", "phase24-operator-briefing.js");
+  const file = path.join(fixture, "trinc-bridge", "mutation", "phase24-operator-briefing.js");
   fs.appendFileSync(file, "\nfetch('https://example.com/should-not-exist');\n", "utf8");
 
   const run = runPolicy(fixture, { PHASE24_POLICY_FORCE_NO_RG: "1" });
@@ -94,7 +94,7 @@ test("phase24 policy gate fails when unsafe automation logic is introduced", asy
 
 test("phase24 policy gate fails when outbound host policy drifts", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "execution", "egress-policy.js");
+  const file = path.join(fixture, "trinc-bridge", "execution", "egress-policy.js");
   const original = fs.readFileSync(file, "utf8");
   const mutated = original.replace(
     'allowedHosts: ["api.beehiiv.com"],',

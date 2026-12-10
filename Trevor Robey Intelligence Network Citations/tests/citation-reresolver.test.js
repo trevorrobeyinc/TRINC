@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
-const { createCitationReresolver } = require("../openclaw-bridge/mcp/citation-reresolver/citation-reresolver.js");
+const { createCitationReresolver } = require("../trinc-bridge/mcp/citation-reresolver/citation-reresolver.js");
 
 const NOW = () => "2026-06-19T00:00:00Z";
 

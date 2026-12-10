@@ -3,7 +3,7 @@ import Foundation
 /// `deliverables/reproducibility-manifest.json`: the delivery-time re-resolution of every cited
 /// identifier against its issuing registry, plus the run's citation-gate record.
 ///
-/// Field names follow the engine's `openclaw-bridge/core/reproducibility-manifest.js`
+/// Field names follow the engine's `trinc-bridge/core/reproducibility-manifest.js`
 /// (`buildReproducibilityManifest`). Every field a bundle sealed before a field existed may lack is
 /// optional: `flag_reasons` arrived with Q8 (2026-07), `attribution_check` and per-citation
 /// `attribution` on 2026-11-04; the retraction screen's `unscreened_ids` and `cited` and

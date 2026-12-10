@@ -174,7 +174,7 @@ test("a server that never answers times out to no hits instead of hanging", asyn
 
 test("indexNotes starts a scan, then polls /v0/folder/files per note until indexed or the wait ends", async () => {
   const home = makeHome();
-  const indexed = new Set(["OpenClaw/run/Overview.md"]);
+  const indexed = new Set(["TRINC/run/Overview.md"]);
   const seen = await fakeVaultSearch(home, (s) => {
     if (s.url === "/v0/scan") return { status: 200, body: { status: "started" } };
     const url = new URL(s.url ?? "/", "http://socket");
@@ -182,10 +182,10 @@ test("indexNotes starts a scan, then polls /v0/folder/files per note until index
     return { status: 200, body: { files: indexed.has(p) ? [{ path: p }] : [], total: indexed.size } };
   });
   const result = await new VaultSearchClient({ home }).indexNotes(
-    ["OpenClaw/run/Overview.md", "OpenClaw/run/Synthesizer.md"],
+    ["TRINC/run/Overview.md", "TRINC/run/Synthesizer.md"],
     { vault: "My Digital Garden", waitMs: 150, pollMs: 50 }
   );
-  assert.deepEqual(result, { indexed: ["OpenClaw/run/Overview.md"], missing: ["OpenClaw/run/Synthesizer.md"] });
+  assert.deepEqual(result, { indexed: ["TRINC/run/Overview.md"], missing: ["TRINC/run/Synthesizer.md"] });
   assert.equal(seen[0].method, "POST");
   assert.equal(seen[0].url, "/v0/scan");
   const poll = new URL(seen[1].url ?? "/", "http://socket");

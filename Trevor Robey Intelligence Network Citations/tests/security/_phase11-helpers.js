@@ -8,7 +8,7 @@ const { createApiGovernance } = require("../../security/api-governance.js");
 const { createOperatorAuthorization } = require("../../security/operator-authorization.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase11-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase11-"));
 }
 
 function fixedTimeProvider() {

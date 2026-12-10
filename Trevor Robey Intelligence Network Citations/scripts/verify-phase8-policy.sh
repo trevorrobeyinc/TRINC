@@ -24,8 +24,8 @@ done
 PHASE8_DIR="$ROOT/workflows/compliance-governance"
 EXPLAIN_DIR="$ROOT/analytics/compliance-explainability"
 STARTUP_FILE="$ROOT/security/phase8-startup-integrity.js"
-MCP_SERVICE_FILE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
-EGRESS_FILE="$ROOT/openclaw-bridge/execution/egress-policy.js"
+MCP_SERVICE_FILE="$ROOT/trinc-bridge/mcp/mcp-service.js"
+EGRESS_FILE="$ROOT/trinc-bridge/execution/egress-policy.js"
 
 fail() {
   echo "$1" >&2

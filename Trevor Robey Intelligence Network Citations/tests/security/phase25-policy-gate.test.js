@@ -19,21 +19,21 @@ const REQUIRED_FIXTURE_FILES = [
   "docs/attack-surface.md",
   "docs/supervisor-architecture.md",
   "docs/phase25-credential-broker-and-session-governance.md",
-  "openclaw-bridge/security/credential-broker.js",
-  "openclaw-bridge/security/credential-broker-boundary.md",
-  "openclaw-bridge/security/credential-broker-threat-model.md",
+  "trinc-bridge/security/credential-broker.js",
+  "trinc-bridge/security/credential-broker-boundary.md",
+  "trinc-bridge/security/credential-broker-threat-model.md",
   "scripts/verify-phase25-policy.sh",
   "scripts/build-verify.sh",
   "package.json",
   "security/scope-registry.json",
   "tests/security/phase25-credential-broker.test.js",
   "tests/security/phase25-policy-gate.test.js",
-  "future openclaw research agents phases to be implemented.",
+  "future trinc research agents phases to be implemented.",
   "audit/evidence/phase25/.gitkeep"
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase25-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase25-policy-"));
   await copyRepoFiles(tmp, REQUIRED_FIXTURE_FILES);
   return tmp;
 }
@@ -82,7 +82,7 @@ test("phase25 policy gate fails when required phase25 scope is removed", async (
 
 test("phase25 policy gate fails when unsafe automation logic is introduced", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "security", "credential-broker.js");
+  const file = path.join(fixture, "trinc-bridge", "security", "credential-broker.js");
   fs.appendFileSync(file, "\nfetch('https://example.com/should-not-exist');\n", "utf8");
 
   const run = runPolicy(fixture, { PHASE25_POLICY_FORCE_NO_RG: "1" });

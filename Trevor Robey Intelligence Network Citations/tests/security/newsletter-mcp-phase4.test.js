@@ -6,10 +6,10 @@ const path = require("node:path");
 const os = require("node:os");
 const fsp = require("node:fs/promises");
 
-const { NewsletterMcp } = require("../../openclaw-bridge/mcp/newsletter-mcp.js");
+const { NewsletterMcp } = require("../../trinc-bridge/mcp/newsletter-mcp.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-newsletter-mcp-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-newsletter-mcp-"));
 }
 
 test("newsletter MCP prepare enforces html/link guards and uses preparePublication", async () => {

@@ -68,7 +68,7 @@ function fixedNowMsFactory() {
 }
 
 function makeHarness(rootDir) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-phase11-artifacts-"));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trinc-phase11-artifacts-"));
   const statePath = path.join(tmpDir, "state.json");
   const ndjsonPath = path.join(tmpDir, "research.ndjson");
 

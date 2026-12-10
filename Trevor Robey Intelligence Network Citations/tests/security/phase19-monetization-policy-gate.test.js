@@ -14,11 +14,11 @@ const scriptPath = path.join(root, "scripts", "verify-monetization-policy.sh");
 const REQUIRED_FIXTURE_FILES = [
   "config/monetization-map.json",
   "config/platform-targets.json",
-  "openclaw-bridge/monetization/offer-schema.js",
-  "openclaw-bridge/monetization/offer-builder.js",
-  "openclaw-bridge/monetization/deliverable-packager.js",
-  "openclaw-bridge/monetization/submission-pack-generator.js",
-  "openclaw-bridge/monetization/release-approval-manager.js",
+  "trinc-bridge/monetization/offer-schema.js",
+  "trinc-bridge/monetization/offer-builder.js",
+  "trinc-bridge/monetization/deliverable-packager.js",
+  "trinc-bridge/monetization/submission-pack-generator.js",
+  "trinc-bridge/monetization/release-approval-manager.js",
   "scripts/_monetization-runtime.js",
   "scripts/generate-offer.js",
   "scripts/approve-release.js",
@@ -30,7 +30,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-monetization-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-monetization-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);

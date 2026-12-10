@@ -11,18 +11,18 @@ const {
   nowMs,
   setDeterministicTime,
   clearDeterministicTime,
-} = require("../../openclaw-bridge/core/time-provider.js");
+} = require("../../trinc-bridge/core/time-provider.js");
 const {
   randomUuid,
   setDeterministicSeed,
   clearDeterministicSeed,
-} = require("../../openclaw-bridge/core/entropy-provider.js");
+} = require("../../trinc-bridge/core/entropy-provider.js");
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { createMcpService } = require("../../openclaw-bridge/mcp/mcp-service.js");
-const { BaseMcp } = require("../../openclaw-bridge/mcp/base-mcp.js");
+const { createMcpService } = require("../../trinc-bridge/mcp/mcp-service.js");
+const { BaseMcp } = require("../../trinc-bridge/mcp/base-mcp.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase3-determinism-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase3-determinism-"));
 }
 
 test("time provider supports deterministic override", () => {

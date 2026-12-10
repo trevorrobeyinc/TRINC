@@ -11,9 +11,9 @@ const os = require("node:os");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createRoleProviderRouter } = require("../../openclaw-bridge/core/role-provider-router.js");
-const { createAgentContextLoader } = require("../../openclaw-bridge/core/agent-context-loader.js");
-const { createAgentSessionRecorder } = require("../../openclaw-bridge/core/agent-session-recorder.js");
+const { createRoleProviderRouter } = require("../../trinc-bridge/core/role-provider-router.js");
+const { createAgentContextLoader } = require("../../trinc-bridge/core/agent-context-loader.js");
+const { createAgentSessionRecorder } = require("../../trinc-bridge/core/agent-session-recorder.js");
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 

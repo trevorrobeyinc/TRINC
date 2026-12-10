@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createSupervisorAuthority } = require("../../openclaw-bridge/core/supervisor-authority.js");
+const { createSupervisorAuthority } = require("../../trinc-bridge/core/supervisor-authority.js");
 const { createMutableTimeProvider } = require("./_phase14-helpers.js");
 
 function createTask(taskId, description = "task") {

@@ -111,12 +111,12 @@ Source-of-truth is the HTML at `/Users/trevorrobey/trevor-robey-inc-agents/works
 
 ```
 SRC=/Users/trevorrobey/trevor-robey-inc-agents/workspace/collateral/landing-page/index.html
-DST=/Users/trevorrobey/openclaw-landing-deploy/index.html
+DST=/Users/myhome/trinc-landing-deploy/public/index.html
 cp "$SRC" "$DST"
 ```
 
 Then either:
-- **Dashboard upload**: https://dash.cloudflare.com/f3b10bacc7e94c72e445b078433aa1d4/workers/services/view/shy-grass-fccd/production → New deployment → drag the `openclaw-landing-deploy` folder → Deploy
+- **Dashboard upload**: https://dash.cloudflare.com/f3b10bacc7e94c72e445b078433aa1d4/workers/services/view/shy-grass-fccd/production → New deployment → drag the `trinc-landing-deploy` folder → Deploy
 - **Wrangler CLI**: `wrangler deploy --name shy-grass-fccd` (after `wrangler login`)
 
 Cache propagates in ~30s. Verify with:

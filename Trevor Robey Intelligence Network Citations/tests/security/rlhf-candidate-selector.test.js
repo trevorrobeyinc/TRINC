@@ -7,12 +7,12 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { BaseMcp } = require("../../openclaw-bridge/mcp/base-mcp.js");
+const { BaseMcp } = require("../../trinc-bridge/mcp/base-mcp.js");
 const { createRlhfPipelineRunner } = require("../../workflows/rlhf-generator/pipeline-runner.js");
 const { selectCandidates, rankingScoreFor } = require("../../workflows/rlhf-generator/candidate-selector.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase5-candidates-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase5-candidates-"));
 }
 
 async function appendResearchRecord(governance, input = {}) {

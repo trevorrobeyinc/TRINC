@@ -12,7 +12,7 @@ const { createRemediationRecommender } = require("../../workflows/governance-aut
 const root = path.resolve(__dirname, "../..");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase9-remediation-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase9-remediation-"));
 }
 
 test("phase9 remediation recommender generates deterministic minimal deltas", async () => {

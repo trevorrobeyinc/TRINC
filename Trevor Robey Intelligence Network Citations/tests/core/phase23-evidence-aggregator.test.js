@@ -13,7 +13,7 @@ const {
 } = require("../helpers/phase23-fixtures.js");
 
 test("phase23 evidence aggregator is deterministic for approved exported offers", async () => {
-  const fixtureRoot = await createPhase23FixtureRoot("openclaw-phase23-core-");
+  const fixtureRoot = await createPhase23FixtureRoot("trinc-phase23-core-");
   const offerId = generateApprovedOffer(fixtureRoot, {
     missionId: "mission-phase23-core",
     productLine: "research_packs",
@@ -31,7 +31,7 @@ test("phase23 evidence aggregator is deterministic for approved exported offers"
 });
 
 test("phase23 evidence aggregator returns deterministic no-op when no approved offers exist", async () => {
-  const fixtureRoot = await createPhase23FixtureRoot("openclaw-phase23-empty-");
+  const fixtureRoot = await createPhase23FixtureRoot("trinc-phase23-empty-");
   const aggregator = createPhase23EvidenceAggregator({ rootDir: fixtureRoot });
 
   const first = aggregator.buildPortfolioEvidenceSnapshot({ asOfIso: "2026-03-22T23:00:00.000Z" });
@@ -43,7 +43,7 @@ test("phase23 evidence aggregator returns deterministic no-op when no approved o
 });
 
 test("phase23 evidence aggregator fails closed when an evidence index is missing", async () => {
-  const fixtureRoot = await createPhase23FixtureRoot("openclaw-phase23-missing-index-");
+  const fixtureRoot = await createPhase23FixtureRoot("trinc-phase23-missing-index-");
   const offerId = generateApprovedOffer(fixtureRoot, {
     missionId: "mission-phase23-missing-index",
     productLine: "research_packs",
@@ -67,7 +67,7 @@ test("phase23 evidence aggregator fails closed when an evidence index is missing
 });
 
 test("phase23 evidence aggregator fails closed when delivery evidence index is missing for delivery offers", async () => {
-  const fixtureRoot = await createPhase23FixtureRoot("openclaw-phase23-missing-delivery-index-");
+  const fixtureRoot = await createPhase23FixtureRoot("trinc-phase23-missing-delivery-index-");
   const offerId = generateApprovedOffer(fixtureRoot, {
     deliveryTargets: "manual_secure_transfer",
     missionId: "mission-phase23-missing-delivery-index",

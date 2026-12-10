@@ -6,9 +6,9 @@ const path = require("node:path");
 const fsp = require("node:fs/promises");
 
 const { createPhase14Harness, makeTmpDir } = require("./_phase14-helpers.js");
-const { createTaskDefinition } = require("../../openclaw-bridge/core/task-definition-schema.js");
-const { createAgentEngine } = require("../../openclaw-bridge/core/agent-engine.js");
-const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
+const { createTaskDefinition } = require("../../trinc-bridge/core/task-definition-schema.js");
+const { createAgentEngine } = require("../../trinc-bridge/core/agent-engine.js");
+const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
 
 test("phase14 agent engine blocks direct execution without supervisor context", async () => {
   const harness = await createPhase14Harness();
@@ -25,7 +25,7 @@ test("phase14 agent engine blocks direct execution without supervisor context", 
 
 test("phase14 supervisor denial path does not call llm adapter", async () => {
   const harness = await createPhase14Harness();
-  const outputDir = await makeTmpDir("openclaw-phase14-output-");
+  const outputDir = await makeTmpDir("trinc-phase14-output-");
   let llmCalls = 0;
 
   const engine = createAgentEngine({
@@ -68,7 +68,7 @@ test("phase14 supervisor denial path does not call llm adapter", async () => {
 // the same extraction, so the gate can ground a cited id by type as well as number.
 test("phase14 agent engine persists fetched_citation_keys for every retrieved identifier", async () => {
   const harness = await createPhase14Harness();
-  const outputDir = await makeTmpDir("openclaw-phase14-keys-");
+  const outputDir = await makeTmpDir("trinc-phase14-keys-");
   const engine = createAgentEngine({
     timeProvider: harness.timeProvider,
     config: { maxTokensPerRequest: 512 },
@@ -105,7 +105,7 @@ test("phase14 agent engine persists fetched_citation_keys for every retrieved id
 
 test("phase14 end-to-end mock execution pipeline works", async () => {
   const harness = await createPhase14Harness();
-  const inputDir = await makeTmpDir("openclaw-phase14-input-");
+  const inputDir = await makeTmpDir("trinc-phase14-input-");
   await fsp.writeFile(path.join(inputDir, "a.txt"), "sample input", "utf8");
 
   const task = createTaskDefinition({

@@ -17,10 +17,10 @@ const REQUIRED_FIXTURE_FILES = [
   "README.md",
   "docs/attack-surface.md",
   "docs/supervisor-architecture.md",
-  "openclaw-bridge/monetization/submission-evidence-schema.js",
-  "openclaw-bridge/monetization/manual-fulfillment-state-machine.js",
-  "openclaw-bridge/monetization/submission-evidence-ledger.js",
-  "openclaw-bridge/monetization/submission-evidence-manager.js",
+  "trinc-bridge/monetization/submission-evidence-schema.js",
+  "trinc-bridge/monetization/manual-fulfillment-state-machine.js",
+  "trinc-bridge/monetization/submission-evidence-ledger.js",
+  "trinc-bridge/monetization/submission-evidence-manager.js",
   "scripts/_monetization-runtime.js",
   "scripts/export-release.js",
   "scripts/record-submission-outcome.js",
@@ -31,7 +31,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase22-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase22-policy-"));
   await copyRepoFiles(tmp, REQUIRED_FIXTURE_FILES);
   return tmp;
 }
@@ -68,7 +68,7 @@ test("phase22 policy gate fails when phase22 script wiring is removed from packa
 
 test("phase22 policy gate fails when unsafe network logic is introduced into phase22 evidence paths", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "monetization", "submission-evidence-manager.js");
+  const file = path.join(fixture, "trinc-bridge", "monetization", "submission-evidence-manager.js");
   fs.appendFileSync(file, "\nfetch('https://example.com/should-not-exist');\n", "utf8");
 
   const run = runPolicy(fixture, { PHASE22_POLICY_FORCE_NO_RG: "1" });

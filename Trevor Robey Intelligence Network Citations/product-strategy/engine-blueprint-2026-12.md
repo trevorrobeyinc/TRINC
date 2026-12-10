@@ -1,14 +1,15 @@
 # TRINC's own research engine: blueprint (2026-12-08)
 
-**Status: approved plan, phase 1 being built.** Working name: **TRINC Evidence Engine** (the name is the operator's
-call; see "Open decisions"). Companion: [`competitive-landscape-2026-12.md`](competitive-landscape-2026-12.md), which
+**Status: approved plan, phase 1 being built.** Name: **TRINC** (the operator's decision of 2026-12-10; "TRINC
+Evidence Engine" was only a working name; see "Open decisions"). Companion: [`competitive-landscape-2026-12.md`](competitive-landscape-2026-12.md), which
 explains why these modules and not others.
 
 ## In plain words first
 
 The engine already belongs to TRINC. It is about 40,500 lines of TRINC's own JavaScript: a clean-room rebuild that kept
-OpenClaw's design ideas and its folder name, `openclaw-bridge/`, as attribution, but runs none of OpenClaw's code
-(`openclaw-bridge/openclaw.json:5`, `cleanRoomDerivative: true`). Its only npm dependency is `zod`.
+a few of OpenClaw's design ideas but runs none of OpenClaw's code. Until the relabel of 2026-12-10 it also kept OpenClaw's
+name, as attribution: the folder `openclaw-bridge/` (now `trinc-bridge/`) and the `cleanRoomDerivative: true` flag in its
+config. Provenance is in `NOTICE.md`. Its only npm dependency is `zod`.
 
 What TRINC rents is the writer. Three times per run the engine hands Claude a prompt (scout on Sonnet 4.6; analyst and
 synthesizer on Opus 4.8, `config/role-provider-map.json`), and Claude writes prose. Everything around those three
@@ -73,7 +74,7 @@ These are the repo's existing invariants; the modules inherit them rather than i
 - **Deterministic where it can be.** Facts, checks and ledgers are pure functions of stored records: same input, same
   output, no model call. Only module 3's reviewer and module 6's prosecutor call a model, and they go through the same
   isolated role-call path as today's roles.
-- **No restricted globals** in `openclaw-bridge/` (`Date.now`, `new Date`, `Math.random`, `randomUUID`); use
+- **No restricted globals** in `trinc-bridge/` (`Date.now`, `new Date`, `Math.random`, `randomUUID`); use
   `core/time-provider.js` and `core/entropy-provider.js` (`scripts/lint-restricted-globals.sh`).
 - **New checks flag first.** Each new check lands as a flag (`DELIVER_WITH_FLAGS` plus an inline mark) and becomes
   blocking only on the operator's decision. The existing fail-closed gates are never loosened.
@@ -105,13 +106,13 @@ These are the repo's existing invariants; the modules inherit them rather than i
 support. Phase 1 makes code compute those numbers once, hands them to the model as a fact table, and checks the
 shipped text against the same table afterwards.
 
-- `openclaw-bridge/core/fact-compiler.js` compiles facts from the design-benchmark cohort records: cohort N of M;
+- `trinc-bridge/core/fact-compiler.js` compiles facts from the design-benchmark cohort records: cohort N of M;
   counts by phase, status, sponsor class, allocation, masking, intervention model and the three together; enrollment
   actual against estimated; and endpoint families (ALSFRS-R, overall survival and others, matched on acronym or
   spelled-out name, plus acronyms the records define themselves). Each fact carries the NCT numbers behind it and up
   to three denominators: every row, the trials actually carried out (when a status shows one was not), and the trials
   that report the field (when one leaves it blank).
-- `openclaw-bridge/core/numeral-check.js` finds "N of M trials", "N/M" and "N% of the trials" statements about the
+- `trinc-bridge/core/numeral-check.js` finds "N of M trials", "N/M" and "N% of the trials" statements about the
   cohort in every model-written section, matches each to one fact, and compares. A disagreement gets the
   `numeral_mismatch` flag and an inline `[NUMBER MISMATCH: registry records show 9 of 20 — primary outcome names
   ALSFRS-R]` mark after the model's number; nothing is rewritten. A statement it cannot pin to one fact is listed as
@@ -136,8 +137,9 @@ Design Benchmark run, which is the operator's go.
 
 ## 6. Open decisions (the operator's)
 
-1. **The engine's name.** "TRINC Evidence Engine" is a working name. The relabel from OpenClaw to TRINC is prepared on
-   its own branch and is not live; `OFFERINGS.md:7` and `:118` still say "Powered by OpenClaw".
+1. **The engine's name. Decided 2026-12-10 (operator):** the engine is TRINC, credited "Powered by TRINC." in
+   `OFFERINGS.md` and on every other surface; "TRINC Evidence Engine" was only a working name. Every OpenClaw name in
+   the repo became TRINC the same day (operator decision of 2026-12-02).
 2. **When the proposition and tagline change.** The draft proposition in the landscape document is not approved copy.
    The tagline stays until module 3 is live and verified.
 3. **When a new flag becomes blocking.** Every new check starts as a flag.

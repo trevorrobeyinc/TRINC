@@ -4,8 +4,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createTaskDefinition } = require("../openclaw-bridge/core/task-definition-schema.js");
-const { validateMissionEnvelope } = require("../openclaw-bridge/core/mission-envelope-schema.js");
+const { createTaskDefinition } = require("../trinc-bridge/core/task-definition-schema.js");
+const { validateMissionEnvelope } = require("../trinc-bridge/core/mission-envelope-schema.js");
 const { buildPhase14Runtime } = require("./_phase14-agent-utils.js");
 
 function safeString(value) {

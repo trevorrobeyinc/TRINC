@@ -64,7 +64,7 @@ Working doc: the current [`trevor-robey-inc Commercial Launch Playbook.md`](trev
 
 ## 0. Hero Positioning
 
-**What we sell.** Citation-traced biomedical due diligence dossiers — every cited PMID / NCT / ChEMBL CID / DOI is grounded in the source records actually retrieved at runtime and DOI retraction-screened (Crossref) at a report-level gate, not flagged as a warning. Refund-backed citation-audit SLA. Powered by OpenClaw (open-source agent framework).
+**What we sell.** Citation-traced biomedical due diligence dossiers — every cited PMID / NCT / ChEMBL CID / DOI is grounded in the source records actually retrieved at runtime and DOI retraction-screened (Crossref) at a report-level gate, not flagged as a warning. Refund-backed citation-audit SLA. Powered by TRINC.
 
 **Headline offerings (2026-04-30 ladder).**
 
@@ -77,7 +77,7 @@ Working doc: the current [`trevor-robey-inc Commercial Launch Playbook.md`](trev
 1. **Citation traceability is enforced as a gate, not a warning.** A report-level citation gate cross-checks every cited PMID / NCT / ChEMBL CID / DOI against the source records actually retrieved at runtime; reports whose grounded ratio falls below threshold, or that cite a Crossref-retracted DOI, fail the build. Regulated buyers need that signal, not a "looks good" note.
 2. **Speed SLA**: 5–10 business days for Investor Pre-Mortem, 24–48 hours for Conference Synthesis. McKinsey runs 2–6 weeks at $150K–$750K. We run a fifth of the time at a tenth of the price.
 3. **Manual-only external-action boundary.** Agents prepare, package, and produce evidence — they never autonomously publish, post, transact, log in, or browse. Pharma compliance treats that as a feature.
-4. **Defensible chain of custody.** Powered by OpenClaw with clean-room governance posture (`cleanRoomDerivative: true`), deterministic provenance manifests, and cryptographically chained post-export evidence ledgers. Every artifact is audit-ready.
+4. **Defensible chain of custody.** Powered by TRINC, with deterministic provenance manifests and cryptographically chained post-export evidence ledgers. Every artifact is audit-ready.
 
 **What we don't do.** No clinical decision support, no PHI hosting, no autonomous external actions, no live publishing. Disclaimers and upstream-attribution stack live in [NOTICE.md](NOTICE.md). Buyers in regulated workflows are responsible for independent verification and compliance with upstream data-source licensing.
 
@@ -132,7 +132,7 @@ Available workflow templates: `drug-discovery-full`, `pharmacovigilance-report`,
 A zero-fabrication citation-integrity layer runs inside the mission pipeline (per the never-hallucinate doctrine, operator ruling 2026-07-10, a zero-evidence run now BLOCKS rather than silently passing):
 
 - **Grounding, not just presence.** The agent-engine persists the citation identifiers *actually retrieved at runtime* by tool-prefetch (plus a per-task verification block) into research-output metadata, and the buildPrompt carries an ABSOLUTE-RULE "ZERO FABRICATION" clause (never invent a PMID/NCT/DOI; emit `[no verifiable citation found]` instead).
-- **Report-level gate.** `workflow-engine.executeMissionStep` cross-checks every identifier cited in the assembled report against the union of runtime-fetched ids. A cite is *grounded* if it was present in fetched evidence, else *ungrounded*. `verifyReportCitations` (in `openclaw-bridge/core/citation-gate.js`) returns a **multi-state verdict**, not a silent pass: **PASS** (grounded ratio ≥ `minGroundedCitationRatio` — the only shippable state); **UNVERIFIED** (`PHASE30_CITATION_UNVERIFIED`, ratio below the floor); **INSUFFICIENT_EVIDENCE** (`PHASE30_CITATION_INSUFFICIENT_EVIDENCE` — ZERO runtime evidence was fetched, a recorded honest-zero that now BLOCKS, closing the doctrine hole where zero-evidence runs silently auto-passed); and **NO_CITATIONS** (`PHASE30_CITATION_NONE` — evidence fetched but the report cited nothing). The floor is `minGroundedCitationRatio` = **0.75 (config/agent-config.json; required, fail-closed** — a missing/invalid value falls back to the strict 0.75 default + a warning, reconciled from the old 0.34 default via the exported `DEFAULT_MIN_GROUNDED_RATIO` constant). Only PASS ships; surviving ungrounded cites are annotated inline `[UNVERIFIED]`. It writes `citation-verification.json` + `report-annotated.md` to the workflow dir.
+- **Report-level gate.** `workflow-engine.executeMissionStep` cross-checks every identifier cited in the assembled report against the union of runtime-fetched ids. A cite is *grounded* if it was present in fetched evidence, else *ungrounded*. `verifyReportCitations` (in `trinc-bridge/core/citation-gate.js`) returns a **multi-state verdict**, not a silent pass: **PASS** (grounded ratio ≥ `minGroundedCitationRatio` — the only shippable state); **UNVERIFIED** (`PHASE30_CITATION_UNVERIFIED`, ratio below the floor); **INSUFFICIENT_EVIDENCE** (`PHASE30_CITATION_INSUFFICIENT_EVIDENCE` — ZERO runtime evidence was fetched, a recorded honest-zero that now BLOCKS, closing the doctrine hole where zero-evidence runs silently auto-passed); and **NO_CITATIONS** (`PHASE30_CITATION_NONE` — evidence fetched but the report cited nothing). The floor is `minGroundedCitationRatio` = **0.75 (config/agent-config.json; required, fail-closed** — a missing/invalid value falls back to the strict 0.75 default + a warning, reconciled from the old 0.34 default via the exported `DEFAULT_MIN_GROUNDED_RATIO` constant). Only PASS ships; surviving ungrounded cites are annotated inline `[UNVERIFIED]`. It writes `citation-verification.json` + `report-annotated.md` to the workflow dir.
 - **DOI retraction screen.** Each cited DOI is checked against Crossref (`/works/{DOI}` — `is-retracted-by` / update-type "retraction"). Any retracted citation hard-stops the report (`PHASE30_CITATION_RETRACTED`). Fail-soft: a Crossref error yields no retractions, so a network blip can never wrongly block a report.
 
 This layer grounds citations against the source records retrieved at runtime and retraction-screens DOIs against Crossref; since the post-research integrity layer (validated 2026-07-10) it **also re-resolves every cited PMID / NCT / DOI against its issuing public registry at delivery**, recording each as VERIFIED / UNRESOLVED / UNCHECKED in the reproducibility manifest (any UNRESOLVED identifier blocks delivery). Grounded means present in the fetched evidence; re-resolved means the identifier was confirmed to resolve to a real source record — neither validates the source's scientific conclusions.
@@ -338,7 +338,7 @@ All platforms are **manual submission only**. The system generates submission-re
 ## 8. Enterprise API (Phase 31)
 
 > **Built, not deployed (2026-10-23).** The code and its tests exist, but nothing listens for these
-> endpoints; every run starts from `run-workflow.js` or Claude's `openclaw-obsidian` door.
+> endpoints; every run starts from `run-workflow.js` or Claude's `trinc-obsidian` door.
 
 ### Research API endpoints
 
@@ -505,7 +505,7 @@ workspace/distribution/
 
 ### How It Works
 
-The training data generator (`openclaw-bridge/distribution/training-data-generator.js`) transforms verified research reports into structured AI training data. Every output item contains verifiable citations — this is the differentiator from generic training data.
+The training data generator (`trinc-bridge/distribution/training-data-generator.js`) transforms verified research reports into structured AI training data. Every output item contains verifiable citations — this is the differentiator from generic training data.
 
 ### Task Types and Platform Mapping
 
@@ -542,7 +542,7 @@ This creates a **labor income stream** alongside the data product revenue:
 
 The full attribution stack lives in [NOTICE.md](NOTICE.md). Summary for sales conversations:
 
-- **OpenClaw patterns** — clean-room derivative; `cleanRoomDerivative: true` flag at `openclaw-bridge/openclaw.json:5`. The `openclaw-bridge/` directory name is intentionally retained as upstream attribution. **Trevor Robey Inc Agents is not affiliated with the openclaw.ai consumer Personal-AI-assistant product** and claims no authorship of any OpenClaw-branded software.
+- **TRINC** — the business's own engine (called OpenClaw until 2026-12-02); it contains no OpenClaw code. Provenance in NOTICE.md.
 - **ToolUniverse** — Apache-2.0 — Harvard MIMS / Zitnik Lab. Vendored at `vendor/tooluniverse/`. Powers the biomedical workflow templates. Cite as Gao et al., arXiv:2509.23426.
 - **Node.js** — MIT — required runtime, version 22.13.1 (engine-strict).
 - **Biomedical data sources** queried at runtime: PubMed/NLM, ClinicalTrials.gov/NIH, OpenTargets, and ChEMBL/EBI (ChEMBL ids arrive inside Open Targets records and are re-resolved at delivery). DrugBank, CMS NPI and ICD-10/WHO are reachable through ToolUniverse but not queried by any current template, and DrugBank content is excluded from deliverables (commercial license required for redistribution). See NOTICE.md. Buyer must comply with each upstream source's licensing terms when using outputs in commercial workflows.
@@ -550,7 +550,7 @@ The full attribution stack lives in [NOTICE.md](NOTICE.md). Summary for sales co
 
 Buyer-facing positioning copy:
 
-> "Trevor Robey Inc Agents are biomedical research agent bundles authored by Trevor Robey, designed to run on a clean-room governance pattern derived from OpenClaw and powered by ToolUniverse (Apache-2.0, Harvard Zitnik Lab). OpenClaw and openclaw.ai are not affiliated with or endorsing this product."
+> "Trevor Robey Inc Agents are biomedical research agent bundles authored by Trevor Robey, powered by TRINC and by ToolUniverse (Apache-2.0, Harvard Zitnik Lab)."
 
 ---
 

@@ -3,6 +3,6 @@
 /package-lock.json @trevoralexanderrobey
 /security/* @trevoralexanderrobey
 /scripts/* @trevoralexanderrobey
-/openclaw-bridge/execution/* @trevoralexanderrobey
-/openclaw-bridge/src/core/* @trevoralexanderrobey
+/trinc-bridge/execution/* @trevoralexanderrobey
+/trinc-bridge/src/core/* @trevoralexanderrobey
 /.github/workflows/* @trevoralexanderrobey

@@ -20,7 +20,7 @@ export const MODEL_NAME = MODEL_ID;
 
 /**
  * OFFLINE BY DEFAULT (2026-09-22). transformers.js fetches a model from huggingface.co whenever it
- * is missing from its cache. Every automated caller of this package — the OpenClaw engine's
+ * is missing from its cache. Every automated caller of this package — the TRINC engine's
  * post-run ingest and prefetch, the Command Center's ingest, the stdio MCP server — must never do
  * that as a side effect, so remote loading is allowed ONLY when EMBED_ALLOW_REMOTE=1 is set
  * explicitly for the one-time manual fetch. A cache miss without it fails loudly

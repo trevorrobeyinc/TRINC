@@ -43,7 +43,7 @@ function methodBody(source: string, signature: string): string {
 test("the bridge serves command-center.sock through the helper, with no TLS and no TCP", () => {
   assert.ok(BRIDGE.includes("listenHttpOnSocket((req, res) => this.handleRequest(req, res), {"));
   assert.ok(BRIDGE.includes("socketPath: socketPathFor(SOCKET_NAMES.commandCenter),"));
-  for (const gone of ['from "https"', "https.", "createServer(", "OPENCLAW_BRIDGE_TLS", "localhost-key.pem", "bridgePort"]) {
+  for (const gone of ['from "https"', "https.", "createServer(", "TRINC_BRIDGE_TLS", "localhost-key.pem", "bridgePort"]) {
     assert.equal(BRIDGE.includes(gone), false, `mcp-bridge-server.ts still has ${gone}`);
   }
   assert.equal(/\.listen\(/.test(BRIDGE), false, "only uds-listener.ts listens");
@@ -239,7 +239,7 @@ function healthzStatus(home: string): Promise<number> {
   });
 }
 
-const startedLines = (said: string[]): string[] => said.filter((l) => l.startsWith("log: [OpenClaw] MCP bridge started on unix:"));
+const startedLines = (said: string[]): string[] => said.filter((l) => l.startsWith("log: [TRINC] MCP bridge started on unix:"));
 
 test("Start, Stop, Start while the first start is in flight: the bridge serves, on exactly one published socket", async () => {
   const home = makeHome();
@@ -295,12 +295,12 @@ test("a close() nothing awaits that fails is logged with which close it was, not
     chmodSync(runDir(home), 0o700); // at once, so afterEach can remove the home even if this test fails
   }
   const until = Date.now() + 2000;
-  while (!said.some((l) => l.startsWith("warn: [OpenClaw] Bridge close failed")) && Date.now() < until) {
+  while (!said.some((l) => l.startsWith("warn: [TRINC] Bridge close failed")) && Date.now() < until) {
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   assert.equal(bridge.isRunning, false);
-  const failed = said.filter((l) => l.startsWith("warn: [OpenClaw] Bridge close failed"));
+  const failed = said.filter((l) => l.startsWith("warn: [TRINC] Bridge close failed"));
   assert.equal(failed.length, 1, said.join(" | "));
-  assert.match(failed[0], /^warn: \[OpenClaw\] Bridge close failed \(after its socket name was lost\): EACCES/);
+  assert.match(failed[0], /^warn: \[TRINC\] Bridge close failed \(after its socket name was lost\): EACCES/);
   assert.ok(said.includes(`notice: Bridge stopped: ${socketPathFor(NAME, home)} was removed`));
 });

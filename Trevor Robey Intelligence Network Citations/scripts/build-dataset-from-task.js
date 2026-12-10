@@ -2,9 +2,9 @@
 "use strict";
 
 const { buildPhase14Runtime } = require("./_phase14-agent-utils.js");
-const { createSchemaEngine } = require("../openclaw-bridge/dataset/schema-engine.js");
-const { createDatasetBuilder } = require("../openclaw-bridge/dataset/dataset-builder.js");
-const { createDatasetOutputManager } = require("../openclaw-bridge/dataset/dataset-output-manager.js");
+const { createSchemaEngine } = require("../trinc-bridge/dataset/schema-engine.js");
+const { createDatasetBuilder } = require("../trinc-bridge/dataset/dataset-builder.js");
+const { createDatasetOutputManager } = require("../trinc-bridge/dataset/dataset-output-manager.js");
 const { canonicalize, safeString, sha256 } = require("../workflows/governance-automation/common.js");
 
 function parseArgs(argv) {

@@ -7,7 +7,7 @@
  * self-contained (no cross-package require) because the connector is staged to the INTERNAL
  * volume at ~/.claude/mcp-servers/searxng-search/ and can only load files under its own `src/`.
  * The engine's report-level citation GATE lives in a separate runtime (`Trevor Robey Intelligence
- * Network Citations/openclaw-bridge/core/citation-extractor.js`) and cannot be required across the
+ * Network Citations/trinc-bridge/core/citation-extractor.js`) and cannot be required across the
  * volume/package boundary. `test/citation-grammar.drift.test.mjs` runs a canonical fixture corpus
  * through BOTH extractors and fails if they stop agreeing — turning "aligned by hand" into a CI
  * guard so the two grammars can never silently diverge on the load-bearing common cases.

@@ -148,7 +148,7 @@ status, all four date fields, citation count, and full claim text. Registered as
 Before today, **none of the 46 registered connectors held a single patent record.** This is a new
 capability class, not a duplicate — and it is precisely the class the founder buyer needs.
 
-**The limit, which is load-bearing.** `openclaw-bridge/core/citation-extractor.js` recognizes seven
+**The limit, which is load-bearing.** `trinc-bridge/core/citation-extractor.js` recognizes seven
 identifier types: PMID, PubChem CID, NCT, UniProt, ChEMBL, DrugBank, DOI. A patent number like
 `US12458612B2` matches **none** of them. Therefore:
 

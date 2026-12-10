@@ -15,11 +15,11 @@
  *
  * Pure (no obsidian import), so node --test loads it.
  */
-import type { OpenClawSettings } from "../types.ts";
+import type { TrincSettings } from "../types.ts";
 
 export type ZkImportedSettings = Partial<
   Pick<
-    OpenClawSettings,
+    TrincSettings,
     | "zkLlmBaseUrl"
     | "zkLlmModelName"
     | "zkLlmTemperature"

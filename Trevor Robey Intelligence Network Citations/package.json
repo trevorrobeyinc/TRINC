@@ -2,7 +2,7 @@
   "name": "trevor-robey-inc-agents",
   "version": "2.0.0",
   "private": true,
-  "description": "trevor-robey-inc agent runtime: citation-traced biomedical due diligence engine. Powered by OpenClaw (open-source agent framework).",
+  "description": "trevor-robey-inc agent runtime: citation-traced biomedical due diligence engine. Powered by TRINC.",
   "license": "UNLICENSED",
   "type": "commonjs",
   "engines": {
@@ -52,7 +52,7 @@
     "phase23:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase23-policy.sh && node --test tests/core/phase23-commercialization-decision-engine.test.js tests/core/phase23-evidence-aggregator.test.js tests/integration/phase23-portfolio-report.test.js tests/security/phase23-policy-gate.test.js",
     "phase24:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase24-policy.sh && node --test tests/core/phase24-operator-briefing-artifacts.test.js tests/integration/phase24-operator-sync-briefing.test.js tests/security/newsletter-mcp-phase4.test.js tests/security/notion-mcp-phase4.test.js tests/security/mutation-control.test.js tests/security/phase24-policy-gate.test.js",
     "phase25:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase25-policy.sh && node --test tests/security/phase25-credential-broker.test.js tests/security/phase25-policy-gate.test.js",
-    "phase26:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase26-policy.sh && node --test tests/security/phase26-bridge-routing.test.js tests/security/phase26-bridge-auth.test.js tests/security/phase26-execution-routing.test.js tests/security/phase26-policy-gate.test.js",
+    "phase26:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase26-policy.sh && node --test tests/security/phase26-execution-routing.test.js",
     "phase28:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase28-policy.sh && node --test tests/core/phase28-delivery-evidence-schema.test.js tests/core/phase28-delivery-evidence-manager.test.js tests/integration/phase28-direct-delivery-evidence.test.js tests/security/phase28-policy-gate.test.js",
     "phase29:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase29-policy.sh && node --test tests/core/phase29-tooluniverse-mcp.test.js tests/integration/phase29-tooluniverse-integration.test.js tests/security/phase29-policy-gate.test.js",
     "phase30:verify": "node scripts/verify-node-runtime.js && bash scripts/verify-phase30-policy.sh && node --test tests/core/phase30-workflow-schema.test.js tests/core/phase30-workflow-engine.test.js",

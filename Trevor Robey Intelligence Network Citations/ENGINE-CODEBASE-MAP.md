@@ -1,4 +1,4 @@
-# ENGINE-CODEBASE-MAP — a co-developer's index of the OpenClaw research engine
+# ENGINE-CODEBASE-MAP — a co-developer's index of the TRINC research engine
 
 > **What this is (2026-07-01).** The missing peer to `SYSTEM-REALITY.md` (what the business *is*),
 > `../HOW-IT-WORKS.md` and `../ARCHITECTURE.md` (how the stack fits together), and `CONNECTOR-ALIGNMENT.md` (which connector
@@ -27,7 +27,7 @@
   `SYSTEM-REALITY.md` / `../ARCHITECTURE.md` / this file win over them.
 - **CI-enforced invariants are not optional** (see §7). A PR that trips restricted-globals or the
   HTTPS-only linter fails `policy-and-tests`. The fix is to conform, never to disable the linter.
-- **Nothing runs in Docker.** `openclaw-bridge/execution/` is scaffold, never invoked — workflows are
+- **Nothing runs in Docker.** `trinc-bridge/execution/` is scaffold, never invoked — workflows are
   plain Node child processes.
 
 ---
@@ -69,7 +69,7 @@ deliverable-packager.commitBundle() ... report.md + tables.csv + deliverables/* 
       │   graveyard-memo.js    → deliverables/graveyard-memo.md      (NCT-traced stopped-trial memo)
       │
       ▼
-workspace/releases/offer-…-export.zip  +  6 linked notes → vault OpenClaw/{template}/{date}/
+workspace/releases/offer-…-export.zip  +  6 linked notes → vault TRINC/{template}/{date}/
 ```
 
 Everything is a plain Node process. There is **no persistent gateway** for the research engine.
@@ -81,14 +81,14 @@ Everything is a plain Node process. There is **no persistent gateway** for the r
 | Path | Role |
 |------|------|
 | `scripts/` | 100+ operator CLIs. Entry point: `run-workflow.js` (+ `run-workflow.sh` wrapper that sets `NODE_EXTRA_CA_CERTS`). |
-| `openclaw-bridge/core/` | The engine: research runtime, agent engine, providers, mission orchestration, **citation integrity**. |
-| `openclaw-bridge/mcp/` | Subprocess MCP implementations (project connectors) + the two citation-integrity local fetchers. |
-| `openclaw-bridge/dataset/` | Dataset builder, validator, deduper, scorer, provenance. |
-| `openclaw-bridge/monetization/` | Offer/release packaging, deliverable rendering, evidence ledgers. |
-| `openclaw-bridge/bridge/` | HTTP bridge server, auth, MCP transport (`/mcp`); Phase 31 Research REST API. |
-| `openclaw-bridge/security/` | Runtime policy, RBAC, mutation control, credential broker. |
-| `openclaw-bridge/distribution/` | Marketplace format adapters (Datarade, Kaggle, HuggingFace, AWS, Data & Sons) + training-data gen. |
-| `openclaw-bridge/execution/` | ⚠️ Container-execution governance — **scaffold, never invoked**. |
+| `trinc-bridge/core/` | The engine: research runtime, agent engine, providers, mission orchestration, **citation integrity**. |
+| `trinc-bridge/mcp/` | Subprocess MCP implementations (project connectors) + the two citation-integrity local fetchers. |
+| `trinc-bridge/dataset/` | Dataset builder, validator, deduper, scorer, provenance. |
+| `trinc-bridge/monetization/` | Offer/release packaging, deliverable rendering, evidence ledgers. |
+| `trinc-bridge/bridge/` | The MCP method registry and the Phase 31 Research REST API module; the HTTP gateway (server, auth, `/mcp` transport) was removed 2026-12-10. |
+| `trinc-bridge/security/` | Runtime policy, RBAC, mutation control, credential broker. |
+| `trinc-bridge/distribution/` | Marketplace format adapters (Datarade, Kaggle, HuggingFace, AWS, Data & Sons) + training-data gen. |
+| `trinc-bridge/execution/` | ⚠️ Container-execution governance — **scaffold, never invoked**. |
 | `config/` | All runtime config (JSON) + `workflow-templates/` + per-role `agents/`. See §5. |
 | `workflows/` | Governance automation, observability, recovery, ingestion. |
 | `analytics/` | Portfolio intelligence (Phase 23): `portfolio-intelligence/`, `rlhf-quality/`, `compliance-explainability/`, `experiment-explainability/`, `monetization-engine.js`. |
@@ -102,7 +102,7 @@ Everything is a plain Node process. There is **no persistent gateway** for the r
 
 ## 3. Key modules (the ones you'll actually touch)
 
-Paths are under `openclaw-bridge/` unless noted. Confirm with `grep -rn <symbol>` before relying on a path.
+Paths are under `trinc-bridge/` unless noted. Confirm with `grep -rn <symbol>` before relying on a path.
 
 | Module | Responsibility | Key symbols / notes |
 |---|---|---|
@@ -122,7 +122,7 @@ Paths are under `openclaw-bridge/` unless noted. Confirm with `grep -rn <symbol>
 | `monetization/graveyard-memo.js` | Renders the stopped-trial memo. | `buildGraveyardMemo(stoppedTrials,{indication})` + `buildAmendmentRisk(...)` → `deliverables/graveyard-memo.md` (deterministic, no LLM, fail-soft). |
 | `monetization/deliverable-packager.js` | Seals the bundle. | `commitBundle` (has the **EXDEV copy-fallback** for the external volume); writes `manifest.json` + `checksums.txt`; registers `artifactRefs`. |
 | `llm-adapter.js` | The provider abstraction. | `complete()` takes a per-call provider override w/ role-level fallback; `claude -p` stdin pipe. |
-| `core/time-provider.js` / `core/entropy-provider.js` | Determinism providers. | `timeProvider` / `entropyProvider` — the ONLY sanctioned source of time/randomness in `openclaw-bridge/` (see §7). |
+| `core/time-provider.js` / `core/entropy-provider.js` | Determinism providers. | `timeProvider` / `entropyProvider` — the ONLY sanctioned source of time/randomness in `trinc-bridge/` (see §7). |
 | `bridge/research-api.js` | Phase 31 REST API `/api/v1/research`. | ⚠️ Built + 34/34 tests, **not deployed**, serves no one. |
 | `dataset/` (builder/validator/deduper/scorer/provenance) | Turns research output into the `tables.csv` dataset with provenance on every row. | Governed by `config/dataset-{schemas,quality-rules,license-rules}.json`. |
 
@@ -183,7 +183,7 @@ competitive_intel_analyst — add it by default to any new literature-aware role
 ## 7. Invariants you MUST honor (breaking these fails CI or ships a bad report)
 
 1. **Restricted globals.** `Date.now()`, `new Date()`, `Math.random()`, `randomUUID()` are **forbidden**
-   in `openclaw-bridge/`. Use `timeProvider` / `entropyProvider`. Enforced by
+   in `trinc-bridge/`. Use `timeProvider` / `entropyProvider`. Enforced by
    `scripts/lint-restricted-globals.sh` (CI + `npm run phase2:gates`).
 2. **HTTPS-only (monorepo-wide).** No `http.createServer` binding a TCP port, no TLS-disable env vars,
    no `tls ? https : http` degradation. Throw on cert-load failure and refuse to listen. Enforced by
@@ -243,7 +243,7 @@ scripts/run-workflow.sh --template pharmacovigilance-report --inputs '{"drug_cla
 
 ## 10. Extension seams (how to add X the sanctioned way)
 
-- **A new connector.** Add a subprocess MCP under `openclaw-bridge/mcp/<slug>-mcp/`; register it in
+- **A new connector.** Add a subprocess MCP under `trinc-bridge/mcp/<slug>-mcp/`; register it in
   `config/connector-registry.json` (set `execution_surface`, `bound_roles`, `bound_workflow_steps`,
   `adapter_status`, `purpose`); wire it into `config/tool-prefetch-map.json` for the relevant roles;
   run `npm run audit:connectors`. **Rule:** any connector authenticated at the Claude-host level must
@@ -254,7 +254,7 @@ scripts/run-workflow.sh --template pharmacovigilance-report --inputs '{"drug_cla
 - **A new agent role.** Define prompts in `config/role-prompts.json`; create `config/agents/<role>/{SOUL.md,AGENTS.md}`;
   map its provider in `config/role-provider-map.json`; add prefetch bindings in `tool-prefetch-map.json`
   (include Semantic Scholar by default for literature-aware roles).
-- **A new bundle deliverable.** Render it **deterministically (no LLM)** in `openclaw-bridge/monetization/`;
+- **A new bundle deliverable.** Render it **deterministically (no LLM)** in `trinc-bridge/monetization/`;
   register it in `manifest.json` + `checksums.txt` + `artifactRefs`; wire it into
   `workflow-engine.executeMissionStep` and keep it **fail-soft + bounded** (an absent input omits it,
   never blocks a passing report). Pattern: `graveyard-memo.js` / `integrity-rating.js`.

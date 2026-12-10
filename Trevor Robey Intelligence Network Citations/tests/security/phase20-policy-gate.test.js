@@ -23,16 +23,16 @@ const REQUIRED_FIXTURE_FILES = [
   "README.md",
   "docs/attack-surface.md",
   "docs/supervisor-architecture.md",
-  "openclaw-bridge/dataset/dataset-builder.js",
-  "openclaw-bridge/dataset/dataset-output-manager.js",
-  "openclaw-bridge/dataset/dataset-validator.js",
-  "openclaw-bridge/dataset/dataset-deduper.js",
-  "openclaw-bridge/dataset/dataset-scorer.js",
-  "openclaw-bridge/dataset/license-review.js",
-  "openclaw-bridge/dataset/provenance-tracker.js",
-  "openclaw-bridge/monetization/offer-builder.js",
-  "openclaw-bridge/monetization/deliverable-packager.js",
-  "openclaw-bridge/monetization/release-approval-manager.js",
+  "trinc-bridge/dataset/dataset-builder.js",
+  "trinc-bridge/dataset/dataset-output-manager.js",
+  "trinc-bridge/dataset/dataset-validator.js",
+  "trinc-bridge/dataset/dataset-deduper.js",
+  "trinc-bridge/dataset/dataset-scorer.js",
+  "trinc-bridge/dataset/license-review.js",
+  "trinc-bridge/dataset/provenance-tracker.js",
+  "trinc-bridge/monetization/offer-builder.js",
+  "trinc-bridge/monetization/deliverable-packager.js",
+  "trinc-bridge/monetization/release-approval-manager.js",
   "scripts/build-verify.sh",
   "scripts/generate-offer.js",
   "scripts/approve-release.js",
@@ -43,7 +43,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase20-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase20-policy-"));
   await copyRepoFiles(tmp, REQUIRED_FIXTURE_FILES);
   return tmp;
 }
@@ -94,7 +94,7 @@ test("phase20 policy gate fails when Node runtime enforcement is removed", async
 
 test("phase20 policy gate fails when unsafe network logic is introduced into dataset commercialization modules", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "dataset", "license-review.js");
+  const file = path.join(fixture, "trinc-bridge", "dataset", "license-review.js");
   fs.appendFileSync(file, "\nfetch('https://example.com/should-not-exist');\n", "utf8");
 
   const run = runPolicy(fixture, { PHASE20_POLICY_FORCE_NO_RG: "1" });

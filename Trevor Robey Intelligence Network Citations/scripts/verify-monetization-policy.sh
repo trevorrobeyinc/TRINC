@@ -53,11 +53,11 @@ search_lines() {
 REQUIRED_FILES=(
   "$ROOT/config/monetization-map.json"
   "$ROOT/config/platform-targets.json"
-  "$ROOT/openclaw-bridge/monetization/offer-schema.js"
-  "$ROOT/openclaw-bridge/monetization/offer-builder.js"
-  "$ROOT/openclaw-bridge/monetization/deliverable-packager.js"
-  "$ROOT/openclaw-bridge/monetization/submission-pack-generator.js"
-  "$ROOT/openclaw-bridge/monetization/release-approval-manager.js"
+  "$ROOT/trinc-bridge/monetization/offer-schema.js"
+  "$ROOT/trinc-bridge/monetization/offer-builder.js"
+  "$ROOT/trinc-bridge/monetization/deliverable-packager.js"
+  "$ROOT/trinc-bridge/monetization/submission-pack-generator.js"
+  "$ROOT/trinc-bridge/monetization/release-approval-manager.js"
   "$ROOT/scripts/_monetization-runtime.js"
   "$ROOT/scripts/generate-offer.js"
   "$ROOT/scripts/approve-release.js"
@@ -73,7 +73,7 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/monetization"
+  "$ROOT/trinc-bridge/monetization"
   "$ROOT/scripts/_monetization-runtime.js"
   "$ROOT/scripts/generate-offer.js"
   "$ROOT/scripts/approve-release.js"
@@ -87,7 +87,7 @@ if [[ -n "$UNSAFE_NETWORK" ]]; then
 fi
 
 search_quiet 'validateApprovedRelease' "$ROOT/scripts/export-release.js" || fail "export-release must validate release approval before export"
-search_quiet 'release-approval\.json' "$ROOT/openclaw-bridge/monetization/release-approval-manager.js" || fail "release approval artifact handling is required"
+search_quiet 'release-approval\.json' "$ROOT/trinc-bridge/monetization/release-approval-manager.js" || fail "release approval artifact handling is required"
 search_quiet 'manual-only' "$ROOT/README.md" || fail "README must state manual-only external submission boundary"
 search_quiet 'packaging artifacts, not proof of publication' "$ROOT/README.md" || fail "README must state monetization bundles are packaging artifacts and not publication proof"
 search_quiet 'manual-only' "$ROOT/docs/attack-surface.md" || fail "attack-surface doc must state manual-only monetization boundary"

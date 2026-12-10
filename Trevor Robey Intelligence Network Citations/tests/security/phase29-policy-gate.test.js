@@ -13,14 +13,14 @@ const scriptPath = path.join(root, "scripts", "verify-phase29-policy.sh");
 const { copyRepoFiles } = require(path.join(root, "tests", "helpers", "phase20-fixtures.js"));
 
 const REQUIRED_FIXTURE_FILES = [
-  "openclaw-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js",
-  "openclaw-bridge/mcp/tooluniverse-mcp/tu-process-manager.js",
-  "openclaw-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js",
-  "openclaw-bridge/mcp/tooluniverse-mcp/tu-schema.js",
-  "openclaw-bridge/bridge/mcp-method-registry.js",
-  "openclaw-bridge/execution/egress-policy.js",
-  "openclaw-bridge/mcp/mcp-service.js",
-  "openclaw-bridge/openclaw.json",
+  "trinc-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js",
+  "trinc-bridge/mcp/tooluniverse-mcp/tu-process-manager.js",
+  "trinc-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js",
+  "trinc-bridge/mcp/tooluniverse-mcp/tu-schema.js",
+  "trinc-bridge/bridge/mcp-method-registry.js",
+  "trinc-bridge/execution/egress-policy.js",
+  "trinc-bridge/mcp/mcp-service.js",
+  "trinc-bridge/trinc.json",
   "config/dataset-schemas.json",
   "config/mission-templates.json",
   "security/phase29-startup-integrity.js",
@@ -31,7 +31,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase29-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase29-policy-"));
   await copyRepoFiles(tmp, REQUIRED_FIXTURE_FILES);
   // Create vendor/tooluniverse stub so submodule check passes
   await fsp.mkdir(path.join(tmp, "vendor", "tooluniverse"), { recursive: true });
@@ -59,7 +59,7 @@ test("phase29 policy gate passes for valid repository layout", async () => {
 
 test("phase29 policy gate fails when adapter file is missing", async () => {
   const fixture = await createFixture();
-  fs.unlinkSync(path.join(fixture, "openclaw-bridge", "mcp", "tooluniverse-mcp", "tooluniverse-mcp.js"));
+  fs.unlinkSync(path.join(fixture, "trinc-bridge", "mcp", "tooluniverse-mcp", "tooluniverse-mcp.js"));
 
   const run = runPolicy(fixture);
   assert.notEqual(run.status, 0);
@@ -68,7 +68,7 @@ test("phase29 policy gate fails when adapter file is missing", async () => {
 
 test("phase29 policy gate fails when method registry is missing findTool", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "bridge", "mcp-method-registry.js");
+  const file = path.join(fixture, "trinc-bridge", "bridge", "mcp-method-registry.js");
   const current = fs.readFileSync(file, "utf8");
   fs.writeFileSync(file, current.replace(/research_findTool/g, "research_findRemoved"), "utf8");
 
@@ -79,7 +79,7 @@ test("phase29 policy gate fails when method registry is missing findTool", async
 
 test("phase29 policy gate fails when feature flag is missing", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "openclaw.json");
+  const file = path.join(fixture, "trinc-bridge", "trinc.json");
   const current = JSON.parse(fs.readFileSync(file, "utf8"));
   if (current.featureFlags) delete current.featureFlags.ENABLE_TOOLUNIVERSE_MCP;
   if (current.features) delete current.features.ENABLE_TOOLUNIVERSE_MCP;

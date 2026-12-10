@@ -11,14 +11,14 @@ const path = require("node:path");
 const os = require("node:os");
 const fsp = require("node:fs/promises");
 
-// The engine confines task inputs to allowed roots; OPENCLAW_INPUT_ROOTS *augments* (the default
+// The engine confines task inputs to allowed roots; TRINC_INPUT_ROOTS *augments* (the default
 // cwd root is always kept), so allow this test's tmp upstream files without narrowing anything else.
-process.env.OPENCLAW_INPUT_ROOTS = os.tmpdir();
+process.env.TRINC_INPUT_ROOTS = os.tmpdir();
 
 const { createMutableTimeProvider, makeTmpDir } = require("./_phase14-helpers.js");
-const { createTaskDefinition } = require("../../openclaw-bridge/core/task-definition-schema.js");
-const { createAgentEngine } = require("../../openclaw-bridge/core/agent-engine.js");
-const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
+const { createTaskDefinition } = require("../../trinc-bridge/core/task-definition-schema.js");
+const { createAgentEngine } = require("../../trinc-bridge/core/agent-engine.js");
+const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
 
 // A prefetch mock whose returned array carries a (non-enumerable) `coverage` sidecar, like the real one.
 function mockPrefetch(docs, coverage) {
@@ -34,7 +34,7 @@ function mockPrefetch(docs, coverage) {
 // Drive executeTask with a prompt-capturing llmAdapter; optionally seed UPSTREAM evidence via a task input.
 async function runWithPrefetch(prefetch, opts = {}) {
   const timeProvider = createMutableTimeProvider();
-  const outputDir = await makeTmpDir("openclaw-zrn-");
+  const outputDir = await makeTmpDir("trinc-zrn-");
   let captured = null;
   const engine = createAgentEngine({
     timeProvider,
@@ -55,7 +55,7 @@ async function runWithPrefetch(prefetch, opts = {}) {
   });
   const inputs = [];
   if (opts.upstream) {
-    const inputDir = await makeTmpDir("openclaw-zrn-in-");
+    const inputDir = await makeTmpDir("trinc-zrn-in-");
     await fsp.writeFile(path.join(inputDir, "upstream.md"), opts.upstream, "utf8");
     inputs.push({ path: inputDir, type: "path" });
   }

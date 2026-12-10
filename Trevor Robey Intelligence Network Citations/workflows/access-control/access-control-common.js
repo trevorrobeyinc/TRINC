@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createTimeProvider } = require("../../openclaw-bridge/core/time-provider.js");
+const { createTimeProvider } = require("../../trinc-bridge/core/time-provider.js");
 const {
   asArray,
   canonicalize,

@@ -14,8 +14,8 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { createCtgovSupplemental } = require("../openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js");
-const { buildGraveyardFeed, renderSampleNotice, FEED_FILES } = require("../openclaw-bridge/monetization/graveyard-feed.js");
+const { createCtgovSupplemental } = require("../trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js");
+const { buildGraveyardFeed, renderSampleNotice, FEED_FILES } = require("../trinc-bridge/monetization/graveyard-feed.js");
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);

@@ -13,7 +13,7 @@
 #
 #   1. LISTENER (inbound) violations:
 #      - http.createServer(            — plain-HTTP TCP server constructor
-#      - OPENCLAW_BRIDGE_TLS_DISABLE   — TLS-disable env var equality check
+#      - TRINC_BRIDGE_TLS_DISABLE   — TLS-disable env var equality check
 #      - tlsDisable ?                  — ternary that drops to plaintext
 #
 #   2. OUTBOUND (originating) violations:
@@ -91,7 +91,7 @@ fi
 # (the SearXNG connector's src/searxng-socket.js among them since 2026-12-01), plus type-only
 # importers — so it would be a dozen false positives and still miss the bare-specifier form
 # (`import * as http from "http"`) already in the stack.
-LISTENER_PATTERNS='http\.createServer\(|(^|[^A-Za-z0-9_.])createServer\(|net\.createServer\(|http2\.createServer\(|OPENCLAW_BRIDGE_TLS_DISABLE\s*={2,3}|tlsDisable\s*\?'
+LISTENER_PATTERNS='http\.createServer\(|(^|[^A-Za-z0-9_.])createServer\(|net\.createServer\(|http2\.createServer\(|TRINC_BRIDGE_TLS_DISABLE\s*={2,3}|tlsDisable\s*\?'
 
 # Bucket 2 — outbound foot-gun shapes. URL-form patterns are deliberately
 # anchored on `http://` literal strings so https:// hits are not flagged.

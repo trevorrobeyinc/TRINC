@@ -20,5 +20,5 @@ HOOKS_PATH="$(git config --local --get core.hooksPath || true)"
 echo "Configured local Git hooks for this clone:"
 echo "  core.hooksPath=.githooks"
 echo
-echo "Commits on main are now blocked locally unless OPENCLAW_ALLOW_MAIN_COMMIT=1 is set."
+echo "Commits on main are now blocked locally unless TRINC_ALLOW_MAIN_COMMIT=1 is set."
 echo "Inspect with: git config --local --get core.hooksPath"

@@ -19,11 +19,11 @@ const REQUIRED_FIXTURE_FILES = [
   "README.md",
   "docs/attack-surface.md",
   "docs/supervisor-architecture.md",
-  "openclaw-bridge/core/mission-envelope-schema.js",
-  "openclaw-bridge/dataset/schema-engine.js",
-  "openclaw-bridge/dataset/dataset-builder.js",
-  "openclaw-bridge/dataset/dataset-output-manager.js",
-  "openclaw-bridge/monetization/offer-builder.js",
+  "trinc-bridge/core/mission-envelope-schema.js",
+  "trinc-bridge/dataset/schema-engine.js",
+  "trinc-bridge/dataset/dataset-builder.js",
+  "trinc-bridge/dataset/dataset-output-manager.js",
+  "trinc-bridge/monetization/offer-builder.js",
   "scripts/build-dataset-from-task.js",
   "scripts/run-dataset-mission.js",
   "scripts/verify-phase19-policy.sh",
@@ -34,7 +34,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);
@@ -64,7 +64,7 @@ test("phase19 policy gate passes for valid repository layout", async () => {
 
 test("phase19 policy gate fails when latest-build logic drifts into filesystem timestamp scanning", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "dataset", "dataset-output-manager.js");
+  const file = path.join(fixture, "trinc-bridge", "dataset", "dataset-output-manager.js");
   fs.appendFileSync(file, "\nconst _badTimestampScan = fs.statSync('bad').mtimeMs;\n", "utf8");
 
   const run = runPolicy(fixture, { PHASE19_POLICY_FORCE_NO_RG: "1" });

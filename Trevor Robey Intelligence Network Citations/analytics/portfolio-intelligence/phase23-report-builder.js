@@ -4,7 +4,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
 const { canonicalize } = require("../../workflows/governance-automation/common.js");
 const {
   PHASE23_COMMERCIALIZATION_DECISIONS_SCHEMA,

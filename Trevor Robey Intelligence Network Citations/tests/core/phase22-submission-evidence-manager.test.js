@@ -21,7 +21,7 @@ function runNode(scriptRelPath, args, cwd) {
 }
 
 async function createApprovedOfferFixture() {
-  const fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase22-manager-"));
+  const fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase22-manager-"));
   await copyMonetizationConfigs(fixtureRoot);
 
   const missionId = "mission-phase22-manager-demo";

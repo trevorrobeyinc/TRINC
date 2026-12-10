@@ -54,10 +54,10 @@ REQUIRED_FILES=(
   "$ROOT/README.md"
   "$ROOT/docs/attack-surface.md"
   "$ROOT/docs/supervisor-architecture.md"
-  "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js"
-  "$ROOT/openclaw-bridge/monetization/manual-fulfillment-state-machine.js"
-  "$ROOT/openclaw-bridge/monetization/submission-evidence-ledger.js"
-  "$ROOT/openclaw-bridge/monetization/submission-evidence-manager.js"
+  "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js"
+  "$ROOT/trinc-bridge/monetization/manual-fulfillment-state-machine.js"
+  "$ROOT/trinc-bridge/monetization/submission-evidence-ledger.js"
+  "$ROOT/trinc-bridge/monetization/submission-evidence-manager.js"
   "$ROOT/scripts/_monetization-runtime.js"
   "$ROOT/scripts/export-release.js"
   "$ROOT/scripts/record-submission-outcome.js"
@@ -73,10 +73,10 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 PHASE22_SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js"
-  "$ROOT/openclaw-bridge/monetization/manual-fulfillment-state-machine.js"
-  "$ROOT/openclaw-bridge/monetization/submission-evidence-ledger.js"
-  "$ROOT/openclaw-bridge/monetization/submission-evidence-manager.js"
+  "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js"
+  "$ROOT/trinc-bridge/monetization/manual-fulfillment-state-machine.js"
+  "$ROOT/trinc-bridge/monetization/submission-evidence-ledger.js"
+  "$ROOT/trinc-bridge/monetization/submission-evidence-manager.js"
   "$ROOT/scripts/record-submission-outcome.js"
   "$ROOT/scripts/verify-submission-evidence.js"
 )
@@ -87,22 +87,22 @@ if [[ -n "$UNSAFE_NETWORK" ]]; then
   fail "Phase 22 evidence modules must remain free of network/browser/login automation logic"
 fi
 
-search_quiet 'phase22-export-events-v1' "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 export events schema marker missing"
-search_quiet 'phase22-export-event-v1' "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 export event schema marker missing"
-search_quiet 'phase22-submission-evidence-ledger-v1' "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 evidence ledger schema marker missing"
-search_quiet 'phase22-submission-evidence-event-v1' "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 evidence event schema marker missing"
-search_quiet 'bundle_exported' "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 must restrict export event_type to bundle_exported"
-search_quiet 'submission_outcome_recorded' "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 must support submission_outcome_recorded event_type"
-search_quiet 'submission_correction_recorded' "$ROOT/openclaw-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 must support submission_correction_recorded event_type"
-search_quiet 'ready_for_manual_submission' "$ROOT/openclaw-bridge/monetization/manual-fulfillment-state-machine.js" || fail "Phase 22 initial ready_for_manual_submission state missing"
-search_quiet 'ALLOWED_TRANSITIONS' "$ROOT/openclaw-bridge/monetization/manual-fulfillment-state-machine.js" || fail "Phase 22 transition matrix must be explicit"
-search_quiet 'withOfferLock' "$ROOT/openclaw-bridge/monetization/submission-evidence-ledger.js" || fail "Phase 22 ledger must use per-offer lock"
-search_quiet 'writeCanonicalJsonAtomic' "$ROOT/openclaw-bridge/monetization/submission-evidence-ledger.js" || fail "Phase 22 ledger must use atomic writes"
-search_quiet 'hash_of_release_bundle' "$ROOT/openclaw-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 approved_bundle_hash must be resolved from release approval"
-search_quiet 'ensureExportCoverage' "$ROOT/openclaw-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 must enforce target-specific export eligibility"
-search_quiet 'idempotency_key' "$ROOT/openclaw-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 manager must enforce idempotency_key"
-search_quiet 'recordSubmissionOutcome' "$ROOT/openclaw-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 manager must expose submission outcome recording"
-search_quiet 'recordExportEvent' "$ROOT/openclaw-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 manager must expose export event recording"
+search_quiet 'phase22-export-events-v1' "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 export events schema marker missing"
+search_quiet 'phase22-export-event-v1' "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 export event schema marker missing"
+search_quiet 'phase22-submission-evidence-ledger-v1' "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 evidence ledger schema marker missing"
+search_quiet 'phase22-submission-evidence-event-v1' "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 evidence event schema marker missing"
+search_quiet 'bundle_exported' "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 must restrict export event_type to bundle_exported"
+search_quiet 'submission_outcome_recorded' "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 must support submission_outcome_recorded event_type"
+search_quiet 'submission_correction_recorded' "$ROOT/trinc-bridge/monetization/submission-evidence-schema.js" || fail "Phase 22 must support submission_correction_recorded event_type"
+search_quiet 'ready_for_manual_submission' "$ROOT/trinc-bridge/monetization/manual-fulfillment-state-machine.js" || fail "Phase 22 initial ready_for_manual_submission state missing"
+search_quiet 'ALLOWED_TRANSITIONS' "$ROOT/trinc-bridge/monetization/manual-fulfillment-state-machine.js" || fail "Phase 22 transition matrix must be explicit"
+search_quiet 'withOfferLock' "$ROOT/trinc-bridge/monetization/submission-evidence-ledger.js" || fail "Phase 22 ledger must use per-offer lock"
+search_quiet 'writeCanonicalJsonAtomic' "$ROOT/trinc-bridge/monetization/submission-evidence-ledger.js" || fail "Phase 22 ledger must use atomic writes"
+search_quiet 'hash_of_release_bundle' "$ROOT/trinc-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 approved_bundle_hash must be resolved from release approval"
+search_quiet 'ensureExportCoverage' "$ROOT/trinc-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 must enforce target-specific export eligibility"
+search_quiet 'idempotency_key' "$ROOT/trinc-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 manager must enforce idempotency_key"
+search_quiet 'recordSubmissionOutcome' "$ROOT/trinc-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 manager must expose submission outcome recording"
+search_quiet 'recordExportEvent' "$ROOT/trinc-bridge/monetization/submission-evidence-manager.js" || fail "Phase 22 manager must expose export event recording"
 search_quiet 'recordExportEvent' "$ROOT/scripts/export-release.js" || fail "export-release must append Phase 22 export events"
 search_quiet 'record-submission-outcome.js' "$ROOT/package.json" || fail "package.json must wire record-submission-outcome.js"
 search_quiet 'verify-submission-evidence.js' "$ROOT/package.json" || fail "package.json must wire verify-submission-evidence.js"
@@ -133,8 +133,8 @@ function readText(rel) {
 
 const packageJson = readJson("package.json");
 const buildVerify = readText("scripts/build-verify.sh");
-const schemaSource = readText("openclaw-bridge/monetization/submission-evidence-schema.js");
-const managerSource = readText("openclaw-bridge/monetization/submission-evidence-manager.js");
+const schemaSource = readText("trinc-bridge/monetization/submission-evidence-schema.js");
+const managerSource = readText("trinc-bridge/monetization/submission-evidence-manager.js");
 
 if (!packageJson.scripts || !packageJson.scripts["phase22:verify"]) {
   fail("package.json must define phase22:verify");

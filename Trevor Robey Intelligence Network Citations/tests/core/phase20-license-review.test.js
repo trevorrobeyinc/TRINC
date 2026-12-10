@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createLicenseReview } = require(path.join(root, "openclaw-bridge", "dataset", "license-review.js"));
+const { createLicenseReview } = require(path.join(root, "trinc-bridge", "dataset", "license-review.js"));
 
 test("phase20 license review blocks unknown rights states fail-closed", () => {
   const review = createLicenseReview({ rootDir: root });

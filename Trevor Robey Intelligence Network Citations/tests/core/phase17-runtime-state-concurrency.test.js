@@ -18,7 +18,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const store = require("../../openclaw-bridge/state/persistent-store.js");
+const store = require("../../trinc-bridge/state/persistent-store.js");
 
 function freshStatePath() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "runtime-state-race-"));

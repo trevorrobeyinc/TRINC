@@ -20,7 +20,7 @@ if (!fs.existsSync(lockPath)) {
   fail(`Missing lock file: ${lockPath}`);
 }
 
-const catalog = require(path.join(root, "openclaw-bridge", "execution", "tool-image-catalog.js"));
+const catalog = require(path.join(root, "trinc-bridge", "execution", "tool-image-catalog.js"));
 const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
 const expected = String(lock.registrySha256 || "").toLowerCase();
 const actual = String(catalog.calculateToolRegistryChecksum(catalog.BUILTIN_TOOL_IMAGES || {})).toLowerCase();

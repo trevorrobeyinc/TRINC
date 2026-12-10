@@ -55,7 +55,7 @@ search_quiet() {
 
 PHASE11_DIR="$ROOT/workflows/recovery-assurance"
 STARTUP_FILE="$ROOT/security/phase11-startup-integrity.js"
-MCP_SERVICE_FILE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
+MCP_SERVICE_FILE="$ROOT/trinc-bridge/mcp/mcp-service.js"
 
 REQUIRED_FILES=(
   "$PHASE11_DIR/recovery-schema.js"

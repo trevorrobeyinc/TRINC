@@ -58,7 +58,7 @@ PHASE10_RUNBOOK_DIR="$ROOT/workflows/runbook-automation"
 PHASE10_INCIDENT_DIR="$ROOT/workflows/incident-management"
 PHASE10_ATTEST_DIR="$ROOT/workflows/attestation"
 STARTUP_FILE="$ROOT/security/phase10-startup-integrity.js"
-MCP_SERVICE_FILE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
+MCP_SERVICE_FILE="$ROOT/trinc-bridge/mcp/mcp-service.js"
 RUNTIME_POLICY_FILE="$ROOT/security/runtime-policy.js"
 
 REQUIRED_FILES=(

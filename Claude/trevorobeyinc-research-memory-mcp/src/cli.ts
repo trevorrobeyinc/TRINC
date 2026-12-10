@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Subprocess CLI entry — Mode B hook from the OpenClaw Command Center plugin.
+ * Subprocess CLI entry — Mode B hook from the TRINC Command Center plugin.
  * Plan section: Phase 4.
  *
  * Usage:

@@ -10,13 +10,13 @@ This gate fails the build if any deliverable carries identifiers from sources th
 
 ## Where it runs
 
-- Build-time, inside `openclaw-bridge/dataset/license-review.js:classifyBuild()`.
-- Pre-publication, again, before any release adapter (`openclaw-bridge/distribution/`) emits a file.
+- Build-time, inside `trinc-bridge/dataset/license-review.js:classifyBuild()`.
+- Pre-publication, again, before any release adapter (`trinc-bridge/distribution/`) emits a file.
 
 ## Reproduce locally
 
 ```
-node -e "const r=require('./openclaw-bridge/dataset/license-review').createLicenseReview(); console.log(r.getConfigSnapshotHash());"
+node -e "const r=require('./trinc-bridge/dataset/license-review').createLicenseReview(); console.log(r.getConfigSnapshotHash());"
 ```
 
 `node -e ...` - prints the SHA-256 of the loaded license rules. If this hash differs across environments, configs have drifted and the gate cannot be trusted.

@@ -4,12 +4,12 @@ const path = require("node:path");
 const os = require("node:os");
 const fsp = require("node:fs/promises");
 
-const { createInteractionLog } = require("../../openclaw-bridge/core/interaction-log.js");
-const { createLLMAdapter } = require("../../openclaw-bridge/core/llm-adapter.js");
-const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
-const { createGovernanceBridge } = require("../../openclaw-bridge/core/governance-bridge.js");
-const { createAgentEngine } = require("../../openclaw-bridge/core/agent-engine.js");
-const { createSupervisorAuthority } = require("../../openclaw-bridge/core/supervisor-authority.js");
+const { createInteractionLog } = require("../../trinc-bridge/core/interaction-log.js");
+const { createLLMAdapter } = require("../../trinc-bridge/core/llm-adapter.js");
+const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
+const { createGovernanceBridge } = require("../../trinc-bridge/core/governance-bridge.js");
+const { createAgentEngine } = require("../../trinc-bridge/core/agent-engine.js");
+const { createSupervisorAuthority } = require("../../trinc-bridge/core/supervisor-authority.js");
 
 function createMutableTimeProvider(startIso = "2026-03-05T00:00:00.000Z") {
   let currentMs = Date.parse(startIso);
@@ -26,7 +26,7 @@ function createMutableTimeProvider(startIso = "2026-03-05T00:00:00.000Z") {
   };
 }
 
-async function makeTmpDir(prefix = "openclaw-phase14-") {
+async function makeTmpDir(prefix = "trinc-phase14-") {
   return fsp.mkdtemp(path.join(os.tmpdir(), prefix));
 }
 

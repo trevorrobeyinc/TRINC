@@ -2,7 +2,7 @@
 
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
 const {
   assertOperatorRole,
   assertKillSwitchOpen,

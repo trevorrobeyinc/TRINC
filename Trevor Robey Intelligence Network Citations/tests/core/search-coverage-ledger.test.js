@@ -4,7 +4,7 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   STATUS, collectSearchCoverage, summarizeCoverage, buildSearchCoverageLedger
-} = require("../../openclaw-bridge/monetization/search-coverage-ledger.js");
+} = require("../../trinc-bridge/monetization/search-coverage-ledger.js");
 
 function fakeReader(map) {
   return (p) => {

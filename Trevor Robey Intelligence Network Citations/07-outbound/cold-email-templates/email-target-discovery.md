@@ -12,7 +12,7 @@ Hi [First Name],
 
 The high clinical attrition rate in Phase II/III usually traces back to incomplete pre-clinical target validation. Furthermore, attempting to accelerate discovery using standard LLMs has proven dangerous due to fabricated biological pathways and hallucinated citations.
 
-At trevor-robey-inc, we deliver Investor Pre-Mortems and target-validation dossiers that sharply reduce this risk. Our citation-traced engine (powered by OpenClaw) synthesizes multi-omics and genetic targeting data behind a citation-integrity gate that blocks ungrounded citations below threshold.
+At trevor-robey-inc, we deliver Investor Pre-Mortems and target-validation dossiers that sharply reduce this risk. Our citation-traced engine (powered by TRINC) synthesizes multi-omics and genetic targeting data behind a citation-integrity gate that blocks ungrounded citations below threshold.
 
 We do not generate "AI content." We provide structured, sealed data packages (a SHA-256 checksum for every file) in which every cited paper is checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged.
 

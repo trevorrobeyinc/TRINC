@@ -1,14 +1,14 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
-import type OpenClawPlugin from "./main";
+import type TrincPlugin from "./main";
 import { existsSync } from "fs";
 import { join } from "path";
 
-export class OpenClawSettingTab extends PluginSettingTab {
-  plugin: OpenClawPlugin;
+export class TrincSettingTab extends PluginSettingTab {
+  plugin: TrincPlugin;
   private statusInterval: number | null = null;
   private pathValidationEl: HTMLElement | null = null;
 
-  constructor(app: App, plugin: OpenClawPlugin) {
+  constructor(app: App, plugin: TrincPlugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
@@ -17,13 +17,13 @@ export class OpenClawSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl("h2", { text: "OpenClaw Command Center" });
+    containerEl.createEl("h2", { text: "TRINC Command Center" });
 
     // --- Engine ---
     containerEl.createEl("h3", { text: "Engine" });
 
     new Setting(containerEl)
-      .setName("OpenClaw engine path")
+      .setName("TRINC engine path")
       .setDesc(
         "Absolute path to the research-engine workspace root (the Trevor Robey Intelligence Network Citations directory in the TRINC monorepo)."
       )
@@ -32,11 +32,11 @@ export class OpenClawSettingTab extends PluginSettingTab {
           .setPlaceholder(
             "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations"
           )
-          .setValue(this.plugin.settings.openclawPath)
+          .setValue(this.plugin.settings.trincPath)
           .onChange(async (value) => {
-            this.plugin.settings.openclawPath = value.trim();
+            this.plugin.settings.trincPath = value.trim();
             await this.plugin.saveSettings();
-            this.validateOpenClawPath();
+            this.validateTrincPath();
           })
       );
 
@@ -65,10 +65,10 @@ export class OpenClawSettingTab extends PluginSettingTab {
       .setDesc("Vault folder for generated research notes (relative to vault root)")
       .addText((text) =>
         text
-          .setPlaceholder("OpenClaw")
+          .setPlaceholder("TRINC")
           .setValue(this.plugin.settings.vaultOutputFolder)
           .onChange(async (value) => {
-            this.plugin.settings.vaultOutputFolder = value.trim() || "OpenClaw";
+            this.plugin.settings.vaultOutputFolder = value.trim() || "TRINC";
             await this.plugin.saveSettings();
           })
       );
@@ -412,7 +412,7 @@ export class OpenClawSettingTab extends PluginSettingTab {
             await this.plugin.startBridge();
           } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : String(err);
-            console.error("[OpenClaw] Bridge start failed:", msg);
+            console.error("[TRINC] Bridge start failed:", msg);
           }
           updateBridgeStatus();
         })
@@ -426,7 +426,7 @@ export class OpenClawSettingTab extends PluginSettingTab {
               await this.plugin.stopBridge();
             } catch (err: unknown) {
               const msg = err instanceof Error ? err.message : String(err);
-              console.error("[OpenClaw] Bridge stop failed:", msg);
+              console.error("[TRINC] Bridge stop failed:", msg);
             }
             updateBridgeStatus();
           })
@@ -557,7 +557,7 @@ export class OpenClawSettingTab extends PluginSettingTab {
           })
       );
 
-    this.validateOpenClawPath();
+    this.validateTrincPath();
   }
 
   /** The video pipeline's settings (video_pipeline_run). */
@@ -684,18 +684,18 @@ export class OpenClawSettingTab extends PluginSettingTab {
     }
   }
 
-  private validateOpenClawPath(): void {
+  private validateTrincPath(): void {
     const el = this.pathValidationEl;
     if (!el) return;
     el.empty();
 
-    const p = this.plugin.settings.openclawPath;
+    const p = this.plugin.settings.trincPath;
     if (!p) return;
 
     const scriptPath = join(p, "scripts", "run-workflow.js");
     if (existsSync(scriptPath)) {
       el.createEl("p", {
-        text: "OpenClaw path verified.",
+        text: "TRINC path verified.",
         cls: "oc-path-valid",
       });
     } else {

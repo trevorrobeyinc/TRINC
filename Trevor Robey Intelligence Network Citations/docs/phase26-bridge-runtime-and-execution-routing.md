@@ -1,5 +1,10 @@
 # Phase 26: Bridge Runtime and Execution Router Consolidation
 
+> **Gateway removed 2026-12-10.** The bridge gateway this phase consolidated (`server.ts`, `worker.ts`,
+> `state-store.ts`, `types.ts`, `bridge-auth.js`, `bridge-routing.js`, `mcp-transport.js`, on
+> `127.0.0.1:18789`) was never started and was removed with the OpenClaw → TRINC relabel. The execution
+> router (`trinc-bridge/src/core/execution-router.ts`) remains, and `phase26:verify` still guards it.
+
 Phase 26 completes the bridge runtime, state-store, and execution-router consolidation that Phase 26A intentionally stopped short of.
 
 Phase 26A remains the prerequisite slice (bridge auth, principal resolution, route/lane separation, MCP Streamable HTTP). Phase 26 builds on top of 26A without changing the external `/jobs` API contract.
@@ -26,11 +31,11 @@ Phase 26A remains the prerequisite slice (bridge auth, principal resolution, rou
 
 ### Files Modified
 
-- `openclaw-bridge/bridge/types.ts` — Added `BridgePrincipalKind`, `ExecutionOutcome`, `JobExecutionContext`, `JobExecutionResult`.
-- `openclaw-bridge/bridge/state-store.ts` — `createJob` accepts optional `JobExecutionContext`; added `setExecutionResult`.
-- `openclaw-bridge/bridge/server.ts` — Captures principal context at job creation; creates and passes execution router to worker.
-- `openclaw-bridge/bridge/worker.ts` — Routes through execution router; fail-closed on missing context/router.
-- `openclaw-bridge/src/core/execution-router.ts` — Phase 26 metadata, counters, and boundary comments.
+- `trinc-bridge/bridge/types.ts` — Added `BridgePrincipalKind`, `ExecutionOutcome`, `JobExecutionContext`, `JobExecutionResult`.
+- `trinc-bridge/bridge/state-store.ts` — `createJob` accepts optional `JobExecutionContext`; added `setExecutionResult`.
+- `trinc-bridge/bridge/server.ts` — Captures principal context at job creation; creates and passes execution router to worker.
+- `trinc-bridge/bridge/worker.ts` — Routes through execution router; fail-closed on missing context/router.
+- `trinc-bridge/src/core/execution-router.ts` — Phase 26 metadata, counters, and boundary comments.
 
 ### Invariants
 

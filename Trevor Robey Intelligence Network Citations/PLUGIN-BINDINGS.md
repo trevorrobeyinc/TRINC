@@ -168,7 +168,7 @@ and providers, and stop there. Verified live on 2026-07-30: a US · `A61K` · ac
 GLP-1 query returned **50,447 hits**, each carrying assignee, inventor, IPC, legal status, all four
 date fields, citation count, and full claim text.
 
-**The caveat, which is load-bearing.** `openclaw-bridge/core/citation-extractor.js` recognizes
+**The caveat, which is load-bearing.** `trinc-bridge/core/citation-extractor.js` recognizes
 seven identifier types — PMID, PubChem CID, NCT, UniProt, ChEMBL, DrugBank, DOI. A patent
 publication number such as `US12458612B2` matches **none** of them. So:
 
@@ -876,7 +876,7 @@ the operator's direction**, because it added **nothing to the research engine**.
 
 **The reasoning, which generalises to every plugin here.** A plugin of skills is markdown — it
 changes how Claude behaves, not what `run-workflow.js` does. `trinc-data` contained two `.md` files
-and a manifest, zero code, and zero references from `openclaw-bridge/` or `scripts/`. Every genuine
+and a manifest, zero code, and zero references from `trinc-bridge/` or `scripts/`. Every genuine
 engine improvement this session came from **investigating** the engine, not from installing a
 plugin — e.g. the `search_coverage` allowlist fix that resurrected a deliverable which had never
 once been written (`2458c22`).
@@ -894,7 +894,7 @@ global **`dataviz`** skill, which is better.
 - Qdrant reachable at `https://127.0.0.1:6433` (HTTP 200, verified 2026-07-29) → recorded here
 
 **Open, unfixed engine bug found during this work** — `renderDataDictionary()`
-(`openclaw-bridge/monetization/graveyard-feed.js:117`) is **not tier-aware**: it hardcodes
+(`trinc-bridge/monetization/graveyard-feed.js:117`) is **not tier-aware**: it hardcodes
 `## register.csv` / `## citation-index.csv`, and `build-graveyard-feed.js:60` writes that same
 string into `free/`. Verified byte-identical paid/free dictionaries, while the free files are named
 `*-sample.csv`. A free-tier subscriber gets documentation naming two files not in their download.
@@ -1079,7 +1079,7 @@ gate computes.
 
 > **Corrected 2026-11-04.** The Surface column above is wrong for `pubmed`, `chembl`, `c-trials` and
 > `owkin`, and so is "the engine has its own subprocess adapters" here and every "duplicates an engine
-> adapter" claim in this 2026-07-29 section. The folders `openclaw-bridge/mcp/{pubmed,chembl,clinicaltrials,owkin}-mcp/`
+> adapter" claim in this 2026-07-29 section. The folders `trinc-bridge/mcp/{pubmed,chembl,clinicaltrials,owkin}-mcp/`
 > existed but nothing called them; they were removed 2026-11-04. The engine reaches PubMed and
 > ClinicalTrials.gov through ToolUniverse, ChEMBL ids arrive inside Open Targets records, and Owkin is
 > not used. Only `ot` duplicates a project adapter (`open-targets-graphql`). The plugin servers still
@@ -1204,7 +1204,7 @@ then **replaced by a purpose-built one**: `trinc-engineering@trinc-local` v1.0.0
 
 | Skill | What it does that the generic one couldn't |
 |---|---|
-| **`invariant-check`** | Runs this repo's *actual* gates (`lint-transport-monorepo.sh --strict`, `npm test` @ 1013 baseline, `globals:lint`, `audit:connectors`, `secrets:verify`, the phase verifies, both bridge `lint:transport`) then checks the rules no gate can see — HTTPS-only with no plaintext fallback, restricted globals in `openclaw-bridge/`, the 0.75 citation floor, the four frozen plugin IDs, the coordinated port map, never `--no-gpg-sign`. |
+| **`invariant-check`** | Runs this repo's *actual* gates (`lint-transport-monorepo.sh --strict`, `npm test` @ 1013 baseline, `globals:lint`, `audit:connectors`, `secrets:verify`, the phase verifies, both bridge `lint:transport`) then checks the rules no gate can see — HTTPS-only with no plaintext fallback, restricted globals in `trinc-bridge/`, the 0.75 citation floor, the four frozen plugin IDs, the coordinated port map, never `--no-gpg-sign`. |
 | **`deploy-surface`** | Where an artifact actually has to go, and the three ways a deploy silently fails here: TLS proxies run from a **staged copy** (`install-tls-proxies.sh`) so editing the repo file changes nothing; the live worker is **`shy-grass-fccd`**, not the folder name `openclaw-landing-deploy`; and both bridges die with Obsidian. |
 | **`stack-decision`** | Records a decision — especially a *declined* one — where the machinery will collide with it, with the tombstone convention this repo already uses. Written because the expensive failure here is a good decision nobody wrote down, which a later session rediscovers as a gap and reverses. |
 
@@ -1241,7 +1241,7 @@ claude plugin details trinc-engineering    # Skills (3), MCP servers (0)
 > verdict was that they add nothing here. Evidence:
 >
 > - **Zero business references.** `grep -i` for trevor / robey / biomedical / citation / obsidian /
->   zettelkasten / openclaw across all ten skills returns **nothing**. It is a pure generic template;
+>   zettelkasten / trinc across all ten skills returns **nothing**. It is a pure generic template;
 >   the operator had assumed it was tailored.
 > - **It duplicates a deeper local skill, and collides with its name.** `engineering:debug` is
 >   95 lines; the local `~/.claude/skills/debug` is **187 lines with a `references/` playbook set**,

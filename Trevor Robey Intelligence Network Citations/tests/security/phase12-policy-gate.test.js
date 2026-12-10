@@ -22,7 +22,7 @@ const REQUIRED_FIXTURE_FILES = [
   "workflows/supply-chain/supply-chain-policy-engine.js",
   "workflows/supply-chain/artifact-signing-manager.js",
   "security/phase12-startup-integrity.js",
-  "openclaw-bridge/mcp/mcp-service.js",
+  "trinc-bridge/mcp/mcp-service.js",
   "scripts/generate-sbom.js",
   "scripts/verify-dependency-integrity.js",
   "scripts/generate-build-provenance.js",
@@ -50,7 +50,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase12-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase12-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);

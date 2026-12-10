@@ -2,7 +2,7 @@
 
 ## System Overview
 
-Medical Zettelkasten MCP is a standalone graph analysis server that bridges biomedical research data (OpenClaw/ToolUniverse) with knowledge management (Copilot MCP/Obsidian).
+Medical Zettelkasten MCP is a standalone graph analysis server that bridges biomedical research data (TRINC/ToolUniverse) with knowledge management (Copilot MCP/Obsidian).
 
 ## ADR-001: Reimplement Algorithms from Papers
 

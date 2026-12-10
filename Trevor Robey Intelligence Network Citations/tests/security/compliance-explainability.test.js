@@ -28,7 +28,7 @@ function hashFile(filePath) {
 }
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase8-explain-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase8-explain-"));
 }
 
 test("gate rationale ranking is deterministic", () => {

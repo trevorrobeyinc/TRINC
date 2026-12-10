@@ -11,7 +11,7 @@ const { buildMonetizationRuntime } = require(path.join(root, "scripts", "_moneti
 const { copyMonetizationConfigs } = require(path.join(root, "tests", "helpers", "phase20-fixtures.js"));
 
 test("phase21 monetization runtime builds with exact adapter coverage by default", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase21-runtime-default-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase21-runtime-default-"));
   await copyMonetizationConfigs(tmp);
   const runtime = buildMonetizationRuntime({ rootDir: tmp });
   assert.ok(runtime.publisherAdapterRegistry);
@@ -21,7 +21,7 @@ test("phase21 monetization runtime builds with exact adapter coverage by default
 });
 
 test("phase21 monetization runtime fails closed when registry coverage does not match configured platform targets", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase21-runtime-mismatch-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase21-runtime-mismatch-"));
   await copyMonetizationConfigs(tmp);
   assert.throws(() => buildMonetizationRuntime({
     rootDir: tmp,

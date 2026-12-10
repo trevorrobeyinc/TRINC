@@ -152,5 +152,5 @@ The proof run's own bundle is not distributed. Its generated cover files predate
 
 Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.
 
-trevor@trevorobeyinc.com · trevorobeyinc.com · Powered by OpenClaw (open-source agent framework).
+trevor@trevorobeyinc.com · trevorobeyinc.com · Powered by TRINC.
 Registry data: ClinicalTrials.gov, U.S. National Library of Medicine.

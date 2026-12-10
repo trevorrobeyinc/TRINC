@@ -8,10 +8,10 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createDatasetOutputManager } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-output-manager.js"));
+const { createDatasetOutputManager } = require(path.join(root, "trinc-bridge", "dataset", "dataset-output-manager.js"));
 
 test("phase19 dataset output manager indexes dataset_id and build_id and resolves latest successful build", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-dataset-output-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-dataset-output-"));
   const manager = createDatasetOutputManager({ rootDir: tmp });
 
   manager.saveBuild({

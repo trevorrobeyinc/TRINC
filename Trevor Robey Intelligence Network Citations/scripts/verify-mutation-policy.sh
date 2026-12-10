@@ -3,10 +3,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MUTATION_CTRL="$ROOT/security/mutation-control.js"
-MCP_SERVICE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
-NEWSLETTER_MCP="$ROOT/openclaw-bridge/mcp/newsletter-mcp.js"
-NOTION_MCP="$ROOT/openclaw-bridge/mcp/notion-mcp.js"
-EGRESS_FILE="$ROOT/openclaw-bridge/execution/egress-policy.js"
+MCP_SERVICE="$ROOT/trinc-bridge/mcp/mcp-service.js"
+NEWSLETTER_MCP="$ROOT/trinc-bridge/mcp/newsletter-mcp.js"
+NOTION_MCP="$ROOT/trinc-bridge/mcp/notion-mcp.js"
+EGRESS_FILE="$ROOT/trinc-bridge/execution/egress-policy.js"
 
 fail() {
   echo "$1" >&2
@@ -61,7 +61,7 @@ search_quiet "extends\\s+BaseMcp" "$NOTION_MCP" || fail "notion-mcp does not ext
 search_quiet "mutationControl\\.preparePublication" "$NEWSLETTER_MCP" || fail "newsletter-mcp missing preparePublication flow"
 search_quiet "mutationControl\\.preparePublication" "$NOTION_MCP" || fail "notion-mcp missing preparePublication flow"
 
-if search_lines "rejectUnauthorized\\s*:\\s*false" "$ROOT/security" "$ROOT/openclaw-bridge" >/dev/null 2>&1; then
+if search_lines "rejectUnauthorized\\s*:\\s*false" "$ROOT/security" "$ROOT/trinc-bridge" >/dev/null 2>&1; then
   fail "Found rejectUnauthorized:false in runtime source"
 fi
 

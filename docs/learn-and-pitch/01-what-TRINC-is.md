@@ -6,8 +6,7 @@
 |---|---|
 | **Trevor Robey, INC.** | The brand wordmark. "INC" stands for **Intelligence Network Citations**; it is a backronym, not a corporate suffix. [src: `ENGINE/01-brand-system/brand-identity-2026-07-29.md` §2] |
 | **Trevor Robey Intelligence Network Citations LLC** | The legal entity: a California limited liability company, **CA SOS Entity No. B20260217250**, filed 2026-05-06, **approved 2026-06-18**. [src: `ENGINE/SYSTEM-REALITY.md` §1] |
-| **TRINC** | Short for Trevor Robey Intelligence Network Citations. Since 2026-10-23 it is also the name of the code repository and the whole stack. [src: `CLAUDE.md`, top note] |
-| **OpenClaw** | The open-source agent framework the engine is built on. Not a brand the business owns, and unrelated to the consumer "openclaw.ai" assistant. [src: `ENGINE/OFFERINGS.md` → Engine credit] |
+| **TRINC** | Short for Trevor Robey Intelligence Network Citations. Since 2026-10-23 it is also the name of the code repository and the whole stack, and since 2026-12-02 the name of the research engine ("Powered by TRINC"; the engine was called OpenClaw before). [src: `CLAUDE.md`, top note] |
 
 **The disclosure line**, used wherever the wordmark appears in customer-facing material:
 

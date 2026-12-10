@@ -41,7 +41,7 @@ WORKFLOW_DIR="$ROOT/workflows"
 GEN_DIR="$ROOT/workflows/rlhf-generator"
 REVIEW_FILE="$ROOT/workflows/rlhf-review.js"
 STYLE_FILE="$ROOT/STYLE.md"
-EGRESS_FILE="$ROOT/openclaw-bridge/execution/egress-policy.js"
+EGRESS_FILE="$ROOT/trinc-bridge/execution/egress-policy.js"
 
 fail() {
   echo "$1" >&2

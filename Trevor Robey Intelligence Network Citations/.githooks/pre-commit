@@ -7,7 +7,7 @@ if [[ "${CURRENT_BRANCH}" != "main" ]]; then
   exit 0
 fi
 
-if [[ "${OPENCLAW_ALLOW_MAIN_COMMIT:-0}" == "1" ]]; then
+if [[ "${TRINC_ALLOW_MAIN_COMMIT:-0}" == "1" ]]; then
   exit 0
 fi
 
@@ -17,7 +17,7 @@ Start or continue work on a phase branch instead:
   bash scripts/start-phase-branch.sh <phase-number> <phase-slug>
 
 Emergency-only bypass:
-  OPENCLAW_ALLOW_MAIN_COMMIT=1 git commit ...
+  TRINC_ALLOW_MAIN_COMMIT=1 git commit ...
 EOF
 
 exit 1

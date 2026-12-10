@@ -20,7 +20,7 @@ function main() {
 
   if (actualNode !== expectedNode) {
     const error = new Error(`Unsupported Node runtime: expected ${expectedNode}, received ${actualNode}`);
-    error.code = "OPENCLAW_NODE_RUNTIME_UNSUPPORTED";
+    error.code = "TRINC_NODE_RUNTIME_UNSUPPORTED";
     throw error;
   }
 

@@ -10,7 +10,7 @@ const {
   validateWorkflowDefinition,
   resolveTemplateVariables,
   detectCircularDependencies
-} = require("../../openclaw-bridge/core/workflow-schema.js");
+} = require("../../trinc-bridge/core/workflow-schema.js");
 
 const VALID_WORKFLOW = {
   schema_version: "phase30-workflow-v1",
@@ -95,8 +95,8 @@ describe("Phase 30: Workflow Schema — validateWorkflowDefinition", () => {
 describe("Phase 30: Workflow Schema — resolveTemplateVariables", () => {
   it("replaces template variables correctly", () => {
     const tpl = "Hello {{name}}, welcome to {{project}}!";
-    const result = resolveTemplateVariables(tpl, { name: "Researcher", project: "OpenClaw" });
-    assert.equal(result, "Hello Researcher, welcome to OpenClaw!");
+    const result = resolveTemplateVariables(tpl, { name: "Researcher", project: "TRINC" });
+    assert.equal(result, "Hello Researcher, welcome to TRINC!");
   });
 
   it("leaves unreplaced variables as-is", () => {

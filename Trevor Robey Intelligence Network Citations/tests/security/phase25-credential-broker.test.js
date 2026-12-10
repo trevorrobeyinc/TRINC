@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createCredentialBroker } = require("../../openclaw-bridge/security/credential-broker.js");
+const { createCredentialBroker } = require("../../trinc-bridge/security/credential-broker.js");
 const { setupPhase13Harness, issueToken } = require("./_phase13-helpers.js");
 
 function createBroker(harness, options = {}) {

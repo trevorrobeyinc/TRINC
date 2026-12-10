@@ -24,7 +24,7 @@ Paste-ready blocks mapped to Datarade's intake form. Each `##` heading correspon
 | Field | Value |
 |---|---|
 | Company (legal) | Trevor Robey Intelligence Network Citations LLC |
-| Brand / trading name | Trevor Robey, INC. (powered by OpenClaw) — *INC = Intelligence Network Citations* |
+| Brand / trading name | Trevor Robey, INC. (powered by TRINC) — *INC = Intelligence Network Citations* |
 | Website | https://trevorobeyinc.com |
 | Primary contact | Trevor Robey · trevor@trevorobeyinc.com |
 | Country | United States |

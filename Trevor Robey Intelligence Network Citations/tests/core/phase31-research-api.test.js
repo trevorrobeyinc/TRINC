@@ -2,7 +2,7 @@
 
 const { describe, it, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
-const { createResearchApi } = require("../../openclaw-bridge/bridge/research-api.js");
+const { createResearchApi } = require("../../trinc-bridge/bridge/research-api.js");
 
 // ---------------------------------------------------------------------------
 // Mock workflow engine

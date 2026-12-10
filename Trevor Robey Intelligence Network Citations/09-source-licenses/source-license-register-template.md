@@ -46,7 +46,7 @@ SHA-256 of dataset-license-rules.json at ship time: ____________________________
 The dataset-license-rules.json hash is reproducible via:
 
 ```
-node -e "const r=require('./openclaw-bridge/dataset/license-review').createLicenseReview(); console.log(r.getConfigSnapshotHash());"
+node -e "const r=require('./trinc-bridge/dataset/license-review').createLicenseReview(); console.log(r.getConfigSnapshotHash());"
 ```
 
 `node -e ...` - prints the canonical config hash. Pinning this in the register lets a future audit confirm which version of the rules the build was checked against.

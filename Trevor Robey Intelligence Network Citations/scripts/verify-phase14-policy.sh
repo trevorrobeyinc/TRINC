@@ -53,13 +53,13 @@ search_quiet() {
 REQUIRED_FILES=(
   "$ROOT/config/agent-config.json"
   "$ROOT/config/llm-providers.json"
-  "$ROOT/openclaw-bridge/core/agent-engine.js"
-  "$ROOT/openclaw-bridge/core/governance-bridge.js"
-  "$ROOT/openclaw-bridge/core/supervisor-authority.js"
-  "$ROOT/openclaw-bridge/core/llm-adapter.js"
-  "$ROOT/openclaw-bridge/core/interaction-log.js"
-  "$ROOT/openclaw-bridge/core/task-definition-schema.js"
-  "$ROOT/openclaw-bridge/core/research-output-manager.js"
+  "$ROOT/trinc-bridge/core/agent-engine.js"
+  "$ROOT/trinc-bridge/core/governance-bridge.js"
+  "$ROOT/trinc-bridge/core/supervisor-authority.js"
+  "$ROOT/trinc-bridge/core/llm-adapter.js"
+  "$ROOT/trinc-bridge/core/interaction-log.js"
+  "$ROOT/trinc-bridge/core/task-definition-schema.js"
+  "$ROOT/trinc-bridge/core/research-output-manager.js"
   "$ROOT/security/phase14-startup-integrity.js"
   "$ROOT/scripts/run-research-task.js"
   "$ROOT/scripts/verify-phase14-policy.sh"
@@ -72,12 +72,12 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/core/agent-engine.js"
-  "$ROOT/openclaw-bridge/core/governance-bridge.js"
-  "$ROOT/openclaw-bridge/core/supervisor-authority.js"
-  "$ROOT/openclaw-bridge/core/interaction-log.js"
-  "$ROOT/openclaw-bridge/core/task-definition-schema.js"
-  "$ROOT/openclaw-bridge/core/research-output-manager.js"
+  "$ROOT/trinc-bridge/core/agent-engine.js"
+  "$ROOT/trinc-bridge/core/governance-bridge.js"
+  "$ROOT/trinc-bridge/core/supervisor-authority.js"
+  "$ROOT/trinc-bridge/core/interaction-log.js"
+  "$ROOT/trinc-bridge/core/task-definition-schema.js"
+  "$ROOT/trinc-bridge/core/research-output-manager.js"
   "$ROOT/security/phase14-startup-integrity.js"
 )
 
@@ -87,13 +87,13 @@ if [[ -n "$NETWORK_HITS" ]]; then
   fail "Phase 14 network isolation violation: network calls are only allowed in llm-adapter.js"
 fi
 
-search_quiet 'complete\(' "$ROOT/openclaw-bridge/core/llm-adapter.js" || fail "llm-adapter missing completion contract"
-search_quiet 'context\.supervisorDecision' "$ROOT/openclaw-bridge/core/agent-engine.js" || fail "agent-engine missing supervisor decision requirement marker"
-search_quiet 'SUPERVISOR_APPROVAL_REQUIRED' "$ROOT/openclaw-bridge/core/agent-engine.js" || fail "agent-engine missing bypass fail-closed marker"
-search_quiet 'requestSupervisorApproval' "$ROOT/openclaw-bridge/core/governance-bridge.js" || fail "governance-bridge missing supervisor approval contract"
+search_quiet 'complete\(' "$ROOT/trinc-bridge/core/llm-adapter.js" || fail "llm-adapter missing completion contract"
+search_quiet 'context\.supervisorDecision' "$ROOT/trinc-bridge/core/agent-engine.js" || fail "agent-engine missing supervisor decision requirement marker"
+search_quiet 'SUPERVISOR_APPROVAL_REQUIRED' "$ROOT/trinc-bridge/core/agent-engine.js" || fail "agent-engine missing bypass fail-closed marker"
+search_quiet 'requestSupervisorApproval' "$ROOT/trinc-bridge/core/governance-bridge.js" || fail "governance-bridge missing supervisor approval contract"
 search_quiet 'runApprovedTask\(' "$ROOT/scripts/run-research-task.js" || fail "run-research-task must route through supervisor authority"
 search_quiet 'requestSupervisorApproval' "$ROOT/scripts/run-research-task.js" || fail "run-research-task missing supervisor mediation"
-search_quiet 'verifyPhase14StartupIntegrity' "$ROOT/openclaw-bridge/mcp/mcp-service.js" || fail "mcp-service missing phase14 startup integrity hook"
+search_quiet 'verifyPhase14StartupIntegrity' "$ROOT/trinc-bridge/mcp/mcp-service.js" || fail "mcp-service missing phase14 startup integrity hook"
 
 for rel in "config/llm-providers.local.json" "security/interaction-log.json"; do
   search_quiet "^${rel}$" "$ROOT/.gitignore" || fail "Runtime file must be gitignored: ${rel}"

@@ -19,8 +19,8 @@ const REQUIRED_FIXTURE_FILES = [
   ".github/workflows/ci-enforcement.yml",
   "security/mutation-control.js",
   "security/operator-authorization.js",
-  "openclaw-bridge/src/core/execution-router.ts",
-  "openclaw-bridge/mcp/mcp-service.js",
+  "trinc-bridge/src/core/execution-router.ts",
+  "trinc-bridge/mcp/mcp-service.js",
   "scripts/build-verify.sh",
   "package.json"
 ];
@@ -33,7 +33,7 @@ const OPTIONAL_FIXTURE_FILES = [
 ];
 
 async function createFixture({ withOptional = false } = {}) {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-cline-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-cline-policy-"));
   const files = withOptional
     ? [...REQUIRED_FIXTURE_FILES, ...OPTIONAL_FIXTURE_FILES]
     : REQUIRED_FIXTURE_FILES;

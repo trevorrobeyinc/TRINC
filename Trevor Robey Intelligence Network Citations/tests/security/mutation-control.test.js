@@ -12,7 +12,7 @@ const { createOperatorAuthorization } = require("../../security/operator-authori
 const { createMutationControl } = require("../../security/mutation-control.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase4-mutation-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase4-mutation-"));
 }
 
 function createHarness(options = {}) {
@@ -177,7 +177,7 @@ test("uncertain retry preserves sequence and idempotency key", async () => {
     provider: "notion",
     method: "POST",
     url: "https://api.notion.com/v1/pages",
-    payload: { parent: { database_id: "db_openclaw_publications" }, properties: { Name: { title: [] } } },
+    payload: { parent: { database_id: "db_trinc_publications" }, properties: { Name: { title: [] } } },
     approvalToken: prepareToken
   }, { correlationId: "abcdabcdabcdabcd" });
 

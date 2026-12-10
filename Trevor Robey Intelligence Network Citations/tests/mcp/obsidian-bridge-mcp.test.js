@@ -22,7 +22,7 @@ const path = require("node:path");
 
 const {
   createObsidianBridgeMcp,
-} = require("../../openclaw-bridge/mcp/obsidian-bridge-mcp/index.js");
+} = require("../../trinc-bridge/mcp/obsidian-bridge-mcp/index.js");
 
 /** Stands in for allowedVaultRoots[0] of the bridge config wherever a note tool is called. */
 const VAULT_ROOT = "/vaults/My Digital Garden";
@@ -309,12 +309,12 @@ test("priorResearch returns [] when the vault is unavailable (no cascade of call
 
 test("a vault-search hit never wakes the bridge, and a legacy fetchImpl is never called", async () => {
   const order = [];
-  const semantic = makeSemantic(() => ({ status: 200, json: { results: [{ path: "OpenClaw/x/Scout.md", chunk_text: "prior", score: 0.4 }] } }), order);
+  const semantic = makeSemantic(() => ({ status: 200, json: { results: [{ path: "TRINC/x/Scout.md", chunk_text: "prior", score: 0.4 }] } }), order);
   const strayFetch = makeStrayFetch("no lane uses fetch");
   const bridge = makeBridge(() => okResponse({ status: "healthy" }), order);
   const mcp = createObsidianBridgeMcp({ bridgeTransport: bridge.bridgeTransport, semanticRequest: semantic.semanticRequest, fetchImpl: strayFetch.fetchImpl, authToken: "t" });
   const out = await mcp.priorResearch({ topic: "aspirin" });
-  assert.deepEqual(out.map((r) => r.path), ["OpenClaw/x/Scout.md"]);
+  assert.deepEqual(out.map((r) => r.path), ["TRINC/x/Scout.md"]);
   assert.deepEqual(order, ["semantic:/v0/search"], "a vault-search hit never wakes the bridge");
   assert.equal(strayFetch.calls.length, 0, "fetch is never called");
 });
@@ -345,14 +345,14 @@ async function countReads(file, fn) {
 
 test("readNote sends vaultRoot and returns the note's text from the bridge's answer", async () => {
   const { bridgeTransport, calls } = makeBridge(() =>
-    okResponse({ path: "OpenClaw/x/Overview.md", content: "# Overview\nprior run", revision: "r1" })
+    okResponse({ path: "TRINC/x/Overview.md", content: "# Overview\nprior run", revision: "r1" })
   );
   const mcp = createObsidianBridgeMcp({ bridgeTransport, authToken: "t", vaultRoot: VAULT_ROOT });
-  assert.equal(await mcp.readNote({ notePath: "OpenClaw/x/Overview.md" }), "# Overview\nprior run");
+  assert.equal(await mcp.readNote({ notePath: "TRINC/x/Overview.md" }), "# Overview\nprior run");
   const body = JSON.parse(calls[0].body);
   assert.equal(body.tool, "obsidian_read_note");
   assert.equal(body.operation, "read_note");
-  assert.deepEqual(body.input, { vault: "My Digital Garden", vaultRoot: VAULT_ROOT, path: "OpenClaw/x/Overview.md" });
+  assert.deepEqual(body.input, { vault: "My Digital Garden", vaultRoot: VAULT_ROOT, path: "TRINC/x/Overview.md" });
 });
 
 test("vaultRoot is allowedVaultRoots[0] of the bridge config, from the same single read as the token", async () => {
@@ -403,10 +403,10 @@ test("append_note carries a deterministic idempotencyKey: a retry gets the same 
   const first = adapter();
   const retry = adapter(); // a new instance, as after a restart: nothing kept per instance may shape the key
   const content = "## Run 7 --> PASS\n\nsecond line";
-  await first.appendNote({ notePath: "OpenClaw/log.md", content });
-  await retry.appendNote({ notePath: "OpenClaw/log.md", content });
-  await first.appendNote({ notePath: "OpenClaw/other.md", content });
-  await first.appendNote({ notePath: "OpenClaw/log.md", content: `${content}!` });
+  await first.appendNote({ notePath: "TRINC/log.md", content });
+  await retry.appendNote({ notePath: "TRINC/log.md", content });
+  await first.appendNote({ notePath: "TRINC/other.md", content });
+  await first.appendNote({ notePath: "TRINC/log.md", content: `${content}!` });
   const keys = calls.map((c) => JSON.parse(c.body).input.idempotencyKey);
   assert.equal(keys.length, 4);
   assert.equal(keys[0], keys[1], "the same call gets the same key");
@@ -415,22 +415,23 @@ test("append_note carries a deterministic idempotencyKey: a retry gets the same 
   for (const key of keys) {
     assert.match(key, /^[A-Za-z0-9._:-]{1,128}$/, "marker-safe: no whitespace, no -->, short");
   }
-  // Measured 2026-11-25 and matched by an independent sha256 of the same JSON array. Once an append
-  // commits, its key stays in the bridge's ledger and in the note's marker, so a scheme change must be
+  // Measured 2026-11-25 and matched by an independent sha256 of the same JSON array; re-measured the same way
+  // on 2026-12-10, when the fixture path became TRINC/log.md (the input changed, the scheme did not). Once an
+  // append commits, its key stays in the bridge's ledger and in the note's marker, so a scheme change must be
   // a deliberate tag bump (engine-append-v2), never a silent drift that makes a retry append twice.
-  assert.equal(keys[0], "engine-append-v1:e731625e80d50e1e3b25d37d1eda6e7a469db42d524eaaf79ba1d9824e2749e3");
+  assert.equal(keys[0], "engine-append-v1:b4593be74bcb4f4b2536daadfa9079bef2460badbc5cedce531cc53ae8441636");
 });
 
 test("appendId: the same id is the same append, a new id a new one; an append without one keeps its key", async () => {
   const { bridgeTransport, calls } = makeBridge(() => okResponse({ appended: true }));
   const mcp = createObsidianBridgeMcp({ bridgeTransport, authToken: "t", vaultRoot: VAULT_ROOT, allowWrites: true });
-  const note = { notePath: "OpenClaw/log.md", content: "## Run 7 --> PASS\n\nsecond line" };
+  const note = { notePath: "TRINC/log.md", content: "## Run 7 --> PASS\n\nsecond line" };
   await mcp.appendNote(note);
   await mcp.appendNote({ ...note, appendId: "run-7" });
   await mcp.appendNote({ ...note, appendId: "run-7" });
   await mcp.appendNote({ ...note, appendId: "run-7-again" });
   const keys = calls.map((c) => JSON.parse(c.body).input.idempotencyKey);
-  assert.equal(keys[0], "engine-append-v1:e731625e80d50e1e3b25d37d1eda6e7a469db42d524eaaf79ba1d9824e2749e3", "no appendId: the key is unchanged");
+  assert.equal(keys[0], "engine-append-v1:b4593be74bcb4f4b2536daadfa9079bef2460badbc5cedce531cc53ae8441636", "no appendId: the key is unchanged");
   assert.notEqual(keys[1], keys[0], "an appendId makes it a different append");
   assert.equal(keys[2], keys[1], "the same appendId retries the same append");
   assert.notEqual(keys[3], keys[1], "a new appendId is the way past a dead key");

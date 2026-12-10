@@ -8,9 +8,9 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createSchemaEngine } = require(path.join(root, "openclaw-bridge", "dataset", "schema-engine.js"));
-const { createDatasetBuilder } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-builder.js"));
-const { createDatasetOutputManager } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-output-manager.js"));
+const { createSchemaEngine } = require(path.join(root, "trinc-bridge", "dataset", "schema-engine.js"));
+const { createDatasetBuilder } = require(path.join(root, "trinc-bridge", "dataset", "dataset-builder.js"));
+const { createDatasetOutputManager } = require(path.join(root, "trinc-bridge", "dataset", "dataset-output-manager.js"));
 const {
   copyDatasetConfigs,
   writeTaskText
@@ -27,7 +27,7 @@ function createBuilder(rootDir, overrides = {}) {
 }
 
 test("phase20 integration marks low-quality rows non-commercializable and fails validation thresholds", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase20-low-quality-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase20-low-quality-"));
   await copyDatasetConfigs(tmp);
   writeTaskText(tmp, "task-low-quality", "Tiny", {
     rights: {
@@ -54,7 +54,7 @@ test("phase20 integration marks low-quality rows non-commercializable and fails 
 });
 
 test("phase20 integration removes exact duplicates before persisting a commercializable dataset build", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase20-dedupe-build-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase20-dedupe-build-"));
   await copyDatasetConfigs(tmp);
   writeTaskText(tmp, "task-duplicate-rows", [
     "Enterprise buyers prioritize integration depth and auditability.",
@@ -84,7 +84,7 @@ test("phase20 integration removes exact duplicates before persisting a commercia
 });
 
 test("phase20 integration fails closed when provenance tracking breaks for produced rows", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase20-provenance-broken-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase20-provenance-broken-"));
   await copyDatasetConfigs(tmp);
   writeTaskText(tmp, "task-provenance-broken", "Enterprise buyers prioritize integration depth and auditability.", {
     rights: {

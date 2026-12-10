@@ -12,18 +12,18 @@ const path = require("node:path");
 
 const ROOT_DIR = path.resolve(__dirname, "../..");
 
-const { getResearchProfile, PROFILES } = require("../../openclaw-bridge/core/research-profiles.js");
-const { extractCitations, crossCheckCitations } = require("../../openclaw-bridge/core/citation-extractor.js");
-const { createWebSnapshotStore, snapshotHash } = require("../../openclaw-bridge/mcp/business-sources/web-snapshot-store.js");
-const { createWebEvidence, isOnTopic } = require("../../openclaw-bridge/mcp/business-sources/web-evidence.js");
-const { createSecFilings } = require("../../openclaw-bridge/mcp/business-sources/sec-filings.js");
-const { createWorldBank } = require("../../openclaw-bridge/mcp/business-sources/world-bank.js");
-const { createOpenAlex, abstractFromInvertedIndex } = require("../../openclaw-bridge/mcp/business-sources/openalex.js");
-const { toSearchTerms, toSearchQuery } = require("../../openclaw-bridge/mcp/business-sources/search-terms.js");
-const { createCitationReresolver } = require("../../openclaw-bridge/mcp/citation-reresolver/citation-reresolver.js");
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
-const { createAgentContextLoader } = require("../../openclaw-bridge/core/agent-context-loader.js");
-const { validateWorkflowDefinition } = require("../../openclaw-bridge/core/workflow-schema.js");
+const { getResearchProfile, PROFILES } = require("../../trinc-bridge/core/research-profiles.js");
+const { extractCitations, crossCheckCitations } = require("../../trinc-bridge/core/citation-extractor.js");
+const { createWebSnapshotStore, snapshotHash } = require("../../trinc-bridge/mcp/business-sources/web-snapshot-store.js");
+const { createWebEvidence, isOnTopic } = require("../../trinc-bridge/mcp/business-sources/web-evidence.js");
+const { createSecFilings } = require("../../trinc-bridge/mcp/business-sources/sec-filings.js");
+const { createWorldBank } = require("../../trinc-bridge/mcp/business-sources/world-bank.js");
+const { createOpenAlex, abstractFromInvertedIndex } = require("../../trinc-bridge/mcp/business-sources/openalex.js");
+const { toSearchTerms, toSearchQuery } = require("../../trinc-bridge/mcp/business-sources/search-terms.js");
+const { createCitationReresolver } = require("../../trinc-bridge/mcp/citation-reresolver/citation-reresolver.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
+const { createAgentContextLoader } = require("../../trinc-bridge/core/agent-context-loader.js");
+const { validateWorkflowDefinition } = require("../../trinc-bridge/core/workflow-schema.js");
 
 const logger = { info() {}, warn() {}, error() {} };
 const LONG_TEXT = "Average warehouse labour cost rose in 2025 according to the survey. ".repeat(10);
@@ -334,7 +334,7 @@ describe("profile seams", () => {
 });
 
 describe("business report packaging", () => {
-  const { createDeliverablePackager } = require("../../openclaw-bridge/monetization/deliverable-packager.js");
+  const { createDeliverablePackager } = require("../../trinc-bridge/monetization/deliverable-packager.js");
 
   function fixture(extra = {}) {
     return {

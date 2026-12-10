@@ -231,7 +231,7 @@ tool. Each degrades cleanly to the connector's original behavior on any failure.
    of truth for the connector's grammar; a **drift test**
    ([`test/citation-grammar.drift.test.mjs`](test/citation-grammar.drift.test.mjs)) fails if it stops
    agreeing with the engine's report-level gate
-   (`…/openclaw-bridge/core/citation-extractor.js`). It's a self-contained copy on purpose — the
+   (`…/trinc-bridge/core/citation-extractor.js`). It's a self-contained copy on purpose — the
    connector runs from a staged internal-volume directory (see "TCC / staging") and cannot
    `require()` across to the engine package at runtime.
 3. **Robustness** ([`src/robust.js`](src/robust.js)). A TTL response cache (**never caches a

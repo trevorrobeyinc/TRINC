@@ -50,22 +50,17 @@ search_lines() {
   grep -R -nE --include='*.js' --include='*.ts' --include='*.sh' -- "$pattern" "$@" || true
 }
 
-# ── Phase 26A prerequisite files ──
+# ── Phase 26 files ──
+# The bridge gateway (server.ts, worker.ts, state-store.ts, types.ts, bridge-auth.js,
+# bridge-routing.js, mcp-transport.js) was removed on 2026-12-10 with the OpenClaw relabel:
+# nothing started it. What Phase 26 still guards is the execution router.
 REQUIRED_FILES=(
   "$ROOT/README.md"
   "$ROOT/docs/attack-surface.md"
   "$ROOT/docs/supervisor-architecture.md"
   "$ROOT/docs/phase26-bridge-runtime-and-execution-routing.md"
-  "$ROOT/openclaw-bridge/bridge/bridge-routing.js"
-  "$ROOT/openclaw-bridge/bridge/bridge-auth.js"
-  "$ROOT/openclaw-bridge/bridge/server.ts"
-  "$ROOT/openclaw-bridge/bridge/worker.ts"
-  "$ROOT/openclaw-bridge/bridge/state-store.ts"
-  "$ROOT/openclaw-bridge/bridge/types.ts"
-  "$ROOT/openclaw-bridge/src/core/execution-router.ts"
-  "$ROOT/tests/security/phase26-bridge-routing.test.js"
-  "$ROOT/tests/security/phase26-bridge-auth.test.js"
-  "$ROOT/tests/security/phase26-policy-gate.test.js"
+  "$ROOT/trinc-bridge/src/core/execution-router.ts"
+  "$ROOT/tests/security/phase26-execution-routing.test.js"
   "$ROOT/scripts/verify-phase26-policy.sh"
   "$ROOT/scripts/build-verify.sh"
   "$ROOT/package.json"
@@ -76,42 +71,14 @@ for file in "${REQUIRED_FILES[@]}"; do
   [[ -f "$file" ]] || fail "Missing Phase 26 file: $file"
 done
 
-# ── Phase 26A checks (prerequisite slice) ──
+# The gateway must stay gone.
+for gone in server.ts worker.ts state-store.ts types.ts bridge-auth.js bridge-routing.js mcp-transport.js; do
+  [[ ! -e "$ROOT/trinc-bridge/bridge/$gone" ]] || fail "Removed gateway file is back: trinc-bridge/bridge/$gone"
+done
+
 search_quiet 'Phase 26A' "$ROOT/docs/phase26-bridge-runtime-and-execution-routing.md" || fail "Phase 26 doc must reference Phase 26A prerequisite slice"
-search_quiet '/mcp' "$ROOT/openclaw-bridge/bridge/server.ts" || fail "bridge server must expose /mcp streamable endpoint"
-search_quiet 'createBridgePrincipalResolver' "$ROOT/openclaw-bridge/bridge/server.ts" || fail "bridge server must use shared principal resolver"
-search_quiet '/mcp/events' "$ROOT/openclaw-bridge/bridge/bridge-routing.js" || fail "legacy /mcp/events route alias must remain mapped"
-search_quiet '/operator/mcp/messages' "$ROOT/openclaw-bridge/bridge/bridge-routing.js" || fail "operator MCP route must remain explicit"
-
-# ── Phase 26 full consolidation checks ──
-search_quiet 'JobExecutionContext' "$ROOT/openclaw-bridge/bridge/types.ts" || fail "types.ts must define JobExecutionContext"
-search_quiet 'JobExecutionResult' "$ROOT/openclaw-bridge/bridge/types.ts" || fail "types.ts must define JobExecutionResult"
-search_quiet 'BridgePrincipalKind' "$ROOT/openclaw-bridge/bridge/types.ts" || fail "types.ts must define BridgePrincipalKind"
-search_quiet 'ExecutionOutcome' "$ROOT/openclaw-bridge/bridge/types.ts" || fail "types.ts must define ExecutionOutcome"
-search_quiet 'execution_context' "$ROOT/openclaw-bridge/bridge/types.ts" || fail "JobRecord must include execution_context field"
-search_quiet 'execution_result' "$ROOT/openclaw-bridge/bridge/types.ts" || fail "JobRecord must include execution_result field"
-search_quiet 'setExecutionResult' "$ROOT/openclaw-bridge/bridge/state-store.ts" || fail "state-store must expose setExecutionResult"
-search_quiet 'executionContext' "$ROOT/openclaw-bridge/bridge/state-store.ts" || fail "state-store createJob must accept executionContext"
-search_quiet 'createExecutionRouter' "$ROOT/openclaw-bridge/bridge/server.ts" || fail "bridge server must create execution router"
-search_quiet 'executionRouter' "$ROOT/openclaw-bridge/bridge/worker.ts" || fail "worker must accept execution router"
-search_quiet 'executeViaRouter' "$ROOT/openclaw-bridge/bridge/worker.ts" || fail "worker must route jobs through execution router"
-search_quiet 'fail-closed' "$ROOT/openclaw-bridge/bridge/worker.ts" || fail "worker must fail-closed on missing context/router"
-search_quiet 'phase26-bridge-node' "$ROOT/openclaw-bridge/src/core/execution-router.ts" || fail "execution router must use Phase 26 node ID"
-search_quiet 'phase26_jobs_routed' "$ROOT/openclaw-bridge/src/core/execution-router.ts" || fail "execution router must track Phase 26 routing counters"
-
-# ── Safety boundary checks ──
-UNSAFE_PHASE26="$(search_lines 'workspace/operator-briefs/sider|approved-response|reentry-manifest' \
-  "$ROOT/openclaw-bridge/bridge/bridge-auth.js" \
-  "$ROOT/openclaw-bridge/bridge/bridge-routing.js" \
-  "$ROOT/openclaw-bridge/bridge/server.ts" \
-  "$ROOT/openclaw-bridge/bridge/worker.ts")"
-if [[ -n "$UNSAFE_PHASE26" ]]; then
-  echo "$UNSAFE_PHASE26" >&2
-  fail "Phase 26 must not implement Sider export/re-entry or browser/login automation features"
-fi
-
-# ── Direct external tool execution must remain blocked ──
-search_quiet 'TOOL_EXECUTION_BLOCKED' "$ROOT/openclaw-bridge/bridge/server.ts" || fail "bridge server must block direct tool execution"
+search_quiet 'phase26-bridge-node' "$ROOT/trinc-bridge/src/core/execution-router.ts" || fail "execution router must use Phase 26 node ID"
+search_quiet 'phase26_jobs_routed' "$ROOT/trinc-bridge/src/core/execution-router.ts" || fail "execution router must track Phase 26 routing counters"
 
 # ── CI/build wiring checks ──
 search_quiet 'verify-phase26-policy\.sh' "$ROOT/scripts/build-verify.sh" || fail "build-verify.sh must include verify-phase26-policy.sh"
@@ -149,4 +116,4 @@ if (!buildVerify.includes("verify-phase26-policy.sh")) {
 }
 NODE
 
-echo "Phase 26 bridge runtime and execution-router consolidation policy verification passed"
+echo "Phase 26 execution-router policy verification passed (bridge gateway removed 2026-12-10)"

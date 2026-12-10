@@ -20,18 +20,21 @@ satisfy Cal. Bus. & Prof. Code §17910.5(a) and the legal name complies with
 Cal. Corp. Code §17701.08(e). The repository name `trevor-robey-inc-agents`
 is the product/code-stack slug under that legal entity.
 
-## Upstream patterns
+## The engine: TRINC
 
-**OpenClaw (open-source agent framework — clean-room derivative)** — OpenClaw
-is the open-source engine that powers trevor-robey-inc agents, not a brand
-owned by Trevor Robey Intelligence Network Citations LLC. Architectural patterns from the OpenClaw open-source
-project line are preserved as a clean-room derivative. The
-`openclaw-bridge/openclaw.json` flag `cleanRoomDerivative: true` is the
-canonical anchor. The `openclaw-bridge/` directory name is intentionally
-retained as upstream attribution. trevor-robey-inc-agents claims no authorship
-of OpenClaw and is not affiliated with or endorsed by any OpenClaw-branded
-product, including the consumer "Personal AI assistant" distributed at
-`openclaw.ai`.
+**TRINC** is the engine behind trevor-robey-inc-agents, written by Trevor
+Robey and owned by Trevor Robey Intelligence Network Citations LLC. Reports are
+written by hosted Claude models under its citation gates.
+
+**Provenance.** Until 2026-12-02 the engine was called OpenClaw and credited
+"Powered by OpenClaw". Its early design borrowed a few conventions from the
+open-source OpenClaw project (MIT licence; github.com/openclaw/openclaw, the
+assistant distributed at `openclaw.ai`): a single local gateway, a JSON runtime
+config file and per-role identity files. The engine contains no OpenClaw code,
+package or licence text, and is not affiliated with or endorsed by the OpenClaw
+project. On 2026-12-10, by the operator's decision of 2026-12-02, every
+OpenClaw name in the engine was relabelled TRINC, and the dormant local
+gateway modelled on OpenClaw's was removed.
 
 ## Major code dependencies
 
@@ -79,8 +82,8 @@ shipped, downloaded, run, or relied on by trevor-robey-inc-agents:
 
 - Qwen2.5-7B-Instruct — not downloaded; not bundled.
 - OpenBioLLM-Llama3-8B — not downloaded; not bundled.
-- The `openclaw` macOS cask and the `openclaw-cli` Homebrew formula
-  (consumer products from `openclaw.ai`) are unrelated to this project.
+- OpenClaw (the `openclaw` macOS cask, the `openclaw-cli` Homebrew formula and
+  any OpenClaw package): not installed, not bundled, not run.
 
 No model weights are shipped to buyers. Reports are written by hosted Claude models. The only
 models the system runs locally are retrieval models that search its own past research: the
@@ -90,8 +93,8 @@ never as a citation; a deliverable reports at most how many past items they matc
 
 ## Trademarks
 
-OpenClaw is referenced solely for clean-room provenance and is not used as a
-trademark of trevor-robey-inc-agents. Other product, organization, and source
+OpenClaw is named above solely for provenance and is not used as a trademark
+of trevor-robey-inc-agents. Other product, organization, and source
 names referenced above are trademarks or service marks of their respective
 owners. Their use in this NOTICE indicates dependency, not endorsement.
 

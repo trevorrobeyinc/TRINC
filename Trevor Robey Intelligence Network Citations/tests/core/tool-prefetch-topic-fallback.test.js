@@ -10,7 +10,7 @@ const os = require("node:os");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
 
 function tmpRootWithMap(roleMappings) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "prefetch-topic-"));

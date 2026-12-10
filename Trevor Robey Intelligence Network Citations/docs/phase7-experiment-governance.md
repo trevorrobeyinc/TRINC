@@ -107,7 +107,7 @@ Boot sequence:
 1. `mcp-service.initialize()` runs once.
 2. Startup verifies stored replay integrity.
 3. Startup runs `verifyPhase7StartupIntegrity(...)`.
-4. `bridge/server.ts` awaits `mcpService.initialize()` before listeners are opened.
+4. (Retired 2026-12-10: `bridge/server.ts`, which awaited `mcpService.initialize()` before opening listeners, was removed with the bridge gateway.)
 
 Startup checks:
 - Decision hash chain integrity.

@@ -8,7 +8,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "../..");
 
 test("supervisor execution path is hard denied in router source", () => {
-  const filePath = path.join(root, "openclaw-bridge", "src", "core", "execution-router.ts");
+  const filePath = path.join(root, "trinc-bridge", "src", "core", "execution-router.ts");
   const source = fs.readFileSync(filePath, "utf8");
 
   assert.match(source, /supervisor:\s*\{\s*canExecuteTools:\s*false/);
@@ -16,7 +16,7 @@ test("supervisor execution path is hard denied in router source", () => {
 });
 
 test("supervisor registry contains no supervisor role grants", () => {
-  const registryPath = path.join(root, "openclaw-bridge", "supervisor", "supervisor-registry.json");
+  const registryPath = path.join(root, "trinc-bridge", "supervisor", "supervisor-registry.json");
   const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
 
   for (const entry of registry) {

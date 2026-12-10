@@ -4,7 +4,7 @@ const { describe, it, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
 
 const ROOT_DIR = path.resolve(__dirname, "..", "..");
 
@@ -249,7 +249,7 @@ describe("tool-prefetch", () => {
 
     // The real fetcher attaches the denominator, rule and sort as non-enumerable properties.
     function asCohort(records, eligibleTotal) {
-      const { SELECTION_RULE, COHORT_SORT } = require("../../openclaw-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
+      const { SELECTION_RULE, COHORT_SORT } = require("../../trinc-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
       const arr = records.slice();
       Object.defineProperty(arr, "eligibleTotal", { value: eligibleTotal, enumerable: false });
       Object.defineProperty(arr, "selectionRule", { value: SELECTION_RULE, enumerable: false });
@@ -258,7 +258,7 @@ describe("tool-prefetch", () => {
     }
 
     it("shows the competitive_intel_analyst N of M and every design field the cohort fetcher returned", async () => {
-      const { SELECTION_RULE } = require("../../openclaw-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
+      const { SELECTION_RULE } = require("../../trinc-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
       const prefetch = createToolPrefetch({
         toolUniverseMcp: createMockToolUniverseMcp([], { whenExhausted: [] }),
         logger,
@@ -390,7 +390,7 @@ describe("tool-prefetch", () => {
   // 2026-11-06: run #7's report credited its ClinicalTrials.gov records to "ToolUniverse",
   // copied from this Source line. A local fetcher now names its own public source.
   describe("source label", () => {
-    const { LOCAL_SOURCE_LABELS } = require("../../openclaw-bridge/core/tool-prefetch.js");
+    const { LOCAL_SOURCE_LABELS } = require("../../trinc-bridge/core/tool-prefetch.js");
 
     it("names the registry for a local fetcher and ToolUniverse only for a ToolUniverse tool", async () => {
       const fs = require("node:fs");
@@ -455,7 +455,7 @@ describe("tool-prefetch", () => {
   describe("computed counts reach every section of the run (Phase 1b)", () => {
     const fs = require("node:fs");
     const os = require("node:os");
-    const FC = require("../../openclaw-bridge/core/fact-compiler.js");
+    const FC = require("../../trinc-bridge/core/fact-compiler.js");
     const FIXTURE_CSV = path.join(__dirname, "..", "fixtures", "run7-als-benchmark", "design-benchmark.csv");
     const RUN7_INPUTS = { indication: "amyotrophic lateral sclerosis" };
     const RUN = { missionId: "mission-run7" };

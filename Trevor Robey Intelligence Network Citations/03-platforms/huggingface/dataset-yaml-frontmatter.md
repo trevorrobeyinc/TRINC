@@ -1,6 +1,6 @@
 # HuggingFace — dataset card YAML front-matter (canonical)
 
-> **Filled 2026-06-10.** This is the authoritative front-matter for the gated sample. It is already embedded at the top of the live dataset card [`gated-teaser/README.md`](gated-teaser/README.md) — edit there; this file is the reference/explainer. (Slug corrected from the stale `openclaw-pharmacovigilance-teaser` to a brand-clean name.)
+> **Filled 2026-06-10.** This is the authoritative front-matter for the gated sample. It is already embedded at the top of the live dataset card [`gated-teaser/README.md`](gated-teaser/README.md) — edit there; this file is the reference/explainer. (Slug corrected from the stale `trinc-pharmacovigilance-teaser` to a brand-clean name.)
 
 - **Repo id (recommended):** `trevorrobeyinc/pharmacovigilance-ici-adverse-events` (see [`org-setup.md`](org-setup.md))
 - **License:** `cc-by-nc-4.0` — sample is shareable non-commercially with attribution; production deliverables remain research-use-only under the DSA.

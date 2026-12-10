@@ -144,7 +144,7 @@ function createSbomGenerator(options = {}) {
           license: safeString(pkg.license) || "UNKNOWN"
         },
         tools: [{
-          vendor: "OpenClaw",
+          vendor: "TRINC",
           name: "phase12-sbom-generator",
           version: "1.0.0"
         }]

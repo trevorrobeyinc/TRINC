@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createTaskDefinition, validateTaskDefinition } = require("../../openclaw-bridge/core/task-definition-schema.js");
+const { createTaskDefinition, validateTaskDefinition } = require("../../trinc-bridge/core/task-definition-schema.js");
 
 test("phase14 task definition determinism: same input -> same task id", () => {
   const input = {

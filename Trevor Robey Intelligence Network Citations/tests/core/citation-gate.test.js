@@ -7,8 +7,8 @@ const path = require("node:path");
 const {
   verifyReportCitations, annotateUngrounded, annotateSubtaskOutputs, countUnmarkedUntraced, collectFetchedIds,
   collectFetchedKeys, checkRetractions, DEFAULT_MIN_GROUNDED_RATIO, resolveConfiguredGroundedFloor, meetsGroundedFloor
-} = require("../../openclaw-bridge/core/citation-gate.js");
-const { crossCheckCitations } = require("../../openclaw-bridge/core/citation-extractor.js");
+} = require("../../trinc-bridge/core/citation-gate.js");
+const { crossCheckCitations } = require("../../trinc-bridge/core/citation-extractor.js");
 
 function fakeReader(map) {
   return (p) => {
@@ -409,7 +409,7 @@ describe("citation-gate", () => {
   // enricher links its first labelled PMID ("PMID: [[PMID-a|PMID: a]], b"). Every later list item must
   // still reach the gate, the retraction screen and the marks. These tests run the real enricher.
   describe("an enriched PMID list reaches the gate, the screen and the marks (review F1)", () => {
-    const { enrichWithWikiLinks } = require("../../openclaw-bridge/core/wiki-link-enricher.js");
+    const { enrichWithWikiLinks } = require("../../trinc-bridge/core/wiki-link-enricher.js");
     const written = "Two randomized trials (PMID: 31111111, 32222222) reported a survival benefit.";
     const enriched = enrichWithWikiLinks(written).markdown;
 

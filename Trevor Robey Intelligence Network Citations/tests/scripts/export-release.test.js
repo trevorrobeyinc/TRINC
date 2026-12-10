@@ -23,7 +23,7 @@ function runNode(scriptRelPath, args, cwd) {
 
 // A gate-passed mission, packaged and approved; `chembl` adds a ChEMBL id to its section.
 async function approvedRelease(label, { reresolutionCompleted = true, chembl = false } = {}) {
-  const fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), `openclaw-export-release-${label}-`));
+  const fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), `trinc-export-release-${label}-`));
   await copyMonetizationConfigs(fixtureRoot);
   const missionId = `mission-export-release-${label}`;
   const outputPath = writeTaskOutput(fixtureRoot, `task-export-release-${label}`, "sample-research-output.md");

@@ -8,10 +8,10 @@ const fsp = require("node:fs/promises");
 const { createApiGovernance } = require("../security/api-governance.js");
 const { createArxivClient } = require("../integrations/mcp/arxiv-client.js");
 const { createSemanticScholarClient } = require("../integrations/mcp/semantic-scholar-client.js");
-const { createArxivMcp } = require("../openclaw-bridge/mcp/arxiv-mcp.js");
-const { createSemanticScholarMcp } = require("../openclaw-bridge/mcp/semantic-scholar-mcp.js");
-const { createMcpService } = require("../openclaw-bridge/mcp/mcp-service.js");
-const { TOOL_EGRESS_POLICIES } = require("../openclaw-bridge/execution/egress-policy.js");
+const { createArxivMcp } = require("../trinc-bridge/mcp/arxiv-mcp.js");
+const { createSemanticScholarMcp } = require("../trinc-bridge/mcp/semantic-scholar-mcp.js");
+const { createMcpService } = require("../trinc-bridge/mcp/mcp-service.js");
+const { TOOL_EGRESS_POLICIES } = require("../trinc-bridge/execution/egress-policy.js");
 const { canonicalize, safeString, sha256 } = require("../workflows/governance-automation/common.js");
 const {
   createMemoryLogger,
@@ -144,7 +144,7 @@ async function probeDirectClient(provider, timeoutMs) {
 }
 
 async function probeControlledRetry(provider) {
-  const governance = await createTempGovernance(`openclaw-mcp-retry-${provider}`);
+  const governance = await createTempGovernance(`trinc-mcp-retry-${provider}`);
   const callTimes = [];
   const body = createSuccessBody(provider);
   const module = createMcpModule(provider, {
@@ -192,7 +192,7 @@ async function probeControlledRetry(provider) {
 }
 
 async function probeControlledTimeout(provider) {
-  const governance = await createTempGovernance(`openclaw-mcp-timeout-${provider}`);
+  const governance = await createTempGovernance(`trinc-mcp-timeout-${provider}`);
   let callCount = 0;
   const module = createMcpModule(provider, {
     apiGovernance: governance,
@@ -229,7 +229,7 @@ async function probeControlledTimeout(provider) {
 }
 
 async function probeMcpService(provider, timeoutMs) {
-  const governance = await createTempGovernance(`openclaw-mcp-service-${provider}`);
+  const governance = await createTempGovernance(`trinc-mcp-service-${provider}`);
   const logger = createMemoryLogger();
   const service = createMcpService({
     apiGovernance: governance,
@@ -323,7 +323,7 @@ async function main() {
   }
 
   const summary = canonicalize({
-    backoff_evidence_note: "No explicit sleep/backoff delay is implemented in openclaw-bridge/mcp/base-mcp.js; current evidence proves bounded retries and timeout/error wrapping.",
+    backoff_evidence_note: "No explicit sleep/backoff delay is implemented in trinc-bridge/mcp/base-mcp.js; current evidence proves bounded retries and timeout/error wrapping.",
     completed_at: new Date().toISOString(),
     overall_status: classifyOverallStatus(results),
     providers: args.providers,

@@ -74,7 +74,7 @@ search_quiet 'policy-and-tests' "$GUIDE" || fail "Workflow guide must document p
 search_quiet 'build:verify' "$GUIDE" || fail "Workflow guide must document deterministic-build-verify repro path"
 search_quiet 'If there is no PR yet, open the PR first' "$GUIDE" || fail "Workflow guide must document the no-PR fallback"
 search_quiet 'external provider' "$GUIDE" || fail "Workflow guide must document external-provider fallback"
-search_quiet 'OPENCLAW_ALLOW_MAIN_COMMIT=1' "$GUIDE" || fail "Workflow guide must document the emergency bypass"
+search_quiet 'TRINC_ALLOW_MAIN_COMMIT=1' "$GUIDE" || fail "Workflow guide must document the emergency bypass"
 
 TEMPLATE="$ROOT/.github/pull_request_template.md"
 search_quiet '^## Phase$' "$TEMPLATE" || fail "PR template must include Phase section"
@@ -85,7 +85,7 @@ search_quiet '^## Post-Merge Checklist$' "$TEMPLATE" || fail "PR template must i
 search_quiet 'gh-fix-ci' "$TEMPLATE" || fail "PR template must document gh-fix-ci CI triage guidance"
 
 HOOK="$ROOT/.githooks/pre-commit"
-search_quiet 'OPENCLAW_ALLOW_MAIN_COMMIT=1' "$HOOK" || fail "Pre-commit hook must support OPENCLAW_ALLOW_MAIN_COMMIT=1"
+search_quiet 'TRINC_ALLOW_MAIN_COMMIT=1' "$HOOK" || fail "Pre-commit hook must support TRINC_ALLOW_MAIN_COMMIT=1"
 search_quiet 'bash scripts/start-phase-branch\.sh <phase-number> <phase-slug>' "$HOOK" || fail "Pre-commit hook must point operators to start-phase-branch.sh"
 
 ROOT_DIR="$ROOT" node <<'NODE'

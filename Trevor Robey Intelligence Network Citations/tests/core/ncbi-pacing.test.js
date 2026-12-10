@@ -7,7 +7,7 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createNcbiPacing, DEFAULT_MAX_RETRY_AFTER_MS } = require("../../openclaw-bridge/core/ncbi-pacing.js");
+const { createNcbiPacing, DEFAULT_MAX_RETRY_AFTER_MS } = require("../../trinc-bridge/core/ncbi-pacing.js");
 
 // A clock that only moves when `sleep` is called (or when a test advances it), so spacing is proven without real
 // delays.

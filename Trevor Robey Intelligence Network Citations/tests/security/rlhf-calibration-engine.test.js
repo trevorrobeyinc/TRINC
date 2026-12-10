@@ -16,7 +16,7 @@ const {
 } = require("../../analytics/rlhf-quality/calibration-engine.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase6-calibration-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase6-calibration-"));
 }
 
 function hashFile(filePath) {

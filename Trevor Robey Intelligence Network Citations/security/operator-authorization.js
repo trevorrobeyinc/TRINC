@@ -2,7 +2,7 @@
 
 const crypto = require("node:crypto");
 
-const { createCredentialBroker } = require("../openclaw-bridge/security/credential-broker.js");
+const { createCredentialBroker } = require("../trinc-bridge/security/credential-broker.js");
 
 function normalizeString(value) {
   return typeof value === "string" ? value.trim() : "";

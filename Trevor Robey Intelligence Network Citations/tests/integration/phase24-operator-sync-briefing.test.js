@@ -8,10 +8,10 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { createMcpService } = require("../../openclaw-bridge/mcp/mcp-service.js");
+const { createMcpService } = require("../../trinc-bridge/mcp/mcp-service.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase24-integration-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase24-integration-"));
 }
 
 test("phase24 prepare flow writes operator briefing artifacts and keeps research methods disabled", async () => {

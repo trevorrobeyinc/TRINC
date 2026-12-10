@@ -5,10 +5,10 @@ const path = require("node:path");
 
 function requiredFiles(rootDir) {
   return [
-    "openclaw-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js",
-    "openclaw-bridge/mcp/tooluniverse-mcp/tu-process-manager.js",
-    "openclaw-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js",
-    "openclaw-bridge/mcp/tooluniverse-mcp/tu-schema.js",
+    "trinc-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js",
+    "trinc-bridge/mcp/tooluniverse-mcp/tu-process-manager.js",
+    "trinc-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js",
+    "trinc-bridge/mcp/tooluniverse-mcp/tu-schema.js",
     "vendor/tooluniverse/.git",
     "config/dataset-schemas.json",
     "config/mission-templates.json",
@@ -17,7 +17,7 @@ function requiredFiles(rootDir) {
 }
 
 function verifyMethodRegistry(rootDir) {
-  const registryPath = path.join(rootDir, "openclaw-bridge", "bridge", "mcp-method-registry.js");
+  const registryPath = path.join(rootDir, "trinc-bridge", "bridge", "mcp-method-registry.js");
   if (!fs.existsSync(registryPath)) {
     return { ok: false, reason: "mcp-method-registry.js not found" };
   }
@@ -38,7 +38,7 @@ function verifyMethodRegistry(rootDir) {
 }
 
 function verifyEgressPolicy(rootDir) {
-  const policyPath = path.join(rootDir, "openclaw-bridge", "execution", "egress-policy.js");
+  const policyPath = path.join(rootDir, "trinc-bridge", "execution", "egress-policy.js");
   if (!fs.existsSync(policyPath)) {
     return { ok: false, reason: "egress-policy.js not found" };
   }
@@ -50,9 +50,9 @@ function verifyEgressPolicy(rootDir) {
 }
 
 function verifyFeatureFlag(rootDir) {
-  const configPath = path.join(rootDir, "openclaw-bridge", "openclaw.json");
+  const configPath = path.join(rootDir, "trinc-bridge", "trinc.json");
   if (!fs.existsSync(configPath)) {
-    return { ok: false, reason: "openclaw.json not found" };
+    return { ok: false, reason: "trinc.json not found" };
   }
   try {
     const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
@@ -62,7 +62,7 @@ function verifyFeatureFlag(rootDir) {
     }
     return { ok: true };
   } catch (error) {
-    return { ok: false, reason: `Failed to parse openclaw.json: ${error.message}` };
+    return { ok: false, reason: `Failed to parse trinc.json: ${error.message}` };
   }
 }
 

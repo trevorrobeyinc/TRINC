@@ -1,8 +1,8 @@
-# OpenClaw Command Center (Obsidian Plugin)
+# TRINC Command Center (Obsidian Plugin)
 
 ## What This Is
 
-Obsidian plugin that turns a vault into the single UI for the OpenClaw biomedical research pipeline. Dispatches multi-agent workflows, monitors progress in a sidebar, auto-generates interlinked vault notes, and runs Zettelkasten graph analysis on results.
+Obsidian plugin that turns a vault into the single UI for the TRINC biomedical research pipeline. Dispatches multi-agent workflows, monitors progress in a sidebar, auto-generates interlinked vault notes, and runs Zettelkasten graph analysis on results.
 
 ## Tech Stack
 
@@ -14,7 +14,7 @@ Obsidian plugin that turns a vault into the single UI for the OpenClaw biomedica
 ## Quick Reference
 
 ```bash
-cd /Users/myhome/TRINC/Claude/obsidian-command-center   # path corrected 2026-10-07 (was the pre-rename ...-openclaw-command-center)
+cd /Users/myhome/TRINC/Claude/obsidian-command-center   # path corrected 2026-10-07 (was the pre-rename ...-trinc-command-center)
 npm run build
 npm run dev
 npm test              # unit tests for the pure modules (node --test, strip-types); no Obsidian needed
@@ -24,7 +24,7 @@ npm run lint:transport  # fails on createServer( or .listen( anywhere in src exc
 Plugin output goes to `main.js` in the project root (gitignored). Obsidian loads the copy in
 `/Users/myhome/My Digital Garden/.obsidian/plugins/command-center/`, so a build is not live until
 `main.js` is copied there (see the `deploy-surface` skill) — and **a plugin reload cancels a run in
-progress**, so deploy only when `obsidian_openclaw_status` shows `process_running:false`. `tsc --noEmit`
+progress**, so deploy only when `obsidian_trinc_status` shows `process_running:false`. `tsc --noEmit`
 reports 4 pre-existing errors in `src/workflow/workflow-modal.ts` (esbuild does not typecheck, so the
 build is unaffected); a change that adds a fifth is yours.
 
@@ -32,7 +32,7 @@ build is unaffected); a change that adds a fifth is yours.
 
 ### MCP Bridge (Unix socket `command-center.sock`)
 
-The plugin runs an in-process HTTP bridge providing **32 tools** (7 `obsidian_*` + 16 `obsidian_openclaw_*` + 7 `zk_*` + 2 `video_pipeline_*`; engine suite added 2026-08-20; `obsidian_openclaw_publish_vault` + `obsidian_openclaw_research_memory_search` added 2026-09-22 — both spawn engine CLIs, no gate, no model spend; the memory search honours the engine's `researchMemory.enabled` switch). Since **bridges-uds (2026-11-24)** it serves only the Unix socket `~/.local/state/trinc/run/command-center.sock` (run directory 0700, socket 0600; it was HTTPS on TCP :8799 before), and the canonical copilot-everything vault bridge (once :8798) serves `vault-bridge.sock` in the same directory. There is no TCP listener, no TCP fallback and no TLS on either link; the bearer token (`~/.config/openclaw-command-center/bridge-token`) and the browser guard stay. Health check: `node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs` (never type a socket path on a command line).
+The plugin runs an in-process HTTP bridge providing **32 tools** (7 `obsidian_*` + 16 `obsidian_trinc_*` + 7 `zk_*` + 2 `video_pipeline_*`; engine suite added 2026-08-20; `obsidian_trinc_publish_vault` + `obsidian_trinc_research_memory_search` added 2026-09-22 — both spawn engine CLIs, no gate, no model spend; the memory search honours the engine's `researchMemory.enabled` switch). Since **bridges-uds (2026-11-24)** it serves only the Unix socket `~/.local/state/trinc/run/command-center.sock` (run directory 0700, socket 0600; it was HTTPS on TCP :8799 before), and the canonical copilot-everything vault bridge (once :8798) serves `vault-bridge.sock` in the same directory. There is no TCP listener, no TCP fallback and no TLS on either link; the bearer token (`~/.config/trinc-command-center/bridge-token`) and the browser guard stay. Health check: `node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs` (never type a socket path on a command line).
 
 - **`src/bridge/uds-listener.ts` is byte-identical** with Viz Studio's copy and the vault bridge's `udsListener.ts`
   (`ops/tr-suite/verify.sh` compares them). Never edit one copy: change all three together. It is the only file in
@@ -51,11 +51,11 @@ The plugin runs an in-process HTTP bridge providing **32 tools** (7 `obsidian_*`
   (`requestOverSocket`, 10 s timeout, no CA). A missing socket (ENOENT: bridge not running) or a trust refusal is a
   logged `notify` failure in the post-run ledger, never a TCP retry.
 
-**Run dispatch contract (2026-10-07).** This is the door a Claude Code session uses to start OpenClaw runs
-(through the stdio adapter's `openclaw` profile, `Copilot-Everything/bridges/obsidian-stdio-adapter/`), so
+**Run dispatch contract (2026-10-07).** This is the door a Claude Code session uses to start TRINC runs
+(through the stdio adapter's `trinc` profile, `Copilot-Everything/bridges/obsidian-stdio-adapter/`), so
 the plugin's post-run chain runs with nobody operating Obsidian:
 
-- `obsidian_openclaw_run_workflow` accepts `dry_run:true`: every pre-start check runs (template exists, required
+- `obsidian_trinc_run_workflow` accepts `dry_run:true`: every pre-start check runs (template exists, required
   inputs present, no run active) and it returns before anything is spawned. A
   reply WITHOUT `dry_run:true` means the bridge predates the parameter — callers must treat that as "a run may
   have started".
@@ -63,7 +63,7 @@ the plugin's post-run chain runs with nobody operating Obsidian:
   engine's approval for that run. The engine's YubiKey operator-approve gate was retired that day, and with it
   `--operator-approve`, the `operator_gate_*` refusal codes and `src/subprocess/gate-denial.ts`. An engine that
   dies before writing a workflow id still answers `engine_exited_before_start` with its stderr tail.
-- `obsidian_openclaw_status` keeps its existing `status` key (the engine's own workflow.json status, which goes
+- `obsidian_trinc_status` keeps its existing `status` key (the engine's own workflow.json status, which goes
   terminal BEFORE the plugin's enrichment stages run) and adds `process_running`, `engine_status`, `post_run`
   and `post_run_done`. `post_run` is the per-stage ledger for the stages in `main.ts` `onWorkflowComplete`
   (`notes, notify, miyo, zk, memory, open` → `pending|running|ok|skipped|failed` + a short detail); it lives in
@@ -76,8 +76,8 @@ the plugin's post-run chain runs with nobody operating Obsidian:
   `workflow.json` (run #2's reply was 483 K characters, one field being a 428 KB graveyard memo), so
   `src/workflow/status-compaction.ts` replaces any step `result` or artifact over 4,000 characters with a size
   summary (`{trimmed, chars, fields, hint}`) unless the call passes `verbose:true`. The content is served by
-  `obsidian_openclaw_results` / `_artifacts` / `_citation_integrity`. Step ids, statuses, errors, `post_run` and
-  `post_run_done` are never touched. `verbose` exists on the bridge only: the stdio adapter's `openclaw` profile still
+  `obsidian_trinc_results` / `_artifacts` / `_citation_integrity`. Step ids, statuses, errors, `post_run` and
+  `post_run_done` are never touched. `verbose` exists on the bridge only: the stdio adapter's `trinc` profile still
   validates status as no-argument, so Claude Code always receives the compact form.
 - **Node builtins are imported statically, never with `import()` (2026-10-08).** esbuild (cjs, node) rewrites a static
   `import { spawn } from "child_process"` to `require()` but leaves a dynamic `await import("child_process")` as a real
@@ -172,11 +172,11 @@ confirm and phase 3's `videoBackend` switch are gone (`test/video-raycast-path-r
 The canonical Obsidian MCP bridge (with auth, replay protection, idempotency) lives at:
 `/Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-copilot-bridge/`
 
-### OpenClaw Integration
+### TRINC Integration
 
 Spawns `scripts/run-workflow.js` in `/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/` via `child_process.spawn()`. The tracker polls `workflow.json` every 2s for progress and completion detection. On completion (since 2026-09-22) it **rehydrates** the vault notes the engine already wrote — `waitForEngineVaultNotes` + `rehydrateEngineNotes` in `src/notes/note-generator.ts` read `artifacts.vault_notes` from `workflow.json` — and runs only its enrichment stages (chat bubble, semantic-search index, LLM Zettelkasten linking, research-memory ingest); `generateWorkflowNotes` is the fallback for runs the engine did not write. On load it backfills (`scripts/publish-workflow-to-vault.js --all`, setting `backfillVaultNotesOnLoad`) and links up to `zkCatchUpMaxPerLoad` synthesizer notes that lack the Zettelkasten section (`zkCatchUpOnLoad`). The single "Open Pipeline" ribbon icon opens the pipeline status sidebar; no automatic visualization handoff. (InfraNodus integration was fully removed 2026-05-06 — no local clone, no webview handoff, no MCP server.)
 
-- **PATH enrichment**: `src/subprocess/openclaw-runner.ts:73-89` enriches the spawned subprocess PATH to include `~/.local/bin` (claude CLI), nvm node bin, `/opt/homebrew/bin`, and `/usr/local/bin`. Without this, Obsidian launched from Finder/Spotlight inherits a minimal PATH that breaks `claude -p` spawning.
+- **PATH enrichment**: `src/subprocess/trinc-runner.ts:73-89` enriches the spawned subprocess PATH to include `~/.local/bin` (claude CLI), nvm node bin, `/opt/homebrew/bin`, and `/usr/local/bin`. Without this, Obsidian launched from Finder/Spotlight inherits a minimal PATH that breaks `claude -p` spawning.
 
 ### Zettelkasten (this plugin's own engine since 2026-12-01)
 
@@ -199,7 +199,7 @@ semantic linker, orphan rescue, vault health, plus the pipeline), `scheduler.ts`
   without `notePath` before any model call, and a failed write returns the analysis with `reportError` (the reply
   otherwise carries `reportPath`). The engine's own `options.writeReport` stays false and does nothing. Callers:
   Copilot's Claude agent through its `copilot-zettelkasten` lane (`../../ops/security/copilot-zettelkasten-2026-12-01.md`);
-  Copilot chat's catalog leaves the input out on purpose, and the `openclaw-obsidian` door carries no zk tool.
+  Copilot chat's catalog leaves the input out on purpose, and the `trinc-obsidian` door carries no zk tool.
 - **The note analyses append to the analyzed note (2026-12-01, operator: "Tool appends", "Every run").** The six note
   tools (not `zk_vault_health`) take `appendToNote`, **default on**: a dated `## Zettelkasten: <analysis>` section
   (the analysis with its headings two levels down, then its suggested links without score numbers) is appended to the
@@ -259,7 +259,7 @@ backend is a new class that implements the interface; never give a caller its ow
 
 | System | Transport | URL/Port | Purpose |
 |--------|-----------|----------|---------|
-| OpenClaw Agents | subprocess | child_process.spawn() | Workflow execution |
+| TRINC Agents | subprocess | child_process.spawn() | Workflow execution |
 | Obsidian MCP Bridge (canonical vault bridge) | HTTP over a Unix socket (since 2026-11-24) | `vault-bridge.sock` | research_notify chat bubble |
 | Zettelkasten engine (in this plugin since 2026-12-01) | in-process | N/A | Graph analysis; api at `plugins["command-center"].zk` |
 | vault-search (Miyo replacement) | HTTP over a Unix socket (since 2026-12-01) | `vault-search.sock` | Semantic search and post-run indexing |
@@ -299,7 +299,7 @@ vault plugin directory manually (see repo `README.md` → Installation).
 | `src/subprocess/research-notify.ts` | research_notify to the vault bridge over `vault-bridge.sock` |
 | `src/video/pipeline.ts` | Built-in video pipeline: one video, folder mode, the run's start and end, the one-run controller |
 | `src/video/obsidian-host.ts` | The pipeline's only `obsidian` import: vault writes, the active note, the Copilot command |
-| `src/subprocess/openclaw-runner.ts` | OpenClaw subprocess spawner |
+| `src/subprocess/trinc-runner.ts` | TRINC subprocess spawner |
 | `src/zettelkasten/engine/` | The Zettelkasten engine merged in from vault-zettelkasten (2026-12-01); `engine.ts` is its entry |
 | `src/zettelkasten/linker.ts` | Five analyses on one note, appended as "Zettelkasten Graph Intelligence" |
 | `src/zettelkasten/commands.ts` | The seven `zk-*` palette commands (report notes) |

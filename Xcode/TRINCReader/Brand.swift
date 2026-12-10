@@ -9,7 +9,7 @@ enum Brand {
     static let disclosure = "Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company."
     static let tagline = "Every citation, checked. Every risk, named. In days, not weeks."
     static let elevator = "Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included."
-    static let engineCredit = "Powered by OpenClaw, the open-source agent framework."
+    static let engineCredit = "Powered by TRINC."
     static let researchOnly = "Research artifacts only. Not clinical decision support, and never legal, medical, tax or investment advice."
     static let contact = "trevor@trevorobeyinc.com · trevorobeyinc.com"
     static let privacy = "This app has no network access. It reads only the files you open, on this device, and sends nothing anywhere. Registry links open in your web browser."
@@ -31,7 +31,7 @@ enum Copy {
     static let sampleNoLedger = "Samples are excerpts. A delivered bundle carries its full citation ledger (reproducibility-manifest.json), listed here identifier by identifier."
     static let noLedger = "This bundle has no deliverables/reproducibility-manifest.json, so there is no delivery decision and no per-identifier record to show. Bundles sealed before the manifest existed (July 2026) do not carry one."
 
-    // Delivery decision (the engine's policy, openclaw-bridge/core/reproducibility-manifest.js).
+    // Delivery decision (the engine's policy, trinc-bridge/core/reproducibility-manifest.js).
     static let deliverMeaning = "Delivered with the full-strength claim: every identifier in the citation ledger was re-resolved and recorded VERIFIED when the report was assembled, and none is retracted."
     static let flaggedMeaning = "Delivered with a restricted claim. The report ships; each flag below names the part of the full-strength claim that does not hold."
     static let blockMeaning = "The engine blocked this report. A blocked report is a hard stop and is not meant to reach a buyer. Contact us before relying on any part of it."

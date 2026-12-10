@@ -1,7 +1,7 @@
 import Foundation
 
 /// The delivery decision a bundle's reproducibility manifest records, read the way the engine's
-/// policy defines it (`openclaw-bridge/core/reproducibility-manifest.js`):
+/// policy defines it (`trinc-bridge/core/reproducibility-manifest.js`):
 ///
 /// - `DELIVER`: ships with the full-strength claim (every cited id re-resolved VERIFIED, nothing retracted,
 ///   no attribution mismatch).

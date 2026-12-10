@@ -12,8 +12,8 @@ export type { OptionalInput, TemplateSummary } from "./template-summary";
  * schema, so sorting falls back to the id — a name-less template used to
  * crash both loaders via localeCompare(undefined).
  */
-export function loadTemplates(openclawPath: string): WorkflowTemplate[] {
-  const templatesDir = join(openclawPath, "config", "workflow-templates");
+export function loadTemplates(trincPath: string): WorkflowTemplate[] {
+  const templatesDir = join(trincPath, "config", "workflow-templates");
   try {
     const files = readdirSync(templatesDir).filter((f) => f.endsWith(".json"));
     const templates: WorkflowTemplate[] = [];
@@ -29,6 +29,6 @@ export function loadTemplates(openclawPath: string): WorkflowTemplate[] {
   }
 }
 
-export function listTemplateSummaries(openclawPath: string): TemplateSummary[] {
-  return loadTemplates(openclawPath).map(summarizeTemplate);
+export function listTemplateSummaries(trincPath: string): TemplateSummary[] {
+  return loadTemplates(trincPath).map(summarizeTemplate);
 }

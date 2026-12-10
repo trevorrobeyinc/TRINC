@@ -2,29 +2,29 @@ import { join } from "path";
 import { existsSync } from "fs";
 
 /**
- * Resolve paths within the OpenClaw workspace.
+ * Resolve paths within the TRINC workspace.
  */
 export class PathResolver {
-  constructor(private openclawPath: string) {}
+  constructor(private trincPath: string) {}
 
   get workflowsDir(): string {
-    return join(this.openclawPath, "workspace", "workflows");
+    return join(this.trincPath, "workspace", "workflows");
   }
 
   get missionsDir(): string {
-    return join(this.openclawPath, "workspace", "missions");
+    return join(this.trincPath, "workspace", "missions");
   }
 
   get researchOutputDir(): string {
-    return join(this.openclawPath, "workspace", "research-output");
+    return join(this.trincPath, "workspace", "research-output");
   }
 
   get templatesDir(): string {
-    return join(this.openclawPath, "config", "workflow-templates");
+    return join(this.trincPath, "config", "workflow-templates");
   }
 
   get runWorkflowScript(): string {
-    return join(this.openclawPath, "scripts", "run-workflow.js");
+    return join(this.trincPath, "scripts", "run-workflow.js");
   }
 
   workflowStateFile(workflowId: string): string {

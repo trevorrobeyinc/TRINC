@@ -14,8 +14,8 @@ const os = require("node:os");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createRoleRouter } = require("../../openclaw-bridge/core/role-router.js");
-const { createWorkflowEngine } = require("../../openclaw-bridge/core/workflow-engine.js");
+const { createRoleRouter } = require("../../trinc-bridge/core/role-router.js");
+const { createWorkflowEngine } = require("../../trinc-bridge/core/workflow-engine.js");
 
 function makeMockLogger() {
   const logs = [];

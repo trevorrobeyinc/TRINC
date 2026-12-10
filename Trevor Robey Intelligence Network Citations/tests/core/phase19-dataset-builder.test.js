@@ -8,16 +8,16 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createSchemaEngine } = require(path.join(root, "openclaw-bridge", "dataset", "schema-engine.js"));
-const { createDatasetOutputManager } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-output-manager.js"));
-const { createDatasetBuilder } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-builder.js"));
+const { createSchemaEngine } = require(path.join(root, "trinc-bridge", "dataset", "schema-engine.js"));
+const { createDatasetOutputManager } = require(path.join(root, "trinc-bridge", "dataset", "dataset-output-manager.js"));
+const { createDatasetBuilder } = require(path.join(root, "trinc-bridge", "dataset", "dataset-builder.js"));
 const {
   copyDatasetConfigs,
   writeTaskOutput
 } = require(path.join(root, "tests", "helpers", "phase20-fixtures.js"));
 
 test("phase19 dataset builder produces deterministic dataset_id and build_id from task outputs", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-dataset-builder-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-dataset-builder-"));
   await copyDatasetConfigs(tmp);
   writeTaskOutput(tmp, "task-dataset-builder-1", "sample-research-output.md", {
     rights: {

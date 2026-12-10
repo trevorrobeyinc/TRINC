@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MCP_DIR="$ROOT/openclaw-bridge/mcp"
-EGRESS_FILE="$ROOT/openclaw-bridge/execution/egress-policy.js"
+MCP_DIR="$ROOT/trinc-bridge/mcp"
+EGRESS_FILE="$ROOT/trinc-bridge/execution/egress-policy.js"
 
 fail() {
   echo "$1" >&2
@@ -25,7 +25,7 @@ search_quiet() {
 }
 
 # base-mcp.js is exempt by basename (the two globs below): it is the governed egress wrapper, the
-# one file under openclaw-bridge/mcp allowed a direct network call (policyValidatedGet runs
+# one file under trinc-bridge/mcp allowed a direct network call (policyValidatedGet runs
 # validateEgressPolicy, preparePinnedEgressTarget and logOutboundAttempt). Since bridges-uds
 # (2026-11-24) it also holds bridgeSocketRequest, which is LOCAL IPC ONLY and outside the egress
 # policy: one HTTP/1.1 request over the vault bridge's Unix socket (vault-bridge.sock in the run

@@ -11,11 +11,11 @@ TARGET_VAULT_NAME="$(vault_name "$PRODUCTION_VAULT")"
 SOURCE_MAIN="$PLUGIN_REPO/main.js"
 SOURCE_STYLES="$PLUGIN_REPO/styles.css"
 # Agent Mode spawns this proxy from the plugin dir (acpMcpServers.ts builds the command as
-# "<pluginDir>/openclaw-stdio-proxy.mjs"); deploying without it breaks every ACP MCP server.
-SOURCE_PROXY="$WORKSPACE_ROOT/bridges/openclaw-stdio-proxy/index.mjs"
+# "<pluginDir>/trinc-stdio-proxy.mjs"); deploying without it breaks every ACP MCP server.
+SOURCE_PROXY="$WORKSPACE_ROOT/bridges/trinc-stdio-proxy/index.mjs"
 TARGET_MAIN="$OFFICIAL_PLUGIN_DIR/main.js"
 TARGET_STYLES="$OFFICIAL_PLUGIN_DIR/styles.css"
-TARGET_PROXY="$OFFICIAL_PLUGIN_DIR/openclaw-stdio-proxy.mjs"
+TARGET_PROXY="$OFFICIAL_PLUGIN_DIR/trinc-stdio-proxy.mjs"
 TARGET_MANIFEST="$OFFICIAL_PLUGIN_DIR/manifest.json"
 TARGET_DATA="$OFFICIAL_PLUGIN_DIR/data.json"
 

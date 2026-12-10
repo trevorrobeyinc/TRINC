@@ -56,11 +56,11 @@ REQUIRED_FILES=(
   "$ROOT/docs/supervisor-architecture.md"
   "$ROOT/docs/phase28-direct-delivery-governance.md"
   "$ROOT/config/direct-delivery-targets.json"
-  "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js"
-  "$ROOT/openclaw-bridge/monetization/manual-delivery-state-machine.js"
-  "$ROOT/openclaw-bridge/monetization/delivery-evidence-ledger.js"
-  "$ROOT/openclaw-bridge/monetization/delivery-evidence-manager.js"
-  "$ROOT/openclaw-bridge/monetization/deliverable-packager.js"
+  "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js"
+  "$ROOT/trinc-bridge/monetization/manual-delivery-state-machine.js"
+  "$ROOT/trinc-bridge/monetization/delivery-evidence-ledger.js"
+  "$ROOT/trinc-bridge/monetization/delivery-evidence-manager.js"
+  "$ROOT/trinc-bridge/monetization/deliverable-packager.js"
   "$ROOT/scripts/_monetization-runtime.js"
   "$ROOT/scripts/export-release.js"
   "$ROOT/scripts/record-delivery-outcome.js"
@@ -76,10 +76,10 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 PHASE28_SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js"
-  "$ROOT/openclaw-bridge/monetization/manual-delivery-state-machine.js"
-  "$ROOT/openclaw-bridge/monetization/delivery-evidence-ledger.js"
-  "$ROOT/openclaw-bridge/monetization/delivery-evidence-manager.js"
+  "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js"
+  "$ROOT/trinc-bridge/monetization/manual-delivery-state-machine.js"
+  "$ROOT/trinc-bridge/monetization/delivery-evidence-ledger.js"
+  "$ROOT/trinc-bridge/monetization/delivery-evidence-manager.js"
   "$ROOT/scripts/record-delivery-outcome.js"
   "$ROOT/scripts/verify-delivery-evidence.js"
 )
@@ -90,22 +90,22 @@ if [[ -n "$UNSAFE_NETWORK" ]]; then
   fail "Phase 28 delivery modules must remain free of network/browser/login automation logic"
 fi
 
-search_quiet 'phase28-export-events-v1' "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 export events schema marker missing"
-search_quiet 'phase28-export-event-v1' "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 export event schema marker missing"
-search_quiet 'phase28-delivery-evidence-ledger-v1' "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 evidence ledger schema marker missing"
-search_quiet 'phase28-delivery-evidence-event-v1' "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 evidence event schema marker missing"
-search_quiet 'bundle_exported' "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 must restrict export event_type to bundle_exported"
-search_quiet 'delivery_outcome_recorded' "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 must support delivery_outcome_recorded event_type"
-search_quiet 'delivery_correction_recorded' "$ROOT/openclaw-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 must support delivery_correction_recorded event_type"
-search_quiet 'ready_for_manual_delivery' "$ROOT/openclaw-bridge/monetization/manual-delivery-state-machine.js" || fail "Phase 28 initial ready_for_manual_delivery state missing"
-search_quiet 'ALLOWED_TRANSITIONS' "$ROOT/openclaw-bridge/monetization/manual-delivery-state-machine.js" || fail "Phase 28 transition matrix must be explicit"
-search_quiet 'withOfferLock' "$ROOT/openclaw-bridge/monetization/delivery-evidence-ledger.js" || fail "Phase 28 ledger must use per-offer lock"
-search_quiet 'writeCanonicalJsonAtomic' "$ROOT/openclaw-bridge/monetization/delivery-evidence-ledger.js" || fail "Phase 28 ledger must use atomic writes"
-search_quiet 'hash_of_release_bundle' "$ROOT/openclaw-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 approved_bundle_hash must be resolved from release approval"
-search_quiet 'ensureExportCoverage' "$ROOT/openclaw-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 must enforce target-specific export eligibility"
-search_quiet 'idempotency_key' "$ROOT/openclaw-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 manager must enforce idempotency_key"
-search_quiet 'recordDeliveryOutcome' "$ROOT/openclaw-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 manager must expose delivery outcome recording"
-search_quiet 'recordExportEvent' "$ROOT/openclaw-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 manager must expose export event recording"
+search_quiet 'phase28-export-events-v1' "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 export events schema marker missing"
+search_quiet 'phase28-export-event-v1' "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 export event schema marker missing"
+search_quiet 'phase28-delivery-evidence-ledger-v1' "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 evidence ledger schema marker missing"
+search_quiet 'phase28-delivery-evidence-event-v1' "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 evidence event schema marker missing"
+search_quiet 'bundle_exported' "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 must restrict export event_type to bundle_exported"
+search_quiet 'delivery_outcome_recorded' "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 must support delivery_outcome_recorded event_type"
+search_quiet 'delivery_correction_recorded' "$ROOT/trinc-bridge/monetization/delivery-evidence-schema.js" || fail "Phase 28 must support delivery_correction_recorded event_type"
+search_quiet 'ready_for_manual_delivery' "$ROOT/trinc-bridge/monetization/manual-delivery-state-machine.js" || fail "Phase 28 initial ready_for_manual_delivery state missing"
+search_quiet 'ALLOWED_TRANSITIONS' "$ROOT/trinc-bridge/monetization/manual-delivery-state-machine.js" || fail "Phase 28 transition matrix must be explicit"
+search_quiet 'withOfferLock' "$ROOT/trinc-bridge/monetization/delivery-evidence-ledger.js" || fail "Phase 28 ledger must use per-offer lock"
+search_quiet 'writeCanonicalJsonAtomic' "$ROOT/trinc-bridge/monetization/delivery-evidence-ledger.js" || fail "Phase 28 ledger must use atomic writes"
+search_quiet 'hash_of_release_bundle' "$ROOT/trinc-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 approved_bundle_hash must be resolved from release approval"
+search_quiet 'ensureExportCoverage' "$ROOT/trinc-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 must enforce target-specific export eligibility"
+search_quiet 'idempotency_key' "$ROOT/trinc-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 manager must enforce idempotency_key"
+search_quiet 'recordDeliveryOutcome' "$ROOT/trinc-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 manager must expose delivery outcome recording"
+search_quiet 'recordExportEvent' "$ROOT/trinc-bridge/monetization/delivery-evidence-manager.js" || fail "Phase 28 manager must expose export event recording"
 search_quiet 'deliveryEvidenceManager\.recordExportEvent' "$ROOT/scripts/export-release.js" || fail "export-release must append Phase 28 delivery export events"
 search_quiet 'record-delivery-outcome\.js' "$ROOT/package.json" || fail "package.json must wire record-delivery-outcome.js"
 search_quiet 'verify-delivery-evidence\.js' "$ROOT/package.json" || fail "package.json must wire verify-delivery-evidence.js"
@@ -136,8 +136,8 @@ function readText(rel) {
 
 const packageJson = readJson("package.json");
 const buildVerify = readText("scripts/build-verify.sh");
-const schemaSource = readText("openclaw-bridge/monetization/delivery-evidence-schema.js");
-const managerSource = readText("openclaw-bridge/monetization/delivery-evidence-manager.js");
+const schemaSource = readText("trinc-bridge/monetization/delivery-evidence-schema.js");
+const managerSource = readText("trinc-bridge/monetization/delivery-evidence-manager.js");
 const config = readJson("config/direct-delivery-targets.json");
 
 if (!packageJson.scripts || !packageJson.scripts["phase28:verify"]) {

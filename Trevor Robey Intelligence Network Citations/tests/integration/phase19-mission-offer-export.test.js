@@ -17,7 +17,7 @@ function writeJson(filePath, value) {
 }
 
 async function createRepoFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-mission-offer-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-mission-offer-"));
   for (const rel of ["config/monetization-map.json", "config/platform-targets.json", "config/direct-delivery-targets.json"]) {
     const source = path.join(root, rel);
     const target = path.join(tmp, rel);

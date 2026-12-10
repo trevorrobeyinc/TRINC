@@ -55,13 +55,13 @@ REQUIRED_FILES=(
   "$ROOT/config/agent-spawner.json"
   "$ROOT/config/mission-templates.json"
   "$ROOT/security/skill-registry.lock.json"
-  "$ROOT/openclaw-bridge/core/mission-envelope-schema.js"
-  "$ROOT/openclaw-bridge/core/agent-spawner.js"
-  "$ROOT/openclaw-bridge/core/spawn-planner.js"
-  "$ROOT/openclaw-bridge/core/spawn-orchestrator.js"
-  "$ROOT/openclaw-bridge/core/skill-provider.js"
-  "$ROOT/openclaw-bridge/core/skill-providers/openclaw-skill-provider.js"
-  "$ROOT/openclaw-bridge/core/skill-providers/openai-skill-provider.js"
+  "$ROOT/trinc-bridge/core/mission-envelope-schema.js"
+  "$ROOT/trinc-bridge/core/agent-spawner.js"
+  "$ROOT/trinc-bridge/core/spawn-planner.js"
+  "$ROOT/trinc-bridge/core/spawn-orchestrator.js"
+  "$ROOT/trinc-bridge/core/skill-provider.js"
+  "$ROOT/trinc-bridge/core/skill-providers/trinc-skill-provider.js"
+  "$ROOT/trinc-bridge/core/skill-providers/openai-skill-provider.js"
   "$ROOT/scripts/_research-runtime.js"
   "$ROOT/scripts/run-research-task.js"
   "$ROOT/scripts/verify-phase18-policy.sh"
@@ -88,7 +88,7 @@ SCAN_TARGETS=(
 # Scan EVERY core module. Nothing is skipped wholesale — see NETWORK_EXEMPTIONS.
 while IFS= read -r file; do
   SCAN_TARGETS+=("$file")
-done < <(find "$ROOT/openclaw-bridge/core" -type f -name '*.js' | sort)
+done < <(find "$ROOT/trinc-bridge/core" -type f -name '*.js' | sort)
 
 # `\bfetch\(` not `fetch\(`: the unanchored form false-matched `createToolPrefetch(`,
 # which is why tool-prefetch.js used to need a blanket exclusion. The word boundary
@@ -128,13 +128,13 @@ NETWORK_PATTERN='\bfetch\(|axios|http\.request\(|https\.request\(|node:http|node
 # command string — so none carries a shell-injection surface. If one of them ever switches to a
 # string-command form, that line changes and the pin fails.
 NETWORK_EXEMPTIONS=(
-  "openclaw-bridge/core/llm-adapter.js|34e23a25695814edafda515da05b87c60efaa96d8320ad5bc78030fd337b1abc|Primary LLM lane: 3 fetch() calls (the OpenAI, Anthropic and OpenRouter APIs, each disabled in llm-providers.json), plus spawn of the Claude Code CLI (array args). Was a BLANKET skip before 2026-07-27, i.e. wholly unscanned; now pinned. Re-pinned 2026-12-01 when the local Ollama fetch (:11435) was deleted; the remaining lines are unchanged."
-  "openclaw-bridge/core/https-client.js|1f49dabe8eb7f79614e02833b2c694f24224cf5849615b7c3ac754fc49867964|The engine's canonical HTTPS client. Banning node:https here would contradict the monorepo HTTPS-only invariant, which requires precisely this module to exist."
-  "openclaw-bridge/core/prompt-guard.js|a3b51ffd8367695e44347a544ecef33644f8df34a25030c2d3b2d69770b9ae41|LLM Guard prompt-firewall: one https.request to the local guard endpoint, fail-open by design."
+  "trinc-bridge/core/llm-adapter.js|34e23a25695814edafda515da05b87c60efaa96d8320ad5bc78030fd337b1abc|Primary LLM lane: 3 fetch() calls (the OpenAI, Anthropic and OpenRouter APIs, each disabled in llm-providers.json), plus spawn of the Claude Code CLI (array args). Was a BLANKET skip before 2026-07-27, i.e. wholly unscanned; now pinned. Re-pinned 2026-12-01 when the local Ollama fetch (:11435) was deleted; the remaining lines are unchanged."
+  "trinc-bridge/core/https-client.js|1f49dabe8eb7f79614e02833b2c694f24224cf5849615b7c3ac754fc49867964|The engine's canonical HTTPS client. Banning node:https here would contradict the monorepo HTTPS-only invariant, which requires precisely this module to exist."
+  "trinc-bridge/core/prompt-guard.js|a3b51ffd8367695e44347a544ecef33644f8df34a25030c2d3b2d69770b9ae41|LLM Guard prompt-firewall: one https.request to the local guard endpoint, fail-open by design."
 )
-# Removed 2026-12-01: openclaw-bridge/core/tls-diagnostic.js (its only caller, the adapter's local
+# Removed 2026-12-01: trinc-bridge/core/tls-diagnostic.js (its only caller, the adapter's local
 # Ollama lane, was deleted; no TLS proxy in front of a plaintext app is left to diagnose).
-# Removed 2026-12-04: the YubiKey approval gate's module under openclaw-bridge/core/ (retired with
+# Removed 2026-12-04: the YubiKey approval gate's module under trinc-bridge/core/ (retired with
 # Security Everything; --confirm is the operator's approval, and verify-operator-gate-policy.sh keeps
 # the module and every reference to it out).
 
@@ -182,17 +182,17 @@ if [[ -n "$UNSAFE_NETWORK" ]]; then
   fail "Phase 18 modules must remain free of direct network, browser, shell, or container execution paths"
 fi
 
-search_quiet 'executeOrchestratedTask' "$ROOT/openclaw-bridge/core/agent-engine.js" || fail "agent-engine missing orchestrated task wrapper"
-search_quiet 'roleRouter\.dispatch' "$ROOT/openclaw-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must route work through role-router"
-search_quiet 'Promise\.race' "$ROOT/openclaw-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must provide bounded concurrent dispatch scheduling"
-search_quiet 'laneInflight' "$ROOT/openclaw-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must track lane bounded concurrency"
-search_quiet 'PHASE18_MISSION_TIMEOUT' "$ROOT/openclaw-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must enforce mission runtime timeout guard"
-search_quiet 'PHASE18_MISSION_STALLED' "$ROOT/openclaw-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must enforce mission stall detection guard"
-search_quiet 'checkpoint_artifacts' "$ROOT/openclaw-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must emit checkpoint artifact metadata"
-search_quiet 'validateTemplateStructure' "$ROOT/openclaw-bridge/core/spawn-planner.js" || fail "spawn-planner must validate template structure before planning"
+search_quiet 'executeOrchestratedTask' "$ROOT/trinc-bridge/core/agent-engine.js" || fail "agent-engine missing orchestrated task wrapper"
+search_quiet 'roleRouter\.dispatch' "$ROOT/trinc-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must route work through role-router"
+search_quiet 'Promise\.race' "$ROOT/trinc-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must provide bounded concurrent dispatch scheduling"
+search_quiet 'laneInflight' "$ROOT/trinc-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must track lane bounded concurrency"
+search_quiet 'PHASE18_MISSION_TIMEOUT' "$ROOT/trinc-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must enforce mission runtime timeout guard"
+search_quiet 'PHASE18_MISSION_STALLED' "$ROOT/trinc-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must enforce mission stall detection guard"
+search_quiet 'checkpoint_artifacts' "$ROOT/trinc-bridge/core/spawn-orchestrator.js" || fail "spawn-orchestrator must emit checkpoint artifact metadata"
+search_quiet 'validateTemplateStructure' "$ROOT/trinc-bridge/core/spawn-planner.js" || fail "spawn-planner must validate template structure before planning"
 search_quiet 'agentSpawner\.spawnMission' "$ROOT/scripts/run-research-task.js" || fail "run-research-task missing mission spawn path"
 search_quiet 'resumeMission\(' "$ROOT/scripts/run-research-task.js" || fail "run-research-task missing mission resume path"
-search_quiet 'supervisor_approved' "$ROOT/openclaw-bridge/core/agent-spawner.js" || fail "agent-spawner must persist supervisor_approved mission status"
+search_quiet 'supervisor_approved' "$ROOT/trinc-bridge/core/agent-spawner.js" || fail "agent-spawner must persist supervisor_approved mission status"
 search_quiet '^workspace/missions/\*$' "$ROOT/.gitignore" || fail "workspace/missions/* must be gitignored"
 search_quiet '^!workspace/missions/\.gitkeep$' "$ROOT/.gitignore" || fail "workspace/missions/.gitkeep exception missing"
 search_quiet 'Phase 18 runtime authority remains in-repo \(`supervisor-authority` \+ governance path\)\.' "$ROOT/docs/phase18-agent-spawner.md" || fail "Phase 18 doc must preserve in-repo runtime authority wording"

@@ -15,11 +15,11 @@ const os = require("node:os");
 const path = require("node:path");
 
 const { createMutableTimeProvider, makeTmpDir } = require("./_phase14-helpers.js");
-const { createTaskDefinition } = require("../../openclaw-bridge/core/task-definition-schema.js");
-const { createAgentEngine } = require("../../openclaw-bridge/core/agent-engine.js");
-const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
-const FC = require("../../openclaw-bridge/core/fact-compiler.js");
+const { createTaskDefinition } = require("../../trinc-bridge/core/task-definition-schema.js");
+const { createAgentEngine } = require("../../trinc-bridge/core/agent-engine.js");
+const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
+const FC = require("../../trinc-bridge/core/fact-compiler.js");
 
 const FIXTURE_CSV = path.join(__dirname, "..", "fixtures", "run7-als-benchmark", "design-benchmark.csv");
 const INPUTS = { indication: "amyotrophic lateral sclerosis" };
@@ -60,7 +60,7 @@ function run7Prefetch() {
 
 async function makeEngine() {
   const timeProvider = createMutableTimeProvider();
-  const outputDir = await makeTmpDir("openclaw-cohort-facts-");
+  const outputDir = await makeTmpDir("trinc-cohort-facts-");
   const prompts = [];
   const engine = createAgentEngine({
     timeProvider,

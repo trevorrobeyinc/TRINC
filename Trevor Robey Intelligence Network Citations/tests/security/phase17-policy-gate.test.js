@@ -12,19 +12,19 @@ const root = path.resolve(__dirname, "../..");
 const scriptPath = path.join(root, "scripts", "verify-phase17-policy.sh");
 
 const REQUIRED_FIXTURE_FILES = [
-  "openclaw-bridge/execution/tool-image-catalog.js",
-  "openclaw-bridge/execution/container-runtime.js",
-  "openclaw-bridge/state/persistent-store.js",
-  "openclaw-bridge/state/state-hydrator.js",
-  "openclaw-bridge/state/open-loop-manager.js",
-  "openclaw-bridge/core/restart-resume-orchestrator.js",
+  "trinc-bridge/execution/tool-image-catalog.js",
+  "trinc-bridge/execution/container-runtime.js",
+  "trinc-bridge/state/persistent-store.js",
+  "trinc-bridge/state/state-hydrator.js",
+  "trinc-bridge/state/open-loop-manager.js",
+  "trinc-bridge/core/restart-resume-orchestrator.js",
   "state/runtime/state.sample.json",
   "scripts/verify-phase17-policy.sh",
   "tests/security/phase17-policy-gate.test.js"
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase17-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase17-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);
@@ -54,7 +54,7 @@ test("phase17 policy gate passes for valid repository layout", async () => {
 
 test("phase17 policy gate fails when runtime isolation marker is removed", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "execution", "container-runtime.js");
+  const file = path.join(fixture, "trinc-bridge", "execution", "container-runtime.js");
   const current = fs.readFileSync(file, "utf8");
   fs.writeFileSync(file, current.replace(/assertContainerSecurityConfig/g, "runtimeSecurityMarkerRemoved"), "utf8");
 
@@ -68,7 +68,7 @@ test("phase17 policy gate deterministic fallback works without rg", async () => 
   const passRun = runPolicy(fixture, { PHASE17_POLICY_FORCE_NO_RG: "1" });
   assert.equal(passRun.status, 0, passRun.stderr || passRun.stdout);
 
-  const file = path.join(fixture, "openclaw-bridge", "execution", "container-runtime.js");
+  const file = path.join(fixture, "trinc-bridge", "execution", "container-runtime.js");
   fs.appendFileSync(file, "\nconst _unsafe = child_process.exec('docker run bad');\n", "utf8");
   const failRun = runPolicy(fixture, { PHASE17_POLICY_FORCE_NO_RG: "1" });
   assert.notEqual(failRun.status, 0);

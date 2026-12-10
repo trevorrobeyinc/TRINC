@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
+const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
 const { makeTmpDir, createMutableTimeProvider } = require("./_phase14-helpers.js");
 
 test("phase14 output manager saves output and manifest deterministically", async () => {

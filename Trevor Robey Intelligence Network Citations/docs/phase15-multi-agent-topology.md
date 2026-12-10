@@ -4,12 +4,12 @@
 Phase 15 adds deterministic multi-agent topology and file-based communications while preserving supervisor authority and governance-first execution.
 
 ## Topology Components
-- `openclaw-bridge/core/agent-registry.js`
-- `openclaw-bridge/core/role-router.js`
-- `openclaw-bridge/core/lane-queue.js`
-- `openclaw-bridge/core/comms-bus.js`
-- `openclaw-bridge/core/autonomy-ladder.js`
-- `openclaw-bridge/core/heartbeat-state.js`
+- `trinc-bridge/core/agent-registry.js`
+- `trinc-bridge/core/role-router.js`
+- `trinc-bridge/core/lane-queue.js`
+- `trinc-bridge/core/comms-bus.js`
+- `trinc-bridge/core/autonomy-ladder.js`
+- `trinc-bridge/core/heartbeat-state.js`
 
 Role model:
 - `supervisor`
@@ -45,7 +45,7 @@ The post-research citation-integrity layer attaches to this topology at the miss
 execution path; the topology primitives above are unchanged.
 - Role prefetch gained a local-fetcher seam: `tool-prefetch.js` (`createToolPrefetch`
   `options.localFetchers`) routes a local fetcher (`tool_name` `ctgov_stopped_trials`,
-  `openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js`) into role prefetch alongside
+  `trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js`) into role prefetch alongside
   the existing tools. It retrieves TERMINATED/WITHDRAWN/SUSPENDED ClinicalTrials.gov v2 trials
   (each NCT-traced) with stop reasons and protocol change-history.
 - `agent-engine` persists `fetched_citation_ids` (identifiers actually retrieved at runtime by

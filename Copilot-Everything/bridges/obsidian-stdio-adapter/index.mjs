@@ -12,11 +12,11 @@
 // directory; there is no socket or URL override.
 //
 // Profile (OBSIDIAN_STDIO_PROFILE env, required — there is no default):
-//   "openclaw"          — Claude's one door into Obsidian (dispatch lane added 2026-10-07,
+//   "trinc"          — Claude's one door into Obsidian (dispatch lane added 2026-10-07,
 //                         widened 2026-10-23 per TRINC reorg decision D5): run dispatch,
 //                         status and results plus read-only vault search/read on Command Center,
 //                         and the Viz Studio renders, writing only into
-//                         Visualizations/. See the "openclaw" section below.
+//                         Visualizations/. See the "trinc" section below.
 // Retired profiles, which refuse to start:
 //   "raycast"  (2026-11-21, operator decision: Raycast is removed). Its last two tools, the video
 //              pipeline's, belong to the Copilot agent, which downloads a link with its own skill
@@ -42,11 +42,11 @@ import * as os from "node:os";
 import * as path from "node:path";
 
 const PROFILE = process.env.OBSIDIAN_STDIO_PROFILE;
-if (PROFILE !== "openclaw") {
+if (PROFILE !== "trinc") {
   throw new Error(
-    `obsidian-stdio-adapter: OBSIDIAN_STDIO_PROFILE must be "openclaw" (got ${JSON.stringify(PROFILE)}). ` +
+    `obsidian-stdio-adapter: OBSIDIAN_STDIO_PROFILE must be "trinc" (got ${JSON.stringify(PROFILE)}). ` +
       'The "raycast" profile was retired 2026-11-21 (Raycast is removed; the Copilot agent runs the video ' +
-      'pipeline) and the "claude" profile 2026-10-23; Claude uses "openclaw".',
+      'pipeline) and the "claude" profile 2026-10-23; Claude uses "trinc".',
   );
 }
 
@@ -66,9 +66,9 @@ for (const retired of ["OBSIDIAN_STDIO_COMMAND_CENTER_URL", "OBSIDIAN_STDIO_VIZ_
 
 // BEGIN bridges-uds client v1
 // Byte-identical in four files; ops/tr-suite/verify.sh compares the text between the BEGIN and END lines:
-//   Copilot-Everything/bridges/openclaw-stdio-proxy/index.mjs
+//   Copilot-Everything/bridges/trinc-stdio-proxy/index.mjs
 //   Copilot-Everything/bridges/obsidian-stdio-adapter/index.mjs
-//   Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/base-mcp.js
+//   Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/base-mcp.js
 //   Copilot-Everything/scripts/mcp-health-check.js
 // Same rules as assertSocketTrust/requestOverSocket in the bridges' uds-listener.ts. The socket must be exactly
 // <home>/.local/state/trinc/run/<expectedName>. Every level from home down is a real directory owned by this uid that
@@ -179,14 +179,14 @@ function bridgesUdsRequest(deps, socketPath, expectedName, options) {
 const deps = { fs, path, os, http, net, childProcess, Buffer };
 
 // ---------------------------------------------------------------------------
-// Command Center bridge (command-center.sock): the openclaw profile's main upstream. It is a
+// Command Center bridge (command-center.sock): the trinc profile's main upstream. It is a
 // SEPARATE daemon owned by the command-center Obsidian plugin, and this adapter
 // proxies a closed set of its tools. The daemon itself is not modified.
 // ---------------------------------------------------------------------------
 
 const COMMAND_CENTER_TOKEN_PATH = path.resolve(
   process.env.HOME || "",
-  ".config/openclaw-command-center/bridge-token",
+  ".config/trinc-command-center/bridge-token",
 );
 // Default per-call timeout for Command Center; a tool's spec may set its own.
 const COMMAND_CENTER_TIMEOUT_MS = 30_000;
@@ -200,7 +200,7 @@ const COMMAND_CENTER = {
   tokenPath: COMMAND_CENTER_TOKEN_PATH,
 };
 
-// Viz Studio bridge (viz-studio.sock), the openclaw profile's second upstream (2026-10-23). Same
+// Viz Studio bridge (viz-studio.sock), the trinc profile's second upstream (2026-10-23). Same
 // JSON-RPC over HTTP shape as Command Center, with its own 0600 bearer token written by the
 // trinc-viz-studio plugin.
 const VIZ_STUDIO = {
@@ -278,10 +278,10 @@ async function callBridgeTool(upstream, toolName, args, timeoutMs) {
 }
 
 // ---------------------------------------------------------------------------
-// "openclaw" profile — Claude Code -> Command Center bridge  (2026-10-07)
+// "trinc" profile — Claude Code -> Command Center bridge  (2026-10-07)
 // ---------------------------------------------------------------------------
 //
-// Lets a Claude Code session start and watch OpenClaw research runs through the SAME door the Copilot
+// Lets a Claude Code session start and watch TRINC research runs through the SAME door the Copilot
 // agent already uses, so a run is plugin-dispatched and the plugin's post-run chain (chat bubble,
 // Miyo index, Zettelkasten linking, research-memory ingest) fires without anyone operating Obsidian.
 // Client-edge aggregation, not a daemon merge: the Command Center daemon is unmodified apart from the
@@ -289,12 +289,12 @@ async function callBridgeTool(upstream, toolName, args, timeoutMs) {
 //
 // Since 2026-10-23 this is Claude's ONE door into Obsidian (TRINC reorg, decisions D4 and D5): the
 // dispatch tools below, read-only vault search/read on Command Center, and the Viz Studio renders
-// (see the "Viz Studio" section after OPENCLAW_SPECS). Copilot keeps its own door.
+// (see the "Viz Studio" section after TRINC_SPECS). Copilot keeps its own door.
 //
 // This is a NARROW ALLOWLIST. Deliberately NOT exposed here, and why:
-//   obsidian_openclaw_research_task   the `real` provider makes a real model call and duplicates
+//   obsidian_trinc_research_task   the `real` provider makes a real model call and duplicates
 //                                     run_workflow
-//   obsidian_openclaw_{research_tasks_list,research_output,feed_stats}   not pipeline-related
+//   obsidian_trinc_{research_tasks_list,research_output,feed_stats}   not pipeline-related
 //   zk_*                              model analyses (they spend hosted-model calls, and since 2026-12-01
 //                                     can write a report note); the Copilot agent's lane
 //                                     (copilot-zettelkasten), not this door
@@ -307,7 +307,7 @@ async function callBridgeTool(upstream, toolName, args, timeoutMs) {
 //   publish_vault `force` and `all`   rewriting existing notes (including an appended Zettelkasten
 //                                     section) and bulk backfills are operator decisions
 // There is no operator token any more: the engine's YubiKey operator-approve gate was retired with
-// Security Everything on 2026-12-04, so a real obsidian_openclaw_run_workflow starts the run and spends
+// Security Everything on 2026-12-04, so a real obsidian_trinc_run_workflow starts the run and spends
 // model capacity. dry_run:true checks the door and the inputs without starting anything.
 //
 // Schemas below are mirrored BY HAND from Claude/obsidian-command-center/src/bridge/mcp-bridge-server.ts
@@ -315,11 +315,11 @@ async function callBridgeTool(upstream, toolName, args, timeoutMs) {
 // mirrored name still exists in that source.
 
 // Mirrors the Command Center daemon's ID_RE, which it applies to template ids, input keys and workflow ids.
-const OPENCLAW_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
-const OPENCLAW_MAX_INPUT_FIELDS = 20;
+const TRINC_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const TRINC_MAX_INPUT_FIELDS = 20;
 // The daemon's cleanText() cap for an input value.
-const OPENCLAW_MAX_INPUT_CHARS = 2000;
-const OPENCLAW_MAX_QUERY_CHARS = 500;
+const TRINC_MAX_INPUT_CHARS = 2000;
+const TRINC_MAX_QUERY_CHARS = 500;
 
 function rejectUnknownKeys(tool, args, allowed) {
   const extra = Object.keys(args).filter((k) => !allowed.includes(k));
@@ -336,7 +336,7 @@ function isPlainObject(value) {
 
 function checkOptionalId(args, key) {
   if (args[key] === undefined) return null;
-  if (typeof args[key] !== "string" || !OPENCLAW_ID_RE.test(args[key])) {
+  if (typeof args[key] !== "string" || !TRINC_ID_RE.test(args[key])) {
     return `${key} must be a string matching [A-Za-z0-9][A-Za-z0-9_-]{0,63}`;
   }
   return null;
@@ -356,12 +356,12 @@ const noArgs = (tool) => (args) => rejectUnknownKeys(tool, args, []);
 
 // Vault-relative path for the two read-only vault tools. The daemon's safePath() re-checks; this only
 // refuses an absolute path or a '..' segment before the call leaves the adapter.
-const OPENCLAW_MAX_PATH_CHARS = 512;
+const TRINC_MAX_PATH_CHARS = 512;
 function checkVaultPath(args, key, required) {
   const v = args[key];
   if (v === undefined) return required ? `${key} is required: a vault-relative note path.` : null;
   if (typeof v !== "string" || v.trim() === "") return `${key} must be a non-empty string.`;
-  if (v.length > OPENCLAW_MAX_PATH_CHARS) return `${key} exceeds ${OPENCLAW_MAX_PATH_CHARS} characters.`;
+  if (v.length > TRINC_MAX_PATH_CHARS) return `${key} exceeds ${TRINC_MAX_PATH_CHARS} characters.`;
   if (v.startsWith("/") || v.split(/[\\/]/).includes("..")) {
     return `${key} must be vault-relative, with no leading '/' and no '..' segment.`;
   }
@@ -369,37 +369,37 @@ function checkVaultPath(args, key, required) {
 }
 
 /**
- * obsidian_openclaw_run_workflow — the one tool here that can spend model capacity, so it is the
+ * obsidian_trinc_run_workflow — the one tool here that can spend model capacity, so it is the
  * strictest. It refuses malformed or out-of-contract requests before they leave the adapter. The
  * daemon re-validates.
  * Policy choices worth knowing: unknown keys are REJECTED (not ignored), values must be non-empty
  * strings (the daemon's cleanText() rejects empties), and there is no pass-through for anything else.
  */
 function validateRunWorkflow(args) {
-  const tool = "obsidian_openclaw_run_workflow";
+  const tool = "obsidian_trinc_run_workflow";
   const unknown = rejectUnknownKeys(tool, args, ["template", "inputs", "dry_run"]);
   if (unknown) return unknown;
-  if (typeof args.template !== "string" || !OPENCLAW_ID_RE.test(args.template)) {
-    return "template must be a string matching [A-Za-z0-9][A-Za-z0-9_-]{0,63} — list valid ids with obsidian_openclaw_templates.";
+  if (typeof args.template !== "string" || !TRINC_ID_RE.test(args.template)) {
+    return "template must be a string matching [A-Za-z0-9][A-Za-z0-9_-]{0,63} — list valid ids with obsidian_trinc_templates.";
   }
   if (!isPlainObject(args.inputs)) return "inputs must be an object of string values.";
   const entries = Object.entries(args.inputs);
-  if (entries.length > OPENCLAW_MAX_INPUT_FIELDS) {
-    return `inputs has ${entries.length} fields (max ${OPENCLAW_MAX_INPUT_FIELDS}).`;
+  if (entries.length > TRINC_MAX_INPUT_FIELDS) {
+    return `inputs has ${entries.length} fields (max ${TRINC_MAX_INPUT_FIELDS}).`;
   }
   for (const [key, value] of entries) {
-    if (!OPENCLAW_ID_RE.test(key)) {
+    if (!TRINC_ID_RE.test(key)) {
       return `inputs key ${JSON.stringify(key.slice(0, 40))} must match [A-Za-z0-9][A-Za-z0-9_-]{0,63}.`;
     }
     if (typeof value !== "string" || value.trim() === "") return `inputs.${key} must be a non-empty string.`;
-    if (value.length > OPENCLAW_MAX_INPUT_CHARS) return `inputs.${key} exceeds ${OPENCLAW_MAX_INPUT_CHARS} characters.`;
+    if (value.length > TRINC_MAX_INPUT_CHARS) return `inputs.${key} exceeds ${TRINC_MAX_INPUT_CHARS} characters.`;
   }
   return checkOptionalBoolean(args, "dry_run");
 }
 
 /** publish_vault is restricted to ONE named run, optionally as a preview. No force, no all. */
 function validatePublishVault(args) {
-  const tool = "obsidian_openclaw_publish_vault";
+  const tool = "obsidian_trinc_publish_vault";
   for (const banned of ["force", "all"]) {
     if (Object.prototype.hasOwnProperty.call(args, banned)) {
       return `${tool}: '${banned}' is not exposed on this profile — rewriting existing notes and bulk backfills are operator decisions.`;
@@ -407,8 +407,8 @@ function validatePublishVault(args) {
   }
   const unknown = rejectUnknownKeys(tool, args, ["workflow_id", "dry_run"]);
   if (unknown) return unknown;
-  if (typeof args.workflow_id !== "string" || !OPENCLAW_ID_RE.test(args.workflow_id)) {
-    return "workflow_id is required: a string matching [A-Za-z0-9][A-Za-z0-9_-]{0,63} (see obsidian_openclaw_history).";
+  if (typeof args.workflow_id !== "string" || !TRINC_ID_RE.test(args.workflow_id)) {
+    return "workflow_id is required: a string matching [A-Za-z0-9][A-Za-z0-9_-]{0,63} (see obsidian_trinc_history).";
   }
   return checkOptionalBoolean(args, "dry_run");
 }
@@ -420,7 +420,7 @@ const WORKFLOW_ID_ONLY = (tool) => (args) =>
 // the longer ones match the daemon's own spawn timeouts (engine_health 20+60+120 s, publish 240 s,
 // memory search 120 s, delivery evidence 300 s) plus headroom, so the adapter never cuts off work the
 // daemon is still doing and leaves the caller guessing.
-const OPENCLAW_SPECS = [
+const TRINC_SPECS = [
   {
     tool: {
       name: "obsidian_health",
@@ -450,7 +450,7 @@ const OPENCLAW_SPECS = [
       const unknown = rejectUnknownKeys("obsidian_search_notes", args, ["query", "path", "limit", "caseSensitive"]);
       if (unknown) return unknown;
       if (typeof args.query !== "string" || args.query.trim() === "") return "query is required: a non-empty string.";
-      if (args.query.length > OPENCLAW_MAX_QUERY_CHARS) return `query exceeds ${OPENCLAW_MAX_QUERY_CHARS} characters.`;
+      if (args.query.length > TRINC_MAX_QUERY_CHARS) return `query exceeds ${TRINC_MAX_QUERY_CHARS} characters.`;
       return (
         checkVaultPath(args, "path", false) ||
         checkOptionalIntInRange(args, "limit", 1, 100) ||
@@ -472,24 +472,24 @@ const OPENCLAW_SPECS = [
   },
   {
     tool: {
-      name: "obsidian_openclaw_templates",
+      name: "obsidian_trinc_templates",
       description:
-        "List all available OpenClaw workflow templates with their IDs, descriptions, and required input fields.",
+        "List all available TRINC workflow templates with their IDs, descriptions, and required input fields.",
       inputSchema: { type: "object", properties: {} },
     },
-    validate: noArgs("obsidian_openclaw_templates"),
+    validate: noArgs("obsidian_trinc_templates"),
   },
   {
     tool: {
-      name: "obsidian_openclaw_run_workflow",
+      name: "obsidian_trinc_run_workflow",
       description:
-        "Start an OpenClaw research workflow through the Command Center plugin, so its post-run chain (notes, chat bubble, Miyo, Zettelkasten, research memory) runs automatically. Returns after at most ~15 s with a workflow_id; track it with obsidian_openclaw_status (runs take 5-10 minutes). A call without dry_run starts a REAL run that spends model capacity, so start one only when the operator asked for it. Pass dry_run:true first to prove the door is open and the inputs are complete without starting anything — a reply WITHOUT dry_run:true means the bridge predates the parameter and a run may have started. Never re-send this call after a timeout; call obsidian_openclaw_status instead.",
+        "Start a TRINC research workflow through the Command Center plugin, so its post-run chain (notes, chat bubble, Miyo, Zettelkasten, research memory) runs automatically. Returns after at most ~15 s with a workflow_id; track it with obsidian_trinc_status (runs take 5-10 minutes). A call without dry_run starts a REAL run that spends model capacity, so start one only when the operator asked for it. Pass dry_run:true first to prove the door is open and the inputs are complete without starting anything — a reply WITHOUT dry_run:true means the bridge predates the parameter and a run may have started. Never re-send this call after a timeout; call obsidian_trinc_status instead.",
       inputSchema: {
         type: "object",
         properties: {
           template: {
             type: "string",
-            description: "Workflow template ID — list valid ids and required inputs with obsidian_openclaw_templates (do not guess).",
+            description: "Workflow template ID — list valid ids and required inputs with obsidian_trinc_templates (do not guess).",
           },
           inputs: {
             type: "object",
@@ -507,34 +507,34 @@ const OPENCLAW_SPECS = [
   },
   {
     tool: {
-      name: "obsidian_openclaw_status",
+      name: "obsidian_trinc_status",
       description:
         "Status of the running or most recent workflow. Besides the engine's own `status`, it reports process_running, engine_status, and post_run: the per-stage outcome (notes, notify, miyo, zk, memory, open) of the plugin's post-run chain, with post_run_done true only when every stage has finished. The engine goes 'completed' BEFORE that chain runs, so wait for post_run_done:true before reporting success or starting another run. post_run_done:null means no ledger exists for this workflow yet (poll again) or the run was not dispatched by this plugin session. When nothing has run since the plugin loaded the reply is just status:'idle', process_running:false, post_run:null, post_run_done:null (engine_status is absent).",
       inputSchema: { type: "object", properties: {} },
     },
-    validate: noArgs("obsidian_openclaw_status"),
+    validate: noArgs("obsidian_trinc_status"),
   },
   {
     tool: {
-      name: "obsidian_openclaw_results",
+      name: "obsidian_trinc_results",
       description:
-        "Get the results of the most recently completed OpenClaw workflow, including artifact paths and quality metrics.",
+        "Get the results of the most recently completed TRINC workflow, including artifact paths and quality metrics.",
       inputSchema: { type: "object", properties: {} },
     },
-    validate: noArgs("obsidian_openclaw_results"),
+    validate: noArgs("obsidian_trinc_results"),
   },
   {
     tool: {
-      name: "obsidian_openclaw_cancel",
+      name: "obsidian_trinc_cancel",
       description:
-        "Cancel the currently running OpenClaw workflow (SIGTERM, then SIGKILL after 5 s). The runner's timeout is warn-only, so this is the ONLY way to stop a run.",
+        "Cancel the currently running TRINC workflow (SIGTERM, then SIGKILL after 5 s). The runner's timeout is warn-only, so this is the ONLY way to stop a run.",
       inputSchema: { type: "object", properties: {} },
     },
-    validate: noArgs("obsidian_openclaw_cancel"),
+    validate: noArgs("obsidian_trinc_cancel"),
   },
   {
     tool: {
-      name: "obsidian_openclaw_history",
+      name: "obsidian_trinc_history",
       description:
         "List past workflow runs from the engine workspace, newest first: workflow_id, template, status, created/completed timestamps, inputs.",
       inputSchema: {
@@ -543,11 +543,11 @@ const OPENCLAW_SPECS = [
       },
     },
     validate: (args) =>
-      rejectUnknownKeys("obsidian_openclaw_history", args, ["limit"]) || checkOptionalIntInRange(args, "limit", 1, 50),
+      rejectUnknownKeys("obsidian_trinc_history", args, ["limit"]) || checkOptionalIntInRange(args, "limit", 1, 50),
   },
   {
     tool: {
-      name: "obsidian_openclaw_artifacts",
+      name: "obsidian_trinc_artifacts",
       description:
         "Artifacts of a workflow run: engine run-dir file list, artifact ids, the vault notes folder and its notes. Defaults to the most recent run.",
       inputSchema: {
@@ -555,21 +555,21 @@ const OPENCLAW_SPECS = [
         properties: { workflow_id: { type: "string", description: "Workflow id (default: latest)" } },
       },
     },
-    validate: WORKFLOW_ID_ONLY("obsidian_openclaw_artifacts"),
+    validate: WORKFLOW_ID_ONLY("obsidian_trinc_artifacts"),
   },
   {
     tool: {
-      name: "obsidian_openclaw_engine_health",
+      name: "obsidian_trinc_engine_health",
       description:
         "Engine health check, read-only and ungated: Node runtime verification, a mock-provider LLM probe (never real model spend), and the connector-coverage audit. Can take a few minutes.",
       inputSchema: { type: "object", properties: {} },
     },
-    validate: noArgs("obsidian_openclaw_engine_health"),
+    validate: noArgs("obsidian_trinc_engine_health"),
     timeoutMs: 240_000,
   },
   {
     tool: {
-      name: "obsidian_openclaw_delivery_evidence",
+      name: "obsidian_trinc_delivery_evidence",
       description:
         "Verify delivery evidence for a shipped offer. Modes: full or incremental only. Re-resolves identifiers against public registries, so it can take minutes.",
       inputSchema: {
@@ -581,7 +581,7 @@ const OPENCLAW_SPECS = [
       },
     },
     validate: (args) => {
-      const unknown = rejectUnknownKeys("obsidian_openclaw_delivery_evidence", args, ["mode", "offer_id"]);
+      const unknown = rejectUnknownKeys("obsidian_trinc_delivery_evidence", args, ["mode", "offer_id"]);
       if (unknown) return unknown;
       if (args.mode !== undefined && args.mode !== "full" && args.mode !== "incremental") {
         return "mode must be 'full' or 'incremental'";
@@ -592,7 +592,7 @@ const OPENCLAW_SPECS = [
   },
   {
     tool: {
-      name: "obsidian_openclaw_citation_integrity",
+      name: "obsidian_trinc_citation_integrity",
       description:
         "Read a run's citation-integrity record: the runtime verification verdict (grounded_ratio vs the min_grounded_ratio gate), ungrounded/retracted lists, and the reproducibility manifest summary. Defaults to the most recent run.",
       inputSchema: {
@@ -600,17 +600,17 @@ const OPENCLAW_SPECS = [
         properties: { workflow_id: { type: "string", description: "Workflow id (default: latest)" } },
       },
     },
-    validate: WORKFLOW_ID_ONLY("obsidian_openclaw_citation_integrity"),
+    validate: WORKFLOW_ID_ONLY("obsidian_trinc_citation_integrity"),
   },
   {
     tool: {
-      name: "obsidian_openclaw_publish_vault",
+      name: "obsidian_trinc_publish_vault",
       description:
         "Repair path: write ONE completed, citation-PASS run's notes into the vault through the engine's own publisher (normally the engine already did this at the end of the run). No model spend, no operator gate. Restricted on this profile to workflow_id (required) and dry_run — 'force' and 'all' are not exposed. Runs already in the vault are skipped; failed, UNVERIFIED and mock runs are always skipped with a recorded reason.",
       inputSchema: {
         type: "object",
         properties: {
-          workflow_id: { type: "string", description: "Workflow id to publish (see obsidian_openclaw_history)" },
+          workflow_id: { type: "string", description: "Workflow id to publish (see obsidian_trinc_history)" },
           dry_run: { type: "boolean", description: "List what would be written; write nothing" },
         },
         required: ["workflow_id"],
@@ -621,7 +621,7 @@ const OPENCLAW_SPECS = [
   },
   {
     tool: {
-      name: "obsidian_openclaw_research_memory_search",
+      name: "obsidian_trinc_research_memory_search",
       description:
         "Search the research-memory pack store — what earlier engine runs concluded about a similar indication. CONTEXT ONLY: never cite an identifier from a pack without a live source. While the lane is disabled in the engine config the result reports enabled:false.",
       inputSchema: {
@@ -634,20 +634,20 @@ const OPENCLAW_SPECS = [
       },
     },
     validate: (args) => {
-      const unknown = rejectUnknownKeys("obsidian_openclaw_research_memory_search", args, ["query", "limit"]);
+      const unknown = rejectUnknownKeys("obsidian_trinc_research_memory_search", args, ["query", "limit"]);
       if (unknown) return unknown;
       if (typeof args.query !== "string" || args.query.trim() === "") return "query is required: a non-empty string.";
-      if (args.query.length > OPENCLAW_MAX_QUERY_CHARS) return `query exceeds ${OPENCLAW_MAX_QUERY_CHARS} characters.`;
+      if (args.query.length > TRINC_MAX_QUERY_CHARS) return `query exceeds ${TRINC_MAX_QUERY_CHARS} characters.`;
       return checkOptionalIntInRange(args, "limit", 1, 10);
     },
     timeoutMs: 150_000,
   },
 ];
-const OPENCLAW_TOOLS = OPENCLAW_SPECS.map((s) => s.tool);
-const OPENCLAW_SPEC_BY_NAME = new Map(OPENCLAW_SPECS.map((s) => [s.tool.name, s]));
+const TRINC_TOOLS = TRINC_SPECS.map((s) => s.tool);
+const TRINC_SPEC_BY_NAME = new Map(TRINC_SPECS.map((s) => [s.tool.name, s]));
 
 // ---------------------------------------------------------------------------
-// Viz Studio on the openclaw profile  (2026-10-23, decisions D4 + D5)
+// Viz Studio on the trinc profile  (2026-10-23, decisions D4 + D5)
 // ---------------------------------------------------------------------------
 //
 // A closed allowlist of the 12 viz_* tools. Their schemas are NOT mirrored by hand like the Command
@@ -737,7 +737,7 @@ function validateVizCall(name, args) {
   return missing.length ? `${name} requires: ${missing.join(", ")}` : null;
 }
 
-function openclawFailure(code, message, action) {
+function trincFailure(code, message, action) {
   const body = { success: false, error: code, message };
   if (action) body.action = action;
   return { content: [{ type: "text", text: JSON.stringify(body, null, 2) }], isError: true };
@@ -778,17 +778,17 @@ function classifyBridgeError(toolName, err, upstream = COMMAND_CENTER) {
   const code = err?.code;
   const isViz = upstream === VIZ_STUDIO;
   const outcomeUnknownAction =
-    toolName === "obsidian_openclaw_run_workflow"
-      ? "The run may have started. Call obsidian_openclaw_status to find out; do NOT re-send obsidian_openclaw_run_workflow."
+    toolName === "obsidian_trinc_run_workflow"
+      ? "The run may have started. Call obsidian_trinc_status to find out; do NOT re-send obsidian_trinc_run_workflow."
       : isViz
         ? "The render may or may not have been written; look in Visualizations/ before repeating it."
-        : "The call may or may not have taken effect; check state with obsidian_openclaw_status before repeating it.";
+        : "The call may or may not have taken effect; check state with obsidian_trinc_status before repeating it.";
 
   // Not running: no token file yet, no run directory or socket (ENOENT, from the client block's check or
   // the connect: what a closed Obsidian looks like), or a socket file nobody serves (ECONNREFUSED, left
   // behind by a crash).
   if (/bridge token not found/.test(msg) || code === "ENOENT" || code === "ECONNREFUSED" || code === "EHOSTUNREACH") {
-    return openclawFailure(
+    return trincFailure(
       "obsidian_not_running",
       `The ${upstream.name} bridge (${upstream.socketName}) is not reachable: Obsidian is closed, or the ` +
         `${upstream.pluginId} plugin is not loaded. Nothing was sent.`,
@@ -798,31 +798,31 @@ function classifyBridgeError(toolName, err, upstream = COMMAND_CENTER) {
   }
   // An unreadable token file (EACCES on open) is not a socket refusal: it stays adapter_error, as before.
   if (SOCKET_REFUSAL_CODES.has(code) && err?.path !== upstream.tokenPath) {
-    return openclawFailure(
+    return trincFailure(
       socketRefusalCode(err),
       `The ${upstream.name} bridge socket (${upstream.socketName}) was refused before anything was sent: ${msg}`,
       "Nothing was sent. Ask the operator to check the bridge socket and its directory; do not retry until they have.",
     );
   }
   if (/timed out/.test(msg) || code === "ETIMEDOUT") {
-    return openclawFailure(
-      toolName === "obsidian_openclaw_run_workflow" ? "bridge_timeout_outcome_unknown" : "bridge_timeout",
+    return trincFailure(
+      toolName === "obsidian_trinc_run_workflow" ? "bridge_timeout_outcome_unknown" : "bridge_timeout",
       `${toolName} did not answer in time: ${msg}`,
       outcomeUnknownAction,
     );
   }
   if (code === "ECONNRESET" || code === "EPIPE" || /socket hang up/.test(msg)) {
-    return openclawFailure(
+    return trincFailure(
       "bridge_connection_lost_outcome_unknown",
       `The connection to the ${upstream.name} bridge dropped during ${toolName}: ${msg}`,
       outcomeUnknownAction,
     );
   }
-  return openclawFailure("adapter_error", msg);
+  return trincFailure("adapter_error", msg);
 }
 
-async function handleOpenclawCall(name, args) {
-  const spec = OPENCLAW_SPEC_BY_NAME.get(name);
+async function handleTrincCall(name, args) {
+  const spec = TRINC_SPEC_BY_NAME.get(name);
   const isViz = VIZ_TOOL_SET.has(name);
   if (!spec && !isViz) {
     return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
@@ -844,14 +844,14 @@ async function handleOpenclawCall(name, args) {
   }
 }
 
-const TOOLS = OPENCLAW_TOOLS;
+const TOOLS = TRINC_TOOLS;
 
 // ---------------------------------------------------------------------------
 // Startup health check (non-blocking, warns on stderr)
 // ---------------------------------------------------------------------------
 
 async function checkCommandCenterHealth() {
-  // The openclaw profile's main upstream (Viz Studio is probed lazily by tools/list). GET /healthz needs
+  // The trinc profile's main upstream (Viz Studio is probed lazily by tools/list). GET /healthz needs
   // no token; it still goes through bridgesUdsRequest, like every request here.
   const where = `unix:${COMMAND_CENTER.socketPath}`;
   await new Promise((done) => {
@@ -927,8 +927,8 @@ async function handleToolCall(name, args) {
     };
   }
 
-  // One profile, one closed tool set: handleOpenclawCall refuses every name outside it.
-  return await handleOpenclawCall(name, args);
+  // One profile, one closed tool set: handleTrincCall refuses every name outside it.
+  return await handleTrincCall(name, args);
 }
 
 // ---------------------------------------------------------------------------

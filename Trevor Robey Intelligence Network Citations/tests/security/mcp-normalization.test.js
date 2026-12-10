@@ -7,14 +7,14 @@ const os = require("node:os");
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 
-const { BaseMcp } = require("../../openclaw-bridge/mcp/base-mcp.js");
+const { BaseMcp } = require("../../trinc-bridge/mcp/base-mcp.js");
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { createMcpService } = require("../../openclaw-bridge/mcp/mcp-service.js");
-const { TOOL_EGRESS_POLICIES } = require("../../openclaw-bridge/execution/egress-policy.js");
-const { SemanticScholarMcp } = require("../../openclaw-bridge/mcp/semantic-scholar-mcp.js");
+const { createMcpService } = require("../../trinc-bridge/mcp/mcp-service.js");
+const { TOOL_EGRESS_POLICIES } = require("../../trinc-bridge/execution/egress-policy.js");
+const { SemanticScholarMcp } = require("../../trinc-bridge/mcp/semantic-scholar-mcp.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase3-normalization-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase3-normalization-"));
 }
 
 function buildRecord(sequence) {

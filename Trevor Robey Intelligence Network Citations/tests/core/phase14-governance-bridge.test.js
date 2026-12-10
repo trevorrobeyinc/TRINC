@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
 
-const { createGovernanceBridge } = require("../../openclaw-bridge/core/governance-bridge.js");
+const { createGovernanceBridge } = require("../../trinc-bridge/core/governance-bridge.js");
 const { makeTmpDir } = require("./_phase14-helpers.js");
 
 test("phase14 governance bridge calls supervisor and supports fallback mode", async () => {

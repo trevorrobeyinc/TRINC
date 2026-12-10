@@ -12,7 +12,7 @@ Hi [First Name],
 
 A typical systematic review takes 3-6 months. Our autonomous research engine produces the same output in 72 hours with citations grounded in retrieved evidence (count varies by topic).
 
-I run Trevor Robey, INC. (Intelligence Network Citations) -- citation-traced biomedical due diligence (powered by the open-source OpenClaw agent framework). Every cited paper and trial is checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged; refund-backed citation-audit SLA.
+I run Trevor Robey, INC. (Intelligence Network Citations) -- citation-traced biomedical due diligence (powered by TRINC). Every cited paper and trial is checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged; refund-backed citation-audit SLA.
 
 Our tactical SKUs start at $2,500 (Plain-Language Patient Brief) and $4,950 (Conference Synthesis Brief, Trial Design Benchmark Pack); the lead Investor Pre-Mortem is $9,950 anchor / $14,950 standard / $19,950 custom. Each tactical pack is a 48+ page single-topic analysis with a citation index CSV and a methodology statement. The CSV lists every cited identifier, so you can look each one up at its source.
 

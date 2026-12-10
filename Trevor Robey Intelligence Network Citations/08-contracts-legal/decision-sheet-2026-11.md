@@ -83,10 +83,10 @@ commit `5ee2e18`.
 
 **6. Two wording fixes in the generators** (asked for in SA:171 and BP:36)
 - (a) Fix both with tests, then regenerate run #7's `design-benchmark.md`:
-  - the "Citation-integrity scope" note in `openclaw-bridge/monetization/design-benchmark.js:166`. It says the
+  - the "Citation-integrity scope" note in `trinc-bridge/monetization/design-benchmark.js:166`. It says the
     grade scores claims and counted none of the table's ids. In fact the grade scores cited identifiers, and a
     cohort NCT id counts when the narrative cites it;
-  - the "Source: ToolUniverse SMCP" label in `openclaw-bridge/core/tool-prefetch.js:310`, so that reports
+  - the "Source: ToolUniverse SMCP" label in `trinc-bridge/core/tool-prefetch.js:310`, so that reports
     credit ClinicalTrials.gov, as the order form says they do.
 
   (b) Leave them.
@@ -95,7 +95,7 @@ commit `5ee2e18`.
 - Your call: (a)
 
 **7. The graveyard memo's funding-advice sentence** · SA:173
-- (a) In `openclaw-bridge/monetization/graveyard-memo.js:98`, replace "Use it to avoid re-funding a path others
+- (a) In `trinc-bridge/monetization/graveyard-memo.js:98`, replace "Use it to avoid re-funding a path others
   have already abandoned." with neutral wording, for example "It records what each sponsor reported; it is
   not advice.", then regenerate run #7's memo · (b) Keep the sentence.
 - **Pick (a).** The order form calls every Deliverable research material, "not medical, investment, legal or

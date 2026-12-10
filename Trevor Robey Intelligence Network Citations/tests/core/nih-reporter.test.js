@@ -18,7 +18,7 @@ const {
   usd,
   ABSTRACT_CHARS,
   MAX_LIMIT
-} = require("../../openclaw-bridge/mcp/nih-reporter/nih-reporter.js");
+} = require("../../trinc-bridge/mcp/nih-reporter/nih-reporter.js");
 
 function mockFetch(payload, { ok = true, status = 200 } = {}) {
   const calls = [];

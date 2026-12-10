@@ -1,6 +1,6 @@
 "use strict";
 
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
 const {
   AttestationSnapshotWithoutHashSchema,
   AttestationSnapshotRecordSchema,

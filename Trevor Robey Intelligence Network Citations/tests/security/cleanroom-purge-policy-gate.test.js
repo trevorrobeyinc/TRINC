@@ -12,9 +12,9 @@ const root = path.resolve(__dirname, "../..");
 const scriptSource = path.join(root, "scripts", "cleanroom-purge-validate.sh");
 
 async function createFixture(runtimeContent) {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-cleanroom-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-cleanroom-policy-"));
   const scriptDir = path.join(tmp, "scripts");
-  const bridgeDir = path.join(tmp, "openclaw-bridge");
+  const bridgeDir = path.join(tmp, "trinc-bridge");
   await fsp.mkdir(scriptDir, { recursive: true });
   await fsp.mkdir(bridgeDir, { recursive: true });
 

@@ -7,11 +7,11 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { TOOL_EGRESS_POLICIES } = require("../../openclaw-bridge/execution/egress-policy.js");
-const { SemanticScholarMcp } = require("../../openclaw-bridge/mcp/semantic-scholar-mcp.js");
+const { TOOL_EGRESS_POLICIES } = require("../../trinc-bridge/execution/egress-policy.js");
+const { SemanticScholarMcp } = require("../../trinc-bridge/mcp/semantic-scholar-mcp.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase3-mcp-base-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase3-mcp-base-"));
 }
 
 test("semantic scholar MCP uses base protections and returns canonical records", async () => {

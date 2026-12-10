@@ -10,10 +10,10 @@
 // carries a format is produced by the engine's code, not copied from it, so a format change in the
 // engine shows up as a diff here the next time this runs.
 //   - reproducibility-manifest.json / .md: buildReproducibilityManifest + renderManifestMarkdown
-//     (openclaw-bridge/core/reproducibility-manifest.js), with an attribution mismatch, so the
+//     (trinc-bridge/core/reproducibility-manifest.js), with an attribution mismatch, so the
 //     bundle is DELIVER_WITH_FLAGS / attribution_mismatch, the 2026-11-04 flag no real bundle carries yet;
 //   - the inline "[ATTRIBUTION MISMATCH: registry lists …]" mark in report.md: annotateAttributionText
-//     (openclaw-bridge/core/citation-attribution.js);
+//     (trinc-bridge/core/citation-attribution.js);
 //   - manifest.json + checksums.txt: the packager's own finalizeBundle (deliverable-packager.js);
 //   - engine-flagged.zip: the exporter's buildDeterministicZip (scripts/_export-zip-util.js).
 // release-approval.json's hash_of_release_bundle repeats release-approval-manager.js computeBundleHash
@@ -40,9 +40,9 @@ const ENGINE = path.resolve(__dirname, "..", "..", "..", "Trevor Robey Intellige
 const OUT = path.resolve(__dirname, "..", "Tests", "TRINCKitTests", "Fixtures");
 const NAME = "engine-flagged";
 
-const { buildReproducibilityManifest, renderManifestMarkdown } = require(path.join(ENGINE, "openclaw-bridge/core/reproducibility-manifest.js"));
-const { annotateAttributionText } = require(path.join(ENGINE, "openclaw-bridge/core/citation-attribution.js"));
-const { createDeliverablePackager } = require(path.join(ENGINE, "openclaw-bridge/monetization/deliverable-packager.js"));
+const { buildReproducibilityManifest, renderManifestMarkdown } = require(path.join(ENGINE, "trinc-bridge/core/reproducibility-manifest.js"));
+const { annotateAttributionText } = require(path.join(ENGINE, "trinc-bridge/core/citation-attribution.js"));
+const { createDeliverablePackager } = require(path.join(ENGINE, "trinc-bridge/monetization/deliverable-packager.js"));
 const { buildDeterministicZip } = require(path.join(ENGINE, "scripts/_export-zip-util.js"));
 const { canonicalize, canonicalJson, sha256 } = require(path.join(ENGINE, "workflows/governance-automation/common.js"));
 

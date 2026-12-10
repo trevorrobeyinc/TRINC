@@ -27,19 +27,19 @@ export class WorkflowTracker {
   onStateChange: StateChangeCallback = () => {};
   onWorkflowDone: WorkflowDoneCallback = () => {};
 
-  constructor(openclawPath: string, pollIntervalMs: number) {
-    this.pathResolver = new PathResolver(openclawPath);
+  constructor(trincPath: string, pollIntervalMs: number) {
+    this.pathResolver = new PathResolver(trincPath);
     this.pollIntervalMs = pollIntervalMs;
   }
 
   /**
-   * Feed stderr events from the OpenClaw runner. Watches for events
+   * Feed stderr events from the TRINC runner. Watches for events
    * with workflow_id to begin state file polling.
    */
   handleEvent(event: StderrEvent): void {
     if (event.workflow_id && !this.workflowId) {
       this.workflowId = event.workflow_id as string;
-      console.log("[OpenClaw:Tracker] Got workflow_id from stderr:", this.workflowId);
+      console.log("[TRINC:Tracker] Got workflow_id from stderr:", this.workflowId);
       this.stopDirScan();
       this.startPolling();
     }
@@ -63,7 +63,7 @@ export class WorkflowTracker {
     } catch {
       this.existingDirs = new Set();
     }
-    console.log("[OpenClaw:Tracker] Dir scan started. Existing dirs:", this.existingDirs.size);
+    console.log("[TRINC:Tracker] Dir scan started. Existing dirs:", this.existingDirs.size);
 
     this.dirScanTimer = setInterval(() => {
       try {
@@ -73,7 +73,7 @@ export class WorkflowTracker {
         for (const dir of currentDirs) {
           if (!this.existingDirs!.has(dir)) {
             // Found a new workflow directory
-            console.log("[OpenClaw:Tracker] Dir scan found new workflow:", dir);
+            console.log("[TRINC:Tracker] Dir scan found new workflow:", dir);
             this.workflowId = dir;
             this.stopDirScan();
             this.startPolling();
@@ -91,7 +91,7 @@ export class WorkflowTracker {
     if (this.dirScanTimer) {
       clearInterval(this.dirScanTimer);
       this.dirScanTimer = null;
-      console.log("[OpenClaw:Tracker] Dir scan stopped");
+      console.log("[TRINC:Tracker] Dir scan stopped");
     }
   }
 
@@ -125,7 +125,7 @@ export class WorkflowTracker {
     if (this.pollTimer) return;
     if (!this.workflowId) return;
 
-    console.log("[OpenClaw:Tracker] Started polling workflow:", this.workflowId, "every", this.pollIntervalMs, "ms");
+    console.log("[TRINC:Tracker] Started polling workflow:", this.workflowId, "every", this.pollIntervalMs, "ms");
 
     // Do an immediate first poll
     this.poll();
@@ -136,7 +136,7 @@ export class WorkflowTracker {
   private poll(): void {
     const state = this.readCurrentState();
     if (!state) {
-      console.log("[OpenClaw:Tracker] Poll: workflow.json not readable yet");
+      console.log("[TRINC:Tracker] Poll: workflow.json not readable yet");
       return;
     }
 
@@ -146,7 +146,7 @@ export class WorkflowTracker {
       const step = state.pipeline_progress?.current_step || "none";
       const completed = state.pipeline_progress?.completed_steps ?? 0;
       const total = state.pipeline_progress?.total_steps ?? 0;
-      console.log(`[OpenClaw:Tracker] State change: status=${state.status}, step=${step} (${completed}/${total})`);
+      console.log(`[TRINC:Tracker] State change: status=${state.status}, step=${step} (${completed}/${total})`);
       this.onStateChange(state);
     }
 
@@ -156,9 +156,9 @@ export class WorkflowTracker {
       !this.doneFired
     ) {
       this.doneFired = true;
-      console.log("[OpenClaw:Tracker] COMPLETION DETECTED:", state.status, "workflow:", state.workflow_id);
+      console.log("[TRINC:Tracker] COMPLETION DETECTED:", state.status, "workflow:", state.workflow_id);
       this.stop();
-      console.log("[OpenClaw:Tracker] Firing onWorkflowDone callback...");
+      console.log("[TRINC:Tracker] Firing onWorkflowDone callback...");
       this.onWorkflowDone(state);
     }
   }

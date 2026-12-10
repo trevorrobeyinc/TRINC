@@ -32,7 +32,7 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { buildResearchRuntime } = require("../../scripts/_research-runtime.js");
-const { createSupervisorAuthority } = require("../../openclaw-bridge/core/supervisor-authority.js");
+const { createSupervisorAuthority } = require("../../trinc-bridge/core/supervisor-authority.js");
 const { createMutableTimeProvider } = require("./_phase14-helpers.js");
 
 const EPOCH_ISO = "1970-01-01T00:00:00.000Z";
@@ -41,7 +41,7 @@ const BREAKER_OPEN = "PHASE14_SUPERVISOR_BREAKER_OPEN";
 async function buildProductionShapedRuntime() {
   // Mirrors the production roots: NO timeProvider. Only the write paths are redirected to a tmpdir;
   // config reads stay on the real rootDir (see phase18-runtime-compat.test.js for why).
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase14-clock-"));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase14-clock-"));
   await fsp.mkdir(path.join(dir, "input"));
   await fsp.mkdir(path.join(dir, "output"));
   return buildResearchRuntime({

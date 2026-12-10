@@ -1,6 +1,6 @@
 "use strict";
 
-const { nowIso } = require("../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../trinc-bridge/core/time-provider.js");
 
 const SENSITIVE_KEY_PATTERN = /(secret|token|password|api[_-]?key|authorization|bearer|credential)/i;
 const CONTROL_CHAR_PATTERN = /[\u0000-\u001F\u007F]/g;
@@ -88,7 +88,7 @@ function serializeBounded(payload, maxBytes) {
 }
 
 function createLogger(component, options = {}) {
-  const name = sanitizeString(component || "openclaw");
+  const name = sanitizeString(component || "trinc");
   const stream = options.stream && typeof options.stream.write === "function" ? options.stream : process.stdout;
   const maxPayloadBytes = Number.isFinite(Number(options.maxPayloadBytes))
     ? Math.max(1024, Number(options.maxPayloadBytes))

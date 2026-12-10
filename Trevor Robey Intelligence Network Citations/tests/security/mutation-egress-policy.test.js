@@ -8,7 +8,7 @@ const {
   assertOutboundMethodAllowed,
   preparePinnedEgressTarget,
   TOOL_EGRESS_POLICIES
-} = require("../../openclaw-bridge/execution/egress-policy.js");
+} = require("../../trinc-bridge/execution/egress-policy.js");
 
 test("mutation egress policy allows only configured methods for beehiiv and notion", () => {
   const beehiiv = validateEgressPolicy("newsletter-publisher-mcp", TOOL_EGRESS_POLICIES, { allowDefault: false });

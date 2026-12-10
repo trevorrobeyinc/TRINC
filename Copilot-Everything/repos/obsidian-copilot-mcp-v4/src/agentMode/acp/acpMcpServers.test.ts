@@ -63,13 +63,13 @@ describe("acpMcpServers", () => {
       const [entry] = acpMcpServersFromSettings(settings([server()]), "/plugins/copilot");
       expect(entry).toMatchObject({
         name: "command-center",
-        command: "/plugins/copilot/openclaw-stdio-proxy.mjs",
+        command: "/plugins/copilot/trinc-stdio-proxy.mjs",
         args: [],
       });
       expect(envOf(entry)).toEqual(
         expect.arrayContaining([
-          { name: "OPENCLAW_BRIDGE_SOCKET", value: `${RUN}/command-center.sock` },
-          { name: "OPENCLAW_BRIDGE_TOKEN", value: "token-abc" },
+          { name: "TRINC_BRIDGE_SOCKET", value: `${RUN}/command-center.sock` },
+          { name: "TRINC_BRIDGE_TOKEN", value: "token-abc" },
         ])
       );
     });
@@ -83,8 +83,8 @@ describe("acpMcpServers", () => {
           "/plugins/copilot"
         );
         expect(envOf(entry).map((variable) => variable.name)).toEqual([
-          "OPENCLAW_BRIDGE_SOCKET",
-          "OPENCLAW_BRIDGE_TOKEN",
+          "TRINC_BRIDGE_SOCKET",
+          "TRINC_BRIDGE_TOKEN",
           "PATH",
         ]);
       } finally {
@@ -108,12 +108,12 @@ describe("acpMcpServers", () => {
       const [entry] = acpMcpServersFromSettings(settings([viz]), "/plugins/copilot");
       expect(entry).toMatchObject({
         name: "viz-studio",
-        command: "/plugins/copilot/openclaw-stdio-proxy.mjs",
+        command: "/plugins/copilot/trinc-stdio-proxy.mjs",
       });
       expect(envOf(entry)).toEqual(
         expect.arrayContaining([
-          { name: "OPENCLAW_BRIDGE_SOCKET", value: `${RUN}/viz-studio.sock` },
-          { name: "OPENCLAW_BRIDGE_TOKEN", value: "token-viz" },
+          { name: "TRINC_BRIDGE_SOCKET", value: `${RUN}/viz-studio.sock` },
+          { name: "TRINC_BRIDGE_TOKEN", value: "token-viz" },
         ])
       );
     });
@@ -123,7 +123,7 @@ describe("acpMcpServers", () => {
       const entries = acpMcpServersFromSettings(settings([server(), viz]), "/plugins/copilot");
       expect(entries.map((e) => e.name)).toEqual(["command-center", "viz-studio"]);
       const sockets = entries.map(
-        (e) => envOf(e).find((v) => v.name === "OPENCLAW_BRIDGE_SOCKET")?.value
+        (e) => envOf(e).find((v) => v.name === "TRINC_BRIDGE_SOCKET")?.value
       );
       expect(sockets).toEqual([`${RUN}/command-center.sock`, `${RUN}/viz-studio.sock`]);
     });
@@ -149,7 +149,7 @@ describe("acpMcpServers", () => {
         "/plugins/copilot"
       );
       expect(envOf(entry)).toEqual(
-        expect.arrayContaining([{ name: "OPENCLAW_BRIDGE_TOKEN", value: "" }])
+        expect.arrayContaining([{ name: "TRINC_BRIDGE_TOKEN", value: "" }])
       );
     });
 

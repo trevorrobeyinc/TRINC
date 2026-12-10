@@ -22,7 +22,7 @@ function normalizeToolDeclaration(input) {
 function collectDeclarations(root) {
   const declarations = [];
 
-  const supervisorRegistryPath = path.join(root, "openclaw-bridge", "supervisor", "supervisor-registry.json");
+  const supervisorRegistryPath = path.join(root, "trinc-bridge", "supervisor", "supervisor-registry.json");
   const supervisorRegistry = readJson(supervisorRegistryPath);
   for (const entry of Array.isArray(supervisorRegistry) ? supervisorRegistry : []) {
     declarations.push({
@@ -31,25 +31,25 @@ function collectDeclarations(root) {
     });
   }
 
-  const methodRegistry = require(path.join(root, "openclaw-bridge", "bridge", "mcp-method-registry.js"));
+  const methodRegistry = require(path.join(root, "trinc-bridge", "bridge", "mcp-method-registry.js"));
   for (const name of methodRegistry.MCP_METHOD_ALLOWLIST || []) {
     declarations.push({
-      file: path.join(root, "openclaw-bridge", "bridge", "mcp-method-registry.js"),
+      file: path.join(root, "trinc-bridge", "bridge", "mcp-method-registry.js"),
       name: normalizeToolDeclaration(name)
     });
   }
   for (const name of methodRegistry.MCP_OPERATOR_METHOD_ALLOWLIST || []) {
     declarations.push({
-      file: path.join(root, "openclaw-bridge", "bridge", "mcp-method-registry.js"),
+      file: path.join(root, "trinc-bridge", "bridge", "mcp-method-registry.js"),
       name: normalizeToolDeclaration(name)
     });
   }
 
   const contractFiles = [
-    path.join(root, "openclaw-bridge", "mcp", "semantic-scholar-mcp", "contract.json"),
-    path.join(root, "openclaw-bridge", "mcp", "arxiv-scholar-mcp", "contract.json"),
-    path.join(root, "openclaw-bridge", "mcp", "newsletter-publisher-mcp", "contract.json"),
-    path.join(root, "openclaw-bridge", "mcp", "notion-sync-mcp", "contract.json")
+    path.join(root, "trinc-bridge", "mcp", "semantic-scholar-mcp", "contract.json"),
+    path.join(root, "trinc-bridge", "mcp", "arxiv-scholar-mcp", "contract.json"),
+    path.join(root, "trinc-bridge", "mcp", "newsletter-publisher-mcp", "contract.json"),
+    path.join(root, "trinc-bridge", "mcp", "notion-sync-mcp", "contract.json")
   ];
 
   for (const contractFile of contractFiles) {
@@ -65,10 +65,10 @@ function collectDeclarations(root) {
     }
   }
 
-  const toolCatalog = require(path.join(root, "openclaw-bridge", "execution", "tool-image-catalog.js"));
+  const toolCatalog = require(path.join(root, "trinc-bridge", "execution", "tool-image-catalog.js"));
   for (const slug of Object.keys(toolCatalog.BUILTIN_TOOL_IMAGES || {}).sort()) {
     declarations.push({
-      file: path.join(root, "openclaw-bridge", "execution", "tool-image-catalog.js"),
+      file: path.join(root, "trinc-bridge", "execution", "tool-image-catalog.js"),
       name: normalizeToolDeclaration(slug)
     });
   }

@@ -54,42 +54,42 @@ const TARGETS = Object.freeze([
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/docs/phase1-build-order.md",
+    path: "trinc-bridge/docs/phase1-build-order.md",
     claim: "Phase 1 chronological build-order documentation was introduced.",
     bucket: "phase1-docs",
     kind: "scaffolded",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/docs/phase1-exit-criteria.md",
+    path: "trinc-bridge/docs/phase1-exit-criteria.md",
     claim: "Phase 1 exit-criteria documentation was introduced.",
     bucket: "phase1-docs",
     kind: "scaffolded",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/docs/phase1-freeze-policy.md",
+    path: "trinc-bridge/docs/phase1-freeze-policy.md",
     claim: "Phase 1 freeze-policy documentation was introduced.",
     bucket: "phase1-docs",
     kind: "scaffolded",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/docs/threat-model-phase1.md",
+    path: "trinc-bridge/docs/threat-model-phase1.md",
     claim: "Phase 1 threat-model documentation was introduced.",
     bucket: "phase1-docs",
     kind: "scaffolded",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/docs/state-schema-phase1.md",
+    path: "trinc-bridge/docs/state-schema-phase1.md",
     claim: "A state-schema document introduced in the Phase 1 scaffold bundle survived on main, although the content evolved later.",
     bucket: "phase1-docs",
     kind: "scaffolded",
     confidence: "medium"
   },
   {
-    path: "openclaw-bridge/docs/mcp-contracts-phase1.md",
+    path: "trinc-bridge/docs/mcp-contracts-phase1.md",
     claim: "Phase 1 MCP contract scaffold documentation was introduced.",
     bucket: "phase1-docs",
     kind: "scaffolded",
@@ -103,49 +103,49 @@ const TARGETS = Object.freeze([
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/execution/container-runtime.js",
+    path: "trinc-bridge/execution/container-runtime.js",
     claim: "Container runtime code was introduced in the Phase 1 scaffold bundle.",
     bucket: "runtime-skeleton",
     kind: "implemented",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/mcp/mcp-service.js",
+    path: "trinc-bridge/mcp/mcp-service.js",
     claim: "MCP service code was introduced in the Phase 1 scaffold bundle.",
     bucket: "runtime-skeleton",
     kind: "implemented",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/supervisor/supervisor-v1.js",
+    path: "trinc-bridge/supervisor/supervisor-v1.js",
     claim: "Supervisor orchestration code was introduced in the Phase 1 scaffold bundle.",
     bucket: "runtime-skeleton",
     kind: "implemented",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/supervisor/request-queue.js",
+    path: "trinc-bridge/supervisor/request-queue.js",
     claim: "Request queue code was introduced in the Phase 1 scaffold bundle.",
     bucket: "runtime-skeleton",
     kind: "implemented",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/supervisor/circuit-breaker.js",
+    path: "trinc-bridge/supervisor/circuit-breaker.js",
     claim: "Circuit breaker code was introduced in the Phase 1 scaffold bundle.",
     bucket: "runtime-skeleton",
     kind: "implemented",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/src/core/execution-router.ts",
+    path: "trinc-bridge/src/core/execution-router.ts",
     claim: "Execution-router code was introduced in the Phase 1 scaffold bundle.",
     bucket: "runtime-skeleton",
     kind: "implemented",
     confidence: "high"
   },
   {
-    path: "openclaw-bridge/state/persistent-store.js",
+    path: "trinc-bridge/state/persistent-store.js",
     claim: "Persistent state code was introduced in the Phase 1 scaffold bundle.",
     bucket: "runtime-skeleton",
     kind: "implemented",

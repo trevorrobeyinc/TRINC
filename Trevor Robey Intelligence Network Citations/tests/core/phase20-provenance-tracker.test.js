@@ -8,10 +8,10 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createProvenanceTracker } = require(path.join(root, "openclaw-bridge", "dataset", "provenance-tracker.js"));
+const { createProvenanceTracker } = require(path.join(root, "trinc-bridge", "dataset", "provenance-tracker.js"));
 
 test("phase20 provenance tracker emits deterministic row and build lineage records", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase20-provenance-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase20-provenance-"));
   const firstOutput = path.join(tmp, "workspace", "research-output", "task-1", "output.md");
   const secondOutput = path.join(tmp, "workspace", "research-output", "task-2", "output.md");
   fs.mkdirSync(path.dirname(firstOutput), { recursive: true });

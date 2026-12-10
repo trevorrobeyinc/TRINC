@@ -33,9 +33,9 @@ const MAX_BODY_BYTES = 16 * 1024 * 1024;
 // every copy at once.
 // BEGIN bridges-uds client v1
 // Byte-identical in four files; ops/tr-suite/verify.sh compares the text between the BEGIN and END lines:
-//   Copilot-Everything/bridges/openclaw-stdio-proxy/index.mjs
+//   Copilot-Everything/bridges/trinc-stdio-proxy/index.mjs
 //   Copilot-Everything/bridges/obsidian-stdio-adapter/index.mjs
-//   Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/base-mcp.js
+//   Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/base-mcp.js
 //   Copilot-Everything/scripts/mcp-health-check.js
 // Same rules as assertSocketTrust/requestOverSocket in the bridges' uds-listener.ts. The socket must be exactly
 // <home>/.local/state/trinc/run/<expectedName>. Every level from home down is a real directory owned by this uid that

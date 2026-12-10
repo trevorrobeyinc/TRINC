@@ -17,7 +17,7 @@ const { createPrivilegeEscalationDetector } = require("../../workflows/access-co
 const root = path.resolve(__dirname, "../..");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase13-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase13-"));
 }
 
 function createMutableTimeProvider(startIso = "2026-03-05T00:00:00.000Z") {

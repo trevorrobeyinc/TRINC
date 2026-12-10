@@ -4,7 +4,7 @@
 >
 > Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included.
 >
-> Powered by OpenClaw (open-source agent framework).
+> Powered by TRINC.
 
 ## Offering Ladder
 
@@ -115,7 +115,7 @@ Every mission bundle now seals two audit-trail artifacts alongside the report:
 
 ## Engine credit
 
-trevor-robey-inc is powered by **OpenClaw** (open-source agent framework). OpenClaw provides the underlying multi-agent runtime; trevor-robey-inc owns the methodology, the citation-discipline gate, and the customer-facing offering. OpenClaw is not a brand owned by Trevor Robey Intelligence Network Citations LLC (the legal entity behind the "Trevor Robey, INC." wordmark, where INC = Intelligence Network Citations), and trevor-robey-inc is unaffiliated with the homebrew `openclaw.ai` consumer "Personal AI assistant" product (a different, unrelated product retired from this stack on 2026-04-27).
+trevor-robey-inc is powered by **TRINC**, its own citation-traced research engine. TRINC is short for Trevor Robey Intelligence Network Citations; Trevor Robey Intelligence Network Citations LLC is the company behind the "Trevor Robey, INC." wordmark (INC = Intelligence Network Citations). Reports are written by hosted Claude models under TRINC's citation-discipline gate.
 
 ## Source
 

@@ -5,7 +5,7 @@
  * Under opencode, Agent Mode reached Command Center through the stdio proxy that
  * `acpMcpServersFromSettings` describes. The Claude backend speaks the Claude Agent SDK instead of ACP, so
  * Copilot attaches each lane itself: the same proxy on Command Center's socket, narrowed by its
- * `OPENCLAW_BRIDGE_TOOLS` allowlist to the lane's tools and nothing else.
+ * `TRINC_BRIDGE_TOOLS` allowlist to the lane's tools and nothing else.
  *
  * The SDK hands `mcpServers` to the `claude` CLI as a `--mcp-config` argument, so every value built here ends
  * up on a command line that `ps`, Falcon and amoswatch can read. The proxy therefore gets the path of Command
@@ -33,7 +33,7 @@ export interface CommandCenterLane {
 const COMMAND_CENTER_SERVER_ID = "command-center";
 
 /** Command Center's bearer-token file under the home folder, written 0600 by its plugin. */
-const COMMAND_CENTER_TOKEN_FILE = path.join(".config", "openclaw-command-center", "bridge-token");
+const COMMAND_CENTER_TOKEN_FILE = path.join(".config", "trinc-command-center", "bridge-token");
 
 /** See AGENTS.md → "Referential stability". */
 const EMPTY_CLAUDE_MCP_SERVERS: Readonly<ClaudeMcpServers> = Object.freeze({});
@@ -64,7 +64,7 @@ export function commandCenterLaneServers(
   // Copy what the proxy needs by name. The ACP entry also carries the token itself, which must
   // never be copied onto the CLI's command line.
   const acpEnv = new Map(entry.env.map(({ name, value }) => [name, value]));
-  const socketPath = acpEnv.get("OPENCLAW_BRIDGE_SOCKET");
+  const socketPath = acpEnv.get("TRINC_BRIDGE_SOCKET");
   if (!socketPath) return EMPTY_CLAUDE_MCP_SERVERS;
 
   return {
@@ -73,12 +73,12 @@ export function commandCenterLaneServers(
       command: entry.command,
       args: [],
       env: {
-        OPENCLAW_BRIDGE_SOCKET: socketPath,
-        OPENCLAW_BRIDGE_TOKEN_FILE: path.join(homeDir, COMMAND_CENTER_TOKEN_FILE),
-        OPENCLAW_BRIDGE_TOOLS: lane.tools.join(","),
+        TRINC_BRIDGE_SOCKET: socketPath,
+        TRINC_BRIDGE_TOKEN_FILE: path.join(homeDir, COMMAND_CENTER_TOKEN_FILE),
+        TRINC_BRIDGE_TOOLS: lane.tools.join(","),
         ...(lane.callTimeoutMs === undefined
           ? {}
-          : { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: String(lane.callTimeoutMs) }),
+          : { TRINC_BRIDGE_CALL_TIMEOUT_MS: String(lane.callTimeoutMs) }),
         PATH: acpEnv.get("PATH") ?? "",
       },
     },

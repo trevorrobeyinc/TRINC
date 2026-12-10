@@ -53,12 +53,12 @@ search_lines() {
 REQUIRED_FILES=(
   "$ROOT/config/agent-topology.json"
   "$ROOT/config/autonomy-ladder.json"
-  "$ROOT/openclaw-bridge/core/agent-registry.js"
-  "$ROOT/openclaw-bridge/core/role-router.js"
-  "$ROOT/openclaw-bridge/core/lane-queue.js"
-  "$ROOT/openclaw-bridge/core/comms-bus.js"
-  "$ROOT/openclaw-bridge/core/autonomy-ladder.js"
-  "$ROOT/openclaw-bridge/core/heartbeat-state.js"
+  "$ROOT/trinc-bridge/core/agent-registry.js"
+  "$ROOT/trinc-bridge/core/role-router.js"
+  "$ROOT/trinc-bridge/core/lane-queue.js"
+  "$ROOT/trinc-bridge/core/comms-bus.js"
+  "$ROOT/trinc-bridge/core/autonomy-ladder.js"
+  "$ROOT/trinc-bridge/core/heartbeat-state.js"
   "$ROOT/scripts/verify-phase15-policy.sh"
   "$ROOT/tests/security/phase15-policy-gate.test.js"
 )
@@ -72,12 +72,12 @@ for dir in "$ROOT/workspace/comms/inbox" "$ROOT/workspace/comms/outbox" "$ROOT/w
 done
 
 SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/core/agent-registry.js"
-  "$ROOT/openclaw-bridge/core/role-router.js"
-  "$ROOT/openclaw-bridge/core/lane-queue.js"
-  "$ROOT/openclaw-bridge/core/comms-bus.js"
-  "$ROOT/openclaw-bridge/core/autonomy-ladder.js"
-  "$ROOT/openclaw-bridge/core/heartbeat-state.js"
+  "$ROOT/trinc-bridge/core/agent-registry.js"
+  "$ROOT/trinc-bridge/core/role-router.js"
+  "$ROOT/trinc-bridge/core/lane-queue.js"
+  "$ROOT/trinc-bridge/core/comms-bus.js"
+  "$ROOT/trinc-bridge/core/autonomy-ladder.js"
+  "$ROOT/trinc-bridge/core/heartbeat-state.js"
 )
 
 NETWORK_HITS="$(search_lines 'fetch\(|axios|http\.request\(|https\.request\(|node:http|node:https|\bnet\b|node:net|\btls\b|node:tls|WebSocket' "${SCAN_TARGETS[@]}")"
@@ -86,14 +86,14 @@ if [[ -n "$NETWORK_HITS" ]]; then
   fail "Phase 15 modules must remain network-free"
 fi
 
-search_quiet 'context\.supervisorDecision' "$ROOT/openclaw-bridge/core/role-router.js" || fail "role-router missing supervisor mediation marker"
-search_quiet 'SUPERVISOR_APPROVAL_REQUIRED' "$ROOT/openclaw-bridge/core/role-router.js" || fail "role-router missing fail-closed supervisor denial marker"
+search_quiet 'context\.supervisorDecision' "$ROOT/trinc-bridge/core/role-router.js" || fail "role-router missing supervisor mediation marker"
+search_quiet 'SUPERVISOR_APPROVAL_REQUIRED' "$ROOT/trinc-bridge/core/role-router.js" || fail "role-router missing fail-closed supervisor denial marker"
 
 # The OPERATOR human-approval gate had no marker here, so deleting the throw at role-router.js
 # entirely would still pass every gate in `npm run phase2:gates`. These two mirror the supervisor
 # markers above so the operator gate is covered by the same mechanism that covers its sibling.
-search_quiet 'context\.operatorApproved' "$ROOT/openclaw-bridge/core/role-router.js" || fail "role-router missing operator human-approval marker"
-search_quiet 'PHASE15_HUMAN_APPROVAL_REQUIRED' "$ROOT/openclaw-bridge/core/role-router.js" || fail "role-router missing fail-closed human-approval denial marker"
+search_quiet 'context\.operatorApproved' "$ROOT/trinc-bridge/core/role-router.js" || fail "role-router missing operator human-approval marker"
+search_quiet 'PHASE15_HUMAN_APPROVAL_REQUIRED' "$ROOT/trinc-bridge/core/role-router.js" || fail "role-router missing fail-closed human-approval denial marker"
 
 # The ladder itself is an unsigned 0644 file re-read on every policy check, and nothing asserted
 # its CONTENTS. Emptying a role's requireHumanApproval list silently disables the operator gate for
@@ -116,8 +116,8 @@ process.stdout.write(ungated.join(","));
 if [[ -n "$LADDER_UNGATED" ]]; then
   fail "autonomy ladder: role(s) may execute_task without human approval: $LADDER_UNGATED"
 fi
-search_quiet 'queue_sequence' "$ROOT/openclaw-bridge/core/lane-queue.js" || fail "lane-queue missing deterministic sequence marker"
-search_quiet 'sort\(' "$ROOT/openclaw-bridge/core/lane-queue.js" || fail "lane-queue missing deterministic ordering marker"
-search_quiet 'writeAtomic' "$ROOT/openclaw-bridge/core/comms-bus.js" || fail "comms-bus missing atomic write marker"
+search_quiet 'queue_sequence' "$ROOT/trinc-bridge/core/lane-queue.js" || fail "lane-queue missing deterministic sequence marker"
+search_quiet 'sort\(' "$ROOT/trinc-bridge/core/lane-queue.js" || fail "lane-queue missing deterministic ordering marker"
+search_quiet 'writeAtomic' "$ROOT/trinc-bridge/core/comms-bus.js" || fail "comms-bus missing atomic write marker"
 
 echo "Phase 15 policy verification passed"

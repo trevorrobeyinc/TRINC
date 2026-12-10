@@ -12,7 +12,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const FC = require("../../openclaw-bridge/core/fact-compiler.js");
+const FC = require("../../trinc-bridge/core/fact-compiler.js");
 const { FULL_PIPELINE, GROUNDED_NCT, listFiles, makeEngine, workflowDef } = require("../helpers/workflow-bundle-harness.js");
 const { writeJson, writeTaskText } = require("../helpers/phase20-fixtures.js");
 

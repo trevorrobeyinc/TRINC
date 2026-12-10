@@ -18,7 +18,7 @@ const {
 } = require("../../analytics/experiment-explainability/decision-explainer.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase7-explain-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase7-explain-"));
 }
 
 async function readArtifactFiles(dirPath) {

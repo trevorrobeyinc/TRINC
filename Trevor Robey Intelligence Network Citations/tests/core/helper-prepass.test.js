@@ -16,8 +16,8 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { buildPrompt, runHelperPrePass } = require("../../openclaw-bridge/core/agent-engine.js");
-const { extractCitations, deduplicateCitations } = require("../../openclaw-bridge/core/citation-extractor.js");
+const { buildPrompt, runHelperPrePass } = require("../../trinc-bridge/core/agent-engine.js");
+const { extractCitations, deduplicateCitations } = require("../../trinc-bridge/core/citation-extractor.js");
 
 const TASK = { type: "search", description: "Find sources on aspirin.", output_format: "markdown", constraints: {} };
 const logger = { info() {}, warn() {} };

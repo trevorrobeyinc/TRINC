@@ -13,7 +13,7 @@ const { computeDraftContentHash } = require("../../workflows/rlhf-generator/rlhf
 const { computeOutcomeHash, CHAIN_ZERO_HASH } = require("../../workflows/rlhf-outcomes/outcome-schema.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase6-outcome-integrity-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase6-outcome-integrity-"));
 }
 
 async function seedDraft(governance) {

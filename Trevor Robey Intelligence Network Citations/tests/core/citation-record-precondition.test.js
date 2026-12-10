@@ -13,7 +13,7 @@ const path = require("node:path");
 
 const { FULL_PIPELINE, GROUNDED_NCT, MISSION_STEP, makeEngine, workflowDef } = require("../helpers/workflow-bundle-harness.js");
 const { writeJson, writeTaskText } = require("../helpers/phase20-fixtures.js");
-const { missionCitationRecordPath, passMissionQualityAudit } = require("../../openclaw-bridge/core/mission-citation-record.js");
+const { missionCitationRecordPath, passMissionQualityAudit } = require("../../trinc-bridge/core/mission-citation-record.js");
 
 const OFFER = (source) => ({ source, product_line: "research_packs", tier: "standard", targets: ["datarade"] });
 const codeOf = (fn) => { try { fn(); } catch (error) { return error.code; } return "(no error)"; };

@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const { createResearchMemory } = require("../../openclaw-bridge/mcp/research-memory-mcp/index.js");
+const { createResearchMemory } = require("../../trinc-bridge/mcp/research-memory-mcp/index.js");
 
 const FAKE_CLI = `#!/usr/bin/env node
 "use strict";
@@ -132,8 +132,8 @@ describe("research-memory-mcp (engine-side client of the pack store CLI)", () =>
     const arg = (k) => call.args[call.args.indexOf(k) + 1];
     assert.equal(arg("--client"), "trevorobeyinc");
     assert.equal(arg("--topic"), "clinical-trial-landscape");
-    assert.equal(arg("--tags"), `openclaw,synthesizer,clinical-trial-landscape,${fx.workflowId}`);
-    assert.equal(arg("--synthesizer-version"), "openclaw-engine");
+    assert.equal(arg("--tags"), `trinc,synthesizer,clinical-trial-landscape,${fx.workflowId}`);
+    assert.equal(arg("--synthesizer-version"), "trinc-engine");
     assert.equal(arg("--pack-title"), "clinical-trial-landscape — cardiology / heart failure");
     assert.ok(arg("--source-uri").startsWith("file://"));
     assert.equal(fs.existsSync(arg("--pack-file")), false, "temp pack file is removed afterwards");

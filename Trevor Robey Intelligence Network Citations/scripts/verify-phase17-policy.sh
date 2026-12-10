@@ -51,12 +51,12 @@ search_lines() {
 }
 
 REQUIRED_FILES=(
-  "$ROOT/openclaw-bridge/execution/tool-image-catalog.js"
-  "$ROOT/openclaw-bridge/execution/container-runtime.js"
-  "$ROOT/openclaw-bridge/state/persistent-store.js"
-  "$ROOT/openclaw-bridge/state/state-hydrator.js"
-  "$ROOT/openclaw-bridge/state/open-loop-manager.js"
-  "$ROOT/openclaw-bridge/core/restart-resume-orchestrator.js"
+  "$ROOT/trinc-bridge/execution/tool-image-catalog.js"
+  "$ROOT/trinc-bridge/execution/container-runtime.js"
+  "$ROOT/trinc-bridge/state/persistent-store.js"
+  "$ROOT/trinc-bridge/state/state-hydrator.js"
+  "$ROOT/trinc-bridge/state/open-loop-manager.js"
+  "$ROOT/trinc-bridge/core/restart-resume-orchestrator.js"
   "$ROOT/state/runtime/state.sample.json"
   "$ROOT/scripts/verify-phase17-policy.sh"
   "$ROOT/tests/security/phase17-policy-gate.test.js"
@@ -66,17 +66,17 @@ for file in "${REQUIRED_FILES[@]}"; do
   [[ -f "$file" ]] || fail "Missing Phase 17 file: $file"
 done
 
-search_quiet 'BUILTIN_TOOL_IMAGES' "$ROOT/openclaw-bridge/execution/tool-image-catalog.js" || fail "tool-image-catalog missing allowlist marker"
-search_quiet 'validateToolImagePolicy' "$ROOT/openclaw-bridge/execution/tool-image-catalog.js" || fail "tool-image-catalog missing validation contract"
-search_quiet 'runToolInContainer' "$ROOT/openclaw-bridge/execution/container-runtime.js" || fail "container-runtime missing runToolInContainer contract"
-search_quiet 'getRuntimePolicy' "$ROOT/openclaw-bridge/execution/container-runtime.js" || fail "container-runtime missing getRuntimePolicy contract"
-search_quiet 'assertContainerSecurityConfig' "$ROOT/openclaw-bridge/execution/container-runtime.js" || fail "container-runtime missing runtime isolation marker"
-search_quiet 'PHASE17_RUNTIME_STATE_VERSION' "$ROOT/openclaw-bridge/state/persistent-store.js" || fail "persistent-store missing phase17 schema marker"
-search_quiet 'registerOpenLoop' "$ROOT/openclaw-bridge/state/persistent-store.js" || fail "persistent-store missing open loop registration marker"
-search_quiet 'resolveOpenLoop' "$ROOT/openclaw-bridge/state/persistent-store.js" || fail "persistent-store missing open loop resolve marker"
-search_quiet 'resumePendingWork' "$ROOT/openclaw-bridge/core/restart-resume-orchestrator.js" || fail "restart-resume-orchestrator missing resume contract"
+search_quiet 'BUILTIN_TOOL_IMAGES' "$ROOT/trinc-bridge/execution/tool-image-catalog.js" || fail "tool-image-catalog missing allowlist marker"
+search_quiet 'validateToolImagePolicy' "$ROOT/trinc-bridge/execution/tool-image-catalog.js" || fail "tool-image-catalog missing validation contract"
+search_quiet 'runToolInContainer' "$ROOT/trinc-bridge/execution/container-runtime.js" || fail "container-runtime missing runToolInContainer contract"
+search_quiet 'getRuntimePolicy' "$ROOT/trinc-bridge/execution/container-runtime.js" || fail "container-runtime missing getRuntimePolicy contract"
+search_quiet 'assertContainerSecurityConfig' "$ROOT/trinc-bridge/execution/container-runtime.js" || fail "container-runtime missing runtime isolation marker"
+search_quiet 'PHASE17_RUNTIME_STATE_VERSION' "$ROOT/trinc-bridge/state/persistent-store.js" || fail "persistent-store missing phase17 schema marker"
+search_quiet 'registerOpenLoop' "$ROOT/trinc-bridge/state/persistent-store.js" || fail "persistent-store missing open loop registration marker"
+search_quiet 'resolveOpenLoop' "$ROOT/trinc-bridge/state/persistent-store.js" || fail "persistent-store missing open loop resolve marker"
+search_quiet 'resumePendingWork' "$ROOT/trinc-bridge/core/restart-resume-orchestrator.js" || fail "restart-resume-orchestrator missing resume contract"
 
-UNSAFE_HITS="$(search_lines 'child_process\\.exec|child_process\\.spawn|docker run' "$ROOT/openclaw-bridge/execution/container-runtime.js")"
+UNSAFE_HITS="$(search_lines 'child_process\\.exec|child_process\\.spawn|docker run' "$ROOT/trinc-bridge/execution/container-runtime.js")"
 if [[ -n "$UNSAFE_HITS" ]]; then
   echo "$UNSAFE_HITS" >&2
   fail "Phase 17 runtime must not include direct unsafe container shell execution paths"

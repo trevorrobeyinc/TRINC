@@ -1,4 +1,4 @@
-// Keeps `obsidian_openclaw_status` small after a finished run (2026-10-08).
+// Keeps `obsidian_trinc_status` small after a finished run (2026-10-08).
 //
 // The engine's workflow.json embeds each step's whole `result` inline, and a finished research step carries every
 // rendered deliverable: run #2 held a 428 KB graveyard memo, the design benchmark and the citation-verification
@@ -12,8 +12,8 @@ export const DEFAULT_MAX_CHARS = 4000;
 type Json = Record<string, unknown>;
 
 const HINT =
-  "Too large for a status reply. Content: obsidian_openclaw_results, obsidian_openclaw_artifacts, " +
-  "obsidian_openclaw_citation_integrity, or call obsidian_openclaw_status with verbose:true.";
+  "Too large for a status reply. Content: obsidian_trinc_results, obsidian_trinc_artifacts, " +
+  "obsidian_trinc_citation_integrity, or call obsidian_trinc_status with verbose:true.";
 
 function chars(value: unknown): number {
   try {

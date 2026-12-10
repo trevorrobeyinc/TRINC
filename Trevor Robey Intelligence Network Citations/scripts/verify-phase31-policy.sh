@@ -38,32 +38,22 @@ echo "=== Phase 31 Policy Verification ==="
 echo ""
 
 # 1. Research API module
-check "openclaw-bridge/bridge/research-api.js exists" \
-  test -f "$ROOT_DIR/openclaw-bridge/bridge/research-api.js"
+check "trinc-bridge/bridge/research-api.js exists" \
+  test -f "$ROOT_DIR/trinc-bridge/bridge/research-api.js"
 
 # 2. Workflow scheduler module
-check "openclaw-bridge/core/workflow-scheduler.js exists" \
-  test -f "$ROOT_DIR/openclaw-bridge/core/workflow-scheduler.js"
+check "trinc-bridge/core/workflow-scheduler.js exists" \
+  test -f "$ROOT_DIR/trinc-bridge/core/workflow-scheduler.js"
 
 # 3. Usage meter module
-check "openclaw-bridge/core/usage-meter.js exists" \
-  test -f "$ROOT_DIR/openclaw-bridge/core/usage-meter.js"
+check "trinc-bridge/core/usage-meter.js exists" \
+  test -f "$ROOT_DIR/trinc-bridge/core/usage-meter.js"
 
 # 4. Scheduled workflows config
 check "config/scheduled-workflows.json exists" \
   test -f "$ROOT_DIR/config/scheduled-workflows.json"
 
-# 5. Bridge routing contains API_RESEARCH route type
-check "bridge-routing.js contains API_RESEARCH route type" \
-  grep -q "API_RESEARCH" "$ROOT_DIR/openclaw-bridge/bridge/bridge-routing.js"
-
-# 6. Bridge auth contains API_CLIENT principal
-check "bridge-auth.js contains API_CLIENT principal" \
-  grep -q "API_CLIENT" "$ROOT_DIR/openclaw-bridge/bridge/bridge-auth.js"
-
-# 7. Bridge auth contains api_client in derivePrincipalFromTokenRecord
-check "bridge-auth.js contains api_client in derivePrincipalFromTokenRecord" \
-  grep -q "api_client" "$ROOT_DIR/openclaw-bridge/bridge/bridge-auth.js"
+# 5-7 (bridge-routing.js API_RESEARCH, bridge-auth.js API_CLIENT) went with the bridge gateway, 2026-12-10.
 
 echo ""
 if [ "$FAILURES" -gt 0 ]; then

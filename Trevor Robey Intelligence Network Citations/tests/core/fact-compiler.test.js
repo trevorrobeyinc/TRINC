@@ -12,7 +12,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const FC = require("../../openclaw-bridge/core/fact-compiler.js");
+const FC = require("../../trinc-bridge/core/fact-compiler.js");
 
 const FIXTURE_DIR = path.join(__dirname, "..", "fixtures", "run7-als-benchmark");
 const RUN7_CSV = fs.readFileSync(path.join(FIXTURE_DIR, "design-benchmark.csv"), "utf8");

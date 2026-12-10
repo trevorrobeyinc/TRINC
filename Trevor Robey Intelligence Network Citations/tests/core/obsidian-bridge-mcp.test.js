@@ -3,7 +3,7 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createObsidianBridgeMcp } = require("../../openclaw-bridge/mcp/obsidian-bridge-mcp/index.js");
+const { createObsidianBridgeMcp } = require("../../trinc-bridge/mcp/obsidian-bridge-mcp/index.js");
 
 function quietLogger() {
   const warns = [];
@@ -38,7 +38,7 @@ function fakeBridge({ up = true, semantic = [], fullText = [] } = {}) {
 // vault-search answers with vault-relative paths and returns PDFs and the rest of the vault too.
 const SEMANTIC_RESULTS = [
   { path: "Books/E-Books/Some Textbook.pdf", chunk_text: "book chunk", score: 0.9 },
-  { path: "OpenClaw/clinical-trial-landscape/2026-07-16 heart failure/Synthesizer.md", title: "Synthesizer", chunk_text: "prior run text PMID: 25176015", score: 0.7 },
+  { path: "TRINC/clinical-trial-landscape/2026-07-16 heart failure/Synthesizer.md", title: "Synthesizer", chunk_text: "prior run text PMID: 25176015", score: 0.7 },
   { path: "Learning/Strayer Classes/FIN317/Week 7.md", chunk_text: "course note", score: 0.6 },
   { path: "Research-Output/2026-04-29/task-x/output.md", chunk_text: "april note", score: 0.5 }
 ];
@@ -60,7 +60,7 @@ describe("obsidian-bridge-mcp — vault-search read-back", () => {
     });
     const records = await mcp.priorResearch({ topic: "heart failure sacubitril", limit: 5 });
     assert.deepEqual(records.map((r) => r.path), [
-      "OpenClaw/clinical-trial-landscape/2026-07-16 heart failure/Synthesizer.md",
+      "TRINC/clinical-trial-landscape/2026-07-16 heart failure/Synthesizer.md",
       "Research-Output/2026-04-29/task-x/output.md"
     ]);
     for (const r of records) {
@@ -73,7 +73,7 @@ describe("obsidian-bridge-mcp — vault-search read-back", () => {
   });
 
   it("falls back to the vault bridge when vault-search is not running, still context_only", async () => {
-    const bridgeTransport = fakeBridge({ up: true, semantic: [{ path: "OpenClaw/x/Analyst.md", chunk_text: "bridge semantic hit", score: 0.5 }] });
+    const bridgeTransport = fakeBridge({ up: true, semantic: [{ path: "TRINC/x/Analyst.md", chunk_text: "bridge semantic hit", score: 0.5 }] });
     const logger = quietLogger();
     const mcp = createObsidianBridgeMcp({
       logger,
@@ -83,14 +83,14 @@ describe("obsidian-bridge-mcp — vault-search read-back", () => {
     });
     const records = await mcp.priorResearch({ topic: "anything", limit: 3 });
     assert.equal(records.length, 1);
-    assert.equal(records[0].path, "OpenClaw/x/Analyst.md");
+    assert.equal(records[0].path, "TRINC/x/Analyst.md");
     assert.equal(records[0].context_only, true);
     assert.deepEqual(bridgeTransport.calls, ["obsidian_health", "miyo_search_context"]);
     assert.ok(logger.warns.some((w) => /vault-search unavailable/.test(w)));
   });
 
   it("falls through semantic → full-text on the bridge, and returns [] when everything is down", async () => {
-    const bridgeTransport = fakeBridge({ up: true, semantic: [], fullText: [{ path: "OpenClaw/y/Scout.md", text: "full-text hit" }] });
+    const bridgeTransport = fakeBridge({ up: true, semantic: [], fullText: [{ path: "TRINC/y/Scout.md", text: "full-text hit" }] });
     const mcp = createObsidianBridgeMcp({
       logger: quietLogger(),
       bridgeTransport,
@@ -136,12 +136,12 @@ describe("obsidian-bridge-mcp — vault-search read-back", () => {
 
   it("writes stay opt-in (allowWrites=false by default)", async () => {
     const mcp = createObsidianBridgeMcp({ logger: quietLogger(), bridgeTransport: fakeBridge({ up: true }), authToken: "t" });
-    const r = await mcp.createNote({ notePath: "OpenClaw/x.md", content: "y" });
+    const r = await mcp.createNote({ notePath: "TRINC/x.md", content: "y" });
     assert.equal(r.ok, false);
     assert.match(r.error, /writes disabled/);
     assert.equal(mcp._spec.allowWrites, false);
     assert.equal(mcp._spec.semanticSocket, "vault-search.sock");
-    assert.deepEqual([...mcp._spec.semanticPathPrefixes], ["OpenClaw/", "Research-Output/"]);
+    assert.deepEqual([...mcp._spec.semanticPathPrefixes], ["TRINC/", "Research-Output/"]);
     // The bridge is named by its socket, never by a URL (bridges-uds, 2026-11-24).
     assert.equal(mcp._spec.bridgeSocket, "vault-bridge.sock");
     assert.equal("bridgeUrl" in mcp._spec, false);

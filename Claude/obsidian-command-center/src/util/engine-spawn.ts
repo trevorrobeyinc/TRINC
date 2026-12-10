@@ -60,22 +60,22 @@ const MAX_CAPTURE_BYTES = 512 * 1024;
  * resolves everything from process.cwd(), so this is load-bearing.
  */
 export function runEngineScript(opts: {
-  openclawPath: string;
+  trincPath: string;
   nodeBin: string;
   scriptRel: string;
   args: string[];
   timeoutMs: number;
   extraEnv?: Record<string, string>;
 }): Promise<EngineScriptResult> {
-  const scriptAbs = join(opts.openclawPath, opts.scriptRel);
+  const scriptAbs = join(opts.trincPath, opts.scriptRel);
   if (!existsSync(scriptAbs)) {
     return Promise.reject(
-      new Error(`Engine script not found: ${opts.scriptRel} under ${opts.openclawPath}`)
+      new Error(`Engine script not found: ${opts.scriptRel} under ${opts.trincPath}`)
     );
   }
   return new Promise((resolve, reject) => {
     const proc = spawn(opts.nodeBin, [scriptAbs, ...opts.args], {
-      cwd: opts.openclawPath,
+      cwd: opts.trincPath,
       stdio: ["ignore", "pipe", "pipe"],
       env: buildEngineEnv(opts.nodeBin, opts.extraEnv),
     });

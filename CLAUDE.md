@@ -216,17 +216,18 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
 ## Claude's one door, and everyone else's
 
 - **Claude reaches Obsidian through one door**: the stdio adapter
-  (`Copilot-Everything/bridges/obsidian-stdio-adapter/`) with profile `openclaw`, registered in
-  `.mcp.json` as **`openclaw-obsidian`** (v0.5.0, 27 tools). On Command Center's socket: run dispatch,
+  (`Copilot-Everything/bridges/obsidian-stdio-adapter/`) with profile `trinc`, registered in
+  `.mcp.json` as **`trinc-obsidian`** (v0.5.0, 27 tools). On Command Center's socket: run dispatch,
   status, results, history, artifacts, cancel, citation integrity, delivery evidence, memory search, engine
   health, a restricted publish, and read-only `obsidian_search_notes` / `obsidian_read_note`. On Viz Studio's
   socket: the 12 `viz_*` renders, with `folder`, `targetNote`, `targetCanvas`, `useActiveTab`, `useActiveNote`
   and `overwrite` stripped and refused, so renders land only in `Visualizations/`. No create, append or command
   execution. It never loads the vault bridge's token and never names `vault-bridge.sock`. Runbook: the
-  `openclaw-dispatch` skill. Regression guard: `npm run test:profiles` in the adapter.
-- **Keep the server key `openclaw-obsidian`**: `enabledMcpjsonServers` and Copilot's local-scope
-  registration name it. (Security Everything's gate hook matched that prefix until it was retired on
-  2026-12-04.) A session sees new tools only after it restarts.
+  `trinc-dispatch` skill. Regression guard: `npm run test:profiles` in the adapter.
+- **Keep the server key `trinc-obsidian`** (`openclaw-obsidian` until the relabel of 2026-12-10): `.mcp.json`,
+  `enabledMcpjsonServers` in the machine-local `.claude/settings.local.json` and Copilot's local-scope registration
+  all name it, so a rename changes the three together (with `enableAllProjectMcpServers` false, a server missing
+  from `enabledMcpjsonServers` never loads). A session sees new tools only after it restarts.
 - **A real run starts on the call** (2026-12-04): the YubiKey operator-approve gate is retired, and the
   plugin passes `--confirm`, the engine's approval for that run. Start one only when the operator asked for
   it; `dry_run: true` proves the door and starts nothing. `status.post_run_done` is the only reliable
@@ -238,20 +239,20 @@ in the transport lint's forbidden list, as do `:11434` and `:8890`.
   list and hands it to Downie, the one app address Command Center opens. Do not add a Raycast door, a video
   tool on the adapter or any other deeplink dispatch back.
   **Copilot** calls the three bridge sockets itself (Node `http` in the renderer, `src/mcp/udsClient.ts`).
-  Its agent mode runs on Copilot's claude backend (since 2026-11-28). That backend gets this door from an
-  `openclaw-obsidian` registration at local scope for the vault folder. It also gets servers that Copilot
-  builds in code, each `bridges/openclaw-stdio-proxy` on Command Center's socket under its own name and
-  allowlist (`OPENCLAW_BRIDGE_TOOLS`): `copilot-video` (2026-11-29, operator decision), limited to
+  Its agent mode runs on Copilot's claude backend (since 2026-11-28). That backend gets this door from a
+  `trinc-obsidian` registration at local scope for the vault folder. It also gets servers that Copilot
+  builds in code, each `bridges/trinc-stdio-proxy` on Command Center's socket under its own name and
+  allowlist (`TRINC_BRIDGE_TOOLS`): `copilot-video` (2026-11-29, operator decision), limited to
   `video_pipeline_run` and `video_pipeline_status`, and `copilot-zettelkasten` (2026-12-01, operator decision;
   record [`ops/security/copilot-zettelkasten-2026-12-01.md`](ops/security/copilot-zettelkasten-2026-12-01.md)),
   limited to the seven `zk_*` analyses, with Copilot's own command-center `timeoutMs` as its tools/call limit
-  (`OPENCLAW_BRIDGE_CALL_TIMEOUT_MS`) and the vault skill `zettelkasten-analysis` to say when to call them. The
+  (`TRINC_BRIDGE_CALL_TIMEOUT_MS`) and the vault skill `zettelkasten-analysis` to say when to call them. The
   Agent SDK puts `mcpServers` on the claude command line, so the proxy reads its token from the socket's 0600
-  token file at every call (`OPENCLAW_BRIDGE_TOKEN_FILE`), never from env. Both are Copilot's lanes, not tools
-  on the adapter (whose `openclaw` profile still forbids every zk tool). On the agent lane only, each zk note
+  token file at every call (`TRINC_BRIDGE_TOKEN_FILE`), never from env. Both are Copilot's lanes, not tools
+  on the adapter (whose `trinc` profile still forbids every zk tool). On the agent lane only, each zk note
   analysis appends a dated section to the analyzed note by default (`appendToNote`) and `writeReport: true` also
   saves a report note in `Zettelkasten/Reports/`; Copilot chat's catalog sends neither. The
-  adapter's `claude` profile was retired 2026-10-23; the profile variable is required, and `openclaw` is its only
+  adapter's `claude` profile was retired 2026-10-23; the profile variable is required, and `trinc` is its only
   value.
 - **Aggregate at the client edge, never by merging daemons.** Each bridge stays owned by its own plugin,
   with its own lifecycle, token and socket (one socket per bridge: a shared socket, broker or multiplexer
@@ -292,7 +293,7 @@ Which parts work with Obsidian **closed** (headless or terminal runs) and which 
 | Touchpoint | Obsidian closed? | Owner | Depends on |
 |---|---|---|---|
 | Engine run (`run-workflow.js`) | ✅ headless | engine | the operator's `--confirm` (the YubiKey gate was retired 2026-12-04) |
-| Run notes into `OpenClaw/<template>/<date> <inputs>/` | ✅ headless, completed + citation-PASS + non-mock only; never a `--customer-run` | engine (`workflow-vault-publisher.js`) | vault folder allow-listed in `config/vault-publish.json` |
+| Run notes into `TRINC/<template>/<date> <inputs>/` | ✅ headless, completed + citation-PASS + non-mock only; never a `--customer-run` | engine (`workflow-vault-publisher.js`) | vault folder allow-listed in `config/vault-publish.json` |
 | Deliverables copied into the run folder | ✅ with the note write | engine | the sealed bundle |
 | `Graph Analysis.md` (deterministic) | ✅ in-process | engine | `Claude/Medical-Zettelkasten-MCP` |
 | Prior-research read-back (`obsidian_prior_research`) | ✅ via `vault-search.sock` (since 2026-12-01; Miyo `:8743` before) | engine adapter (`base-mcp.js` `vaultSearchSocketRequest`) | vault-search running; context only, never evidence |
@@ -302,7 +303,7 @@ Which parts work with Obsidian **closed** (headless or terminal runs) and which 
 | vault-search indexing of new notes and PDFs | ✅ | launchd `com.trevorrobey.vault-search` | its file watcher plus a 15-minute sweep |
 | Zettelkasten linking | ❌, with a catch-up sweep on load | Command Center (its own engine since 2026-12-01) | hosted `copilot-plus-flash`; related notes from `vault-search.sock`, empty while it is down |
 | Backfill of runs finished while closed | ✅ `scripts/publish-workflow-to-vault.js --all` | engine CLI | idempotent on `workflow_id` |
-| Claude's door (`openclaw-obsidian`) | ❌ (tools answer `obsidian_not_running`) | adapter + Command Center + Viz Studio | the operator's go for a real run |
+| Claude's door (`trinc-obsidian`) | ❌ (tools answer `obsidian_not_running`) | adapter + Command Center + Viz Studio | the operator's go for a real run |
 | Viz Studio renders | ❌, on request only | `trinc-viz-studio` | no run produces visuals automatically |
 | Business-context note refresh | ✅ `scripts/render-business-context.js --apply`, **operator-run only** | engine script | `--check` is the drift tripwire |
 | Scheduled workflows (Phase 31) | disabled, not deployed | — | — |
@@ -359,8 +360,9 @@ The deep dive is `Trevor Robey Intelligence Network Citations/CLAUDE.md`.
   operator on 2026-11-15. "Zero hallucinations" (retired 2026-07-13) and "Every claim, sourced." (false
   as worded: no sentence-level support check exists) must not come back.
 - **Prices and offers come only from `OFFERINGS.md`.** Never compute, round or invent one.
-- **Engine credit:** "Powered by OpenClaw", the open-source agent framework, not a brand the operator owns.
-  The homebrew `openclaw.ai` consumer assistant is unrelated.
+- **Engine credit:** "Powered by TRINC" (operator decision, 2026-12-02). TRINC is the business's own research
+  engine. The old credit, "Powered by OpenClaw", was retired the same day because the engine runs no OpenClaw
+  code (provenance in `NOTICE.md`); never bring it back.
 - **Posture:** research artifacts only, not clinical decision support; no PHI; no autonomous publishing,
   posting, logging in or purchasing. Full disclaimers in `NOTICE.md`.
 - **Never shipped:** Qwen2.5-7B-Instruct, OpenBioLLM-Llama3-8B, any downloaded model weights.
@@ -451,9 +453,10 @@ Keychain. A Node process that dials an HTTPS loopback service needs `NODE_EXTRA_
 none is left to dial since LLM Guard on `:8000` went with Security Everything on 2026-12-04 (the engine's
 `promptGuard` entry in `config/llm-providers.json` stays `enabled: false`). A client of the bridge sockets,
 `vault-search.sock` or `searxng.sock` needs none: there is no TLS on a socket (the searxng-search registrations
-dropped the variable on 2026-12-01). Never delete the leaf pair: the engine's bridge server
-(`openclaw-bridge/bridge/server.ts`) defaults to it when started. (Security Everything's registry proxy on `:8893`
-loaded it too until 2026-12-01, and its Wazuh proxy and obsidianwatch until 2026-12-04.) (The vault bridge's
+dropped the variable on 2026-12-01). No loader of the leaf pair is left in this repo: the
+engine's bridge server (`trinc-bridge/bridge/server.ts`), the last one, went with the gateway on 2026-12-10
+(Security Everything's registry proxy on `:8893` loaded it until 2026-12-01, and its Wazuh proxy and
+obsidianwatch until 2026-12-04); `Copilot-Everything/scripts/lib/tls-diagnostic.sh` only inspects it. (The vault bridge's
 `miyo_search_context` asks `vault-search.sock` since 2026-12-01 and needs no CA; the launcher's `caCertPath`
 setting is now unused by it.)
 

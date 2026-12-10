@@ -6,7 +6,7 @@ const path = require("node:path");
 const os = require("node:os");
 const fsp = require("node:fs/promises");
 
-const { createSkillProvider } = require("../../openclaw-bridge/core/skill-provider.js");
+const { createSkillProvider } = require("../../trinc-bridge/core/skill-provider.js");
 
 async function makeSkill(dir, id, description) {
   const target = path.join(dir, id);
@@ -15,7 +15,7 @@ async function makeSkill(dir, id, description) {
 }
 
 test("phase18 skill provider fails closed on duplicate local skill ids without lock selection", async () => {
-  const root = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase18-skills-"));
+  const root = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase18-skills-"));
   await makeSkill(path.join(root, "skills"), "duplicate-skill", "bundled");
   await makeSkill(path.join(root, "workspace", "skills"), "duplicate-skill", "workspace");
 
@@ -43,7 +43,7 @@ test("phase18 skill provider fails closed on duplicate local skill ids without l
 });
 
 test("phase18 skill provider honors explicit lockfile selection for workspace override", async () => {
-  const root = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase18-skills-"));
+  const root = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase18-skills-"));
   await makeSkill(path.join(root, "skills"), "shared-skill", "bundled");
   await makeSkill(path.join(root, "workspace", "skills"), "shared-skill", "workspace");
 

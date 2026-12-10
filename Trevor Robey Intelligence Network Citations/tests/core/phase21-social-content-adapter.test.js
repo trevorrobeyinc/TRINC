@@ -8,11 +8,11 @@ const {
   COMPANY_TAGLINE,
   FOUNDER_LOCKUP,
   createSocialContentAdapter
-} = require("../../openclaw-bridge/monetization/adapters/social-content-adapter.js");
+} = require("../../trinc-bridge/monetization/adapters/social-content-adapter.js");
 const {
   createDefaultPublisherAdapterRegistry
-} = require("../../openclaw-bridge/monetization/publisher-adapter-registry.js");
-const { validatePlatformTargets } = require("../../openclaw-bridge/monetization/offer-schema.js");
+} = require("../../trinc-bridge/monetization/publisher-adapter-registry.js");
+const { validatePlatformTargets } = require("../../trinc-bridge/monetization/offer-schema.js");
 const platformTargetsConfig = require("../../config/platform-targets.json");
 
 const SOCIAL_CHANNELS = ["youtube", "tiktok", "instagram", "facebook_page"];

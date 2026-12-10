@@ -12,7 +12,7 @@ const {
   createEmptyExportEventsStore,
   validateEvidenceLedgerStore,
   validateExportEventsStore
-} = require(path.join(root, "openclaw-bridge", "monetization", "delivery-evidence-schema.js"));
+} = require(path.join(root, "trinc-bridge", "monetization", "delivery-evidence-schema.js"));
 
 test("phase28 export store validates chain-hashed bundle_exported event", () => {
   const event = attachExportEventHashes({

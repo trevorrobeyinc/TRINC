@@ -2,10 +2,10 @@
 "use strict";
 
 const { buildPhase14Runtime } = require("./_phase14-agent-utils.js");
-const { validateMissionEnvelope } = require("../openclaw-bridge/core/mission-envelope-schema.js");
-const { createSchemaEngine } = require("../openclaw-bridge/dataset/schema-engine.js");
-const { createDatasetBuilder } = require("../openclaw-bridge/dataset/dataset-builder.js");
-const { createDatasetOutputManager } = require("../openclaw-bridge/dataset/dataset-output-manager.js");
+const { validateMissionEnvelope } = require("../trinc-bridge/core/mission-envelope-schema.js");
+const { createSchemaEngine } = require("../trinc-bridge/dataset/schema-engine.js");
+const { createDatasetBuilder } = require("../trinc-bridge/dataset/dataset-builder.js");
+const { createDatasetOutputManager } = require("../trinc-bridge/dataset/dataset-output-manager.js");
 const { safeString } = require("../workflows/governance-automation/common.js");
 // This CLI dispatches through agentSpawner.spawnMission, and NOTHING in that path sets
 // `operatorApproved` — repo-wide it is produced at exactly one place (workflow-engine.js

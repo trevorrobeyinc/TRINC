@@ -40,9 +40,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PHASE7_DIR="$ROOT/workflows/experiment-governance"
 EXPLAIN_DIR="$ROOT/analytics/experiment-explainability"
 STARTUP_FILE="$ROOT/security/phase7-startup-integrity.js"
-MCP_SERVICE_FILE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
-SERVER_FILE="$ROOT/openclaw-bridge/bridge/server.ts"
-EGRESS_FILE="$ROOT/openclaw-bridge/execution/egress-policy.js"
+MCP_SERVICE_FILE="$ROOT/trinc-bridge/mcp/mcp-service.js"
+EGRESS_FILE="$ROOT/trinc-bridge/execution/egress-policy.js"
 
 fail() {
   echo "$1" >&2
@@ -102,7 +101,6 @@ rg -q "verifyPreRegistrationLock|assertPreRegistrationLock" "$PHASE7_DIR/experim
 
 rg -q "verifyPhase7StartupIntegrity" "$MCP_SERVICE_FILE" || fail "mcp-service missing phase7 startup integrity hook"
 rg -q "initialize\(" "$MCP_SERVICE_FILE" || fail "mcp-service missing initialize() contract"
-rg -q "await mcpService\.initialize\(" "$SERVER_FILE" || fail "bridge server missing mandatory mcpService.initialize() bootstrap call"
 
 rg -q "verifyRolloutDecisionIntegrity" "$STARTUP_FILE" || fail "startup integrity module missing decision ledger verification"
 

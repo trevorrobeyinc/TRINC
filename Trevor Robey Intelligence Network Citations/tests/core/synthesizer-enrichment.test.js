@@ -6,9 +6,9 @@ const path = require("node:path");
 const fs = require("node:fs");
 
 const { createMutableTimeProvider, makeTmpDir } = require("./_phase14-helpers.js");
-const { createTaskDefinition } = require("../../openclaw-bridge/core/task-definition-schema.js");
-const { createAgentEngine } = require("../../openclaw-bridge/core/agent-engine.js");
-const { createResearchOutputManager } = require("../../openclaw-bridge/core/research-output-manager.js");
+const { createTaskDefinition } = require("../../trinc-bridge/core/task-definition-schema.js");
+const { createAgentEngine } = require("../../trinc-bridge/core/agent-engine.js");
+const { createResearchOutputManager } = require("../../trinc-bridge/core/research-output-manager.js");
 
 function makeStubAdapter(text) {
   return {
@@ -33,7 +33,7 @@ const SYNTH_BODY = [
 ].join("\n");
 
 test("synthesizer task — enrichment writes wiki-links and sidecar", async () => {
-  const dir = await makeTmpDir("openclaw-enrich-");
+  const dir = await makeTmpDir("trinc-enrich-");
   const timeProvider = createMutableTimeProvider();
   const logger = { info() {}, warn() {}, error() {} };
   const outputManager = createResearchOutputManager({
@@ -89,7 +89,7 @@ test("synthesizer task — enrichment writes wiki-links and sidecar", async () =
 });
 
 test("non-synthesizer task — enrichment is skipped, no sidecar", async () => {
-  const dir = await makeTmpDir("openclaw-no-enrich-");
+  const dir = await makeTmpDir("trinc-no-enrich-");
   const timeProvider = createMutableTimeProvider();
   const logger = { info() {}, warn() {}, error() {} };
   const outputManager = createResearchOutputManager({

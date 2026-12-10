@@ -57,10 +57,10 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 SCAN_TARGETS=(
-  "$ROOT/openclaw-bridge/core"
+  "$ROOT/trinc-bridge/core"
   "$ROOT/integrations/mcp"
   "$ROOT/workflows/research-ingestion"
-  "$ROOT/openclaw-bridge/state"
+  "$ROOT/trinc-bridge/state"
 )
 
 # `\bfetch\(` not `fetch\(`: the unanchored form false-matched `createToolPrefetch(`, which
@@ -76,9 +76,9 @@ PHASE16_NETWORK_PATTERN='\bfetch\(|axios|http\.request\(|https\.request\(|node:h
 #
 # format: <path relative to ROOT>|<sha256 of trimmed+sorted matching lines>|<justification>
 PHASE16_EXEMPTIONS=(
-  "openclaw-bridge/core/llm-adapter.js|b81d3b6b5a61a9aa28a9ee632e4aa41948a192545c3914dda274a06892904bc6|Named in this policy's own message as a permitted network caller: the LLM provider lane. Re-pinned 2026-12-01 when the local Ollama fetch was deleted (3 fetch() calls remain, unchanged)."
-  "openclaw-bridge/core/https-client.js|1f49dabe8eb7f79614e02833b2c694f24224cf5849615b7c3ac754fc49867964|The engine's canonical HTTPS client; the monorepo HTTPS-only invariant requires this module to exist."
-  "openclaw-bridge/core/prompt-guard.js|a3b51ffd8367695e44347a544ecef33644f8df34a25030c2d3b2d69770b9ae41|LLM Guard prompt-firewall: one https.request to the local guard endpoint, fail-open by design."
+  "trinc-bridge/core/llm-adapter.js|b81d3b6b5a61a9aa28a9ee632e4aa41948a192545c3914dda274a06892904bc6|Named in this policy's own message as a permitted network caller: the LLM provider lane. Re-pinned 2026-12-01 when the local Ollama fetch was deleted (3 fetch() calls remain, unchanged)."
+  "trinc-bridge/core/https-client.js|1f49dabe8eb7f79614e02833b2c694f24224cf5849615b7c3ac754fc49867964|The engine's canonical HTTPS client; the monorepo HTTPS-only invariant requires this module to exist."
+  "trinc-bridge/core/prompt-guard.js|a3b51ffd8367695e44347a544ecef33644f8df34a25030c2d3b2d69770b9ae41|LLM Guard prompt-firewall: one https.request to the local guard endpoint, fail-open by design."
 )
 
 phase16_pin_for() {

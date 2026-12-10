@@ -72,7 +72,7 @@ async function executeOnActiveNote(
     new Notice(`Zettelkasten: ${displayName} complete (${(result.metadata.durationMs / 1000).toFixed(1)}s)`);
     await showResult(plugin, folder, command, file, result);
   } catch (e) {
-    console.error(`[OpenClaw:ZK] ${command} failed:`, e);
+    console.error(`[TRINC:ZK] ${command} failed:`, e);
     new Notice(`Zettelkasten: ${displayName} failed: ${(e as Error).message}`);
   }
 }
@@ -94,7 +94,7 @@ async function executeFullPipeline(plugin: Plugin, engine: ZettelkastenEngine, f
     await writeZkReport(plugin.app, folder, reportPath, result.combinedContent);
     await plugin.app.workspace.openLinkText(reportPath, "", true);
   } catch (e) {
-    console.error("[OpenClaw:ZK] Pipeline failed:", e);
+    console.error("[TRINC:ZK] Pipeline failed:", e);
     new Notice(`Zettelkasten: pipeline failed: ${(e as Error).message}`);
   }
 }

@@ -5,8 +5,8 @@ const fs = require("node:fs");
 
 const { buildResearchRuntime, createNoopLogger } = require("./_research-runtime.js");
 const { buildMonetizationRuntime } = require("./_monetization-runtime.js");
-const { createWorkflowEngine } = require("../openclaw-bridge/core/workflow-engine.js");
-const { excludedFieldsFor, excludedToolsFor } = require("../openclaw-bridge/core/customer-run.js");
+const { createWorkflowEngine } = require("../trinc-bridge/core/workflow-engine.js");
+const { excludedFieldsFor, excludedToolsFor } = require("../trinc-bridge/core/customer-run.js");
 
 function readJson(filePath, fallback) {
   try {
@@ -74,9 +74,9 @@ async function buildWorkflowRuntime(options = {}) {
   let toolPrefetch = null;
   let toolUniverseMcp = null;
   try {
-    const { createToolPrefetch } = require("../openclaw-bridge/core/tool-prefetch.js");
-    const { createToolUniverseMcp } = require("../openclaw-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js");
-    const { createCtgovSupplemental } = require("../openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js");
+    const { createToolPrefetch } = require("../trinc-bridge/core/tool-prefetch.js");
+    const { createToolUniverseMcp } = require("../trinc-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js");
+    const { createCtgovSupplemental } = require("../trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js");
     // Resolve uv binary — it may not be on Node's PATH (e.g., /opt/homebrew/bin)
     let uvPath = "uv";
     const uvCandidates = ["/opt/homebrew/bin/uv", "/usr/local/bin/uv"];
@@ -100,7 +100,7 @@ async function buildWorkflowRuntime(options = {}) {
     // competitive_intel_analyst prefetch and the workflow engine's post-gate deliverable render
     // share one instance, so the second call is a session-cache hit and the benchmark renders from
     // exactly the records the analyst was grounded on.
-    const { createCtgovDesignBenchmark } = require("../openclaw-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
+    const { createCtgovDesignBenchmark } = require("../trinc-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js");
     const ctgovDesignBenchmark = createCtgovDesignBenchmark({ logger });
     researchRuntime.ctgovDesignBenchmark = ctgovDesignBenchmark;
     // Vault read-back: lets a role consult PRIOR RESEARCH already in the Obsidian vault
@@ -114,7 +114,7 @@ async function buildWorkflowRuntime(options = {}) {
     // Fail-soft by construction: if Obsidian (and therefore the bridge) is closed — which is
     // normal when run-workflow.js is launched standalone from a terminal — every method returns
     // an empty result and the run continues with no prior-vault context.
-    const { createObsidianBridgeMcp } = require("../openclaw-bridge/mcp/obsidian-bridge-mcp/index.js");
+    const { createObsidianBridgeMcp } = require("../trinc-bridge/mcp/obsidian-bridge-mcp/index.js");
     const obsidianBridge = createObsidianBridgeMcp({ logger });
     researchRuntime.obsidianBridge = obsidianBridge;
     // Research memory (2026-09-22, plan D5): cross-run priors from the Qdrant-backed pack store
@@ -124,19 +124,19 @@ async function buildWorkflowRuntime(options = {}) {
     // config/vault-publish.json researchMemory.enabled is false (on since 2026-09-22). Every spawn
     // runs the store offline (EMBED_ALLOW_REMOTE=0), so a run can never download the embedding
     // model — that stays the operator's one-time `--allow-remote-model` ingest.
-    const { createResearchMemory } = require("../openclaw-bridge/mcp/research-memory-mcp/index.js");
+    const { createResearchMemory } = require("../trinc-bridge/mcp/research-memory-mcp/index.js");
     const researchMemory = createResearchMemory({ rootDir, logger });
     researchRuntime.researchMemory = researchMemory;
     // Viz Studio's bridge (a Unix socket since bridges-uds; :8800 before) is not an engine
     // dependency: the researchRuntime.vizBridge adapter was built 2026-08-16 but never called, and
     // was retired 2026-10-23 (connector-registry "viz-bridge"). Claude reaches Viz Studio through the
-    // openclaw-obsidian door instead.
+    // trinc-obsidian door instead.
     // Open Targets Platform (GraphQL). Closes the registry's only HIGH-priority adapter gap —
     // it was claude-host-mcp only, therefore unreachable from this subprocess. Both entry
     // points return records carrying `chemblId` / `pmid`, so their evidence lands in
     // fetched_citation_ids and raises the grounded-citation ratio instead of only adding prose.
     // Fail-soft: a GraphQL/network error returns [] and the run continues.
-    const { createOpenTargetsGraphql } = require("../openclaw-bridge/mcp/open-targets-graphql/open-targets-graphql.js");
+    const { createOpenTargetsGraphql } = require("../trinc-bridge/mcp/open-targets-graphql/open-targets-graphql.js");
     const openTargets = createOpenTargetsGraphql({ logger });
     researchRuntime.openTargets = openTargets;
     // SEC EDGAR full-text (2026-09-19). Closes a gap the GRADING layer already anticipated:
@@ -146,12 +146,12 @@ async function buildWorkflowRuntime(options = {}) {
     // CONTEXT-ONLY: accession numbers are not in citation-extractor.js's grammar (every pattern
     // there needs a literal prefix), so these records cannot enter the grounded-ratio denominator
     // and cannot reach the Stage-3 re-resolver. Fail-soft: any error returns [].
-    const { createSecEdgar } = require("../openclaw-bridge/mcp/sec-edgar/sec-edgar.js");
+    const { createSecEdgar } = require("../trinc-bridge/mcp/sec-edgar/sec-edgar.js");
     const secEdgar = createSecEdgar({ logger });
     researchRuntime.secEdgar = secEdgar;
     // NIH RePORTER (2026-09-19). Zero ToolUniverse coverage; answers who funds work in an
     // indication, where, and at what scale. Context-only for the same reason as secEdgar.
-    const { createNihReporter } = require("../openclaw-bridge/mcp/nih-reporter/nih-reporter.js");
+    const { createNihReporter } = require("../trinc-bridge/mcp/nih-reporter/nih-reporter.js");
     const nihReporter = createNihReporter({ logger });
     researchRuntime.nihReporter = nihReporter;
     // Preprint lane (2026-09-19). Closes the registry's biorxiv-medrxiv gap: bioRxiv's own API
@@ -160,7 +160,7 @@ async function buildWorkflowRuntime(options = {}) {
     // than a prefetch-map line because a query template with a literal "AND SRC:PPR" tail is
     // never empty, which defeats BOTH tool-prefetch's empty-args skip guard and its topic
     // fallback. Unlike secEdgar/nihReporter these records are DOI-bearing and DO feed the gate.
-    const { createEuropePmcPreprints } = require("../openclaw-bridge/mcp/europepmc-preprints/europepmc-preprints.js");
+    const { createEuropePmcPreprints } = require("../trinc-bridge/mcp/europepmc-preprints/europepmc-preprints.js");
     const europePmcPreprints = createEuropePmcPreprints({ logger });
     researchRuntime.europePmcPreprints = europePmcPreprints;
     // Business research lane (2026-10-21, core/research-profiles.js). Four sources that make a
@@ -169,14 +169,14 @@ async function buildWorkflowRuntime(options = {}) {
     // OpenAlex works (DOIs). They are reached only through config/tool-prefetch-map.business.json,
     // so no biomedical template ever calls them. The snapshot store is also handed to the
     // re-resolver (workflow-engine.js), which re-reads and re-hashes every cited WEB snapshot.
-    const { createWebSnapshotStore } = require("../openclaw-bridge/mcp/business-sources/web-snapshot-store.js");
-    const { createWebEvidence } = require("../openclaw-bridge/mcp/business-sources/web-evidence.js");
-    const { createSecFilings } = require("../openclaw-bridge/mcp/business-sources/sec-filings.js");
-    const { createWorldBank } = require("../openclaw-bridge/mcp/business-sources/world-bank.js");
-    const { createOpenAlex } = require("../openclaw-bridge/mcp/business-sources/openalex.js");
+    const { createWebSnapshotStore } = require("../trinc-bridge/mcp/business-sources/web-snapshot-store.js");
+    const { createWebEvidence } = require("../trinc-bridge/mcp/business-sources/web-evidence.js");
+    const { createSecFilings } = require("../trinc-bridge/mcp/business-sources/sec-filings.js");
+    const { createWorldBank } = require("../trinc-bridge/mcp/business-sources/world-bank.js");
+    const { createOpenAlex } = require("../trinc-bridge/mcp/business-sources/openalex.js");
     const timeSource = (options.timeProvider && typeof options.timeProvider.nowIso === "function")
       ? options.timeProvider
-      : require("../openclaw-bridge/core/time-provider.js");
+      : require("../trinc-bridge/core/time-provider.js");
     const webSnapshotStore = createWebSnapshotStore({ rootDir, nowIso: () => timeSource.nowIso() });
     researchRuntime.webSnapshotStore = webSnapshotStore;
     const webEvidence = createWebEvidence({ logger, snapshotStore: webSnapshotStore });
@@ -188,11 +188,11 @@ async function buildWorkflowRuntime(options = {}) {
     // section (agent-engine.js). BLS and Eurostat are keyless. Census and EIA need free keys the
     // operator registers (env CENSUS_API_KEY / EIA_API_KEY, from Keychain — never in git): until a
     // key exists its fetcher is NOT wired, and the map's `local_only` entry is recorded as skipped.
-    const { createBls } = require("../openclaw-bridge/mcp/business-sources/bls.js");
-    const { createEurostat } = require("../openclaw-bridge/mcp/business-sources/eurostat.js");
-    const { createCensus } = require("../openclaw-bridge/mcp/business-sources/census.js");
-    const { createEia } = require("../openclaw-bridge/mcp/business-sources/eia.js");
-    const { createEvidenceDesk } = require("../openclaw-bridge/mcp/business-sources/evidence-desk.js");
+    const { createBls } = require("../trinc-bridge/mcp/business-sources/bls.js");
+    const { createEurostat } = require("../trinc-bridge/mcp/business-sources/eurostat.js");
+    const { createCensus } = require("../trinc-bridge/mcp/business-sources/census.js");
+    const { createEia } = require("../trinc-bridge/mcp/business-sources/eia.js");
+    const { createEvidenceDesk } = require("../trinc-bridge/mcp/business-sources/evidence-desk.js");
     const bls = createBls({ logger, rootDir, apiKey: process.env.BLS_API_KEY || "" });
     const eurostat = createEurostat({ logger, rootDir });
     const censusKey = process.env.CENSUS_API_KEY || "";
@@ -268,7 +268,7 @@ async function buildWorkflowRuntime(options = {}) {
   researchRuntime.toolPrefetch = toolPrefetch;
   // Slice 2: literature-integrity retraction checker (Crossref) used by the citation gate.
   try {
-    const { createCrossrefRetraction } = require("../openclaw-bridge/mcp/crossref-retraction/crossref-retraction.js");
+    const { createCrossrefRetraction } = require("../trinc-bridge/mcp/crossref-retraction/crossref-retraction.js");
     researchRuntime.crossrefRetraction = createCrossrefRetraction({ logger });
   } catch (err) {
     logger.warn({ event: "crossref_retraction_init_failed", error: err.message });
@@ -277,7 +277,7 @@ async function buildWorkflowRuntime(options = {}) {
   // retracted records, and PMID-only citations never reach the DOI screen at all — so the gate
   // screens both identifier classes. Fail-soft: an init failure just leaves the screen absent.
   try {
-    const { createPubmedRetraction } = require("../openclaw-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
+    const { createPubmedRetraction } = require("../trinc-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
     const ncbiApiKey = (researchRuntime.config && researchRuntime.config.ncbiApiKey) || process.env.NCBI_API_KEY || "";
     researchRuntime.pubmedRetraction = createPubmedRetraction({
       logger,

@@ -3,16 +3,16 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
-const { createReleaseApprovalManager } = require("../../openclaw-bridge/monetization/release-approval-manager.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
+const { createReleaseApprovalManager } = require("../../trinc-bridge/monetization/release-approval-manager.js");
 const {
   PHASE22_EVIDENCE_INDEX_SCHEMA,
   SUBMISSION_STATES
-} = require("../../openclaw-bridge/monetization/submission-evidence-schema.js");
+} = require("../../trinc-bridge/monetization/submission-evidence-schema.js");
 const {
   PHASE28_EVIDENCE_INDEX_SCHEMA,
   DELIVERY_STATES
-} = require("../../openclaw-bridge/monetization/delivery-evidence-schema.js");
+} = require("../../trinc-bridge/monetization/delivery-evidence-schema.js");
 const { canonicalize, safeString } = require("../../workflows/governance-automation/common.js");
 
 const PHASE23_PORTFOLIO_EVIDENCE_SCHEMA = "phase23-portfolio-evidence-snapshot-v1";

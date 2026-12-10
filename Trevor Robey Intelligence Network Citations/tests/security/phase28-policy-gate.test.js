@@ -19,11 +19,11 @@ const REQUIRED_FIXTURE_FILES = [
   "docs/supervisor-architecture.md",
   "docs/phase28-direct-delivery-governance.md",
   "config/direct-delivery-targets.json",
-  "openclaw-bridge/monetization/delivery-evidence-schema.js",
-  "openclaw-bridge/monetization/manual-delivery-state-machine.js",
-  "openclaw-bridge/monetization/delivery-evidence-ledger.js",
-  "openclaw-bridge/monetization/delivery-evidence-manager.js",
-  "openclaw-bridge/monetization/deliverable-packager.js",
+  "trinc-bridge/monetization/delivery-evidence-schema.js",
+  "trinc-bridge/monetization/manual-delivery-state-machine.js",
+  "trinc-bridge/monetization/delivery-evidence-ledger.js",
+  "trinc-bridge/monetization/delivery-evidence-manager.js",
+  "trinc-bridge/monetization/deliverable-packager.js",
   "scripts/_monetization-runtime.js",
   "scripts/export-release.js",
   "scripts/record-delivery-outcome.js",
@@ -34,7 +34,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase28-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase28-policy-"));
   await copyRepoFiles(tmp, REQUIRED_FIXTURE_FILES);
   return tmp;
 }
@@ -71,7 +71,7 @@ test("phase28 policy gate fails when phase28 script wiring is removed from packa
 
 test("phase28 policy gate fails when unsafe network logic is introduced into phase28 paths", async () => {
   const fixture = await createFixture();
-  const file = path.join(fixture, "openclaw-bridge", "monetization", "delivery-evidence-manager.js");
+  const file = path.join(fixture, "trinc-bridge", "monetization", "delivery-evidence-manager.js");
   fs.appendFileSync(file, "\nfetch('https://example.com/should-not-exist');\n", "utf8");
 
   const run = runPolicy(fixture, { PHASE28_POLICY_FORCE_NO_RG: "1" });

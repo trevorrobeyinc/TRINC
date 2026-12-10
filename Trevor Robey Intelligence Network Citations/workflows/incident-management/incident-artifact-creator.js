@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
 const { canonicalJson, canonicalize, safeString } = require("../governance-automation/common.js");
 const { createOperationalDecisionLedger } = require("../observability/operational-decision-ledger.js");
 

@@ -7,10 +7,10 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { BaseMcp } = require("../../openclaw-bridge/mcp/base-mcp.js");
+const { BaseMcp } = require("../../trinc-bridge/mcp/base-mcp.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase3-governance-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase3-governance-"));
 }
 
 function buildRecord(sequence) {

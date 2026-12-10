@@ -17,7 +17,7 @@ function sha256File(filePath) {
 }
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase8-state-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase8-state-"));
 }
 
 function writeV7State(statePath) {

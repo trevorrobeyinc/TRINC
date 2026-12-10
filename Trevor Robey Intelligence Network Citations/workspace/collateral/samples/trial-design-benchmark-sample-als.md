@@ -195,7 +195,7 @@ Trial Design Benchmark Pack · **$4,950** · Turnaround: 5 business days after t
 
 *Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.*
 
-Powered by OpenClaw (open-source agent framework).
+Powered by TRINC.
 
 ---
 

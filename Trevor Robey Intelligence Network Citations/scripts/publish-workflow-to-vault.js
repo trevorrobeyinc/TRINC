@@ -8,7 +8,7 @@
  * publishing was off), for the Command Center plugin's catch-up sweep on load, and for dry-runs.
  *
  * No operator gate: nothing here spends model capacity. Mock-provider runs, failed runs and
- * non-PASS runs are skipped, never written (openclaw-bridge/vault/workflow-vault-publisher.js).
+ * non-PASS runs are skipped, never written (trinc-bridge/vault/workflow-vault-publisher.js).
  *
  * Usage:
  *   node scripts/publish-workflow-to-vault.js --workflow-id workflow-XXXX [--force] [--dry-run] [--json]
@@ -18,7 +18,7 @@
  * (bad state, refused path, vault root not allow-listed).
  */
 
-const { createWorkflowVaultPublisher } = require("../openclaw-bridge/vault/workflow-vault-publisher.js");
+const { createWorkflowVaultPublisher } = require("../trinc-bridge/vault/workflow-vault-publisher.js");
 
 function parseArgs(argv) {
   const out = { workflowId: "", all: false, force: false, dryRun: false, json: false, unknown: [] };

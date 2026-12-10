@@ -1,13 +1,13 @@
-import type { OpenClawSettings } from "./types";
+import type { TrincSettings } from "./types";
 
-export const VIEW_TYPE_WORKFLOW = "openclaw-workflow-status";
+export const VIEW_TYPE_WORKFLOW = "trinc-workflow-status";
 
 export const PLUGIN_ID = "command-center";
 
-export const DEFAULT_SETTINGS: OpenClawSettings = {
-  openclawPath: "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations",
+export const DEFAULT_SETTINGS: TrincSettings = {
+  trincPath: "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations",
   nodePath: "/Users/myhome/.nvm/versions/node/v22.13.1/bin/node",
-  vaultOutputFolder: "OpenClaw",
+  vaultOutputFolder: "TRINC",
   autoGenerateNotes: true,
   engineNotesWaitMs: 8000,
   backfillVaultNotesOnLoad: true,

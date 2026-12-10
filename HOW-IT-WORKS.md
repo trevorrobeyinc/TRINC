@@ -120,7 +120,7 @@ Obsidian
 ├── vault bridge   (vault-bridge.sock)     the Copilot plugin's way into the notes
 └── Copilot                                chat and an agent inside Obsidian
 
-Claude (in Claude Code) ── one door: "openclaw-obsidian" ──> Command Center + Viz Studio
+Claude (in Claude Code) ── one door: "trinc-obsidian" ──> Command Center + Viz Studio
 ```
 
 The names in brackets are private sockets: small files in a folder that only the operator's own account can
@@ -176,6 +176,6 @@ are the operator's and are deferred. Details:
 | **Engine** | The research software in `Trevor Robey Intelligence Network Citations/` |
 | **Vault** | The operator's Obsidian notes (`My Digital Garden`) |
 | **Bridge** | A small server inside Obsidian that lets software on the Mac talk to a plugin. It answers on a private socket (a file only the operator's account can open), not on a network port |
-| **The door** | `openclaw-obsidian`, Claude's single, limited way into Obsidian |
+| **The door** | `trinc-obsidian`, Claude's single, limited way into Obsidian |
 | **YubiKey touch** | The physical approval a signed commit and a push to GitHub need (it also gated real runs until 2026-12-04) |
-| **OpenClaw** | The open-source agent framework the engine is built on (not a brand the business owns) |
+| **TRINC** | Trevor Robey Intelligence Network Citations: the business's own research engine (called OpenClaw until 2026-12-02) and the repository it lives in |

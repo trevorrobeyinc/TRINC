@@ -110,8 +110,7 @@ what may be claimed about the citation checks, and `07-built-vs-not-built.md` wi
 |---|---|
 | **Trevor Robey, INC.** | The brand wordmark. "INC" stands for **Intelligence Network Citations**; it is a backronym, not a corporate suffix. [src: `ENGINE/01-brand-system/brand-identity-2026-07-29.md` §2] |
 | **Trevor Robey Intelligence Network Citations LLC** | The legal entity: a California limited liability company, **CA SOS Entity No. B20260217250**, filed 2026-05-06, **approved 2026-06-18**. [src: `ENGINE/SYSTEM-REALITY.md` §1] |
-| **TRINC** | Short for Trevor Robey Intelligence Network Citations. Since 2026-10-23 it is also the name of the code repository and the whole stack. [src: `CLAUDE.md`, top note] |
-| **OpenClaw** | The open-source agent framework the engine is built on. Not a brand the business owns, and unrelated to the consumer "openclaw.ai" assistant. [src: `ENGINE/OFFERINGS.md` → Engine credit] |
+| **TRINC** | Short for Trevor Robey Intelligence Network Citations. Since 2026-10-23 it is also the name of the code repository and the whole stack, and since 2026-12-02 the name of the research engine ("Powered by TRINC"; the engine was called OpenClaw before). [src: `CLAUDE.md`, top note] |
 
 **The disclosure line**, used wherever the wordmark appears in customer-facing material:
 
@@ -363,7 +362,7 @@ flowchart TD
 8. **A sealed bundle.** The ZIP holds the report and the audit files (list in `04`), each with a checksum,
    so any later change is detectable. [src: `HOW-IT-WORKS.md` §3, §5]
 9. **Notes land in Obsidian.** The engine writes the run's notes into the vault itself, under
-   `OpenClaw/<template>/<date> <inputs>/`, only for a completed, gate-passing, non-mock run, and Obsidian does
+   `TRINC/<template>/<date> <inputs>/`, only for a completed, gate-passing, non-mock run, and Obsidian does
    not need to be open. When Claude starts a run through its door, the Command Center plugin also runs its
    follow-up chain (chat notice, search index, linking, research memory). [src: `ENGINE/CLAUDE.md` → "Engine → Obsidian vault"; `CLAUDE.md` → Obsidian]
 
@@ -569,10 +568,10 @@ flowchart TB
     VZ["Viz Studio (viz-studio.sock)<br/>diagrams and charts"]
     CP["Copilot plugin<br/>chat + agent"]
   end
-  CL["Claude (Claude Code)"] -- "one door: openclaw-obsidian" --> CC
+  CL["Claude (Claude Code)"] -- "one door: trinc-obsidian" --> CC
   CL -- "same door" --> VZ
   CC -- "spawns per run" --> EN["Research engine<br/>(run-workflow.js)"]
-  EN -- "writes notes directly" --> VAULT[("Vault:<br/>OpenClaw/ folder")]
+  EN -- "writes notes directly" --> VAULT[("Vault:<br/>TRINC/ folder")]
   CP --> VB
   CP --> CC
   CP --> VZ
@@ -588,7 +587,7 @@ flowchart TB
 
 ## Claude's one door
 
-Claude reaches Obsidian through **exactly one door**, called `openclaw-obsidian` (27 tools). Through it Claude
+Claude reaches Obsidian through **exactly one door**, called `trinc-obsidian` (27 tools). Through it Claude
 can:
 
 - start, watch, cancel and read research runs;
@@ -847,17 +846,16 @@ carrying it is blocked. That database is deliberately not named in this pack; ne
 | **Socket** | The private file a bridge answers on; only Trevor's account can open it, and no web page can reach it |
 | **Command Center** | The plugin and bridge (`command-center.sock`) that start runs and receive results |
 | **Viz Studio** | The plugin and bridge (`viz-studio.sock`) that draw diagrams into `Visualizations/` |
-| **The door** | `openclaw-obsidian`, Claude's single, limited way into Obsidian |
+| **The door** | `trinc-obsidian`, Claude's single, limited way into Obsidian |
 | **Copilot** | The chat and agent plugin inside Obsidian |
 | **YubiKey touch** | The physical approval a signed commit and a push to GitHub need (it also gated real runs until 2026-12-04) |
-| **OpenClaw** | The open-source agent framework the engine is built on |
 
 ## The business
 
 | Term | Meaning |
 |---|---|
 | **Trevor Robey, INC.** | The wordmark (INC = Intelligence Network Citations) |
-| **TRINC** | Trevor Robey Intelligence Network Citations; also the repository's name |
+| **TRINC** | Trevor Robey Intelligence Network Citations: the business's own research engine and the repository it lives in |
 | **ICP** | Ideal customer profile: a named buyer segment |
 | **SKU** | A priced product on the ladder |
 | **Ladder** | The priced list in `ENGINE/OFFERINGS.md` |
@@ -882,7 +880,7 @@ carrying it is blocked. That database is deliberately not named in this pack; ne
 | Disclosure (on any customer-facing piece with the wordmark) | *Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.* |
 | Tagline (company voice) | *Every citation, checked. Every risk, named. In days, not weeks.* |
 | Elevator (company voice) | *Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included.* |
-| Engine credit | *Powered by OpenClaw (open-source agent framework).* |
+| Engine credit | *Powered by TRINC.* |
 | Contact | trevor@trevorobeyinc.com · https://trevorobeyinc.com |
 
 [src: `ENGINE/OFFERINGS.md` lines 3–7; `HOW-IT-WORKS.md` header; `ENGINE/CLAUDE.md` → Brand Identity]
@@ -1019,7 +1017,7 @@ here. **Length:** 26 slides. **Tone:** a patient teacher; plain words first, the
 | # | Slide | Content | From |
 |---|---|---|---|
 | 1 | Learn TRINC | Title; "how Trevor Robey, INC. works, as of 2026-10-23"; internal | — |
-| 2 | Four names | Wordmark, LLC (CA No. B20260217250), TRINC, OpenClaw; the disclosure line and why it exists | `01` |
+| 2 | Three names | Wordmark, LLC (CA No. B20260217250), TRINC; the disclosure line and why it exists | `01` |
 | 3 | The business in one sentence | The sentence; tagline; elevator | `01` |
 | 4 | One engine, two lanes | Side-by-side table: biomedical flagship vs business lane (evidence, templates, state, prices) | `01` |
 | 5 | Who buys | Five biomedical segments + the any-field business buyer; a red-flag note that the ICP market statistics are unverified | `01` |
@@ -1127,7 +1125,7 @@ The last caption is mandatory (it is the claim's bound, `04`).
 | Time | Visual | On-screen text |
 |---|---|---|
 | 0–6 s | Obsidian drawn as a building with three rooms: Vault (vault-bridge.sock), Command Center (command-center.sock), Viz Studio (viz-studio.sock) | "Obsidian is the console." |
-| 6–14 s | A Claude figure walks to a single door marked `openclaw-obsidian`; the door opens onto Command Center and Viz Studio only | "Claude has exactly one door." |
+| 6–14 s | A Claude figure walks to a single door marked `trinc-obsidian`; the door opens onto Command Center and Viz Studio only | "Claude has exactly one door." |
 | 14–22 s | Allowed actions light up: start a run, watch it, read notes, draw a diagram. Blocked actions bounce off: edit a note, run a command, enter the vault bridge | "Read, run, draw. Nothing else." |
 | 22–30 s | A diagram lands on a shelf labelled `Visualizations/`; other shelves stay locked | "Every drawing lands in one folder." |
 

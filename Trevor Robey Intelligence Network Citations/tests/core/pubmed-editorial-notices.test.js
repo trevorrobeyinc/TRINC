@@ -13,9 +13,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createPubmedRetraction } = require("../../openclaw-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
-const { checkRetractions } = require("../../openclaw-bridge/core/citation-gate.js");
-const { buildIntegrityReport } = require("../../openclaw-bridge/monetization/integrity-rating.js");
+const { createPubmedRetraction } = require("../../trinc-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
+const { checkRetractions } = require("../../trinc-bridge/core/citation-gate.js");
+const { buildIntegrityReport } = require("../../trinc-bridge/monetization/integrity-rating.js");
 
 const FIXTURES = path.join(__dirname, "..", "fixtures", "registry-probe-2026-11-15");
 const docsum = (name) => JSON.parse(fs.readFileSync(path.join(FIXTURES, name), "utf8"));

@@ -21,7 +21,7 @@ function hashFile(filePath) {
 }
 
 test("phase23 integration builds stable commercialization decisions for a mixed portfolio", async () => {
-  const fixtureRoot = await createPhase23FixtureRoot("openclaw-phase23-integration-");
+  const fixtureRoot = await createPhase23FixtureRoot("trinc-phase23-integration-");
 
   const continueOffer = generateApprovedOffer(fixtureRoot, {
     missionId: "mission-phase23-continue",

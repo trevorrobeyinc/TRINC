@@ -120,4 +120,4 @@ uv run --no-sync tooluniverse-doctor 2>/dev/null || echo "  Doctor not available
 echo ""
 echo "=== Setup Complete ==="
 echo "ToolUniverse is ready at: $TU_DIR"
-echo "MCP adapter at: $PROJECT_ROOT/openclaw-bridge/mcp/tooluniverse-mcp/"
+echo "MCP adapter at: $PROJECT_ROOT/trinc-bridge/mcp/tooluniverse-mcp/"

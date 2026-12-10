@@ -13,7 +13,7 @@ Obsidian tooling that runs them.
 
 Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper
 and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and
-anything unconfirmed flagged. Audit trail included. Powered by OpenClaw (open-source agent framework).
+anything unconfirmed flagged. Audit trail included. Powered by TRINC.
 
 ## Start here
 
@@ -31,9 +31,9 @@ anything unconfirmed flagged. Audit trail included. Powered by OpenClaw (open-so
 
 | Folder | What is in it |
 |---|---|
-| [`Trevor Robey Intelligence Network Citations/`](Trevor%20Robey%20Intelligence%20Network%20Citations/) | **The business, in one folder.** The research engine (`openclaw-bridge/` code, `config/` templates and routing, `scripts/` including `run-workflow.js`, `tests/`, `vendor/tooluniverse`), the business canon (numbered folders `00-` legal formation through `15-` first-sale risk, `OFFERINGS.md`, `REVENUE_PLAYBOOK.md`, `NOTICE.md`, the Commercial Launch Playbook), and run output and the first product's package under `workspace/`. |
+| [`Trevor Robey Intelligence Network Citations/`](Trevor%20Robey%20Intelligence%20Network%20Citations/) | **The business, in one folder.** The research engine (`trinc-bridge/` code, `config/` templates and routing, `scripts/` including `run-workflow.js`, `tests/`, `vendor/tooluniverse`), the business canon (numbered folders `00-` legal formation through `15-` first-sale risk, `OFFERINGS.md`, `REVENUE_PLAYBOOK.md`, `NOTICE.md`, the Commercial Launch Playbook), and run output and the first product's package under `workspace/`. |
 | [`Claude/`](Claude/) | The Obsidian plugins and MCP servers built here: Command Center (bridge socket `command-center.sock`), Bridge Launcher, Viz Studio (bridge socket `viz-studio.sock`), Vault Zettelkasten, the Medical Zettelkasten MCP, Research Memory MCP, `searxng-search` and `trinc-content`. |
-| [`Copilot-Everything/`](Copilot-Everything/) | The vendored Copilot plugin fork (`repos/obsidian-copilot-mcp-v4`), the canonical vault bridge (`bridges/obsidian-copilot-bridge`, socket `vault-bridge.sock`), the stdio adapter that is Claude's one door (`bridges/obsidian-stdio-adapter`), the Copilot agent's proxy (`bridges/openclaw-stdio-proxy`), and the HTTPS proxies for Miyo, Qdrant, SearXNG and Ollama (`scripts/`). |
+| [`Copilot-Everything/`](Copilot-Everything/) | The vendored Copilot plugin fork (`repos/obsidian-copilot-mcp-v4`), the canonical vault bridge (`bridges/obsidian-copilot-bridge`, socket `vault-bridge.sock`), the stdio adapter that is Claude's one door (`bridges/obsidian-stdio-adapter`), the Copilot agent's proxy (`bridges/trinc-stdio-proxy`), and the HTTPS proxies for Miyo, Qdrant, SearXNG and Ollama (`scripts/`). |
 | [`ops/`](ops/) | `tr-suite/`: the component registry, `verify.sh` (drift check), `deploy.sh` (the only production deploy path) and `uds-health.mjs` (the bridges' health check). `reorg/`: the record of the 2026-10 reorganization. `security/`: dated security records, among them [the 2026-11-24 decision](ops/security/bridges-uds-2026-11-24.md) that moved the three bridges from loopback TCP to private Unix sockets in `~/.local/state/trinc/run/`. |
 | [`docs/history/`](docs/history/) | Retired and dated documents kept for the record (the June system map, the May dossier, the May speckit specs). |
 | [`_continuity/`](_continuity/) | The shared board every Claude surface reads and writes, plus archived cycles and handoffs. |

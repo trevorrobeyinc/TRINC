@@ -17,7 +17,7 @@ const { createPortfolioPlanner } = require("../../analytics/portfolio-intelligen
 const { createWeeklyReportBuilder } = require("../../analytics/portfolio-intelligence/weekly-report-builder.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase6-portfolio-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase6-portfolio-"));
 }
 
 function hashFile(filePath) {

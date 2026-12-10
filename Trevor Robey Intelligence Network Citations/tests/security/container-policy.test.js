@@ -3,9 +3,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createContainerRuntime } = require("../../openclaw-bridge/execution/container-runtime.js");
-const { DEFAULT_SANDBOX_POLICY } = require("../../openclaw-bridge/execution/sandbox-policy.js");
-const { BUILTIN_TOOL_IMAGES } = require("../../openclaw-bridge/execution/tool-image-catalog.js");
+const { createContainerRuntime } = require("../../trinc-bridge/execution/container-runtime.js");
+const { DEFAULT_SANDBOX_POLICY } = require("../../trinc-bridge/execution/sandbox-policy.js");
+const { BUILTIN_TOOL_IMAGES } = require("../../trinc-bridge/execution/tool-image-catalog.js");
 
 function baseInput() {
   return {
@@ -64,6 +64,6 @@ test("attempt outbound connection under deny-all policy is rejected", async () =
 
 test("attempt tag-based image reference is rejected", async () => {
   const input = baseInput();
-  input.image = "ghcr.io/openclaw-research/research-fetch-tool:1.0.0";
+  input.image = "ghcr.io/trinc-research/research-fetch-tool:1.0.0";
   await assert.rejects(runtime().runContainer(input), (error) => error.code === "IMAGE_DIGEST_REQUIRED");
 });

@@ -88,4 +88,4 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` → `mc
 ## Status
 
 Wired: the engine ingests every shippable run and reads priors through `dist/cli.js`
-(`openclaw-bridge/mcp/research-memory-mcp/`); 8 packs as of 2026-12-01.
+(`trinc-bridge/mcp/research-memory-mcp/`); 8 packs as of 2026-12-01.

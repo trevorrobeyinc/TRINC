@@ -19,7 +19,7 @@ const REQUIRED_FIXTURE_FILES = [
   "workflows/governance-automation/phase-completeness-validator.js",
   "workflows/governance-automation/phase9-baseline-contracts.js",
   "security/phase9-startup-integrity.js",
-  "openclaw-bridge/mcp/mcp-service.js",
+  "trinc-bridge/mcp/mcp-service.js",
   "security/runtime-policy.js",
   "scripts/apply-operator-override.js",
   "scripts/apply-remediation-delta.js",
@@ -33,7 +33,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase9-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase9-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);

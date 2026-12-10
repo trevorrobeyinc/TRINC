@@ -9,7 +9,7 @@ const {
   preparePinnedEgressTarget,
   isForbiddenResolvedIp,
   TOOL_EGRESS_POLICIES
-} = require("../../openclaw-bridge/execution/egress-policy.js");
+} = require("../../trinc-bridge/execution/egress-policy.js");
 
 test("egress denies outbound google.com for semantic MCP", () => {
   const policy = validateEgressPolicy("semantic-scholar-mcp", TOOL_EGRESS_POLICIES, { allowDefault: false });

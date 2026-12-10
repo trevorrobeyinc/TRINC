@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = process.cwd();
-const openclawPath = path.join(root, "openclaw-bridge", "openclaw.json");
+const trincPath = path.join(root, "trinc-bridge", "trinc.json");
 const npmrcPath = path.join(root, ".npmrc");
 const runtimeStatePath = path.join(root, "workspace", "runtime", "state.json");
 const {
@@ -24,17 +24,17 @@ if (!policyValidation.valid) {
   fail(`Runtime policy invalid: ${policyValidation.errors.join("; ")}`);
 }
 
-if (!fs.existsSync(openclawPath)) {
-  fail("openclaw.json not found");
+if (!fs.existsSync(trincPath)) {
+  fail("trinc.json not found");
 }
 
-const openclawConfig = JSON.parse(fs.readFileSync(openclawPath, "utf8"));
-if (!openclawConfig.gateway || openclawConfig.gateway.host !== "127.0.0.1" || Number(openclawConfig.gateway.port) !== 18789) {
-  fail("openclaw.json gateway binding must be fixed to 127.0.0.1:18789");
+const trincConfig = JSON.parse(fs.readFileSync(trincPath, "utf8"));
+if (Object.prototype.hasOwnProperty.call(trincConfig, "gateway")) {
+  fail("trinc.json must not carry a gateway section (the bridge gateway was removed 2026-12-10)");
 }
 
-if (!openclawConfig.execution || openclawConfig.execution.allowLegacyExternalTools !== false) {
-  fail("openclaw.json must disable legacy external tools");
+if (!trincConfig.execution || trincConfig.execution.allowLegacyExternalTools !== false) {
+  fail("trinc.json must disable legacy external tools");
 }
 
 if (!fs.existsSync(npmrcPath)) {

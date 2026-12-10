@@ -11,13 +11,13 @@ const { verifyPhase14StartupIntegrity } = require("../../security/phase14-startu
 const root = path.resolve(__dirname, "../..");
 
 const REQUIRED_FILES = [
-  "openclaw-bridge/core/agent-engine.js",
-  "openclaw-bridge/core/governance-bridge.js",
-  "openclaw-bridge/core/supervisor-authority.js",
-  "openclaw-bridge/core/llm-adapter.js",
-  "openclaw-bridge/core/interaction-log.js",
-  "openclaw-bridge/core/task-definition-schema.js",
-  "openclaw-bridge/core/research-output-manager.js",
+  "trinc-bridge/core/agent-engine.js",
+  "trinc-bridge/core/governance-bridge.js",
+  "trinc-bridge/core/supervisor-authority.js",
+  "trinc-bridge/core/llm-adapter.js",
+  "trinc-bridge/core/interaction-log.js",
+  "trinc-bridge/core/task-definition-schema.js",
+  "trinc-bridge/core/research-output-manager.js",
   "scripts/run-research-task.js",
   "scripts/verify-phase14-policy.sh",
   "config/agent-config.json",
@@ -25,7 +25,7 @@ const REQUIRED_FILES = [
 ];
 
 async function makeFixtureRoot() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase14-startup-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase14-startup-"));
   for (const rel of REQUIRED_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);
@@ -42,9 +42,9 @@ test("phase14 startup integrity succeeds when required modules are present", asy
 
 test("phase14 startup integrity fails closed when required module is missing", async () => {
   const fixtureRoot = await makeFixtureRoot();
-  await fsp.unlink(path.join(fixtureRoot, "openclaw-bridge", "core", "agent-engine.js"));
+  await fsp.unlink(path.join(fixtureRoot, "trinc-bridge", "core", "agent-engine.js"));
 
   const result = await verifyPhase14StartupIntegrity({ rootDir: fixtureRoot, provider: "mock" });
   assert.equal(result.healthy, false);
-  assert.ok(result.failures.some((entry) => entry.file === "openclaw-bridge/core/agent-engine.js"));
+  assert.ok(result.failures.some((entry) => entry.file === "trinc-bridge/core/agent-engine.js"));
 });

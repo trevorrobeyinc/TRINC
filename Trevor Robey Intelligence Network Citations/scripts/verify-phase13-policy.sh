@@ -55,7 +55,7 @@ search_quiet() {
 
 PHASE13_DIR="$ROOT/workflows/access-control"
 STARTUP_FILE="$ROOT/security/phase13-startup-integrity.js"
-MCP_SERVICE_FILE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
+MCP_SERVICE_FILE="$ROOT/trinc-bridge/mcp/mcp-service.js"
 TOKEN_MANAGER_FILE="$PHASE13_DIR/token-lifecycle-manager.js"
 ENFORCER_FILE="$PHASE13_DIR/permission-boundary-enforcer.js"
 ESCALATION_FILE="$PHASE13_DIR/privilege-escalation-detector.js"

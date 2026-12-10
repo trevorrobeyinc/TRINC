@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { createWorkflowScheduler, matchesCron, parseCronField } = require("../../openclaw-bridge/core/workflow-scheduler.js");
+const { createWorkflowScheduler, matchesCron, parseCronField } = require("../../trinc-bridge/core/workflow-scheduler.js");
 
 // ---------------------------------------------------------------------------
 // Helpers

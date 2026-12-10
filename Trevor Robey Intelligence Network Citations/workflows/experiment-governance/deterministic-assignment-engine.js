@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { nowIso } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso } = require("../../trinc-bridge/core/time-provider.js");
 const { ExperimentAssignmentRecordSchema, makeError, canonicalStringify } = require("./experiment-schema.js");
 const {
   safeString,

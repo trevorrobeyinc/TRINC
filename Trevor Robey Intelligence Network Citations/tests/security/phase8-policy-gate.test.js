@@ -24,13 +24,13 @@ const REQUIRED_FIXTURE_FILES = [
   "scripts/migrate-state-v7-to-v8.js",
   "scripts/generate-phase8-artifacts.js",
   "scripts/verify-phase8-ci-health.js",
-  "openclaw-bridge/mcp/mcp-service.js",
-  "openclaw-bridge/execution/egress-policy.js",
+  "trinc-bridge/mcp/mcp-service.js",
+  "trinc-bridge/execution/egress-policy.js",
   "security/runtime-policy.js"
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase8-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase8-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);

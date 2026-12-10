@@ -1,10 +1,10 @@
 {
   "schemaVersion": "vault-publish-v1",
-  "_comment": "Engine-owned write of a completed, citation-PASS workflow into the Obsidian vault (2026-09-22, Obsidian re-integration plan, decisions D1-A/D2/D3). ONE folder scheme, shared with the Command Center plugin: <vaultOutputFolder>/<template_id>/<YYYY-MM-DD> <input label>/. The engine writes first and records artifacts.vault_notes in workflow.json; the plugin rehydrates from that record instead of writing again. Set enabled=false (or OPENCLAW_VAULT_PUBLISH=0) to turn the headless write off. vaultRoot must be one of allowedVaultRoots; every write is path-guarded to stay inside it and never touches .obsidian/. Mock-provider runs, failed runs and non-PASS runs are skipped, never written.",
+  "_comment": "Engine-owned write of a completed, citation-PASS workflow into the Obsidian vault (2026-09-22, Obsidian re-integration plan, decisions D1-A/D2/D3). ONE folder scheme, shared with the Command Center plugin: <vaultOutputFolder>/<template_id>/<YYYY-MM-DD> <input label>/. The engine writes first and records artifacts.vault_notes in workflow.json; the plugin rehydrates from that record instead of writing again. Set enabled=false (or TRINC_VAULT_PUBLISH=0) to turn the headless write off. vaultRoot must be one of allowedVaultRoots; every write is path-guarded to stay inside it and never touches .obsidian/. Mock-provider runs, failed runs and non-PASS runs are skipped, never written.",
   "enabled": true,
   "vaultRoot": "/Users/myhome/My Digital Garden",
   "allowedVaultRoots": ["/Users/myhome/My Digital Garden"],
-  "vaultOutputFolder": "OpenClaw",
+  "vaultOutputFolder": "TRINC",
   "requireCitationPass": true,
   "_comment_deliverables": "Bundle deliverables copied VERBATIM into the run folder as their own notes, in this order. Read from the sealed bundle (workspace/releases/<offer_id>/deliverables/<slug>.md) when one exists, else from the workflow dir. citation-integrity is rendered from the run's own citation_verification when neither has it. Add 'report' here to also mirror the full client report.",
   "deliverables": [

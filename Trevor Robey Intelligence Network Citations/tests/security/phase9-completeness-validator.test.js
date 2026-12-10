@@ -12,7 +12,7 @@ const { createPhaseCompletenessValidator } = require("../../workflows/governance
 const root = path.resolve(__dirname, "../..");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase9-completeness-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase9-completeness-"));
 }
 
 test("phase9 completeness validator passes when repository is complete", () => {

@@ -42,7 +42,7 @@ const COMMON_FILES = Object.freeze([
   "reproducibility-manifest.json"
 ]);
 const BENCHMARK_FILES = Object.freeze(["design-benchmark.md", "design-benchmark.csv"]);
-// The counts computed by code from the benchmark's own records (openclaw-bridge/core/fact-compiler.js),
+// The counts computed by code from the benchmark's own records (trinc-bridge/core/fact-compiler.js),
 // written beside the benchmark since 2026-12-08 and on the order form's list since 2026-12-10. Required in
 // a Benchmark ZIP like every listed file, but left out of the SKU test in chooseSku: a Benchmark release
 // sealed before the fact table existed is then refused for the missing files, not taken for Archaeology.

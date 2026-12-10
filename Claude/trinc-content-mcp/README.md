@@ -100,7 +100,7 @@ lets tests target a fixture.
 ## Related, deliberately not duplicated
 
 - **Layer A, in the monorepo:** the same four channels exist as phase21 publisher adapters
-  (`openclaw-bridge/monetization/adapters/`), producing deterministic submission packs inside a
+  (`trinc-bridge/monetization/adapters/`), producing deterministic submission packs inside a
   release bundle. That is the engine-side lane; this is the authoring lane.
 - **Visuals:** the `trinc-viz-studio` Obsidian plugin (its bridge answers on the Unix socket
   `viz-studio.sock`) already renders on-brand charts, diagrams and stat tiles. `content_draft`

@@ -3,15 +3,15 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const defaultTimeProvider = require("../openclaw-bridge/core/time-provider.js");
-const { createDatasetOutputManager } = require("../openclaw-bridge/dataset/dataset-output-manager.js");
-const { createOfferBuilder } = require("../openclaw-bridge/monetization/offer-builder.js");
-const { createDeliverablePackager } = require("../openclaw-bridge/monetization/deliverable-packager.js");
-const { createSubmissionPackGenerator } = require("../openclaw-bridge/monetization/submission-pack-generator.js");
-const { createReleaseApprovalManager } = require("../openclaw-bridge/monetization/release-approval-manager.js");
-const { createDefaultPublisherAdapterRegistry } = require("../openclaw-bridge/monetization/publisher-adapter-registry.js");
-const { createSubmissionEvidenceManager } = require("../openclaw-bridge/monetization/submission-evidence-manager.js");
-const { createDeliveryEvidenceManager } = require("../openclaw-bridge/monetization/delivery-evidence-manager.js");
+const defaultTimeProvider = require("../trinc-bridge/core/time-provider.js");
+const { createDatasetOutputManager } = require("../trinc-bridge/dataset/dataset-output-manager.js");
+const { createOfferBuilder } = require("../trinc-bridge/monetization/offer-builder.js");
+const { createDeliverablePackager } = require("../trinc-bridge/monetization/deliverable-packager.js");
+const { createSubmissionPackGenerator } = require("../trinc-bridge/monetization/submission-pack-generator.js");
+const { createReleaseApprovalManager } = require("../trinc-bridge/monetization/release-approval-manager.js");
+const { createDefaultPublisherAdapterRegistry } = require("../trinc-bridge/monetization/publisher-adapter-registry.js");
+const { createSubmissionEvidenceManager } = require("../trinc-bridge/monetization/submission-evidence-manager.js");
+const { createDeliveryEvidenceManager } = require("../trinc-bridge/monetization/delivery-evidence-manager.js");
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));

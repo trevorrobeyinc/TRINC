@@ -9,7 +9,7 @@
 | Disclosure (on any customer-facing piece with the wordmark) | *Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.* |
 | Tagline (company voice) | *Every citation, checked. Every risk, named. In days, not weeks.* |
 | Elevator (company voice) | *Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included.* |
-| Engine credit | *Powered by OpenClaw (open-source agent framework).* |
+| Engine credit | *Powered by TRINC.* |
 | Contact | trevor@trevorobeyinc.com · https://trevorobeyinc.com |
 
 [src: `ENGINE/OFFERINGS.md` lines 3–7; `HOW-IT-WORKS.md` header; `ENGINE/CLAUDE.md` → Brand Identity]

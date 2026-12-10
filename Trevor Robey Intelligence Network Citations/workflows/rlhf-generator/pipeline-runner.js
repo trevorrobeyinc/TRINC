@@ -3,7 +3,7 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
-const { nowIso, nowMs } = require("../../openclaw-bridge/core/time-provider.js");
+const { nowIso, nowMs } = require("../../trinc-bridge/core/time-provider.js");
 const { selectCandidates } = require("./candidate-selector.js");
 const { buildDraftFromCandidate } = require("./rlhf-generator.js");
 const { formatDraftMarkdown } = require("./formatting-engine.js");

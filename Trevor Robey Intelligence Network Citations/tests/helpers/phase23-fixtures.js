@@ -17,7 +17,7 @@ function runNode(scriptRelPath, args, cwd) {
   });
 }
 
-async function createPhase23FixtureRoot(prefix = "openclaw-phase23-") {
+async function createPhase23FixtureRoot(prefix = "trinc-phase23-") {
   const fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), prefix));
   await copyMonetizationConfigs(fixtureRoot);
   return fixtureRoot;

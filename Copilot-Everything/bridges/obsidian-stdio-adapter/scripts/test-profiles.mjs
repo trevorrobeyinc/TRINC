@@ -4,7 +4,7 @@
 //   npm run test:profiles
 //
 // Asserts:
-//   - The "openclaw" profile (Claude's one door since 2026-10-23, and the only profile since
+//   - The "trinc" profile (Claude's one door since 2026-10-23, and the only profile since
 //     2026-11-21) lists EXACTLY its 15 Command Center tools plus the 12 allowlisted Viz Studio tools,
 //     never offers a Viz property that writes outside Visualizations/, and refuses one on a call.
 //   - The retired "raycast" and "claude" profiles, a missing profile, and the retired upstream URL
@@ -66,7 +66,7 @@ function makeHome({ tokens = true, runDirMode = null } = {}) {
   if (tokens) {
     made.ccToken = `test-cc-${randomBytes(8).toString("hex")}`;
     made.vizToken = `test-viz-${randomBytes(8).toString("hex")}`;
-    for (const [dir, token] of [["openclaw-command-center", made.ccToken], ["trinc-viz-studio", made.vizToken]]) {
+    for (const [dir, token] of [["trinc-command-center", made.ccToken], ["trinc-viz-studio", made.vizToken]]) {
       mkdirSync(join(home, ".config", dir), { recursive: true, mode: 0o700 });
       writeFileSync(join(home, ".config", dir, "bridge-token"), `${token}\n`, { mode: 0o600 });
     }
@@ -285,7 +285,7 @@ for (const [label, env] of [
   check(label, () => {
     assert.notEqual(exit.code, 0, "adapter started anyway");
     assert.notEqual(exit.code, "timeout", "adapter hung instead of refusing");
-    assert.match(exit.stderr, /must be "openclaw"/);
+    assert.match(exit.stderr, /must be "trinc"/);
     assert.match(exit.stderr, /"raycast" profile was retired 2026-11-21/);
   });
 }
@@ -296,7 +296,7 @@ for (const variable of ["OBSIDIAN_STDIO_COMMAND_CENTER_URL", "OBSIDIAN_STDIO_VIZ
   const exit = await runToExit({
     ...BASE_ENV,
     HOME: overrideHome.home,
-    OBSIDIAN_STDIO_PROFILE: "openclaw",
+    OBSIDIAN_STDIO_PROFILE: "trinc",
     [variable]: "https://127.0.0.1:9",
   });
   check(`the retired ${variable} override refuses to start`, () => {
@@ -313,28 +313,28 @@ if (SKIP_LIVE) console.log("SKIP  every live check (TEST_PROFILES_SKIP_LIVE=1)")
 const ccUp = !SKIP_LIVE && (await bridgeUp(CC_SOCKET));
 const vizUp = !SKIP_LIVE && (await bridgeUp(VIZ_SOCKET));
 
-// --- openclaw profile: Claude Code's dispatch lane (added 2026-10-07) --------
+// --- trinc profile: Claude Code's dispatch lane (added 2026-10-07) --------
 //
-// Safety rule for this section: it NEVER sends a non-dry-run obsidian_openclaw_run_workflow, and it
+// Safety rule for this section: it NEVER sends a non-dry-run obsidian_trinc_run_workflow, and it
 // only sends a dry_run one to a LIVE Command Center after a read-only version probe shows the daemon
 // knows the parameter (a daemon that predates dry_run would ignore it and try to start a real run).
 // The Command Center tools, mirrored by hand in the adapter (two read-only vault tools added 2026-10-23, D5).
-const EXPECTED_OPENCLAW_CC = [
+const EXPECTED_TRINC_CC = [
   "obsidian_health",
   "obsidian_search_notes",
   "obsidian_read_note",
-  "obsidian_openclaw_templates",
-  "obsidian_openclaw_run_workflow",
-  "obsidian_openclaw_status",
-  "obsidian_openclaw_results",
-  "obsidian_openclaw_cancel",
-  "obsidian_openclaw_history",
-  "obsidian_openclaw_artifacts",
-  "obsidian_openclaw_engine_health",
-  "obsidian_openclaw_delivery_evidence",
-  "obsidian_openclaw_citation_integrity",
-  "obsidian_openclaw_publish_vault",
-  "obsidian_openclaw_research_memory_search",
+  "obsidian_trinc_templates",
+  "obsidian_trinc_run_workflow",
+  "obsidian_trinc_status",
+  "obsidian_trinc_results",
+  "obsidian_trinc_cancel",
+  "obsidian_trinc_history",
+  "obsidian_trinc_artifacts",
+  "obsidian_trinc_engine_health",
+  "obsidian_trinc_delivery_evidence",
+  "obsidian_trinc_citation_integrity",
+  "obsidian_trinc_publish_vault",
+  "obsidian_trinc_research_memory_search",
 ];
 // The Viz Studio allowlist (2026-10-23, D4 + D5); schemas come live from the daemon.
 const EXPECTED_VIZ = [
@@ -351,11 +351,11 @@ const EXPECTED_VIZ = [
   "viz_interactive",
   "viz_render_svg",
 ];
-const EXPECTED_OPENCLAW = [...EXPECTED_OPENCLAW_CC, ...EXPECTED_VIZ];
+const EXPECTED_TRINC = [...EXPECTED_TRINC_CC, ...EXPECTED_VIZ];
 // Viz properties that write outside Visualizations/: never advertised and always refused on this door.
 const VIZ_BLOCKED = ["folder", "targetNote", "targetCanvas", "useActiveTab", "useActiveNote", "overwrite"];
 // Everything the Command Center daemon (or the vault bridge) offers that this lane must NOT surface.
-const FORBIDDEN_ON_OPENCLAW = [
+const FORBIDDEN_ON_TRINC = [
   "obsidian_execute_command",
   "obsidian_create_note",
   "obsidian_append_note",
@@ -365,10 +365,10 @@ const FORBIDDEN_ON_OPENCLAW = [
   "obsidian_dev_console_errors",
   "research_publish",
   "miyo_search_context",
-  "obsidian_openclaw_research_task",
-  "obsidian_openclaw_research_tasks_list",
-  "obsidian_openclaw_research_output",
-  "obsidian_openclaw_feed_stats",
+  "obsidian_trinc_research_task",
+  "obsidian_trinc_research_tasks_list",
+  "obsidian_trinc_research_output",
+  "obsidian_trinc_feed_stats",
   "video_pipeline_run",
   "video_pipeline_status",
   "raycast_daily_open",
@@ -402,25 +402,25 @@ const resultJson = (responses, id) => {
 const noSocketHome = makeHome();
 const DEAD_UPSTREAM = { HOME: noSocketHome.home };
 const VALID_RUN = { template: "general-research-pack", inputs: { topic: "fixture" } };
-const openclawLocal = await runAdapter(
-  "openclaw",
+const trincLocal = await runAdapter(
+  "trinc",
   [
-    callReq(10, "obsidian_openclaw_run_workflow", { ...VALID_RUN, provider: "mock" }),
-    callReq(11, "obsidian_openclaw_run_workflow", { template: "../../etc/passwd", inputs: { topic: "x" } }),
-    callReq(12, "obsidian_openclaw_run_workflow", { template: "t", inputs: { topic: 42 } }),
-    callReq(13, "obsidian_openclaw_run_workflow", { template: "t", inputs: { topic: "   " } }),
-    callReq(14, "obsidian_openclaw_publish_vault", { workflow_id: "wf-1", force: true }),
-    callReq(15, "obsidian_openclaw_publish_vault", { all: true }),
-    callReq(16, "obsidian_openclaw_publish_vault", {}),
+    callReq(10, "obsidian_trinc_run_workflow", { ...VALID_RUN, provider: "mock" }),
+    callReq(11, "obsidian_trinc_run_workflow", { template: "../../etc/passwd", inputs: { topic: "x" } }),
+    callReq(12, "obsidian_trinc_run_workflow", { template: "t", inputs: { topic: 42 } }),
+    callReq(13, "obsidian_trinc_run_workflow", { template: "t", inputs: { topic: "   " } }),
+    callReq(14, "obsidian_trinc_publish_vault", { workflow_id: "wf-1", force: true }),
+    callReq(15, "obsidian_trinc_publish_vault", { all: true }),
+    callReq(16, "obsidian_trinc_publish_vault", {}),
     callReq(17, "obsidian_execute_command", { id: "app:reload" }),
-    callReq(18, "obsidian_openclaw_history", { limit: 500 }),
-    callReq(19, "obsidian_openclaw_status", { extra: 1 }),
-    callReq(20, "obsidian_openclaw_run_workflow", { ...VALID_RUN, dry_run: "yes" }),
-    callReq(21, "obsidian_openclaw_research_memory_search", { query: "q".repeat(501) }),
+    callReq(18, "obsidian_trinc_history", { limit: 500 }),
+    callReq(19, "obsidian_trinc_status", { extra: 1 }),
+    callReq(20, "obsidian_trinc_run_workflow", { ...VALID_RUN, dry_run: "yes" }),
+    callReq(21, "obsidian_trinc_research_memory_search", { query: "q".repeat(501) }),
     // Valid, dry-run, dead upstream: must degrade to a structured obsidian_not_running result.
     callReq(22, "obsidian_health", {}),
-    callReq(23, "obsidian_openclaw_run_workflow", { ...VALID_RUN, dry_run: true }),
-    callReq(24, "obsidian_openclaw_status", {}),
+    callReq(23, "obsidian_trinc_run_workflow", { ...VALID_RUN, dry_run: true }),
+    callReq(24, "obsidian_trinc_status", {}),
     // Read-only vault tools: path escapes and stray keys are refused before any call.
     callReq(25, "obsidian_read_note", { path: "../outside.md" }),
     callReq(26, "obsidian_read_note", { path: "/etc/hosts" }),
@@ -441,70 +441,70 @@ const openclawLocal = await runAdapter(
   DEAD_UPSTREAM,
 );
 
-check("openclaw profile lists exactly its 15 Command Center tools and the 12 Viz tools", () => {
-  assert.deepEqual(toolNames(openclawLocal), [...EXPECTED_OPENCLAW].sort());
+check("trinc profile lists exactly its 15 Command Center tools and the 12 Viz tools", () => {
+  assert.deepEqual(toolNames(trincLocal), [...EXPECTED_TRINC].sort());
 });
 check("with Viz Studio down, every Viz tool is listed as a stub that names the Visualizations/ rule", () => {
-  const viz = (openclawLocal.get(2)?.result?.tools ?? []).filter((t) => EXPECTED_VIZ.includes(t.name));
+  const viz = (trincLocal.get(2)?.result?.tools ?? []).filter((t) => EXPECTED_VIZ.includes(t.name));
   assert.equal(viz.length, EXPECTED_VIZ.length);
   for (const t of viz) {
     assert.deepEqual(Object.keys(t.inputSchema.properties ?? {}), [], `${t.name} stub should have no properties`);
     assert.ok(t.description.includes("Visualizations/"), `${t.name} stub description lacks the rule`);
   }
 });
-check("openclaw profile exposes none of the 23 forbidden vault-write/exec/zk/video/task tools", () => {
-  const listed = new Set(toolNames(openclawLocal));
-  const leaked = FORBIDDEN_ON_OPENCLAW.filter((n) => listed.has(n));
+check("trinc profile exposes none of the 23 forbidden vault-write/exec/zk/video/task tools", () => {
+  const listed = new Set(toolNames(trincLocal));
+  const leaked = FORBIDDEN_ON_TRINC.filter((n) => listed.has(n));
   assert.deepEqual(leaked, []);
 });
-check("openclaw publish_vault schema does not even advertise force or all", () => {
-  const tool = (openclawLocal.get(2)?.result?.tools ?? []).find((t) => t.name === "obsidian_openclaw_publish_vault");
+check("trinc publish_vault schema does not even advertise force or all", () => {
+  const tool = (trincLocal.get(2)?.result?.tools ?? []).find((t) => t.name === "obsidian_trinc_publish_vault");
   assert.ok(tool, "publish_vault missing");
   assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(), ["dry_run", "workflow_id"]);
   assert.deepEqual(tool.inputSchema.required, ["workflow_id"]);
 });
-check("openclaw run_workflow schema requires template and inputs and offers dry_run", () => {
-  const tool = (openclawLocal.get(2)?.result?.tools ?? []).find((t) => t.name === "obsidian_openclaw_run_workflow");
+check("trinc run_workflow schema requires template and inputs and offers dry_run", () => {
+  const tool = (trincLocal.get(2)?.result?.tools ?? []).find((t) => t.name === "obsidian_trinc_run_workflow");
   assert.deepEqual(tool.inputSchema.required, ["template", "inputs"]);
   assert.ok("dry_run" in tool.inputSchema.properties);
 });
 
-function assertOpenclawReject(id, label, phrase) {
+function assertTrincReject(id, label, phrase) {
   check(label, () => {
-    const res = openclawLocal.get(id)?.result;
+    const res = trincLocal.get(id)?.result;
     assert.ok(res, `no result for tools/call id ${id}`);
     assert.equal(res.isError, true, `expected isError:true, got: ${JSON.stringify(res).slice(0, 200)}`);
     const text = res.content?.[0]?.text ?? "";
     assert.ok(text.includes(phrase), `expected ${JSON.stringify(phrase)} in: ${text.slice(0, 240)}`);
   });
 }
-assertOpenclawReject(10, "run_workflow rejects an unknown key (provider) instead of ignoring it", "does not accept: provider");
-assertOpenclawReject(11, "run_workflow rejects a path-traversal template id", "template must be a string matching");
-assertOpenclawReject(12, "run_workflow rejects a non-string input value", "inputs.topic must be a non-empty string");
-assertOpenclawReject(13, "run_workflow rejects a blank input value", "inputs.topic must be a non-empty string");
-assertOpenclawReject(14, "publish_vault rejects force", "'force' is not exposed on this profile");
-assertOpenclawReject(15, "publish_vault rejects all", "'all' is not exposed on this profile");
-assertOpenclawReject(16, "publish_vault requires workflow_id", "workflow_id is required");
-assertOpenclawReject(17, "an excluded tool (obsidian_execute_command) is Unknown on this profile", "Unknown tool: obsidian_execute_command");
-assertOpenclawReject(18, "history rejects an out-of-range limit", "limit must be an integer from 1 to 50");
-assertOpenclawReject(19, "a no-argument tool rejects stray arguments", "does not accept: extra");
-assertOpenclawReject(20, "run_workflow rejects a non-boolean dry_run", "dry_run must be a boolean");
-assertOpenclawReject(21, "research_memory_search rejects an over-long query", "query exceeds 500 characters");
-assertOpenclawReject(25, "read_note rejects a '..' path", "must be vault-relative");
-assertOpenclawReject(26, "read_note rejects an absolute path", "must be vault-relative");
-assertOpenclawReject(27, "read_note rejects a stray vaultRoot key", "does not accept: vaultRoot");
-assertOpenclawReject(28, "search_notes rejects an out-of-range limit", "limit must be an integer from 1 to 100");
-assertOpenclawReject(29, "obsidian_create_note stays Unknown on Claude's door (read-only vault)", "Unknown tool: obsidian_create_note");
-assertOpenclawReject(30, "viz refuses folder (no writing outside Visualizations/)", "folder not available on this door");
-assertOpenclawReject(31, "viz refuses targetNote (no appending to an existing note)", "targetNote not available on this door");
-assertOpenclawReject(32, "viz refuses useActiveTab (no writing into the open note or canvas)", "useActiveTab not available on this door");
-assertOpenclawReject(33, "viz refuses targetCanvas and overwrite together", "targetCanvas, overwrite not available on this door");
-assertOpenclawReject(34, "viz refuses a path-like fileName", "fileName must be a plain base name");
-assertOpenclawReject(36, "video_pipeline_run is Unknown on Claude's door (the video pipeline is the Copilot agent's lane)", "Unknown tool: video_pipeline_run");
-assertOpenclawReject(37, "a 2 MB argument payload is rejected with the size error", "arguments exceed 1 MB limit");
+assertTrincReject(10, "run_workflow rejects an unknown key (provider) instead of ignoring it", "does not accept: provider");
+assertTrincReject(11, "run_workflow rejects a path-traversal template id", "template must be a string matching");
+assertTrincReject(12, "run_workflow rejects a non-string input value", "inputs.topic must be a non-empty string");
+assertTrincReject(13, "run_workflow rejects a blank input value", "inputs.topic must be a non-empty string");
+assertTrincReject(14, "publish_vault rejects force", "'force' is not exposed on this profile");
+assertTrincReject(15, "publish_vault rejects all", "'all' is not exposed on this profile");
+assertTrincReject(16, "publish_vault requires workflow_id", "workflow_id is required");
+assertTrincReject(17, "an excluded tool (obsidian_execute_command) is Unknown on this profile", "Unknown tool: obsidian_execute_command");
+assertTrincReject(18, "history rejects an out-of-range limit", "limit must be an integer from 1 to 50");
+assertTrincReject(19, "a no-argument tool rejects stray arguments", "does not accept: extra");
+assertTrincReject(20, "run_workflow rejects a non-boolean dry_run", "dry_run must be a boolean");
+assertTrincReject(21, "research_memory_search rejects an over-long query", "query exceeds 500 characters");
+assertTrincReject(25, "read_note rejects a '..' path", "must be vault-relative");
+assertTrincReject(26, "read_note rejects an absolute path", "must be vault-relative");
+assertTrincReject(27, "read_note rejects a stray vaultRoot key", "does not accept: vaultRoot");
+assertTrincReject(28, "search_notes rejects an out-of-range limit", "limit must be an integer from 1 to 100");
+assertTrincReject(29, "obsidian_create_note stays Unknown on Claude's door (read-only vault)", "Unknown tool: obsidian_create_note");
+assertTrincReject(30, "viz refuses folder (no writing outside Visualizations/)", "folder not available on this door");
+assertTrincReject(31, "viz refuses targetNote (no appending to an existing note)", "targetNote not available on this door");
+assertTrincReject(32, "viz refuses useActiveTab (no writing into the open note or canvas)", "useActiveTab not available on this door");
+assertTrincReject(33, "viz refuses targetCanvas and overwrite together", "targetCanvas, overwrite not available on this door");
+assertTrincReject(34, "viz refuses a path-like fileName", "fileName must be a plain base name");
+assertTrincReject(36, "video_pipeline_run is Unknown on Claude's door (the video pipeline is the Copilot agent's lane)", "Unknown tool: video_pipeline_run");
+assertTrincReject(37, "a 2 MB argument payload is rejected with the size error", "arguments exceed 1 MB limit");
 check("dead upstream: viz_health degrades to obsidian_not_running and names the Viz Studio bridge", () => {
-  const body = resultJson(openclawLocal, 35);
-  assert.equal(body?.error, "obsidian_not_running", `got: ${resultText(openclawLocal, 35).slice(0, 240)}`);
+  const body = resultJson(trincLocal, 35);
+  assert.equal(body?.error, "obsidian_not_running", `got: ${resultText(trincLocal, 35).slice(0, 240)}`);
   assert.ok(body?.message?.includes("Viz Studio bridge"), "message should name the Viz Studio bridge");
   assert.ok(/open Obsidian.*viz_health/i.test(body?.action ?? ""), "action should send the caller to viz_health");
 });
@@ -515,25 +515,25 @@ for (const [id, label] of [
   [24, "dead upstream: status degrades to obsidian_not_running"],
 ]) {
   check(label, () => {
-    const res = openclawLocal.get(id)?.result;
+    const res = trincLocal.get(id)?.result;
     assert.equal(res?.isError, true);
-    const body = resultJson(openclawLocal, id);
-    assert.equal(body?.error, "obsidian_not_running", `got: ${resultText(openclawLocal, id).slice(0, 240)}`);
+    const body = resultJson(trincLocal, id);
+    assert.equal(body?.error, "obsidian_not_running", `got: ${resultText(trincLocal, id).slice(0, 240)}`);
     assert.equal(body?.success, false);
     assert.ok(/open Obsidian/i.test(body?.action ?? ""), "action should tell the caller what to do");
   });
 }
 check("dead upstream: obsidian_not_running names the bridge's socket, never a port", () => {
   for (const [id, socketName] of [[22, CC_SOCKET], [23, CC_SOCKET], [35, VIZ_SOCKET]]) {
-    const message = resultJson(openclawLocal, id)?.message ?? "";
+    const message = resultJson(trincLocal, id)?.message ?? "";
     assert.ok(message.includes(`(${socketName})`), `id ${id}: ${message.slice(0, 200)}`);
     assert.ok(!/:\d{2,5}\b/.test(message), `id ${id} names a port: ${message.slice(0, 200)}`);
   }
 });
 check("each call writes one stderr line labelled upstream=command-center or upstream=viz-studio", () => {
-  assert.match(openclawLocal.stderr, /call tool=obsidian_health upstream=command-center status=error latency_ms=\d+/);
-  assert.match(openclawLocal.stderr, /call tool=viz_health upstream=viz-studio status=error latency_ms=\d+/);
-  assert.doesNotMatch(openclawLocal.stderr, /upstream=\d/);
+  assert.match(trincLocal.stderr, /call tool=obsidian_health upstream=command-center status=error latency_ms=\d+/);
+  assert.match(trincLocal.stderr, /call tool=viz_health upstream=viz-studio status=error latency_ms=\d+/);
+  assert.doesNotMatch(trincLocal.stderr, /upstream=\d/);
 });
 
 // (1b) The socket transport (bridges-uds, 2026-11-24), offline, each case on its own temporary HOME. A
@@ -541,22 +541,22 @@ check("each call writes one stderr line labelled upstream=command-center or upst
 // socket file behind) all mean "Obsidian is not running"; a run directory that grants group or others
 // anything is refused before anything is sent.
 const noTokenHome = makeHome({ tokens: false });
-const noToken = await runAdapter("openclaw", [callReq(70, "obsidian_health", {}), callReq(71, "viz_health", {})], {
+const noToken = await runAdapter("trinc", [callReq(70, "obsidian_health", {}), callReq(71, "viz_health", {})], {
   HOME: noTokenHome.home,
 });
 const emptyRunDirHome = makeHome({ runDirMode: 0o700 });
-const emptyRunDir = await runAdapter("openclaw", [callReq(72, "obsidian_health", {}), callReq(73, "viz_health", {})], {
+const emptyRunDir = await runAdapter("trinc", [callReq(72, "obsidian_health", {}), callReq(73, "viz_health", {})], {
   HOME: emptyRunDirHome.home,
 });
 const staleHome = makeHome();
 const staleBridge = await startFakeBridge(staleHome.home);
 await staleBridge.stop("SIGKILL"); // nothing cleans up: both socket files stay, with no server behind them
 const stale = await runAdapter(
-  "openclaw",
+  "trinc",
   [
     callReq(74, "obsidian_health", {}),
     callReq(75, "viz_health", {}),
-    callReq(76, "obsidian_openclaw_run_workflow", { ...VALID_RUN, dry_run: true }),
+    callReq(76, "obsidian_trinc_run_workflow", { ...VALID_RUN, dry_run: true }),
   ],
   { HOME: staleHome.home },
 );
@@ -581,7 +581,7 @@ check("a stale socket is still there and refuses the connect (ECONNREFUSED), unl
 });
 // socketRefusalCode answers adapter_error: the operator's decision (approval (i), bridges-uds decision record, 2026-11-25).
 const looseHome = makeHome({ runDirMode: 0o755 });
-const loose = await runAdapter("openclaw", [callReq(77, "obsidian_health", {})], { HOME: looseHome.home });
+const loose = await runAdapter("trinc", [callReq(77, "obsidian_health", {})], { HOME: looseHome.home });
 check("a run directory open to group/others is refused before anything is sent, with a socket_refused stderr line", () => {
   const body = resultJson(loose, 77);
   assert.equal(body?.error, "adapter_error", `got: ${resultText(loose, 77).slice(0, 240)}`);
@@ -594,7 +594,7 @@ check("a run directory open to group/others is refused before anything is sent, 
 const servedHome = makeHome();
 const served = await startFakeBridge(servedHome.home);
 const servedRun = await runAdapter(
-  "openclaw",
+  "trinc",
   [
     callReq(80, "obsidian_health", {}),
     callReq(81, "viz_health", {}),
@@ -681,7 +681,7 @@ check("fake bridge: the per-call stderr lines say upstream=command-center and up
 const hungHome = makeHome();
 const hung = await startFakeBridge(hungHome.home, "hang-viz-list");
 const hungStartedAt = Date.now();
-const hungRun = await runAdapter("openclaw", [callReq(83, "obsidian_health", {})], { HOME: hungHome.home });
+const hungRun = await runAdapter("trinc", [callReq(83, "obsidian_health", {})], { HOME: hungHome.home });
 const hungMs = Date.now() - hungStartedAt;
 await hung.stop();
 check("a hung Viz Studio: tools/list times out into stubs instead of hanging, and Command Center still answers", () => {
@@ -742,9 +742,9 @@ check("every bridge request goes through the bridges-uds client block (its one h
 // (3) Static drift guard: every mirrored tool name must still exist in the Command Center source.
 // (Names only: the hand-mirrored schemas are not compared property by property.)
 const CC_SOURCE = resolve(__dirname, "../../../../Claude/obsidian-command-center/src/bridge/mcp-bridge-server.ts");
-check("every openclaw Command Center tool name still exists in the Command Center bridge source", () => {
+check("every trinc Command Center tool name still exists in the Command Center bridge source", () => {
   const source = readFileSync(CC_SOURCE, "utf8");
-  const missing = EXPECTED_OPENCLAW_CC.filter((n) => !source.includes(`name: "${n}"`));
+  const missing = EXPECTED_TRINC_CC.filter((n) => !source.includes(`name: "${n}"`));
   assert.deepEqual(missing, []);
 });
 const VIZ_SOURCE = resolve(__dirname, "../../../../Claude/obsidian-viz-studio/src/bridge/toolSchemas.ts");
@@ -769,12 +769,12 @@ check("the Command Center source supports dry_run on run_workflow and post_run_d
 // (4) Live checks against a reachable Command Center socket. Read-only except the dry_run, which is sent
 // only after the status reply proves the daemon is the upgraded build.
 if (ccUp) {
-  const live = await runAdapter("openclaw", [
+  const live = await runAdapter("trinc", [
     callReq(30, "obsidian_health", {}),
-    callReq(31, "obsidian_openclaw_templates", {}),
-    callReq(32, "obsidian_openclaw_status", {}),
+    callReq(31, "obsidian_trinc_templates", {}),
+    callReq(32, "obsidian_trinc_status", {}),
   ]);
-  check("live Command Center answers obsidian_health, templates and status through the openclaw lane", () => {
+  check("live Command Center answers obsidian_health, templates and status through the trinc lane", () => {
     for (const id of [30, 31, 32]) {
       assert.notEqual(live.get(id)?.result?.isError, true, `id ${id}: ${resultText(live, id).slice(0, 200)}`);
     }
@@ -792,8 +792,8 @@ if (ccUp) {
     const first = (templatesJson?.templates ?? templatesJson?.result?.templates ?? [])[0];
     if (first?.id) {
       const inputs = Object.fromEntries((first.requiredInputs ?? []).map((k) => [k, "dry-run fixture"]));
-      const dry = await runAdapter("openclaw", [
-        callReq(40, "obsidian_openclaw_run_workflow", { template: first.id, inputs, dry_run: true }),
+      const dry = await runAdapter("trinc", [
+        callReq(40, "obsidian_trinc_run_workflow", { template: first.id, inputs, dry_run: true }),
       ]);
       check("live dry_run run_workflow reports dry_run:true, started:false and starts nothing", () => {
         const body = resultJson(dry, 40);
@@ -810,26 +810,26 @@ if (ccUp) {
     );
   }
   // Read-only vault lane (D5): one search, then read the first hit. Writes nothing.
-  const vaultSearch = await runAdapter("openclaw", [callReq(50, "obsidian_search_notes", { query: "the", limit: 1 })]);
+  const vaultSearch = await runAdapter("trinc", [callReq(50, "obsidian_search_notes", { query: "the", limit: 1 })]);
   const firstHit = resultJson(vaultSearch, 50)?.results?.[0]?.path;
-  check("live Command Center answers a read-only search through the openclaw lane", () => {
+  check("live Command Center answers a read-only search through the trinc lane", () => {
     assert.notEqual(vaultSearch.get(50)?.result?.isError, true, resultText(vaultSearch, 50).slice(0, 200));
     assert.ok(typeof firstHit === "string" && firstHit.length > 0, "search returned no note path");
   });
   if (typeof firstHit === "string") {
-    const vaultRead = await runAdapter("openclaw", [callReq(51, "obsidian_read_note", { path: firstHit })]);
-    check("live Command Center reads that note back through the openclaw lane", () => {
+    const vaultRead = await runAdapter("trinc", [callReq(51, "obsidian_read_note", { path: firstHit })]);
+    check("live Command Center reads that note back through the trinc lane", () => {
       assert.notEqual(vaultRead.get(51)?.result?.isError, true, resultText(vaultRead, 51).slice(0, 200));
       assert.equal(typeof resultJson(vaultRead, 51)?.content, "string");
     });
   }
 } else {
-  console.log("SKIP  live openclaw checks — the Command Center bridge socket is unreachable (is Obsidian open?)");
+  console.log("SKIP  live trinc checks — the Command Center bridge socket is unreachable (is Obsidian open?)");
 }
 
 // (5) Live Viz Studio checks against a reachable Viz Studio socket. Read-only: viz_health renders nothing.
 if (vizUp) {
-  const vizLive = await runAdapter("openclaw", [callReq(60, "viz_health", {})]);
+  const vizLive = await runAdapter("trinc", [callReq(60, "viz_health", {})]);
   const vizTools = (vizLive.get(2)?.result?.tools ?? []).filter((t) => EXPECTED_VIZ.includes(t.name));
   check("live Viz Studio: every allowlisted Viz tool is listed with its real schema, not a stub", () => {
     assert.equal(vizTools.length, EXPECTED_VIZ.length);
@@ -842,7 +842,7 @@ if (vizUp) {
     );
     assert.deepEqual(leaks, []);
   });
-  check("live viz_health answers through the openclaw lane", () => {
+  check("live viz_health answers through the trinc lane", () => {
     assert.notEqual(vizLive.get(60)?.result?.isError, true, resultText(vizLive, 60).slice(0, 200));
   });
 } else {

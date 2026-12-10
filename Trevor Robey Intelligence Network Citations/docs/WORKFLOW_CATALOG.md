@@ -15,7 +15,7 @@ roles to `claude-code`, so each run spends model capacity, and `--confirm` is th
 (the YubiKey `--operator-approve` gate was retired on 2026-12-04; the flag is accepted and ignored). The free
 practice lane is
 `scripts/run-research-task.js --provider mock`, which never reaches the citation gate. From Claude Code,
-start runs through the `openclaw-obsidian` door (`obsidian_openclaw_run_workflow`) so the Command Center
+start runs through the `trinc-obsidian` door (`obsidian_trinc_run_workflow`) so the Command Center
 post-run chain also runs; `dry_run: true` checks a template and its inputs and starts nothing.
 
 ## What every template shares

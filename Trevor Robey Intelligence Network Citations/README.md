@@ -2,19 +2,19 @@
 
 > *Every citation, checked. Every risk, named. In days, not weeks.*
 
-The runtime engine behind **Trevor Robey, INC.** — citation-traced biomedical due diligence for biotech investors and pharma BD. Powered by OpenClaw (open-source agent framework). Local-first, governed, manual-only external actions.
+The runtime engine behind **Trevor Robey, INC.** — citation-traced biomedical due diligence for biotech investors and pharma BD. Powered by TRINC. Local-first, governed, manual-only external actions.
 
 > *Trevor Robey, INC. is the wordmark of **Trevor Robey Intelligence Network Citations LLC**, a California limited liability company (filed 2026-05-06). INC = Intelligence Network Citations.*
 
 A single command (`node scripts/run-workflow.js --template <id>`) runs one of seven biomedical workflows that feed concrete commercial offerings: **Investor Pre-Mortem** (primary, $9,950–$19,950) and **Failed Trial Archaeology** (flanking, $14,950) drive premium revenue; **Conference Synthesis Brief**, **Trial Design Benchmark Pack**, **Cross-Silo Connector Report**, **Plain-Language Patient Brief**, and **Pharmacovigilance Pack** serve tactical demand.
 
-Workflows pull live evidence from ToolUniverse (~2,719 tools, Apache-2.0, Harvard MIMS / Zitnik Lab) plus the engine's own fetchers under `openclaw-bridge/mcp/` (ClinicalTrials.gov stop reasons and trial-design cohorts, Open Targets, Europe PMC preprints, NIH RePORTER, SEC EDGAR), and produce ZIP release bundles whose citation-index CSV has a real PMID / NCT / ChEMBL CID / DOI in **every** row — verified at quality-gate time, not flagged as a warning. Every cited identifier in an assembled report is additionally checked against the source records **actually retrieved at runtime** (a report-level grounding gate) and every cited DOI is retraction-screened against Crossref before the report can ship — see [Citation Integrity Layer](#citation-integrity-layer) below.
+Workflows pull live evidence from ToolUniverse (~2,719 tools, Apache-2.0, Harvard MIMS / Zitnik Lab) plus the engine's own fetchers under `trinc-bridge/mcp/` (ClinicalTrials.gov stop reasons and trial-design cohorts, Open Targets, Europe PMC preprints, NIH RePORTER, SEC EDGAR), and produce ZIP release bundles whose citation-index CSV has a real PMID / NCT / ChEMBL CID / DOI in **every** row — verified at quality-gate time, not flagged as a warning. Every cited identifier in an assembled report is additionally checked against the source records **actually retrieved at runtime** (a report-level grounding gate) and every cited DOI is retraction-screened against Crossref before the report can ship — see [Citation Integrity Layer](#citation-integrity-layer) below.
 
 ### What this is
 
 - **A regulated-buyer-grade due-diligence engine.** Citation traceability is enforced as a gate. Refund-backed citation-audit SLA on every deliverable. Every release ships with a deterministic provenance manifest plus cryptographically chained post-export evidence ledgers (Phase 22 submission evidence, Phase 28 delivery evidence). Buyers in pharma, biotech, life-science VC, biotech/pharma quant funds, and big-pharma + CRO data teams get audit-ready chain of custody.
 - **Local-first, operator-controlled.** Everything runs on your machine. The repo is the source of truth.
-- **Powered by OpenClaw (open-source agent framework).** The `cleanRoomDerivative: true` flag and the `openclaw-bridge/` directory name are preserved as upstream attribution. See [NOTICE.md](NOTICE.md). OpenClaw is the open-source engine, not a brand owned by Trevor Robey Intelligence Network Citations LLC. Trevor Robey Inc Agents is **not affiliated with** the consumer "Personal AI assistant" product distributed at `openclaw.ai` (a different, unrelated product).
+- **Powered by TRINC.** TRINC is the business's own engine. It was called OpenClaw until 2026-12-02 and contains no OpenClaw code; provenance is in [NOTICE.md](NOTICE.md).
 
 ### What this isn't
 
@@ -418,22 +418,22 @@ Supported platform submission packs remain manual-only:
 A zero-fabrication citation-integrity layer checks every identifier cited in an assembled report against **the source records actually retrieved at runtime** (a report ships only if at least 75% of its cited identifiers trace, and each one that does not is flagged `[UNVERIFIED]` at every mention), and stops a report that cites a retracted paper. Per the never-hallucinate doctrine (operator ruling 2026-07-10), a run that fetched **zero** runtime evidence no longer silently passes — it is recorded as an honest-zero and **blocks**.
 
 - **Runtime-grounding capture.** `agent-engine` persists the citation identifiers actually retrieved at runtime by tool-prefetch (`fetched_citation_ids`) plus a per-task `citation_verification` block into research-output metadata. The `buildPrompt` system prompt carries an ABSOLUTE-RULE "ZERO FABRICATION" clause: never invent a PMID / NCT / DOI; say `[no verifiable citation found]` instead.
-- **Report-level citation gate.** `workflow-engine.executeMissionStep` runs `verifyReportCitations` (`openclaw-bridge/core/citation-gate.js`), cross-checking every identifier cited in the assembled report against the union of runtime-fetched ids. A cited id is **grounded** if it was present in fetched evidence, otherwise **ungrounded** (likely model-introduced). The gate returns a **multi-state verdict** — not a silent pass/boolean: **PASS** (grounded ratio ≥ `minGroundedCitationRatio` — the only shippable state), **UNVERIFIED** (`PHASE30_CITATION_UNVERIFIED` — ratio below the floor), **INSUFFICIENT_EVIDENCE** (`PHASE30_CITATION_INSUFFICIENT_EVIDENCE` — **zero** runtime evidence was fetched, a recorded honest-zero that now **blocks**, closing the doctrine hole where zero-evidence runs silently auto-passed), and **NO_CITATIONS** (`PHASE30_CITATION_NONE` — evidence fetched but the report cited nothing). `minGroundedCitationRatio` is a required value in `config/agent-config.json` = `0.75` (the B-grade floor), read fail-closed (missing/invalid → strict `0.75` default + warning). It writes `citation-verification.json` and `report-annotated.md` to the workflow dir; any surviving ungrounded cites are annotated inline `[UNVERIFIED]`.
-- **Retraction screen.** `openclaw-bridge/mcp/crossref-retraction/crossref-retraction.js` checks each cited DOI against Crossref `/works/{DOI}`: a DOI is retracted on its own `relation.is-retracted-by`, an `updated-by` entry of type exactly `retraction` (where Crossref serves the Retraction Watch entries), or an in-place `update-to` retraction naming the work itself; an `update-to` retraction naming another work is a retraction notice, which does not block (T1-7, 2026-11-14). Cited PMIDs are checked against PubMed, and every cited DOI is also cross-checked through PubMed (DOI→PMID). A report citing any retracted paper hard-stops with error code `PHASE30_CITATION_RETRACTED`. Fail-soft: a source error yields no retractions, so a network blip can never wrongly block a report; an id the screen could not reach is named as not screened (`SYSTEM-REALITY.md` §3).
-- **DOI extraction.** `openclaw-bridge/core/citation-extractor.js` stops DOI capture at non-DOI terminators and strips trailing sentence punctuation, so markdown/prose punctuation is no longer captured into (or duplicated across) DOIs.
+- **Report-level citation gate.** `workflow-engine.executeMissionStep` runs `verifyReportCitations` (`trinc-bridge/core/citation-gate.js`), cross-checking every identifier cited in the assembled report against the union of runtime-fetched ids. A cited id is **grounded** if it was present in fetched evidence, otherwise **ungrounded** (likely model-introduced). The gate returns a **multi-state verdict** — not a silent pass/boolean: **PASS** (grounded ratio ≥ `minGroundedCitationRatio` — the only shippable state), **UNVERIFIED** (`PHASE30_CITATION_UNVERIFIED` — ratio below the floor), **INSUFFICIENT_EVIDENCE** (`PHASE30_CITATION_INSUFFICIENT_EVIDENCE` — **zero** runtime evidence was fetched, a recorded honest-zero that now **blocks**, closing the doctrine hole where zero-evidence runs silently auto-passed), and **NO_CITATIONS** (`PHASE30_CITATION_NONE` — evidence fetched but the report cited nothing). `minGroundedCitationRatio` is a required value in `config/agent-config.json` = `0.75` (the B-grade floor), read fail-closed (missing/invalid → strict `0.75` default + warning). It writes `citation-verification.json` and `report-annotated.md` to the workflow dir; any surviving ungrounded cites are annotated inline `[UNVERIFIED]`.
+- **Retraction screen.** `trinc-bridge/mcp/crossref-retraction/crossref-retraction.js` checks each cited DOI against Crossref `/works/{DOI}`: a DOI is retracted on its own `relation.is-retracted-by`, an `updated-by` entry of type exactly `retraction` (where Crossref serves the Retraction Watch entries), or an in-place `update-to` retraction naming the work itself; an `update-to` retraction naming another work is a retraction notice, which does not block (T1-7, 2026-11-14). Cited PMIDs are checked against PubMed, and every cited DOI is also cross-checked through PubMed (DOI→PMID). A report citing any retracted paper hard-stops with error code `PHASE30_CITATION_RETRACTED`. Fail-soft: a source error yields no retractions, so a network blip can never wrongly block a report; an id the screen could not reach is named as not screened (`SYSTEM-REALITY.md` §3).
+- **DOI extraction.** `trinc-bridge/core/citation-extractor.js` stops DOI capture at non-DOI terminators and strips trailing sentence punctuation, so markdown/prose punctuation is no longer captured into (or duplicated across) DOIs.
 
-> Honesty note (corrected 2026-09-22, and by the Tier 1 review 2026-11-14): cited identifiers are checked against the source records actually retrieved at runtime (at least 75% must trace; the rest are flagged), retraction-screened (DOIs against Crossref and, through a DOI→PMID cross-check, PubMed; PMIDs against PubMed; since 2026-11-16 PMCIDs through the PMID or DOI their PMC record lists), **and** — since the post-research integrity layer (validated 2026-07-10) — re-resolved per identifier against the issuing public registry when the report is assembled (`openclaw-bridge/mcp/citation-reresolver/`: PMID → NCBI E-utilities, NCT → ClinicalTrials.gov v2, DOI → Crossref, and since 2026-11-16 PMCID → NCBI, ISRCTN → the ISRCTN register, EudraCT → the EU register; the graveyard memo's and the design benchmark's NCT numbers in the same pass; VERIFIED / UNRESOLVED / UNCHECKED in the reproducibility manifest; any UNRESOLVED id blocks delivery). Re-resolution confirms an identifier resolves to a source record, not that the source's conclusions are correct. Ground truth: `SYSTEM-REALITY.md` → "GAP CLOSED".
+> Honesty note (corrected 2026-09-22, and by the Tier 1 review 2026-11-14): cited identifiers are checked against the source records actually retrieved at runtime (at least 75% must trace; the rest are flagged), retraction-screened (DOIs against Crossref and, through a DOI→PMID cross-check, PubMed; PMIDs against PubMed; since 2026-11-16 PMCIDs through the PMID or DOI their PMC record lists), **and** — since the post-research integrity layer (validated 2026-07-10) — re-resolved per identifier against the issuing public registry when the report is assembled (`trinc-bridge/mcp/citation-reresolver/`: PMID → NCBI E-utilities, NCT → ClinicalTrials.gov v2, DOI → Crossref, and since 2026-11-16 PMCID → NCBI, ISRCTN → the ISRCTN register, EudraCT → the EU register; the graveyard memo's and the design benchmark's NCT numbers in the same pass; VERIFIED / UNRESOLVED / UNCHECKED in the reproducibility manifest; any UNRESOLVED id blocks delivery). Re-resolution confirms an identifier resolves to a source record, not that the source's conclusions are correct. Ground truth: `SYSTEM-REALITY.md` → "GAP CLOSED".
 
 ### Stop-reason archaeology (terminated/withdrawn/suspended trials)
 
-`openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js` is a local fetcher (not ToolUniverse) that searches ClinicalTrials.gov API v2 for `TERMINATED` / `WITHDRAWN` / `SUSPENDED` trials in a condition, returning each trial's `whyStopped` text plus protocol change-history (version count + most-amended modules). It has a session cache and is routed into role prefetch through a local-fetcher seam in `tool-prefetch.js` (`createToolPrefetch` `options.localFetchers`, tool name `ctgov_stopped_trials`); each record is NCT-traced (a grounded cite).
+`trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js` is a local fetcher (not ToolUniverse) that searches ClinicalTrials.gov API v2 for `TERMINATED` / `WITHDRAWN` / `SUSPENDED` trials in a condition, returning each trial's `whyStopped` text plus protocol change-history (version count + most-amended modules). It has a session cache and is routed into role prefetch through a local-fetcher seam in `tool-prefetch.js` (`createToolPrefetch` `options.localFetchers`, tool name `ctgov_stopped_trials`); each record is NCT-traced (a grounded cite).
 
 ### Cost-avoidance deliverables
 
 On a gate-passing mission, two additional deliverables are sealed into the release bundle (registered in `manifest.json` and `checksums.txt`), both rendered deterministically (no LLM) from fetched records so every claim is verifiable:
 
-- `deliverables/citation-integrity.md` — a graded provenance ledger (`openclaw-bridge/monetization/integrity-rating.js`, `buildIntegrityReport`): grade A/B/C/D from the grounded ratio; F + `BLOCKED` if any retraction; N/A if nothing is cited. This is the report's audit-trail spine. Since 2026-11-16 it prints its rubric and, under the grade, the registry result, the delivery decision and the attribution check (the grade measures grounding only).
-- `deliverables/graveyard-memo.md` — a memo of prior terminated/withdrawn/suspended programs in the indication (`openclaw-bridge/monetization/graveyard-memo.js`, `buildGraveyardMemo`), each NCT-traced with the sponsor's stated stop reason (or an explicit `(none stated by sponsor)` — never invented), protocol churn, and a resolvable `clinicaltrials.gov/study/<NCT>` link. `buildAmendmentRisk` renders a protocol amendment-risk band (LOW/MODERATE/HIGH) from the change-history median/max version count and most-amended modules.
+- `deliverables/citation-integrity.md` — a graded provenance ledger (`trinc-bridge/monetization/integrity-rating.js`, `buildIntegrityReport`): grade A/B/C/D from the grounded ratio; F + `BLOCKED` if any retraction; N/A if nothing is cited. This is the report's audit-trail spine. Since 2026-11-16 it prints its rubric and, under the grade, the registry result, the delivery decision and the attribution check (the grade measures grounding only).
+- `deliverables/graveyard-memo.md` — a memo of prior terminated/withdrawn/suspended programs in the indication (`trinc-bridge/monetization/graveyard-memo.js`, `buildGraveyardMemo`), each NCT-traced with the sponsor's stated stop reason (or an explicit `(none stated by sponsor)` — never invented), protocol churn, and a resolvable `clinicaltrials.gov/study/<NCT>` link. `buildAmendmentRisk` renders a protocol amendment-risk band (LOW/MODERATE/HIGH) from the change-history median/max version count and most-amended modules.
 
 Both memos are fully fail-soft and bounded: an absent fetcher, empty indication, or fetch error simply omits them and never blocks a passing report. `deliverable-packager` ships `graveyard-memo.md` and registers `artifactRefs.graveyard_memo`.
 
@@ -448,53 +448,53 @@ The same engine also runs **business** questions, through the same roles, citati
 | `WB: <indicator>` | World Bank Indicators API | `/v2/indicator/<id>` |
 | `doi: 10.x/...` | OpenAlex (DOI-bearing works only) | Crossref + retraction screen, as for biomedical DOIs |
 
-Searches use the question's content words, not the question (`openclaw-bridge/mcp/business-sources/search-terms.js`), and a fetched page must mention at least half of them to become evidence (`web-evidence.js` `isOnTopic`). **Status: built and unit-tested, not yet run live** — the first live run is parked until a working general-web search back end and specialized statistics sources are in place (the local SearXNG currently returns one-word results). Not investment, legal, tax or accounting advice. Design: [`docs/business-research-lane.md`](docs/business-research-lane.md).
+Searches use the question's content words, not the question (`trinc-bridge/mcp/business-sources/search-terms.js`), and a fetched page must mention at least half of them to become evidence (`web-evidence.js` `isOnTopic`). **Status: built and unit-tested, not yet run live** — the first live run is parked until a working general-web search back end and specialized statistics sources are in place (the local SearXNG currently returns one-word results). Not investment, legal, tax or accounting advice. Design: [`docs/business-research-lane.md`](docs/business-research-lane.md).
 
 ## Architecture
 
 Core research runtime:
 - `scripts/run-research-task.js`
 - `scripts/_research-runtime.js`
-- `openclaw-bridge/core/agent-engine.js`
-- `openclaw-bridge/core/research-output-manager.js`
-- `openclaw-bridge/core/mission-envelope-schema.js`
-- `openclaw-bridge/core/agent-spawner.js`
-- `openclaw-bridge/core/spawn-planner.js`
-- `openclaw-bridge/core/spawn-orchestrator.js`
-- `openclaw-bridge/core/citation-gate.js`
-- `openclaw-bridge/core/citation-extractor.js`
-- `openclaw-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js`
-- `openclaw-bridge/mcp/crossref-retraction/crossref-retraction.js`
+- `trinc-bridge/core/agent-engine.js`
+- `trinc-bridge/core/research-output-manager.js`
+- `trinc-bridge/core/mission-envelope-schema.js`
+- `trinc-bridge/core/agent-spawner.js`
+- `trinc-bridge/core/spawn-planner.js`
+- `trinc-bridge/core/spawn-orchestrator.js`
+- `trinc-bridge/core/citation-gate.js`
+- `trinc-bridge/core/citation-extractor.js`
+- `trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js`
+- `trinc-bridge/mcp/crossref-retraction/crossref-retraction.js`
 
 Phase 19/20 dataset runtime:
-- `openclaw-bridge/dataset/schema-engine.js`
-- `openclaw-bridge/dataset/dataset-builder.js`
-- `openclaw-bridge/dataset/dataset-output-manager.js`
-- `openclaw-bridge/dataset/provenance-tracker.js`
-- `openclaw-bridge/dataset/dataset-validator.js`
-- `openclaw-bridge/dataset/dataset-deduper.js`
-- `openclaw-bridge/dataset/dataset-scorer.js`
-- `openclaw-bridge/dataset/license-review.js`
+- `trinc-bridge/dataset/schema-engine.js`
+- `trinc-bridge/dataset/dataset-builder.js`
+- `trinc-bridge/dataset/dataset-output-manager.js`
+- `trinc-bridge/dataset/provenance-tracker.js`
+- `trinc-bridge/dataset/dataset-validator.js`
+- `trinc-bridge/dataset/dataset-deduper.js`
+- `trinc-bridge/dataset/dataset-scorer.js`
+- `trinc-bridge/dataset/license-review.js`
 - `scripts/build-dataset-from-task.js`
 - `scripts/run-dataset-mission.js`
 
 Phase 19 monetization runtime:
 - `scripts/_monetization-runtime.js`
-- `openclaw-bridge/monetization/offer-schema.js`
-- `openclaw-bridge/monetization/offer-builder.js`
-- `openclaw-bridge/monetization/deliverable-packager.js`
-- `openclaw-bridge/monetization/submission-pack-generator.js`
-- `openclaw-bridge/monetization/release-approval-manager.js`
-- `openclaw-bridge/monetization/submission-evidence-schema.js`
-- `openclaw-bridge/monetization/manual-fulfillment-state-machine.js`
-- `openclaw-bridge/monetization/submission-evidence-ledger.js`
-- `openclaw-bridge/monetization/submission-evidence-manager.js`
-- `openclaw-bridge/monetization/delivery-evidence-schema.js`
-- `openclaw-bridge/monetization/manual-delivery-state-machine.js`
-- `openclaw-bridge/monetization/delivery-evidence-ledger.js`
-- `openclaw-bridge/monetization/delivery-evidence-manager.js`
-- `openclaw-bridge/monetization/integrity-rating.js`
-- `openclaw-bridge/monetization/graveyard-memo.js`
+- `trinc-bridge/monetization/offer-schema.js`
+- `trinc-bridge/monetization/offer-builder.js`
+- `trinc-bridge/monetization/deliverable-packager.js`
+- `trinc-bridge/monetization/submission-pack-generator.js`
+- `trinc-bridge/monetization/release-approval-manager.js`
+- `trinc-bridge/monetization/submission-evidence-schema.js`
+- `trinc-bridge/monetization/manual-fulfillment-state-machine.js`
+- `trinc-bridge/monetization/submission-evidence-ledger.js`
+- `trinc-bridge/monetization/submission-evidence-manager.js`
+- `trinc-bridge/monetization/delivery-evidence-schema.js`
+- `trinc-bridge/monetization/manual-delivery-state-machine.js`
+- `trinc-bridge/monetization/delivery-evidence-ledger.js`
+- `trinc-bridge/monetization/delivery-evidence-manager.js`
+- `trinc-bridge/monetization/integrity-rating.js`
+- `trinc-bridge/monetization/graveyard-memo.js`
 
 ## Validation Commands
 ```bash
@@ -577,13 +577,13 @@ git config --local --unset core.hooksPath
 > - **unmapped / default → claude-code** (`claude-sonnet-4-6`); as of Option B (2026-07-16) all engine roles run on claude-code, so there are no non-claude routes and every role's `fallback` is empty.
 > As of 2026-07-16 (Option B) **LM Studio is decommissioned** — its TLS proxy (:1235), its launchd unit (`com.trevorrobey.lm-studio-tls-proxy`), the `lm-studio` provider entry, and every engine route to it were removed, and the app + `~/.lmstudio` were moved to Trash; those three remaining TLS proxies are gone too (Ollama :11435 on 2026-11-12, Miyo :8743 and Qdrant :6433 on 2026-12-01). The adapter's local lane was deleted on 2026-12-01 (operator decision: no Ollama or LM Studio). `--confirm` is the operator's approval for a run (the YubiKey `--operator-approve` gate was retired on 2026-12-04); `scripts/run-workflow.sh` sets `NODE_EXTRA_CA_CERTS` to the mkcert CA, and the Obsidian Command Center plugin spawns `run-workflow.js --confirm` with that CA env. Claude Code billing is the Claude Max 20× subscription (flat, not per-token).
 
-> **Phase-status correction (2026-06-10):** this table previously stopped at Phase 28 and the roadmap called Phase 31 "planned." Per `CLAUDE.md`, Phases 1–33 are implemented. Phase 31 code and tests exist (`openclaw-bridge/bridge/research-api.js`, `tests/core/phase31-*.test.js`) but **no hosted instance serves customers** — "implemented" ≠ "deployed." Phases 24/25 are implemented but **disabled** in the research flow. See `SYSTEM-REALITY.md` for running-state ground truth.
+> **Phase-status correction (2026-06-10):** this table previously stopped at Phase 28 and the roadmap called Phase 31 "planned." Per `CLAUDE.md`, Phases 1–33 are implemented. Phase 31 code and tests exist (`trinc-bridge/bridge/research-api.js`, `tests/core/phase31-*.test.js`) but **no hosted instance serves customers** — "implemented" ≠ "deployed." Phases 24/25 are implemented but **disabled** in the research flow. See `SYSTEM-REALITY.md` for running-state ground truth.
 
 ## Future Roadmap
 
 > **Correction (2026-06-10):** the "post-Phase 22" framing below is historical. The implementation wave through Phase 33 is done (see the table above and `CLAUDE.md`). What remains genuinely un-built / un-deployed: external deployment of the Phase 31 API, enabling the disabled Phase 24/25 connectors, full Phase 26 container consolidation, and the citation **resolver** gap in `SYSTEM-REALITY.md` §3.
 
-Phase tracking notes are in `future openclaw research agents phases to be implemented.` at the repository root.
+Phase tracking notes are in `future trinc research agents phases to be implemented.` at the repository root.
 
 Implemented but **disabled / not deployed** (do not assume these are live features):
 - Phase 24: operator sync and briefing MCP activation — implemented, disabled in the research flow
@@ -592,7 +592,7 @@ Implemented but **disabled / not deployed** (do not assume these are live featur
 
 Genuinely future:
 - Phase 26 (full): bridge runtime and execution-router consolidation (container governance is scaffold-only today)
-- ~~Per-citation external **resolver**/validator~~ — **SHIPPED (validated 2026-07-10):** `openclaw-bridge/mcp/citation-reresolver/` re-resolves each cited PMID / NCT / DOI against its issuing registry when the report is assembled and writes the Reproducibility Manifest (see [Citation Integrity Layer](#citation-integrity-layer)). Remaining gap in this area: the Retraction Watch bulk dataset is not integrated (see `SYSTEM-REALITY.md`).
+- ~~Per-citation external **resolver**/validator~~ — **SHIPPED (validated 2026-07-10):** `trinc-bridge/mcp/citation-reresolver/` re-resolves each cited PMID / NCT / DOI against its issuing registry when the report is assembled and writes the Reproducibility Manifest (see [Citation Integrity Layer](#citation-integrity-layer)). Remaining gap in this area: the Retraction Watch bulk dataset is not integrated (see `SYSTEM-REALITY.md`).
 
 Implemented and active:
 - Phase 23: portfolio intelligence and commercialization decision support

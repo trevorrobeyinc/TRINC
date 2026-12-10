@@ -196,7 +196,7 @@ describe("restoreVectors", () => {
 describe("resolveSourcePath", () => {
   it("maps the source_uri forms the store writes", () => {
     expect(resolveSourcePath("file:///Users/myhome/x.md")).toBe("/Users/myhome/x.md");
-    expect(resolveSourcePath("obsidian://My%20Digital%20Garden/OpenClaw/a.md")).toBe("/Users/myhome/My Digital Garden/OpenClaw/a.md");
+    expect(resolveSourcePath("obsidian://My%20Digital%20Garden/TRINC/a.md")).toBe("/Users/myhome/My Digital Garden/TRINC/a.md");
     expect(resolveSourcePath("/tmp/plain.md")).toBe("/tmp/plain.md");
     expect(resolveSourcePath("")).toBeNull();
   });

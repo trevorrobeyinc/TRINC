@@ -15,7 +15,7 @@ const { computeDraftContentHash } = require("../../workflows/rlhf-generator/rlhf
 const { attachOutcomeHashes, CHAIN_ZERO_HASH } = require("../../workflows/rlhf-outcomes/outcome-schema.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase7-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase7-"));
 }
 
 function fixedTimeProvider() {

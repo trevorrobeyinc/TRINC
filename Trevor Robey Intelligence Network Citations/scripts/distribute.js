@@ -33,11 +33,11 @@ class DistributionRefusedError extends Error {
 }
 
 const ADAPTER_MAP = {
-  datarade: "../openclaw-bridge/distribution/datarade-format-adapter.js",
-  kaggle: "../openclaw-bridge/distribution/kaggle-format-adapter.js",
-  huggingface: "../openclaw-bridge/distribution/huggingface-format-adapter.js",
-  "aws-data-exchange": "../openclaw-bridge/distribution/aws-data-exchange-format-adapter.js",
-  "data-and-sons": "../openclaw-bridge/distribution/data-and-sons-format-adapter.js"
+  datarade: "../trinc-bridge/distribution/datarade-format-adapter.js",
+  kaggle: "../trinc-bridge/distribution/kaggle-format-adapter.js",
+  huggingface: "../trinc-bridge/distribution/huggingface-format-adapter.js",
+  "aws-data-exchange": "../trinc-bridge/distribution/aws-data-exchange-format-adapter.js",
+  "data-and-sons": "../trinc-bridge/distribution/data-and-sons-format-adapter.js"
 };
 
 const ALL_TARGETS = [...Object.keys(ADAPTER_MAP), "training-data"];
@@ -136,7 +136,7 @@ function runTrainingData(workflowOutput, outputBase) {
     generateEvaluationRubrics,
     generateFactualityAssessments,
     exportAsJsonl
-  } = require("../openclaw-bridge/distribution/training-data-generator.js");
+  } = require("../trinc-bridge/distribution/training-data-generator.js");
 
   const targetDir = path.join(outputBase, "training-data", workflowOutput.workflowId);
   ensureDir(targetDir);

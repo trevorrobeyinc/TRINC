@@ -47,4 +47,4 @@ This is a research artifact only. It is not medical, investment, legal or regula
 
 Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.
 
-trevor@trevorobeyinc.com · trevorobeyinc.com · Powered by OpenClaw (open-source agent framework).
+trevor@trevorobeyinc.com · trevorobeyinc.com · Powered by TRINC.

@@ -233,7 +233,7 @@ test("the linker reranks its one thresholded search and drops the note itself fr
     search: async (_q, scope) => {
       scopes.push(scope);
       return [
-        { path: "OpenClaw/run/Synthesizer.md", score: 0.99, title: "Synthesizer" },
+        { path: "TRINC/run/Synthesizer.md", score: 0.99, title: "Synthesizer" },
         { path: "Ideas/Graphs.md", score: 0.8, title: "Graphs" },
         { path: "Ideas/Lonely.md", score: 0.2, title: "Lonely" },
       ];
@@ -250,7 +250,7 @@ test("the linker reranks its one thresholded search and drops the note itself fr
       written = text;
     },
   };
-  await runVaultZKLinking(zk as never, "synthesizer body", "OpenClaw/run/Synthesizer.md", vault as never, search, {
+  await runVaultZKLinking(zk as never, "synthesizer body", "TRINC/run/Synthesizer.md", vault as never, search, {
     vault: "Test Vault",
     threshold: 0.5,
     maxResults: 10,
@@ -259,7 +259,7 @@ test("the linker reranks its one thresholded search and drops the note itself fr
   assert.deepEqual(scopes, [{ vault: "Test Vault", limit: 11, rerank: true }]);
   assert.match(written, /### Semantic Connections\n/);
   assert.match(written, /\[\[Ideas\/Graphs\|Graphs\]\] \(similarity: 0\.80\)/);
-  assert.doesNotMatch(written, /\[\[OpenClaw\/run\/Synthesizer\]\]/);
+  assert.doesNotMatch(written, /\[\[TRINC\/run\/Synthesizer\]\]/);
   assert.doesNotMatch(written, /Ideas\/Lonely/);
 });
 

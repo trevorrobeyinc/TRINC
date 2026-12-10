@@ -8,7 +8,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { createOpenTargetsGraphql } = require("../../openclaw-bridge/mcp/open-targets-graphql/open-targets-graphql.js");
+const { createOpenTargetsGraphql } = require("../../trinc-bridge/mcp/open-targets-graphql/open-targets-graphql.js");
 
 // Route each GraphQL call to a payload by inspecting the posted query text. Records every
 // call so tests can assert on request count (cache behavior) and variables.

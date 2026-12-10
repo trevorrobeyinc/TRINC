@@ -55,7 +55,7 @@ search_quiet() {
 
 PHASE12_DIR="$ROOT/workflows/supply-chain"
 STARTUP_FILE="$ROOT/security/phase12-startup-integrity.js"
-MCP_SERVICE_FILE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
+MCP_SERVICE_FILE="$ROOT/trinc-bridge/mcp/mcp-service.js"
 
 REQUIRED_FILES=(
   "$PHASE12_DIR/supply-chain-schema.js"

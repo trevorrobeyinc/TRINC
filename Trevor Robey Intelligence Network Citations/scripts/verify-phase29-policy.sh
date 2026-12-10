@@ -31,10 +31,10 @@ echo ""
 
 # 1. Check required files exist
 REQUIRED_FILES=(
-  "openclaw-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js"
-  "openclaw-bridge/mcp/tooluniverse-mcp/tu-process-manager.js"
-  "openclaw-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js"
-  "openclaw-bridge/mcp/tooluniverse-mcp/tu-schema.js"
+  "trinc-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js"
+  "trinc-bridge/mcp/tooluniverse-mcp/tu-process-manager.js"
+  "trinc-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js"
+  "trinc-bridge/mcp/tooluniverse-mcp/tu-schema.js"
   "security/phase29-startup-integrity.js"
   "scripts/verify-phase29-policy.sh"
 )
@@ -51,7 +51,7 @@ fi
 echo "  OK: vendor/tooluniverse submodule"
 
 # 3. Check MCP method registry includes new methods
-REGISTRY="$ROOT_DIR/openclaw-bridge/bridge/mcp-method-registry.js"
+REGISTRY="$ROOT_DIR/trinc-bridge/bridge/mcp-method-registry.js"
 for method in research_findTool research_getToolInfo research_executeTool research_listTools research_grepTools; do
   grep -q "$method" "$REGISTRY" 2>/dev/null || fail "Method '$method' not found in mcp-method-registry.js"
   echo "  OK: Method $method registered"
@@ -62,13 +62,13 @@ grep -A5 "MCP_OPERATOR_METHOD_ALLOWLIST" "$REGISTRY" | grep -q "RESEARCH_EXECUTE
 echo "  OK: RESEARCH_EXECUTE_TOOL in operator allowlist"
 
 # 5. Check egress policy entry
-EGRESS="$ROOT_DIR/openclaw-bridge/execution/egress-policy.js"
+EGRESS="$ROOT_DIR/trinc-bridge/execution/egress-policy.js"
 grep -q "tooluniverse-mcp" "$EGRESS" 2>/dev/null || fail "tooluniverse-mcp not found in egress-policy.js"
 echo "  OK: tooluniverse-mcp egress policy"
 
 # 6. Check feature flag
-CONFIG="$ROOT_DIR/openclaw-bridge/openclaw.json"
-grep -q "ENABLE_TOOLUNIVERSE_MCP" "$CONFIG" 2>/dev/null || fail "ENABLE_TOOLUNIVERSE_MCP not found in openclaw.json"
+CONFIG="$ROOT_DIR/trinc-bridge/trinc.json"
+grep -q "ENABLE_TOOLUNIVERSE_MCP" "$CONFIG" 2>/dev/null || fail "ENABLE_TOOLUNIVERSE_MCP not found in trinc.json"
 echo "  OK: ENABLE_TOOLUNIVERSE_MCP feature flag"
 
 # 7. Check dataset schemas have phase29 versions
@@ -86,7 +86,7 @@ for template in biomedical_drug_discovery biomedical_target_identification clini
 done
 
 # 9. Check no TLS overrides in new code
-TU_DIR="$ROOT_DIR/openclaw-bridge/mcp/tooluniverse-mcp"
+TU_DIR="$ROOT_DIR/trinc-bridge/mcp/tooluniverse-mcp"
 if grep -rn "rejectUnauthorized\|insecureSkipTlsVerify\|checkServerIdentity" "$TU_DIR" 2>/dev/null; then
   fail "TLS override found in tooluniverse-mcp code"
 fi

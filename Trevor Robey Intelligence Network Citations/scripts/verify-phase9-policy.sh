@@ -23,7 +23,7 @@ done
 
 PHASE9_DIR="$ROOT/workflows/governance-automation"
 STARTUP_FILE="$ROOT/security/phase9-startup-integrity.js"
-MCP_SERVICE_FILE="$ROOT/openclaw-bridge/mcp/mcp-service.js"
+MCP_SERVICE_FILE="$ROOT/trinc-bridge/mcp/mcp-service.js"
 RUNTIME_POLICY_FILE="$ROOT/security/runtime-policy.js"
 
 fail() {

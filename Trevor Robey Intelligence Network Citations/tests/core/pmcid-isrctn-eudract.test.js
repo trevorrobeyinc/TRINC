@@ -11,11 +11,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { extractCitations, extractCitationSpans, crossCheckCitations, groundingKey } = require("../../openclaw-bridge/core/citation-extractor.js");
-const { annotateUngrounded, checkRetractions } = require("../../openclaw-bridge/core/citation-gate.js");
-const { createCitationReresolver, hostFor } = require("../../openclaw-bridge/mcp/citation-reresolver/citation-reresolver.js");
-const { createPubmedRetraction } = require("../../openclaw-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
-const { buildReproducibilityManifest, renderManifestMarkdown } = require("../../openclaw-bridge/core/reproducibility-manifest.js");
+const { extractCitations, extractCitationSpans, crossCheckCitations, groundingKey } = require("../../trinc-bridge/core/citation-extractor.js");
+const { annotateUngrounded, checkRetractions } = require("../../trinc-bridge/core/citation-gate.js");
+const { createCitationReresolver, hostFor } = require("../../trinc-bridge/mcp/citation-reresolver/citation-reresolver.js");
+const { createPubmedRetraction } = require("../../trinc-bridge/mcp/pubmed-retraction/pubmed-retraction.js");
+const { buildReproducibilityManifest, renderManifestMarkdown } = require("../../trinc-bridge/core/reproducibility-manifest.js");
 
 const FIXTURES = path.join(__dirname, "..", "fixtures", "registry-probe-2026-11-15");
 const fixture = (name) => fs.readFileSync(path.join(FIXTURES, name), "utf8");

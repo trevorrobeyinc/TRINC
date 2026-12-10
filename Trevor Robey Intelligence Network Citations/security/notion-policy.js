@@ -1,7 +1,7 @@
 "use strict";
 
 const ALLOWED_DATABASE_IDS = Object.freeze([
-  "db_openclaw_publications"
+  "db_trinc_publications"
 ]);
 
 const ALLOWED_PROPERTIES = Object.freeze({

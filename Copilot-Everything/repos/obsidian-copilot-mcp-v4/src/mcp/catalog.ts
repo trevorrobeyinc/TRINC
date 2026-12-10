@@ -169,24 +169,24 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
       idempotencyKey: args.idempotencyKey,
     }),
   },
-  // ── OpenClaw research-engine control surface ──────────────────────
+  // ── TRINC research-engine control surface ──────────────────────
   // Served by the Command Center bridge (command-center.sock), which spawns
   // run-workflow.js. Completed-run output is pushed back into chat via the vault
   // bridge's `research` SSE stream (vault-bridge.sock; see McpEventBridge), so
   // these tools drive the engine while results arrive asynchronously as chat
   // bubbles.
-  obsidian_openclaw_run_workflow: {
-    toolName: "obsidian_openclaw_run_workflow",
-    displayName: "Run OpenClaw Research Workflow",
+  obsidian_trinc_run_workflow: {
+    toolName: "obsidian_trinc_run_workflow",
+    displayName: "Run TRINC Research Workflow",
     description:
-      "Start an OpenClaw research-engine workflow via the Command Center bridge. Launches a real, compute-costing run (typically 5-10 minutes); monitor with obsidian_openclaw_status and read output with obsidian_openclaw_results (results also arrive as a chat bubble when the run finishes).",
+      "Start a TRINC research-engine workflow via the Command Center bridge. Launches a real, compute-costing run (typically 5-10 minutes); monitor with obsidian_trinc_status and read output with obsidian_trinc_results (results also arrive as a chat bubble when the run finishes).",
     // Mutating: launches a real research run (spawns run-workflow.js, consumes compute).
     isMutating: true,
     schema: z.object({
       template: z
         .string()
         .min(1)
-        .describe("Workflow template id (use obsidian_openclaw_templates to list available ids)"),
+        .describe("Workflow template id (use obsidian_trinc_templates to list available ids)"),
       inputs: z
         // Zod v4 (upstream 4.0.0) requires explicit key AND value types for
         // z.record(); v3 allowed z.record(valueType) alone. Ported 2026-08-12.
@@ -199,32 +199,32 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
       inputs: args.inputs ?? {},
     }),
   },
-  obsidian_openclaw_status: {
-    toolName: "obsidian_openclaw_status",
-    displayName: "OpenClaw Workflow Status",
+  obsidian_trinc_status: {
+    toolName: "obsidian_trinc_status",
+    displayName: "TRINC Workflow Status",
     description:
-      "Check the status (idle / running / completed) of the current or most recent OpenClaw research workflow.",
+      "Check the status (idle / running / completed) of the current or most recent TRINC research workflow.",
     isMutating: false,
     schema: z.object({}),
     buildInput: () => ({}),
   },
-  obsidian_openclaw_results: {
-    toolName: "obsidian_openclaw_results",
-    displayName: "OpenClaw Workflow Results",
-    description: "Fetch the results of the most recent completed OpenClaw research workflow.",
+  obsidian_trinc_results: {
+    toolName: "obsidian_trinc_results",
+    displayName: "TRINC Workflow Results",
+    description: "Fetch the results of the most recent completed TRINC research workflow.",
     isMutating: false,
     schema: z.object({}),
     buildInput: () => ({}),
   },
-  obsidian_openclaw_templates: {
-    toolName: "obsidian_openclaw_templates",
-    displayName: "OpenClaw Workflow Templates",
-    description: "List the OpenClaw research workflow templates available to run.",
+  obsidian_trinc_templates: {
+    toolName: "obsidian_trinc_templates",
+    displayName: "TRINC Workflow Templates",
+    description: "List the TRINC research workflow templates available to run.",
     isMutating: false,
     schema: z.object({}),
     buildInput: () => ({}),
   },
-  // ── OpenClaw engine suite (added 2026-08-20) ──────────────────────
+  // ── TRINC engine suite (added 2026-08-20) ──────────────────────
   // Extends the workflow lane to the engine's full agent-safe surface via the
   // same Command Center bridge (command-center.sock). Contract of record:
   // Claude/obsidian-command-center/src/bridge/mcp-bridge-server.ts (keep in
@@ -232,22 +232,22 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
   // NO `operation` field on any of these. Deliberately NOT exposed anywhere:
   // dataset missions, interaction logs, release packaging/token scripts, feed
   // REBUILDS, delivery-evidence rebuild mode.
-  obsidian_openclaw_cancel: {
-    toolName: "obsidian_openclaw_cancel",
-    displayName: "Cancel OpenClaw Workflow",
+  obsidian_trinc_cancel: {
+    toolName: "obsidian_trinc_cancel",
+    displayName: "Cancel TRINC Workflow",
     description:
-      "Cancel the currently running OpenClaw workflow (SIGTERM, SIGKILL after 5s). The engine's " +
+      "Cancel the currently running TRINC workflow (SIGTERM, SIGKILL after 5s). The engine's " +
       "timeout is warn-only, so this is the ONLY way to stop a runaway or mistaken run.",
     // Mutating: terminates a real engine subprocess.
     isMutating: true,
     schema: z.object({}),
     buildInput: () => ({}),
   },
-  obsidian_openclaw_history: {
-    toolName: "obsidian_openclaw_history",
-    displayName: "OpenClaw Run History",
+  obsidian_trinc_history: {
+    toolName: "obsidian_trinc_history",
+    displayName: "TRINC Run History",
     description:
-      "List past OpenClaw workflow runs (newest first): workflow_id, template, status, " +
+      "List past TRINC workflow runs (newest first): workflow_id, template, status, " +
       "created/completed timestamps, inputs. Use the ids with status/artifacts/citation tools.",
     isMutating: false,
     schema: z.object({
@@ -255,9 +255,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_artifacts: {
-    toolName: "obsidian_openclaw_artifacts",
-    displayName: "OpenClaw Run Artifacts",
+  obsidian_trinc_artifacts: {
+    toolName: "obsidian_trinc_artifacts",
+    displayName: "TRINC Run Artifacts",
     description:
       "Artifacts of a workflow run: engine run-dir files, artifact ids, and the vault notes " +
       "folder with its note paths (read them with obsidian_read_note). Defaults to the latest run.",
@@ -267,9 +267,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_engine_health: {
-    toolName: "obsidian_openclaw_engine_health",
-    displayName: "OpenClaw Engine Health",
+  obsidian_trinc_engine_health: {
+    toolName: "obsidian_trinc_engine_health",
+    displayName: "TRINC Engine Health",
     description:
       "Read-only, ungated engine health check: Node runtime verification, a mock-provider LLM " +
       "probe (never real model spend, never the operator gate), and the connector-coverage " +
@@ -278,9 +278,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     schema: z.object({}),
     buildInput: () => ({}),
   },
-  obsidian_openclaw_research_task: {
-    toolName: "obsidian_openclaw_research_task",
-    displayName: "OpenClaw Ad-hoc Research Task",
+  obsidian_trinc_research_task: {
+    toolName: "obsidian_trinc_research_task",
+    displayName: "TRINC Ad-hoc Research Task",
     description:
       "Run a single ad-hoc research task on the engine. provider 'mock' is fast and makes no model " +
       "call (pipeline verification, deterministic output); provider 'real' uses the engine's default " +
@@ -300,17 +300,17 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_research_tasks_list: {
-    toolName: "obsidian_openclaw_research_tasks_list",
-    displayName: "OpenClaw Research Tasks",
+  obsidian_trinc_research_tasks_list: {
+    toolName: "obsidian_trinc_research_tasks_list",
+    displayName: "TRINC Research Tasks",
     description: "List past ad-hoc research tasks (read-only, instant).",
     isMutating: false,
     schema: z.object({}),
     buildInput: () => ({}),
   },
-  obsidian_openclaw_research_output: {
-    toolName: "obsidian_openclaw_research_output",
-    displayName: "OpenClaw Research Output",
+  obsidian_trinc_research_output: {
+    toolName: "obsidian_trinc_research_output",
+    displayName: "TRINC Research Output",
     description:
       "Read one ad-hoc research task's stored output by task id (read-only; truncated at 100k chars).",
     isMutating: false,
@@ -319,9 +319,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_delivery_evidence: {
-    toolName: "obsidian_openclaw_delivery_evidence",
-    displayName: "OpenClaw Delivery Evidence",
+  obsidian_trinc_delivery_evidence: {
+    toolName: "obsidian_trinc_delivery_evidence",
+    displayName: "TRINC Delivery Evidence",
     description:
       "Verify delivery evidence for a shipped offer. Modes: full or incremental only — the " +
       "rebuild mode writes derived snapshots and is operator-only, not exposed here.",
@@ -335,9 +335,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_citation_integrity: {
-    toolName: "obsidian_openclaw_citation_integrity",
-    displayName: "OpenClaw Citation Integrity",
+  obsidian_trinc_citation_integrity: {
+    toolName: "obsidian_trinc_citation_integrity",
+    displayName: "TRINC Citation Integrity",
     description:
       "A run's citation-integrity record: the runtime verification verdict (grounded_ratio vs " +
       "min_grounded_ratio is the shippable gate), ungrounded and retracted lists, plus the " +
@@ -349,12 +349,12 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_publish_vault: {
-    toolName: "obsidian_openclaw_publish_vault",
-    displayName: "OpenClaw Publish to Vault",
+  obsidian_trinc_publish_vault: {
+    toolName: "obsidian_trinc_publish_vault",
+    displayName: "TRINC Publish to Vault",
     description:
       "Write (or backfill) a completed, citation-PASS run's notes into the vault through the " +
-      "engine's own publisher: OpenClaw/<template>/<date> <inputs>/ with Overview, role notes, " +
+      "engine's own publisher: TRINC/<template>/<date> <inputs>/ with Overview, role notes, " +
       "Quality Audit, Dataset Card, the integrity deliverables verbatim and a Graph Analysis " +
       "note. No model spend, no operator gate. Already-written runs are skipped unless force; " +
       "failed, UNVERIFIED and mock runs are always skipped. dry_run previews without writing.",
@@ -367,9 +367,9 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_research_memory_search: {
-    toolName: "obsidian_openclaw_research_memory_search",
-    displayName: "OpenClaw Research Memory Search",
+  obsidian_trinc_research_memory_search: {
+    toolName: "obsidian_trinc_research_memory_search",
+    displayName: "TRINC Research Memory Search",
     description:
       "Search the research-memory pack store — what earlier engine runs concluded about a " +
       "similar indication. CONTEXT ONLY: never cite an identifier from a pack without a live " +
@@ -382,8 +382,8 @@ export const MCP_TOOL_CATALOG: Record<string, McpCatalogEntry> = {
     }),
     buildInput: (args) => ({ ...args }),
   },
-  obsidian_openclaw_feed_stats: {
-    toolName: "obsidian_openclaw_feed_stats",
+  obsidian_trinc_feed_stats: {
+    toolName: "obsidian_trinc_feed_stats",
     displayName: "Trial Graveyard Feed Stats",
     description:
       "Read-only profile of the shipped Trial Graveyard Feed registers: per indication, " +

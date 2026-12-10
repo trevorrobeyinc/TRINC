@@ -7,7 +7,7 @@ const os = require("node:os");
 const fsp = require("node:fs/promises");
 
 const { createApiGovernance } = require("../../security/api-governance.js");
-const { createMcpService } = require("../../openclaw-bridge/mcp/mcp-service.js");
+const { createMcpService } = require("../../trinc-bridge/mcp/mcp-service.js");
 
 const {
   setupPhase7Harness,
@@ -20,7 +20,7 @@ const {
 } = require("../../security/phase7-startup-integrity.js");
 
 async function makeTmpDir() {
-  return fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase7-startup-"));
+  return fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase7-startup-"));
 }
 
 test("phase7 startup integrity succeeds for valid state", async () => {

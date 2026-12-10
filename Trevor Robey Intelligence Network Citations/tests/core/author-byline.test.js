@@ -13,9 +13,9 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const { normalizeToolRecord } = require("../../openclaw-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js");
-const { createToolPrefetch } = require("../../openclaw-bridge/core/tool-prefetch.js");
-const { buildPrompt } = require("../../openclaw-bridge/core/agent-engine.js");
+const { normalizeToolRecord } = require("../../trinc-bridge/mcp/tooluniverse-mcp/tu-record-normalizer.js");
+const { createToolPrefetch } = require("../../trinc-bridge/core/tool-prefetch.js");
+const { buildPrompt } = require("../../trinc-bridge/core/agent-engine.js");
 
 const logger = { info() {}, warn() {}, error() {} };
 
@@ -144,7 +144,7 @@ describe("author bylines — counts, placeholders, sources (2026-11-04 review)",
   });
 
   it("the business lane's OpenAlex works now carry their real authors", async () => {
-    const { createOpenAlex } = require("../../openclaw-bridge/mcp/business-sources/openalex.js");
+    const { createOpenAlex } = require("../../trinc-bridge/mcp/business-sources/openalex.js");
     const body = { results: [{
       doi: "https://doi.org/10.1000/example",
       display_name: "Warehouse labour costs",
@@ -174,7 +174,7 @@ describe("author bylines — counts, placeholders, sources (2026-11-04 review)",
       }));
       const prior = [{
         title: "Literature_reviewer",
-        path: "OpenClaw/x/Literature_reviewer.md",
+        path: "TRINC/x/Literature_reviewer.md",
         text: "| Chio et al. / Lancet | 2022 | doi: 10.1016/s0140-6736(22)01272-7 | ALSFRS-R |\n| Calvo A, Moglia C, Canosa A / Ann Neurol | 2026 | PMID: 42937037 |",
         context_only: true
       }];

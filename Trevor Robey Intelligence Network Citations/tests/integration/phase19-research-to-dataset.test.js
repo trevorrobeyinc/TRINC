@@ -8,9 +8,9 @@ const os = require("node:os");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
-const { createSchemaEngine } = require(path.join(root, "openclaw-bridge", "dataset", "schema-engine.js"));
-const { createDatasetBuilder } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-builder.js"));
-const { createDatasetOutputManager } = require(path.join(root, "openclaw-bridge", "dataset", "dataset-output-manager.js"));
+const { createSchemaEngine } = require(path.join(root, "trinc-bridge", "dataset", "schema-engine.js"));
+const { createDatasetBuilder } = require(path.join(root, "trinc-bridge", "dataset", "dataset-builder.js"));
+const { createDatasetOutputManager } = require(path.join(root, "trinc-bridge", "dataset", "dataset-output-manager.js"));
 const {
   copyDatasetConfigs,
   writeJson,
@@ -18,7 +18,7 @@ const {
 } = require(path.join(root, "tests", "helpers", "phase20-fixtures.js"));
 
 test("phase19 research mission outputs can be transformed into a staged dataset build", async () => {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase19-research-to-dataset-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase19-research-to-dataset-"));
   await copyDatasetConfigs(tmp);
   const missionId = "mission-research-to-dataset-demo";
   const sharedRights = {

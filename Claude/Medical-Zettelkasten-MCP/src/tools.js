@@ -7,14 +7,14 @@
  * @module tools
  */
 
-const INPUT_TYPE_ENUM = ["text", "tooluniverse_json", "pubmed_abstracts", "openclaw_report"];
+const INPUT_TYPE_ENUM = ["text", "tooluniverse_json", "pubmed_abstracts", "trinc_report"];
 
 const COMMON_INPUT = {
   text: { type: "string", description: "Input text or JSON-stringified structured data" },
   input_type: {
     type: "string",
     enum: INPUT_TYPE_ENUM,
-    description: "Format of the input: plain text, ToolUniverse JSON, PubMed abstracts, or OpenClaw report",
+    description: "Format of the input: plain text, ToolUniverse JSON, PubMed abstracts, or TRINC report",
     default: "text",
   },
 };

@@ -44,7 +44,7 @@
 
 ## Citation Integrity
 Emitted by the report-level citation gate (`verifyReportCitations` in
-`openclaw-bridge/core/citation-gate.js`) run in `workflow-engine.executeMissionStep`,
+`trinc-bridge/core/citation-gate.js`) run in `workflow-engine.executeMissionStep`,
 which cross-checks every identifier cited in the assembled report against the union of
 identifiers actually retrieved at runtime by tool-prefetch (citations are grounded in the
 source records retrieved at runtime, plus DOI retraction-screening via Crossref). Per the

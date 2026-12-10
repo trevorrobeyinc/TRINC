@@ -7,7 +7,7 @@ const {
   buildStopwords,
   extractFromToolUniverseJson,
   extractFromPubmedAbstracts,
-  extractFromOpenClawReport,
+  extractFromTrincReport,
 } = require("../lib/biomedical-adapter.js");
 
 describe("Biomedical adapter", () => {
@@ -35,9 +35,9 @@ describe("Biomedical adapter", () => {
       assert.ok(result.includes("PMID:12345"));
     });
 
-    it("cleans OpenClaw report markdown", () => {
+    it("cleans TRINC report markdown", () => {
       const report = "# Title\n**Bold text** and [link](url)\n`code` block\n[PMID:99999]";
-      const result = normalizeInput(report, "openclaw_report");
+      const result = normalizeInput(report, "trinc_report");
       assert.ok(!result.includes("#"));
       assert.ok(!result.includes("**"));
       assert.ok(result.includes("Bold text"));

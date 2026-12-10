@@ -13,7 +13,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const { createWorkflowEngine } = require("../../openclaw-bridge/core/workflow-engine.js");
+const { createWorkflowEngine } = require("../../trinc-bridge/core/workflow-engine.js");
 const { buildMonetizationRuntime } = require("../../scripts/_monetization-runtime.js");
 const {
   copyDatasetConfigs,

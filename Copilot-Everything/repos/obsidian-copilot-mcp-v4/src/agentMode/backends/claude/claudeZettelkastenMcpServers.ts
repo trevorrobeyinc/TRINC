@@ -2,7 +2,7 @@
  * FORK ADDITION (2026-12-01): the Zettelkasten lane for Copilot's Claude agent.
  *
  * Copilot chat calls Command Center's seven `zk_*` analyses on the socket itself, but the Claude agent gets no
- * Copilot MCP server unless Copilot attaches one, and Claude's door (`openclaw-obsidian`) forbids every zk tool
+ * Copilot MCP server unless Copilot attaches one, and Claude's door (`trinc-obsidian`) forbids every zk tool
  * by design. The operator asked (2026-12-01) for the zk tools "to be used as a skill within copilot agent", so
  * this lane gives the agent exactly those seven through the stdio proxy, the copilot-video way, and the vault's
  * `zettelkasten-analysis` skill tells it when to call them. The lane's shape is in `commandCenterLane.ts`.
@@ -45,7 +45,7 @@ const MIN_CALL_TIMEOUT_MS = 8_000;
 const MAX_CALL_TIMEOUT_MS = 1_800_000;
 
 /**
- * The tools/call timeout this lane hands the proxy (`OPENCLAW_BRIDGE_CALL_TIMEOUT_MS`), derived from the
+ * The tools/call timeout this lane hands the proxy (`TRINC_BRIDGE_CALL_TIMEOUT_MS`), derived from the
  * command-center server's `timeoutMs`, the setting chat already uses for the same tools.
  *
  * The proxy accepts only whole milliseconds from 1000 to 1800000 and refuses to start on anything else, which

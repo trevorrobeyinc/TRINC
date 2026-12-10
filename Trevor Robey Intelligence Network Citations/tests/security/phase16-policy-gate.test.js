@@ -12,7 +12,7 @@ const root = path.resolve(__dirname, "../..");
 const scriptPath = path.join(root, "scripts", "verify-phase16-policy.sh");
 
 const REQUIRED_FIXTURE_FILES = [
-  "openclaw-bridge/core/llm-adapter.js",
+  "trinc-bridge/core/llm-adapter.js",
   "integrations/mcp/mcp-client.js",
   "integrations/mcp/arxiv-client.js",
   "integrations/mcp/semantic-scholar-client.js",
@@ -25,7 +25,7 @@ const REQUIRED_FIXTURE_FILES = [
 ];
 
 async function createFixture() {
-  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "openclaw-phase16-policy-"));
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "trinc-phase16-policy-"));
   for (const rel of REQUIRED_FIXTURE_FILES) {
     const src = path.join(root, rel);
     const dst = path.join(tmp, rel);

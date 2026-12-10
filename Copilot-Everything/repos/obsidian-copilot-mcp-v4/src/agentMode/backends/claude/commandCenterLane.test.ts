@@ -62,12 +62,12 @@ describe("commandCenterLane", () => {
       ).toEqual({
         "copilot-lane": {
           type: "stdio",
-          command: "/plugins/copilot/openclaw-stdio-proxy.mjs",
+          command: "/plugins/copilot/trinc-stdio-proxy.mjs",
           args: [],
           env: {
-            OPENCLAW_BRIDGE_SOCKET: `${RUN}/command-center.sock`,
-            OPENCLAW_BRIDGE_TOKEN_FILE: `${HOME}/.config/openclaw-command-center/bridge-token`,
-            OPENCLAW_BRIDGE_TOOLS: "tool_a,tool_b",
+            TRINC_BRIDGE_SOCKET: `${RUN}/command-center.sock`,
+            TRINC_BRIDGE_TOKEN_FILE: `${HOME}/.config/trinc-command-center/bridge-token`,
+            TRINC_BRIDGE_TOOLS: "tool_a,tool_b",
             PATH: expect.any(String),
           },
         },
@@ -80,7 +80,7 @@ describe("commandCenterLane", () => {
         callTimeoutMs: 180000,
       });
       expect(timed["copilot-lane"]).toMatchObject({
-        env: { OPENCLAW_BRIDGE_CALL_TIMEOUT_MS: "180000" },
+        env: { TRINC_BRIDGE_CALL_TIMEOUT_MS: "180000" },
       });
       const untimed = commandCenterLaneServers(
         settings([server()]),
@@ -88,7 +88,7 @@ describe("commandCenterLane", () => {
         HOME,
         LANE
       );
-      expect(JSON.stringify(untimed)).not.toContain("OPENCLAW_BRIDGE_CALL_TIMEOUT_MS");
+      expect(JSON.stringify(untimed)).not.toContain("TRINC_BRIDGE_CALL_TIMEOUT_MS");
     });
 
     it("never carries the bridge token, which would land on the claude command line", () => {
@@ -96,7 +96,7 @@ describe("commandCenterLane", () => {
         commandCenterLaneServers(settings([server()]), "/plugins/copilot", HOME, LANE)
       );
       expect(serialized).not.toContain("token-abc");
-      expect(serialized).not.toContain('"OPENCLAW_BRIDGE_TOKEN"');
+      expect(serialized).not.toContain('"TRINC_BRIDGE_TOKEN"');
     });
 
     it("returns the one frozen empty record when Command Center is not routable or a path is missing", () => {

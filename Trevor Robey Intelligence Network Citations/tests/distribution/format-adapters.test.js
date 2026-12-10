@@ -3,11 +3,11 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
-const datarade = require("../../openclaw-bridge/distribution/datarade-format-adapter.js");
-const kaggle = require("../../openclaw-bridge/distribution/kaggle-format-adapter.js");
-const huggingface = require("../../openclaw-bridge/distribution/huggingface-format-adapter.js");
-const aws = require("../../openclaw-bridge/distribution/aws-data-exchange-format-adapter.js");
-const dataAndSons = require("../../openclaw-bridge/distribution/data-and-sons-format-adapter.js");
+const datarade = require("../../trinc-bridge/distribution/datarade-format-adapter.js");
+const kaggle = require("../../trinc-bridge/distribution/kaggle-format-adapter.js");
+const huggingface = require("../../trinc-bridge/distribution/huggingface-format-adapter.js");
+const aws = require("../../trinc-bridge/distribution/aws-data-exchange-format-adapter.js");
+const dataAndSons = require("../../trinc-bridge/distribution/data-and-sons-format-adapter.js");
 
 const SAMPLE_OUTPUT = {
   workflowId: "workflow-test-001",

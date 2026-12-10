@@ -45,7 +45,7 @@ export class Scheduler {
     this.intervalId = setInterval(() => void this.tick(), 15 * 60 * 1000);
     // Initial check after 60s (let the plugin settle)
     this.startTimer = setTimeout(() => void this.tick(), 60_000);
-    console.log("[OpenClaw:ZK] Scheduler started");
+    console.log("[TRINC:ZK] Scheduler started");
   }
 
   stop(): void {
@@ -57,7 +57,7 @@ export class Scheduler {
       clearTimeout(this.startTimer);
       this.startTimer = null;
     }
-    console.log("[OpenClaw:ZK] Scheduler stopped");
+    console.log("[TRINC:ZK] Scheduler stopped");
   }
 
   private async tick(): Promise<void> {
@@ -66,8 +66,8 @@ export class Scheduler {
     if (deferral !== this.lastDeferral) {
       console.log(
         deferral
-          ? `[OpenClaw:ZK] Scheduled jobs held: ${deferral}`
-          : "[OpenClaw:ZK] Scheduled jobs resumed: Command Center runs them"
+          ? `[TRINC:ZK] Scheduled jobs held: ${deferral}`
+          : "[TRINC:ZK] Scheduled jobs resumed: Command Center runs them"
       );
       this.lastDeferral = deferral;
     }
@@ -92,7 +92,7 @@ export class Scheduler {
     if (settings.zkEnableOrphanScan && hour >= 2 && hour < 3 && this.lastOrphanRun !== dateKey) {
       this.lastOrphanRun = dateKey;
       this.runOrphanScan(settings).catch((e) =>
-        console.error("[OpenClaw:ZK] Scheduled orphan scan failed:", e)
+        console.error("[TRINC:ZK] Scheduled orphan scan failed:", e)
       );
     }
 
@@ -100,7 +100,7 @@ export class Scheduler {
     if (settings.zkEnableHealthDigest && day === 0 && hour >= 9 && hour < 10 && this.lastHealthRun !== dateKey) {
       this.lastHealthRun = dateKey;
       this.runHealthDigest(settings).catch((e) =>
-        console.error("[OpenClaw:ZK] Scheduled health digest failed:", e)
+        console.error("[TRINC:ZK] Scheduled health digest failed:", e)
       );
     }
 
@@ -108,13 +108,13 @@ export class Scheduler {
     if (settings.zkEnableSerendipityDigest && day === 3 && hour >= 9 && hour < 10 && this.lastSerendipityRun !== dateKey) {
       this.lastSerendipityRun = dateKey;
       this.runSerendipityDigest().catch((e) =>
-        console.error("[OpenClaw:ZK] Scheduled serendipity digest failed:", e)
+        console.error("[TRINC:ZK] Scheduled serendipity digest failed:", e)
       );
     }
   }
 
   private async runOrphanScan(settings: ZkScheduleSettings): Promise<void> {
-    console.log("[OpenClaw:ZK] Running scheduled orphan scan...");
+    console.log("[TRINC:ZK] Running scheduled orphan scan...");
     const result = await this.service.orphanRescue({
       options: { batchMode: true, limit: 10, writeReport: false },
     });
@@ -135,7 +135,7 @@ export class Scheduler {
   }
 
   private async runHealthDigest(settings: ZkScheduleSettings): Promise<void> {
-    console.log("[OpenClaw:ZK] Running scheduled health digest...");
+    console.log("[TRINC:ZK] Running scheduled health digest...");
     const result = await this.service.vaultHealth({
       options: { limit: 10, batchMode: false, writeReport: false },
     });
@@ -152,7 +152,7 @@ export class Scheduler {
   }
 
   private async runSerendipityDigest(): Promise<void> {
-    console.log("[OpenClaw:ZK] Running scheduled serendipity digest...");
+    console.log("[TRINC:ZK] Running scheduled serendipity digest...");
     // Pick a random recent file
     const files = this.app.vault.getMarkdownFiles();
     if (files.length === 0) return;
@@ -190,6 +190,6 @@ export class Scheduler {
       await this.app.vault.create(path, content);
     }
 
-    console.log(`[OpenClaw:ZK] Report written: ${path}`);
+    console.log(`[TRINC:ZK] Report written: ${path}`);
   }
 }

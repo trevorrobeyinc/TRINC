@@ -11,9 +11,9 @@
     "workflows/compliance-governance/compliance-decision-ledger.js": "be0dff6e9a1176e242fb0ba714874a687e407fe6b30213b0309720753b4992aa",
     "workflows/compliance-governance/compliance-schema.js": "13141170df6e192d7132536cc355db86a8d8d8655ed0de0276fcf5b393214383",
     "workflows/compliance-governance/compliance-validator.js": "f96f8b910eded7144bf69ea83eed2effa4f4058d328894071a934f284822a6d1",
-    "workflows/compliance-governance/evidence-bundle-builder.js": "cce39a5ac97c78993e5ac4280071c6fdc159be3b0a35421d778ca28f9ca2686f",
-    "workflows/compliance-governance/release-gate-governor.js": "eaf62651f1782d48f158b2c26561056f6e9b872a25a136da2c53817c92e99ecb",
-    "workflows/compliance-governance/runtime-attestation-engine.js": "27751ebfc30e432c3fdccc3fdc76d7cd8995b65a0f9f4b5f366584bb4703d1b8"
+    "workflows/compliance-governance/evidence-bundle-builder.js": "3efd880de01b245daa9f2301589c23c997ac15439af2b9284ed60adfd5c9cd4e",
+    "workflows/compliance-governance/release-gate-governor.js": "42de3d5cf1018b8ff5933c61bb9d6bbf676548ff10538db3f2c9ccb91e7009c3",
+    "workflows/compliance-governance/runtime-attestation-engine.js": "842fb6793dacc013011b672a99d5f28941cc2d620b8de1ffc4e1a3007a500668"
   },
   "phase8RequiredArtifacts": [
     "workflows/compliance-governance/compliance-decision-ledger.js",

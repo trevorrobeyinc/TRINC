@@ -5,13 +5,13 @@
   "role_keys_authority": "config/role-prompts.json (and tool-prefetch-map.json role_mappings); bound_roles entries MUST match those keys verbatim",
   "workflow_template_authority": "config/workflow-templates/*.json (phase30-workflow-v1); bound_workflow_steps entries MUST reference real (template_id, step_id) tuples",
   "execution_surfaces": {
-    "subprocess-mcp": "Project MCP under openclaw-bridge/mcp/<slug>-mcp/. Reachable from run-workflow.js subprocess. Default path for new biomedical connectors.",
+    "subprocess-mcp": "Project MCP under trinc-bridge/mcp/<slug>-mcp/. Reachable from run-workflow.js subprocess. Default path for new biomedical connectors.",
     "tooluniverse-tool": "Tool exposed via vendor/tooluniverse SMCP. Reachable from subprocess via tool-prefetch. ~2,719 tools available (v1.5.7).",
     "claude-host-mcp": "Authenticated at Claude-host level (claude.ai / Claude Code session). NOT reachable from subprocess. Either build a subprocess adapter, or accept chat-supervisory use only."
   },
   "connectors": {
     "chembl": {
-      "tool_prefix": "n/a: removed 2026-11-04 (was openclaw-bridge/mcp/chembl-mcp/)",
+      "tool_prefix": "n/a: removed 2026-11-04 (was trinc-bridge/mcp/chembl-mcp/)",
       "execution_surface": "subprocess-mcp",
       "auth": "none",
       "tools": [
@@ -19,13 +19,13 @@
         "chembl_target_search",
         "chembl_bioactivity"
       ],
-      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter openclaw-bridge/mcp/chembl-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. Its tools[] are kept as history. ChEMBL still reaches reports another way: Open Targets drug ids are ChEMBL ids (open-targets-graphql, and OpenTargets_get_drug_id_description_by_name through ToolUniverse), and citation-reresolver re-resolves every cited CHEMBL id against the ChEMBL API (identifier only, no data values). ToolUniverse ships ChEMBL_* tools; none is in a prefetch map. Was: compound, target, and bioactivity data for molecular profiling and target validation.",
+      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter trinc-bridge/mcp/chembl-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. Its tools[] are kept as history. ChEMBL still reaches reports another way: Open Targets drug ids are ChEMBL ids (open-targets-graphql, and OpenTargets_get_drug_id_description_by_name through ToolUniverse), and citation-reresolver re-resolves every cited CHEMBL id against the ChEMBL API (identifier only, no data values). ToolUniverse ships ChEMBL_* tools; none is in a prefetch map. Was: compound, target, and bioactivity data for molecular profiling and target validation.",
       "bound_roles": [],
       "bound_workflow_steps": [],
       "business_value": "superseded",
       "adapter_status": "retired",
       "adapter_priority": "none",
-      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/chembl-mcp/chembl-mcp.js' (and chembl-schema.js, chembl-tool-descriptions.js)",
+      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/chembl-mcp/chembl-mcp.js' (and chembl-schema.js, chembl-tool-descriptions.js)",
       "health_check": "n/a: removed (the live ChEMBL check is citation-reresolver resolving a cited CHEMBL id)",
       "lane": "research"
     },
@@ -59,7 +59,7 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "registry_note": "Corrected 2026-11-04. Until then this entry named the project adapter openclaw-bridge/mcp/clinicaltrials-mcp/ as its surface, but nothing ever required that folder (its own tools were named ct_*), and search_clinical_trials in tool-prefetch-map.json has always run through ToolUniverse. The folder was removed 2026-11-04; the live path did not change. get_trial_by_nct was dropped from tools[]: no such tool exists in ToolUniverse or in the engine. ClinicalTrials.gov is also reached by ctgov-supplemental, ctgov-design-benchmark and citation-reresolver.",
+      "registry_note": "Corrected 2026-11-04. Until then this entry named the project adapter trinc-bridge/mcp/clinicaltrials-mcp/ as its surface, but nothing ever required that folder (its own tools were named ct_*), and search_clinical_trials in tool-prefetch-map.json has always run through ToolUniverse. The folder was removed 2026-11-04; the live path did not change. get_trial_by_nct was dropped from tools[]: no such tool exists in ToolUniverse or in the engine. ClinicalTrials.gov is also reached by ctgov-supplemental, ctgov-design-benchmark and citation-reresolver.",
       "suggested_adapter_path": "vendor/tooluniverse (already integrated via tool-prefetch.js)",
       "health_check": "search_clinical_trials({query_term: 'NSCLC pembrolizumab', pageSize: 1}) returns at least one NCT id",
       "lane": "research"
@@ -108,7 +108,7 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "registry_note": "Corrected 2026-11-04. Until then this entry named the project adapter openclaw-bridge/mcp/pubmed-mcp/ as its surface, but nothing ever required that folder (its own tools were named pubmed_*, lower case), and PubMed_search_articles in tool-prefetch-map.json has always run through ToolUniverse. The folder was removed 2026-11-04; the live path did not change. PubMed_get_article_metadata was dropped from tools[]: no such tool exists in ToolUniverse or in the engine. PubMed is also reached by pubmed-retraction and citation-reresolver (NCBI E-utilities).",
+      "registry_note": "Corrected 2026-11-04. Until then this entry named the project adapter trinc-bridge/mcp/pubmed-mcp/ as its surface, but nothing ever required that folder (its own tools were named pubmed_*, lower case), and PubMed_search_articles in tool-prefetch-map.json has always run through ToolUniverse. The folder was removed 2026-11-04; the live path did not change. PubMed_get_article_metadata was dropped from tools[]: no such tool exists in ToolUniverse or in the engine. PubMed is also reached by pubmed-retraction and citation-reresolver (NCBI E-utilities).",
       "suggested_adapter_path": "vendor/tooluniverse (already integrated via tool-prefetch.js)",
       "health_check": "PubMed_search_articles({query: 'pembrolizumab NSCLC', limit: 1}) returns a PMID",
       "lane": "research"
@@ -250,7 +250,7 @@
       "lane": "research"
     },
     "arxiv": {
-      "tool_prefix": "openclaw-bridge/mcp/arxiv-mcp.js",
+      "tool_prefix": "trinc-bridge/mcp/arxiv-mcp.js",
       "execution_surface": "subprocess-mcp",
       "auth": "none",
       "tools": [
@@ -275,83 +275,83 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/arxiv-mcp.js (single-file adapter)",
+      "suggested_adapter_path": "trinc-bridge/mcp/arxiv-mcp.js (single-file adapter)",
       "health_check": "arxiv_search({query: 'foundation model genomics', limit: 1}) returns arxiv id",
       "lane": "research"
     },
     "huggingface-metadata": {
-      "tool_prefix": "n/a: removed 2026-11-04 (was openclaw-bridge/mcp/huggingface-mcp/)",
+      "tool_prefix": "n/a: removed 2026-11-04 (was trinc-bridge/mcp/huggingface-mcp/)",
       "execution_surface": "subprocess-mcp",
       "auth": "optional: HF_TOKEN",
       "tools": [
         "hf_metadata_lookup",
         "hf_dataset_search"
       ],
-      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter openclaw-bridge/mcp/huggingface-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. No engine connector queries the Hugging Face Hub now: ToolUniverse ships HuggingFace_* metadata tools, none is in a prefetch map, and the chat-side connector is huggingface-host-rich. Was: Hugging Face Hub metadata (datasets, model cards) \u2014 METADATA ONLY, no weight downloads",
+      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter trinc-bridge/mcp/huggingface-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. No engine connector queries the Hugging Face Hub now: ToolUniverse ships HuggingFace_* metadata tools, none is in a prefetch map, and the chat-side connector is huggingface-host-rich. Was: Hugging Face Hub metadata (datasets, model cards) \u2014 METADATA ONLY, no weight downloads",
       "bound_roles": [],
       "bound_workflow_steps": [],
       "business_value": "superseded",
       "adapter_status": "retired",
       "adapter_priority": "none",
-      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/huggingface-mcp/huggingface-mcp.js' (and huggingface-schema.js, huggingface-tool-descriptions.js)",
+      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/huggingface-mcp/huggingface-mcp.js' (and huggingface-schema.js, huggingface-tool-descriptions.js)",
       "health_check": "n/a: removed",
       "lane": "research"
     },
     "npi-registry": {
-      "tool_prefix": "n/a: removed 2026-11-04 (was openclaw-bridge/mcp/npi-mcp/)",
+      "tool_prefix": "n/a: removed 2026-11-04 (was trinc-bridge/mcp/npi-mcp/)",
       "execution_surface": "subprocess-mcp",
       "auth": "none",
       "tools": [
         "npi_lookup",
         "npi_search"
       ],
-      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter openclaw-bridge/mcp/npi-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. No engine connector queries the NPI Registry now: ToolUniverse ships NPIProvider_search (NLM Clinical Tables over NPPES), which is not in a prefetch map, and the chat-side connector is npi-host-validate. Was: NPI Registry lookup for HCP / investigator identity verification (citation-traced KOL identification).",
+      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter trinc-bridge/mcp/npi-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. No engine connector queries the NPI Registry now: ToolUniverse ships NPIProvider_search (NLM Clinical Tables over NPPES), which is not in a prefetch map, and the chat-side connector is npi-host-validate. Was: NPI Registry lookup for HCP / investigator identity verification (citation-traced KOL identification).",
       "bound_roles": [],
       "bound_workflow_steps": [],
       "business_value": "superseded",
       "adapter_status": "retired",
       "adapter_priority": "none",
-      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/npi-mcp/npi-mcp.js' (and npi-schema.js, npi-tool-descriptions.js)",
+      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/npi-mcp/npi-mcp.js' (and npi-schema.js, npi-tool-descriptions.js)",
       "health_check": "n/a: removed",
       "lane": "research"
     },
     "icd10": {
-      "tool_prefix": "n/a: removed 2026-11-04 (was openclaw-bridge/mcp/icd10-mcp/)",
+      "tool_prefix": "n/a: removed 2026-11-04 (was trinc-bridge/mcp/icd10-mcp/)",
       "execution_surface": "subprocess-mcp",
       "auth": "none",
       "tools": [
         "icd10_lookup",
         "icd10_search"
       ],
-      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter openclaw-bridge/mcp/icd10-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. No engine connector queries ICD-10 now: ToolUniverse ships ICD10_* (ICD-10-CM) and ICD11_* tools, none is in a prefetch map, and the chat-side connector is icd10-host-enriched. Was: ICD-10 code lookup for indication mapping in Patient Brief deliverables.",
+      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter trinc-bridge/mcp/icd10-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. No engine connector queries ICD-10 now: ToolUniverse ships ICD10_* (ICD-10-CM) and ICD11_* tools, none is in a prefetch map, and the chat-side connector is icd10-host-enriched. Was: ICD-10 code lookup for indication mapping in Patient Brief deliverables.",
       "bound_roles": [],
       "bound_workflow_steps": [],
       "business_value": "superseded",
       "adapter_status": "retired",
       "adapter_priority": "none",
-      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/icd10-mcp/icd10-mcp.js' (and icd10-schema.js, icd10-tool-descriptions.js)",
+      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/icd10-mcp/icd10-mcp.js' (and icd10-schema.js, icd10-tool-descriptions.js)",
       "health_check": "n/a: removed",
       "lane": "research"
     },
     "owkin": {
-      "tool_prefix": "n/a: removed 2026-11-04 (was openclaw-bridge/mcp/owkin-mcp/)",
+      "tool_prefix": "n/a: removed 2026-11-04 (was trinc-bridge/mcp/owkin-mcp/)",
       "execution_surface": "subprocess-mcp",
       "auth": "vendor-issued",
       "tools": [
         "owkin_pathology_query"
       ],
-      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter openclaw-bridge/mcp/owkin-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. Owkin is not used by this business: no template, prefetch entry or deliverable needs digital-pathology data, ToolUniverse has no Owkin tool, and the claude.ai Owkin connector and the bio-research plugin's owkin server stay unauthenticated by decision (config/plugin-bindings.json oauth_posture). Was: Owkin pathology platform integration for digital-pathology biomarker context.",
+      "purpose": "REMOVED 2026-11-04 (operator-approved cleanup). The project adapter trinc-bridge/mcp/owkin-mcp/ was added 2026-04-27 (commit 7b1ca04) and never required by any code, prefetch entry or test, so the 'wired' status this entry carried was never true and no run ever called it. Owkin is not used by this business: no template, prefetch entry or deliverable needs digital-pathology data, ToolUniverse has no Owkin tool, and the claude.ai Owkin connector and the bio-research plugin's owkin server stay unauthenticated by decision (config/plugin-bindings.json oauth_posture). Was: Owkin pathology platform integration for digital-pathology biomarker context.",
       "bound_roles": [],
       "bound_workflow_steps": [],
       "business_value": "superseded",
       "adapter_status": "retired",
       "adapter_priority": "none",
-      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/owkin-mcp/owkin-mcp.js' (and owkin-schema.js, owkin-tool-descriptions.js)",
+      "suggested_adapter_path": "n/a: removed 2026-11-04. Restore: git show '5ecc33b:Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/owkin-mcp/owkin-mcp.js' (and owkin-schema.js, owkin-tool-descriptions.js)",
       "health_check": "n/a: removed",
       "lane": "research"
     },
     "newsletter-publisher": {
-      "tool_prefix": "openclaw-bridge/mcp/newsletter-publisher-mcp/",
+      "tool_prefix": "trinc-bridge/mcp/newsletter-publisher-mcp/",
       "execution_surface": "subprocess-mcp",
       "auth": "vendor-issued",
       "tools": [
@@ -363,14 +363,14 @@
       "business_value": "low",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/newsletter-publisher-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/newsletter-publisher-mcp/",
       "health_check": "newsletter_publish_draft dry-run returns staged-draft id",
       "lane": "business",
       "binding_status": "intentionally-unbound",
       "binding_rationale": "Publishing surface, not a research data source. Invoked by operator-driven distribution scripts, never by a research role's prefetch. Not drift."
     },
     "notion-sync": {
-      "tool_prefix": "openclaw-bridge/mcp/notion-sync-mcp/",
+      "tool_prefix": "trinc-bridge/mcp/notion-sync-mcp/",
       "execution_surface": "subprocess-mcp",
       "auth": "oauth-handshake-completed",
       "tools": [
@@ -382,7 +382,7 @@
       "business_value": "low",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/notion-sync-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/notion-sync-mcp/",
       "health_check": "notion_sync_page dry-run returns page-stub id",
       "lane": "business",
       "binding_status": "intentionally-unbound",
@@ -422,7 +422,7 @@
       "business_value": "load-bearing",
       "adapter_status": "blocked-operator-decision",
       "adapter_priority": "high",
-      "suggested_adapter_path": "openclaw-bridge/mcp/synthesize-bio-mcp/ \u2014 but NOT a one-shot REST fetcher and NOT a deterministic tool-prefetch localFetcher. Verified 2026-07-16 against the live tool schemas + docs.synthesize.bio/platform/tools-reference: every capability is async / stateful / budget-metered (resolve_sample_metadata \u2192 analyze_gene_expression [job_id] \u2192 get_analysis_results [poll] \u2192 get_counts_data_url); get_metadata_schema is the ONLY static, budget-free call and there is NO synchronous indication-drivable retrieval tool. Correct design = a remote-MCP client (Bearer \u2192 https://app.synthesize.bio/api/mcp) driven by a DELIBERATE, supervised generative workflow step and attached to researchRuntime like ctgovSupplemental \u2014 never auto-fired in the fail-soft prefetch seam. Blocked on: operator API key + a per-run generation-budget decision.",
+      "suggested_adapter_path": "trinc-bridge/mcp/synthesize-bio-mcp/ \u2014 but NOT a one-shot REST fetcher and NOT a deterministic tool-prefetch localFetcher. Verified 2026-07-16 against the live tool schemas + docs.synthesize.bio/platform/tools-reference: every capability is async / stateful / budget-metered (resolve_sample_metadata \u2192 analyze_gene_expression [job_id] \u2192 get_analysis_results [poll] \u2192 get_counts_data_url); get_metadata_schema is the ONLY static, budget-free call and there is NO synchronous indication-drivable retrieval tool. Correct design = a remote-MCP client (Bearer \u2192 https://app.synthesize.bio/api/mcp) driven by a DELIBERATE, supervised generative workflow step and attached to researchRuntime like ctgovSupplemental \u2014 never auto-fired in the fail-soft prefetch seam. Blocked on: operator API key + a per-run generation-budget decision.",
       "health_check": "get_metadata_schema() returns group_schema (static; consumes no generation budget)",
       "lane": "research",
       "blocked_on": "Operator must (a) provision SYNTHESIZE_API_KEY at https://app.synthesize.bio/account/api-keys and (b) make a per-run generation-budget decision. Its API is a remote MCP server (JSON-RPC over Streamable-HTTP at https://app.synthesize.bio/api/mcp), NOT a REST API, and every capability is async/stateful/generation-metered (resolve -> analyze[job] -> poll -> counts). Correct design is a SUPERVISED remote-MCP client as a deliberate generative workflow step, never the deterministic prefetch seam."
@@ -444,7 +444,7 @@
       "business_value": "superseded",
       "adapter_status": "missing",
       "adapter_priority": "none",
-      "suggested_adapter_path": "openclaw-bridge/mcp/tavily-mcp/ (do not build \u2014 superseded by searxng-mcp)",
+      "suggested_adapter_path": "trinc-bridge/mcp/tavily-mcp/ (do not build \u2014 superseded by searxng-mcp)",
       "health_check": "n/a (superseded by searxng-search)",
       "lane": "research"
     },
@@ -459,7 +459,7 @@
         "docs_search",
         "search_health"
       ],
-      "purpose": "Free, local, no-key open-web + scholarly search/extraction \u2014 the key-free replacement for Tavily's no-hallucinations gate. Since 1.1.0 (2026-11-24) every general/news answer is judged against the query (quality ok/thin/degraded/empty; off-topic rows go to off_topic_results instead of results, because Bing serves decoy results for rare queries), a degraded answer falls back to docs_search and other engines, docs_search searches registered vendor documentation sites from their own sitemaps, llms.txt or Zendesk API with no search engine, and search_health is a known-answer relevance canary per engine. Returns an additive citations[] array (pmid/doi/nct/pmcid/chembl/drugbank/uniprot) on each result, using the same grammar as openclaw-bridge/core/citation-extractor.js. Since 2026-11-15 it no longer serves the quality_check section gate's science search, which goes to scholarly-search (Europe PMC + Crossref, queried directly; commit c98c155) after every SearXNG science engine stalled at once; its quality_check bindings moved there. It still serves the business lane's general-web evidence search (business-sources/web-evidence.js), a section gate on any non-science topic (searchfn.js), and Claude-host search. In-house connector at Claude/searxng-search-mcp.",
+      "purpose": "Free, local, no-key open-web + scholarly search/extraction \u2014 the key-free replacement for Tavily's no-hallucinations gate. Since 1.1.0 (2026-11-24) every general/news answer is judged against the query (quality ok/thin/degraded/empty; off-topic rows go to off_topic_results instead of results, because Bing serves decoy results for rare queries), a degraded answer falls back to docs_search and other engines, docs_search searches registered vendor documentation sites from their own sitemaps, llms.txt or Zendesk API with no search engine, and search_health is a known-answer relevance canary per engine. Returns an additive citations[] array (pmid/doi/nct/pmcid/chembl/drugbank/uniprot) on each result, using the same grammar as trinc-bridge/core/citation-extractor.js. Since 2026-11-15 it no longer serves the quality_check section gate's science search, which goes to scholarly-search (Europe PMC + Crossref, queried directly; commit c98c155) after every SearXNG science engine stalled at once; its quality_check bindings moved there. It still serves the business lane's general-web evidence search (business-sources/web-evidence.js), a section gate on any non-science topic (searchfn.js), and Claude-host search. In-house connector at Claude/searxng-search-mcp.",
       "bound_roles": [
         "scout",
         "quality_auditor",
@@ -469,19 +469,19 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/searxng-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/searxng-mcp/",
       "health_check": "search_health() reports general_web and a verdict per engine (ok / weak / junk / silent_zero / blocked); search({query: 'FDA approval pembrolizumab 2024', topic: 'general', max_results: 1}) returns at least one result with URL and quality.status 'ok'. Live end to end: npm run smoke:docs in Claude/searxng-search-mcp. (General web: Bing serves decoys for rare queries; Seznam and Yandex were enabled 2026-11-24 and answer honestly but thinly on niche ones; the science category stalled on 2026-11-15.)",
       "lane": "research"
     },
     "scholarly-search": {
-      "tool_prefix": "openclaw-bridge/mcp/scholarly-search/",
+      "tool_prefix": "trinc-bridge/mcp/scholarly-search/",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "auth": "none (free, keyless public REST APIs: Europe PMC and Crossref; a generic User-Agent with no contact address, so Crossref answers from its public pool, 1 request per second, which the module paces to and retries once on HTTP 429)",
       "tools": [
         "scholarly_search"
       ],
-      "purpose": "The search behind the quality_check section citation-coverage gate for the science topic, which every template uses, since 2026-11-15 (operator decision; commit c98c155). Europe PMC REST (the report's subject in title/abstract AND any section key term, over PubMed records and preprints) plus a Crossref works search, merged and de-duplicated into record-identity rows the gate grades. A genuine zero is only both sources answering with no hits; anything less marks the section UNCHECKED, and a section counted from one source is recorded (source_errors, unanswered_sources) and marked in citation-integrity.md. Consumed in-process by openclaw-bridge/mcp/searxng-mcp/searchfn.js, not via role prefetch.",
+      "purpose": "The search behind the quality_check section citation-coverage gate for the science topic, which every template uses, since 2026-11-15 (operator decision; commit c98c155). Europe PMC REST (the report's subject in title/abstract AND any section key term, over PubMed records and preprints) plus a Crossref works search, merged and de-duplicated into record-identity rows the gate grades. A genuine zero is only both sources answering with no hits; anything less marks the section UNCHECKED, and a section counted from one source is recorded (source_errors, unanswered_sources) and marked in citation-integrity.md. Consumed in-process by trinc-bridge/mcp/searxng-mcp/searchfn.js, not via role prefetch.",
       "bound_roles": [],
       "bound_workflow_steps": [
         {
@@ -528,13 +528,13 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/scholarly-search/",
+      "suggested_adapter_path": "trinc-bridge/mcp/scholarly-search/",
       "health_check": "search({query: 'heart failure', primary_subject: 'heart failure', max_results: 1}) returns a row with sources {europepmc: 'ok', crossref: 'ok'}; live end to end: node scripts/diag/searxng-section-gate-e2e.mjs",
       "binding_status": "gate-consumed-not-prefetched",
       "binding_rationale": "Citation-gate infrastructure (the quality audit's section gate). Correctly absent from tool-prefetch-map.json; must not be flagged as unbound drift."
     },
     "open-targets-graphql": {
-      "tool_prefix": "openclaw-bridge/mcp/open-targets-graphql/",
+      "tool_prefix": "trinc-bridge/mcp/open-targets-graphql/",
       "execution_surface": "subprocess-mcp",
       "auth": "none (public GraphQL endpoint)",
       "tools": [
@@ -560,7 +560,7 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/open-targets-graphql/",
+      "suggested_adapter_path": "trinc-bridge/mcp/open-targets-graphql/",
       "health_check": "createOpenTargetsGraphql().health() -> {ok:true, ensemblId:'ENSG00000141510'}; targetIntel({target:'TP53'}) returns ChEMBL-grounded candidates + PMIDs",
       "lane": "research",
       "adapter_note": "Built 2026-07-24, closing the registry's only HIGH-priority gap. Schema verified live by introspection, NOT assumed: the drug field is `drugAndClinicalCandidates` (NOT `knownDrugs`, which exists on neither Target nor Disease here) and takes NO arguments; literature is `literatureOcurrences` (the API's own one-c spelling). Records carry chemblId/pmid so evidence lands in fetched_citation_ids. Verified end-to-end: 11 records -> 9 grounded ids (6 ChEMBL + 3 PMID). Host connector mcp__deb8af66-...__ still exists for chat use; the engine now uses the subprocess adapter.",
@@ -597,7 +597,7 @@
       "business_value": "high",
       "adapter_status": "missing",
       "adapter_priority": "medium",
-      "suggested_adapter_path": "openclaw-bridge/mcp/pubmed-fulltext-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/pubmed-fulltext-mcp/",
       "health_check": "search_articles({query: 'KRAS G12C', limit: 1}) returns PMID with full-text URL",
       "lane": "research"
     },
@@ -630,7 +630,7 @@
       "business_value": "high",
       "adapter_status": "missing",
       "adapter_priority": "medium",
-      "suggested_adapter_path": "openclaw-bridge/mcp/drug-admet-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/drug-admet-mcp/",
       "health_check": "compound_search('imatinib') returns PubChem CID 5291",
       "lane": "research"
     },
@@ -660,7 +660,7 @@
       "business_value": "high",
       "adapter_status": "missing",
       "adapter_priority": "medium",
-      "suggested_adapter_path": "openclaw-bridge/mcp/clinicaltrials-enriched-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/clinicaltrials-enriched-mcp/",
       "health_check": "analyze_endpoints with a known NCT id returns endpoint breakdown",
       "lane": "research"
     },
@@ -691,7 +691,7 @@
       "business_value": "high",
       "adapter_status": "missing",
       "adapter_priority": "low",
-      "suggested_adapter_path": "n/a for search — covered by the europepmc-preprints local fetcher (built 2026-09-19). Only build openclaw-bridge/mcp/biorxiv-medrxiv-mcp/ if a deliverable needs bioRxiv-specific METADATA (posting statistics, funder listings, version history); its own API cannot do topical search.",
+      "suggested_adapter_path": "n/a for search — covered by the europepmc-preprints local fetcher (built 2026-09-19). Only build trinc-bridge/mcp/biorxiv-medrxiv-mcp/ if a deliverable needs bioRxiv-specific METADATA (posting statistics, funder listings, version history); its own API cannot do topical search.",
       "health_check": "europepmc_preprints({indication: 'KRAS G12C', limit: 1}) returns a preprint DOI",
       "lane": "research"
     },
@@ -709,7 +709,7 @@
         "pack_diff",
         "pack_related"
       ],
-      "purpose": "Persistent Qdrant-backed research-pack memory - cross-workflow continuity. WIRED 2026-09-22 (plan D5): the engine ingests every shippable run's synthesizer pack after the run (openclaw-bridge/mcp/research-memory-mcp/index.js, called from scripts/run-workflow.js; idempotent on content hash, so the Command Center plugin's own later ingest returns skipped_duplicate) and the synthesizer role reads priors through prefetch as `research_memory_priors`, CONTEXT ONLY (identifiers withheld, never in fetched_citation_ids). report_generator is prefetch-exempt and sees priors through the synthesizer's assembled output. SWITCHED OFF until config/vault-publish.json researchMemory.enabled is true: the CLI downloads its nomic embedding model from huggingface.co on first use, which is the operator's decision, not a side effect of a run. Never ingested before 2026-09-22 (Qdrant held only the `miyo` collection).",
+      "purpose": "Persistent Qdrant-backed research-pack memory - cross-workflow continuity. WIRED 2026-09-22 (plan D5): the engine ingests every shippable run's synthesizer pack after the run (trinc-bridge/mcp/research-memory-mcp/index.js, called from scripts/run-workflow.js; idempotent on content hash, so the Command Center plugin's own later ingest returns skipped_duplicate) and the synthesizer role reads priors through prefetch as `research_memory_priors`, CONTEXT ONLY (identifiers withheld, never in fetched_citation_ids). report_generator is prefetch-exempt and sees priors through the synthesizer's assembled output. SWITCHED OFF until config/vault-publish.json researchMemory.enabled is true: the CLI downloads its nomic embedding model from huggingface.co on first use, which is the operator's decision, not a side effect of a run. Never ingested before 2026-09-22 (Qdrant held only the `miyo` collection).",
       "bound_roles": [
         "synthesizer",
         "report_generator"
@@ -743,14 +743,14 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "medium",
-      "suggested_adapter_path": "openclaw-bridge/mcp/research-memory-mcp/index.js (thin client of Claude/trevorobeyinc-research-memory-mcp/dist/cli.js over the qdrant-tls-proxy on :6433 - opens NO listener; see HTTPS-only invariant in root CLAUDE.md)",
+      "suggested_adapter_path": "trinc-bridge/mcp/research-memory-mcp/index.js (thin client of Claude/trevorobeyinc-research-memory-mcp/dist/cli.js over the qdrant-tls-proxy on :6433 - opens NO listener; see HTTPS-only invariant in root CLAUDE.md)",
       "health_check": "researchRuntime.researchMemory.health() returns ok with total_packs >= 1 once researchMemory.enabled is true and one shippable run has completed; `node dist/cli.js list` shows the pack",
       "lane": "vault"
     },
     "obsidian-bridge": {
       "tool_prefix": "mcp__obsidian-bridge__",
       "execution_surface": "subprocess-mcp",
-      "auth": "vault-search over its Unix socket ~/.local/state/trinc/run/vault-search.sock first (plain HTTP/1.1, no token, no TLS, no CA; the same Miyo API; works with Obsidian closed; through base-mcp.js vaultSearchSocketRequest, since 2026-12-01; the Miyo HTTPS proxy at https://127.0.0.1:8743 before), then the canonical vault bridge over its Unix socket ~/.local/state/trinc/run/vault-bridge.sock (plain HTTP/1.1, no TLS and no CA; run dir 0700, socket 0600; bearer token plus replay headers; fallback while Obsidian is open). Since 2026-11-24 (bridges-uds) the bridge has no TCP port; the engine reaches the socket through openclaw-bridge/mcp/base-mcp.js, local IPC outside the egress policy.",
+      "auth": "vault-search over its Unix socket ~/.local/state/trinc/run/vault-search.sock first (plain HTTP/1.1, no token, no TLS, no CA; the same Miyo API; works with Obsidian closed; through base-mcp.js vaultSearchSocketRequest, since 2026-12-01; the Miyo HTTPS proxy at https://127.0.0.1:8743 before), then the canonical vault bridge over its Unix socket ~/.local/state/trinc/run/vault-bridge.sock (plain HTTP/1.1, no TLS and no CA; run dir 0700, socket 0600; bearer token plus replay headers; fallback while Obsidian is open). Since 2026-11-24 (bridges-uds) the bridge has no TCP port; the engine reaches the socket through trinc-bridge/mcp/base-mcp.js, local IPC outside the egress policy.",
       "tools": [
         "obsidian_prior_research",
         "obsidian_search_notes",
@@ -760,7 +760,7 @@
         "obsidian_create_note",
         "obsidian_append_note"
       ],
-      "purpose": "Vault READ-BACK during a run, CONTEXT ONLY: lets a role consult prior research already in the vault (Miyo semantic straight over :8743, headless-capable; the vault bridge's socket vault-bridge.sock full-text as fallback), exposed to prefetch as `obsidian_prior_research`. Every record is context_only - rendered under a NOT-evidence banner with identifiers withheld and excluded from fetched_citation_ids - so a prior-run identifier can never ground a citation without a live fetch (fixed 2026-09-22). Writes stay opt-in (allowWrites=false): the ENGINE's own post-run publisher (openclaw-bridge/vault/workflow-vault-publisher.js) owns vault writes, one folder scheme, rehydrated by Command Center.",
+      "purpose": "Vault READ-BACK during a run, CONTEXT ONLY: lets a role consult prior research already in the vault (Miyo semantic straight over :8743, headless-capable; the vault bridge's socket vault-bridge.sock full-text as fallback), exposed to prefetch as `obsidian_prior_research`. Every record is context_only - rendered under a NOT-evidence banner with identifiers withheld and excluded from fetched_citation_ids - so a prior-run identifier can never ground a citation without a live fetch (fixed 2026-09-22). Writes stay opt-in (allowWrites=false): the ENGINE's own post-run publisher (trinc-bridge/vault/workflow-vault-publisher.js) owns vault writes, one folder scheme, rehydrated by Command Center.",
       "prefetch_mode": "context-only",
       "bound_roles": [
         "analyst",
@@ -798,7 +798,7 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "medium",
-      "suggested_adapter_path": "openclaw-bridge/mcp/obsidian-bridge-mcp/index.js (thin client of the canonical vault bridge's Unix socket vault-bridge.sock through base-mcp.js; no TCP and no TLS since 2026-11-24\u2014 opens NO listener; see HTTPS-only invariant)",
+      "suggested_adapter_path": "trinc-bridge/mcp/obsidian-bridge-mcp/index.js (thin client of the canonical vault bridge's Unix socket vault-bridge.sock through base-mcp.js; no TCP and no TLS since 2026-11-24\u2014 opens NO listener; see HTTPS-only invariant)",
       "health_check": "obsidian_health returns ok",
       "lane": "vault"
     },
@@ -815,14 +815,14 @@
         "viz_graph_snapshot",
         "viz_guided"
       ],
-      "purpose": "RETIRED 2026-10-23 (TRINC reorg Phase 5). The engine-side adapter openclaw-bridge/mcp/viz-bridge-mcp/ was built 2026-08-16 for deliverable charts but NOTHING ever called researchRuntime.vizBridge (verified 2026-10-07), so no run produced visuals. Viz Studio itself stays: Claude reaches it through the openclaw-obsidian door (stdio adapter openclaw profile -> the Viz Studio socket viz-studio.sock, writes only into Visualizations/), Copilot through its own lane. If deliverables ever need charts, restore the adapter from git and keep its original rules: deterministic post-gate code only, never prefetch (viz text in prompts could inflate the citation gate's grounded-id extraction), SVG never PNG (deliverable-packager.js hashes shipped files as UTF-8 text).",
+      "purpose": "RETIRED 2026-10-23 (TRINC reorg Phase 5). The engine-side adapter trinc-bridge/mcp/viz-bridge-mcp/ was built 2026-08-16 for deliverable charts but NOTHING ever called researchRuntime.vizBridge (verified 2026-10-07), so no run produced visuals. Viz Studio itself stays: Claude reaches it through the trinc-obsidian door (stdio adapter trinc profile -> the Viz Studio socket viz-studio.sock, writes only into Visualizations/), Copilot through its own lane. If deliverables ever need charts, restore the adapter from git and keep its original rules: deterministic post-gate code only, never prefetch (viz text in prompts could inflate the citation gate's grounded-id extraction), SVG never PNG (deliverable-packager.js hashes shipped files as UTF-8 text).",
       "bound_roles": [],
       "bound_workflow_steps": [],
       "business_value": "superseded",
       "adapter_status": "retired",
       "adapter_priority": "none",
-      "suggested_adapter_path": "n/a \u2014 retired 2026-10-23. Restore: git show a0d25d7:\"Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/viz-bridge-mcp/index.js\" (and tests/mcp/viz-bridge-mcp.test.js)",
-      "health_check": "n/a \u2014 retired (the live Viz Studio check is viz_health through the openclaw-obsidian door)",
+      "suggested_adapter_path": "n/a \u2014 retired 2026-10-23. Restore: git show a0d25d7:\"Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/viz-bridge-mcp/index.js\" (and tests/mcp/viz-bridge-mcp.test.js)",
+      "health_check": "n/a \u2014 retired (the live Viz Studio check is viz_health through the trinc-obsidian door)",
       "lane": "vault"
     },
     "sequential-thinking": {
@@ -987,7 +987,7 @@
       "business_value": "medium",
       "adapter_status": "missing",
       "adapter_priority": "low",
-      "suggested_adapter_path": "openclaw-bridge/mcp/icd10-enriched-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/icd10-enriched-mcp/",
       "health_check": "get_hierarchy('C34') returns lung-cancer subcategories",
       "lane": "research"
     },
@@ -1013,7 +1013,7 @@
       "business_value": "medium",
       "adapter_status": "missing",
       "adapter_priority": "low",
-      "suggested_adapter_path": "openclaw-bridge/mcp/npi-registry/ (new local fetcher)",
+      "suggested_adapter_path": "trinc-bridge/mcp/npi-registry/ (new local fetcher)",
       "health_check": "npi_validate of a known NPI returns valid=true",
       "lane": "research"
     },
@@ -1045,7 +1045,7 @@
       "business_value": "medium",
       "adapter_status": "missing",
       "adapter_priority": "low",
-      "suggested_adapter_path": "openclaw-bridge/mcp/huggingface-hub/ (new local fetcher, metadata only)",
+      "suggested_adapter_path": "trinc-bridge/mcp/huggingface-hub/ (new local fetcher, metadata only)",
       "health_check": "paper_search({query: 'AlphaFold', limit: 1}) returns paper id",
       "lane": "research"
     },
@@ -1173,7 +1173,7 @@
       "business_value": "medium",
       "adapter_status": "missing",
       "adapter_priority": "medium",
-      "suggested_adapter_path": "openclaw-bridge/mcp/consensus-mcp/",
+      "suggested_adapter_path": "trinc-bridge/mcp/consensus-mcp/",
       "health_check": "search({query:'does metformin reduce cancer incidence'}) returns numbered papers with citation counts",
       "registry_note": "Arrived with the bio-research plugin bundle; registered 2026-07-24."
     },
@@ -1192,13 +1192,13 @@
       "business_value": "high \u2014 the only freedom-to-operate / IP-landscape capability in the stack; underwrites any founder-facing SKU. Chat-supervisory ONLY until the citation gap below is closed.",
       "adapter_status": "missing",
       "adapter_priority": "medium",
-      "suggested_adapter_path": "openclaw-bridge/mcp/patsnap-mcp/ \u2014 but do NOT build it before the citation-grammar gap is resolved (see citation_gap). CORRECTED 2026-07-30 (an earlier revision of this field asserted the wrong mechanism): feeding patent records into role prefetch today does NOT deflate the grounded ratio. citation-gate.js:106-108 builds the cited set solely from extractCitations(reportText), and a patent number matches none of the seven CITATION_PATTERNS, so it is never extracted and never reaches the grounded/ungrounded fork at all. Patent evidence is INVISIBLE to the ratio, not counted against it. The guardrail still stands, for a different and subtler reason \u2014 see citation_gap.",
-      "citation_gap": "BLOCKING for engine use, but via INVISIBILITY, not deflation. openclaw-bridge/core/citation-extractor.js:3-27 recognizes exactly seven identifier types \u2014 PMID, PubChem CID, NCT, UniProt, ChEMBL, DrugBank, DOI. A patent publication number (e.g. US12458612B2) matches NONE, so it is never extracted into the cited set: not grounded against runtime-retrieved records, not Crossref retraction-screened, and neither raising nor lowering the citation-integrity grade because it was never counted in it. Consequence 1: the tagline's 'Every citation, checked.' does NOT extend to patent assertions (SYSTEM-REALITY.md:15). Consequence 2 \u2014 THE REAL CUSTOMER RISK, and it is the opposite of deflation: a buyer sees an A grade on deliverables/citation-integrity.md sitting beside a patent section and reasonably concludes the patents were graded. They were never counted. Any bundle mixing the two needs an explicit grade-adjacency disclosure. Closing the gap means adding a PATENT pattern to CITATION_PATTERNS PLUS a runtime patent-id grounding source IN THE SAME CHANGE \u2014 a pattern without a fetched-id set is the ordering that genuinely deflates, because every patent citation would then report ungrounded and reports would start failing.",
+      "suggested_adapter_path": "trinc-bridge/mcp/patsnap-mcp/ \u2014 but do NOT build it before the citation-grammar gap is resolved (see citation_gap). CORRECTED 2026-07-30 (an earlier revision of this field asserted the wrong mechanism): feeding patent records into role prefetch today does NOT deflate the grounded ratio. citation-gate.js:106-108 builds the cited set solely from extractCitations(reportText), and a patent number matches none of the seven CITATION_PATTERNS, so it is never extracted and never reaches the grounded/ungrounded fork at all. Patent evidence is INVISIBLE to the ratio, not counted against it. The guardrail still stands, for a different and subtler reason \u2014 see citation_gap.",
+      "citation_gap": "BLOCKING for engine use, but via INVISIBILITY, not deflation. trinc-bridge/core/citation-extractor.js:3-27 recognizes exactly seven identifier types \u2014 PMID, PubChem CID, NCT, UniProt, ChEMBL, DrugBank, DOI. A patent publication number (e.g. US12458612B2) matches NONE, so it is never extracted into the cited set: not grounded against runtime-retrieved records, not Crossref retraction-screened, and neither raising nor lowering the citation-integrity grade because it was never counted in it. Consequence 1: the tagline's 'Every citation, checked.' does NOT extend to patent assertions (SYSTEM-REALITY.md:15). Consequence 2 \u2014 THE REAL CUSTOMER RISK, and it is the opposite of deflation: a buyer sees an A grade on deliverables/citation-integrity.md sitting beside a patent section and reasonably concludes the patents were graded. They were never counted. Any bundle mixing the two needs an explicit grade-adjacency disclosure. Closing the gap means adding a PATENT pattern to CITATION_PATTERNS PLUS a runtime patent-id grounding source IN THE SAME CHANGE \u2014 a pattern without a fetched-id set is the ordering that genuinely deflates, because every patent citation would then report ungrounded and reports would start failing.",
       "health_check": "patsnap_search({search_strategy:['keyword'], keywords:['CRISPR','base editing'], source:'patent', limit:1}) returns a doc with patent_number, assignees and legal_status",
       "registry_note": "Registered 2026-07-30 on operator OAuth. Recorded as the anchor capability for the founder/startup-facing positioning question opened the same day \u2014 see 01-brand-system/brand-identity-2026-07-29.md."
     },
     "ctgov-supplemental": {
-      "tool_prefix": "openclaw-bridge/mcp/ctgov-supplemental/",
+      "tool_prefix": "trinc-bridge/mcp/ctgov-supplemental/",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "auth": "none",
@@ -1223,7 +1223,7 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/ctgov-supplemental/",
+      "suggested_adapter_path": "trinc-bridge/mcp/ctgov-supplemental/",
       "health_check": "searchStoppedTrials({condition:'glioblastoma', census:true}) returns 390 records with eligibleTotal 390 and censusComplete true (~7 s incl. 40 history calls); searchStoppedTrials({condition:'glioblastoma', pageSize:1000}) returns at MOST 50 \u2014 the prompt-path ceiling must not follow the census ceiling.",
       "registry_note": "Was in tool-prefetch-map.json but declared in NO registry entry \u2014 the audit's 'tools in prefetch but not declared' drift. Declared 2026-07-24.",
       "coverage_semantics": "countTotal=true on page 1 is the ONLY true denominator \u2014 pageSize is silently clamped at 1000 (verified: pageSize=1001 returned HTTP 200 with 1000 studies and a byte-identical body), so a short page is never an error signal and studies.length is a floor. censusComplete is true ONLY when the walk ended cleanly with no error AND the collected count reached countTotal; a clean-but-short walk reports the gap and refuses to name a single cause. Completeness is bound to the CONDITION QUERY, never to the disease: query.cond is term-matched, and measured 2026-07-30 'NSCLC' returns 1,401 records where 'non-small cell lung cancer' returns 1,391.",
@@ -1231,7 +1231,7 @@
       "why_census_shipped": "CORRECTNESS, not enhancement. buildAmendmentRisk derives LOW/MODERATE/HIGH from the median version count of the sample. Measured 2026-07-30 on one ordered glioblastoma cohort the shipped code returned MODERATE at n=5, MODERATE at n=8, LOW at n=10, MODERATE at n=20 and HIGH at n=40 \u2014 the band in a $14,950 deliverable was a function of sample size, not of the indication. The band is still climbing at n=40, so the memo now states its sample size and the band's sensitivity rather than implying the number is settled."
     },
     "ctgov-design-benchmark": {
-      "tool_prefix": "openclaw-bridge/mcp/ctgov-supplemental/",
+      "tool_prefix": "trinc-bridge/mcp/ctgov-supplemental/",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "auth": "none",
@@ -1252,12 +1252,12 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js",
+      "suggested_adapter_path": "trinc-bridge/mcp/ctgov-supplemental/ctgov-design-benchmark.js",
       "health_check": "ctgov_design_benchmark({condition:'non-small cell lung cancer'}) returns 20 records carrying nctId + allocation + enrollmentCount, with a non-enumerable eligibleTotal of ~668",
       "registry_note": "Added 2026-07-30 with the trial-design-benchmark workflow template. Default pageSize is 20, deliberately NOT the 8 used by ctgov_stopped_trials \u2014 that default would silently under-deliver against a pack promising a 10-20 program cohort."
     },
     "crossref-retraction": {
-      "tool_prefix": "openclaw-bridge/mcp/crossref-retraction/",
+      "tool_prefix": "trinc-bridge/mcp/crossref-retraction/",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "auth": "none",
@@ -1270,13 +1270,13 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/crossref-retraction/",
+      "suggested_adapter_path": "trinc-bridge/mcp/crossref-retraction/",
       "health_check": "flags Surgisphere DOIs via update-to:[retraction]",
       "binding_status": "gate-consumed-not-prefetched",
       "binding_rationale": "Citation-gate infrastructure. Correctly absent from tool-prefetch-map.json; must not be flagged as unbound drift."
     },
     "pubmed-retraction": {
-      "tool_prefix": "openclaw-bridge/mcp/pubmed-retraction/",
+      "tool_prefix": "trinc-bridge/mcp/pubmed-retraction/",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "auth": "optional: NCBI_API_KEY (3x faster)",
@@ -1289,13 +1289,13 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/pubmed-retraction/",
+      "suggested_adapter_path": "trinc-bridge/mcp/pubmed-retraction/",
       "health_check": "PMID for Wakefield 1998 returns pubtype 'Retracted Publication'",
       "binding_status": "gate-consumed-not-prefetched",
       "binding_rationale": "Citation-gate infrastructure. Correctly absent from tool-prefetch-map.json."
     },
     "citation-reresolver": {
-      "tool_prefix": "openclaw-bridge/mcp/citation-reresolver/",
+      "tool_prefix": "trinc-bridge/mcp/citation-reresolver/",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "auth": "none",
@@ -1308,7 +1308,7 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/citation-reresolver/",
+      "suggested_adapter_path": "trinc-bridge/mcp/citation-reresolver/",
       "health_check": "resolves a known-good PMID to its source record",
       "binding_status": "gate-consumed-not-prefetched",
       "binding_rationale": "Citation-gate infrastructure. Correctly absent from tool-prefetch-map.json."
@@ -1356,7 +1356,7 @@
       "business_value": "medium",
       "adapter_status": "needs-investigation",
       "adapter_priority": "low",
-      "suggested_adapter_path": "vendor/tooluniverse — reachable, but needs an envelope fix in openclaw-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js #normalizeResult before it can carry content",
+      "suggested_adapter_path": "vendor/tooluniverse — reachable, but needs an envelope fix in trinc-bridge/mcp/tooluniverse-mcp/tooluniverse-mcp.js #normalizeResult before it can carry content",
       "health_check": "RxNorm_get_drug_info({drug_name: 'temozolomide'}) returns an rxcui in the RAW envelope; the normalized record is currently hollow (abstract empty) — that is the open issue, not the call",
       "lane": "research"
     },
@@ -1501,13 +1501,13 @@
       "lane": "research"
     },
     "sec-edgar": {
-      "tool_prefix": "openclaw-bridge/mcp/sec-edgar/",
+      "tool_prefix": "trinc-bridge/mcp/sec-edgar/",
       "execution_surface": "subprocess-mcp",
       "auth": "none (public endpoint; SEC fair-access policy requires a declared User-Agent carrying an organization name and contact email -- undeclared clients are throttled or 403'd)",
       "tools": [
         "sec_edgar_disclosures"
       ],
-      "purpose": "SEC EDGAR full-text search over public-company filings. Added 2026-09-19 to close a gap the GRADING layer already anticipated: gate.config.js has listed sec.gov in primary_source_domains since 2026-07-07, but nothing ever fetched it and a name search across all 2,116 ToolUniverse tools returns ZERO SEC coverage. Supplies a signal no biomedical database carries -- a sponsor's own filed disclosure that a program was discontinued, a trial failed, or a partnership ended. SCOPE, verified live: EDGAR full-text returns filing METADATA ONLY (no snippet or highlight field), so a record says WHICH filing matched, never WHAT it said; it does carry the standardized 8-K item codes, which are decoded to their SEC-defined meanings (2.02 = Results of Operations, 1.02 = Termination of a Material Definitive Agreement, ...) and an unmapped code renders bare rather than being given an invented label. CONTEXT-ONLY BY DESIGN: accession numbers are not in citation-extractor.js's grammar -- every pattern there requires a literal prefix (PMID/CID/NCT/UniProt/CHEMBL/DB/doi:), verified by reading them -- so these records cannot enter the grounded-ratio denominator, cannot lower a report's grade, and never reach the Stage-3 re-resolver (where an unknown id type risks UNRESOLVED, a hard BLOCK). Making SEC filings citable would mean extending citation-extractor.js AND citation-reresolver.js in one change; deliberately deferred. UPDATE 2026-10-21: on the BUSINESS research profile only, openclaw-bridge/mcp/business-sources/sec-filings.js (entry sec-filings-citable) wraps this fetcher and renders filings citable as `SEC: <CIK>/<accession>`, with matching patterns in citation-extractor.js and a resolver in citation-reresolver.js: the deferred change, made for that profile. On the biomedical profile this entry is unchanged and stays context-only.",
+      "purpose": "SEC EDGAR full-text search over public-company filings. Added 2026-09-19 to close a gap the GRADING layer already anticipated: gate.config.js has listed sec.gov in primary_source_domains since 2026-07-07, but nothing ever fetched it and a name search across all 2,116 ToolUniverse tools returns ZERO SEC coverage. Supplies a signal no biomedical database carries -- a sponsor's own filed disclosure that a program was discontinued, a trial failed, or a partnership ended. SCOPE, verified live: EDGAR full-text returns filing METADATA ONLY (no snippet or highlight field), so a record says WHICH filing matched, never WHAT it said; it does carry the standardized 8-K item codes, which are decoded to their SEC-defined meanings (2.02 = Results of Operations, 1.02 = Termination of a Material Definitive Agreement, ...) and an unmapped code renders bare rather than being given an invented label. CONTEXT-ONLY BY DESIGN: accession numbers are not in citation-extractor.js's grammar -- every pattern there requires a literal prefix (PMID/CID/NCT/UniProt/CHEMBL/DB/doi:), verified by reading them -- so these records cannot enter the grounded-ratio denominator, cannot lower a report's grade, and never reach the Stage-3 re-resolver (where an unknown id type risks UNRESOLVED, a hard BLOCK). Making SEC filings citable would mean extending citation-extractor.js AND citation-reresolver.js in one change; deliberately deferred. UPDATE 2026-10-21: on the BUSINESS research profile only, trinc-bridge/mcp/business-sources/sec-filings.js (entry sec-filings-citable) wraps this fetcher and renders filings citable as `SEC: <CIK>/<accession>`, with matching patterns in citation-extractor.js and a resolver in citation-reresolver.js: the deferred change, made for that profile. On the biomedical profile this entry is unchanged and stays context-only.",
       "bound_roles": [
         "analyst",
         "competitive_intel_analyst"
@@ -1529,12 +1529,12 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/sec-edgar/sec-edgar.js (built 2026-09-19, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
+      "suggested_adapter_path": "trinc-bridge/mcp/sec-edgar/sec-edgar.js (built 2026-09-19, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
       "health_check": "searchDisclosures({indication: 'glioblastoma', terms: '(discontinued OR terminated)', limit: 1}) returns a record whose url resolves on sec.gov (verified 2026-09-19: 413 matches, top hit Celldex Therapeutics)",
       "lane": "research"
     },
     "nih-reporter": {
-      "tool_prefix": "openclaw-bridge/mcp/nih-reporter/",
+      "tool_prefix": "trinc-bridge/mcp/nih-reporter/",
       "execution_surface": "subprocess-mcp",
       "auth": "none (public API; polite User-Agent with contact email sent)",
       "tools": [
@@ -1573,12 +1573,12 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/nih-reporter/nih-reporter.js (built 2026-09-19, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
+      "suggested_adapter_path": "trinc-bridge/mcp/nih-reporter/nih-reporter.js (built 2026-09-19, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
       "health_check": "searchFunding({indication: 'glioblastoma', limit: 1}) returns a project with an award amount and a reporter.nih.gov url (verified 2026-09-19: meta.total 9,347)",
       "lane": "research"
     },
     "europepmc-preprints": {
-      "tool_prefix": "openclaw-bridge/mcp/europepmc-preprints/",
+      "tool_prefix": "trinc-bridge/mcp/europepmc-preprints/",
       "execution_surface": "subprocess-mcp",
       "auth": "none (public Europe PMC REST; polite User-Agent with contact email sent)",
       "tools": [
@@ -1622,12 +1622,12 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/europepmc-preprints/europepmc-preprints.js (built 2026-09-19, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
+      "suggested_adapter_path": "trinc-bridge/mcp/europepmc-preprints/europepmc-preprints.js (built 2026-09-19, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
       "health_check": "searchPreprints({indication: 'glioblastoma', limit: 1}) returns a record whose doi resolves and whose journal reads 'Preprint (not peer reviewed)' (verified 2026-09-19: 4,252 preprint hits, 1,890 from bioRxiv)",
       "lane": "research"
     },
     "web-evidence": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/web-evidence.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/web-evidence.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1658,11 +1658,11 @@
       "business_value": "load-bearing",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/web-evidence.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js, which clamps pages to at most 10)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/web-evidence.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js, which clamps pages to at most 10)",
       "health_check": "OFFLINE only so far: tests/core/business-research-lane.test.js (injected fakes). No business-profile run exists on disk as of 2026-10-21 (no workspace/workflows/*/workflow.json names a business template), so there is no live health result yet; the first real run needs network, SearXNG up and the operator's go."
     },
     "sec-filings-citable": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/sec-filings.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/sec-filings.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1693,11 +1693,11 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/sec-filings.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js, which clamps limit to at most 25)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/sec-filings.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js, which clamps limit to at most 25)",
       "health_check": "OFFLINE only so far: tests/core/business-research-lane.test.js (injected fakes). No business-profile run exists on disk as of 2026-10-21 (no workspace/workflows/*/workflow.json names a business template), so there is no live health result yet; the first real run needs network, SearXNG up and the operator's go."
     },
     "world-bank-indicators": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/world-bank.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/world-bank.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1727,11 +1727,11 @@
       "business_value": "medium",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/world-bank.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/world-bank.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
       "health_check": "OFFLINE only so far: tests/core/business-research-lane.test.js (injected fakes). No business-profile run exists on disk as of 2026-10-21 (no workspace/workflows/*/workflow.json names a business template), so there is no live health result yet; the first real run needs network, SearXNG up and the operator's go."
     },
     "openalex-works": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/openalex.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/openalex.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1762,11 +1762,11 @@
       "business_value": "medium",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/openalex.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js, which clamps limit to at most 25)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/openalex.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js, which clamps limit to at most 25)",
       "health_check": "OFFLINE only so far: tests/core/business-research-lane.test.js (injected fakes). No business-profile run exists on disk as of 2026-10-21 (no workspace/workflows/*/workflow.json names a business template), so there is no live health result yet; the first real run needs network, SearXNG up and the operator's go."
     },
     "bls-series": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/bls.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/bls.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1787,11 +1787,11 @@
       "business_value": "high",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/bls.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/bls.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
       "health_check": "Every series in config/business-series-map.json returned data from the live API on 2026-10-21 (one batched POST). Fetcher and re-resolver are covered offline by tests/core/evidence-desk.test.js (injected fakes). No business-profile run exists yet."
     },
     "eurostat-series": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/eurostat.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/eurostat.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1812,11 +1812,11 @@
       "business_value": "medium",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/eurostat.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/eurostat.js (built 2026-10-21, routed via the localFetchers seam in scripts/_workflow-runtime.js)",
       "health_check": "Every dataset and filter in config/business-series-map.json returned exactly one value for DE and EU27_2020 from the live API on 2026-10-21. Covered offline by tests/core/evidence-desk.test.js. No business-profile run exists yet."
     },
     "census-business-patterns": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/census.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/census.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1837,11 +1837,11 @@
       "business_value": "medium",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/census.js (built 2026-10-21; wired only when CENSUS_API_KEY is set)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/census.js (built 2026-10-21; wired only when CENSUS_API_KEY is set)",
       "health_check": "DORMANT: no key yet. CBP 2023 and its variables were confirmed from the keyless metadata on 2026-10-21; no data value has been read. Covered offline by tests/core/evidence-desk.test.js."
     },
     "eia-energy-prices": {
-      "tool_prefix": "openclaw-bridge/mcp/business-sources/eia.js",
+      "tool_prefix": "trinc-bridge/mcp/business-sources/eia.js",
       "execution_surface": "subprocess-mcp",
       "lane": "research",
       "research_profile": "business",
@@ -1862,7 +1862,7 @@
       "business_value": "medium",
       "adapter_status": "wired",
       "adapter_priority": "n/a",
-      "suggested_adapter_path": "openclaw-bridge/mcp/business-sources/eia.js (built 2026-10-21; wired only when EIA_API_KEY is set)",
+      "suggested_adapter_path": "trinc-bridge/mcp/business-sources/eia.js (built 2026-10-21; wired only when EIA_API_KEY is set)",
       "health_check": "DORMANT and NOT live-verified: every EIA request needs a key. Covered offline by tests/core/evidence-desk.test.js."
     }
   },
@@ -1908,7 +1908,7 @@
   },
   "lanes": {
     "research": "Biomedical / citation connectors. The ONLY lane permitted into config/tool-prefetch-map.json. Everything here is subject to the Phase-30 citation-grounding gate. Since 2026-10-21 there are TWO prefetch maps: config/tool-prefetch-map.json (biomedical profile) and config/tool-prefetch-map.business.json (the business RESEARCH profile, chosen by a template's research_profile: business); entries serving the second carry research_profile: business. NAMING TRAP: the engine's 'business research lane' is a RESEARCH-lane profile, not this registry's `business` lane; never move its sources to lane business, and never put a lane-business surface in either map.",
-    "vault": "Obsidian + memory surfaces reached through the canonical vault bridge (its Unix socket vault-bridge.sock; no TCP port since 2026-11-24) and the Qdrant TLS proxy :6433. Read-only from the engine; Command Center owns vault writes. (Corrected 2026-10-21: since 2026-09-22 the ENGINE writes each gate-PASS run's notes itself, openclaw-bridge/vault/workflow-vault-publisher.js; Command Center only rehydrates its enrichment stages. Read-back into a run stays context-only.)",
+    "vault": "Obsidian + memory surfaces reached through the canonical vault bridge (its Unix socket vault-bridge.sock; no TCP port since 2026-11-24) and the Qdrant TLS proxy :6433. Read-only from the engine; Command Center owns vault writes. (Corrected 2026-10-21: since 2026-09-22 the ENGINE writes each gate-PASS run's notes itself, trinc-bridge/vault/workflow-vault-publisher.js; Command Center only rehydrates its enrichment stages. Read-back into a run stays context-only.)",
     "business": "Mail, publishing, notes, repo. Chat-supervisory and Command Center only. NEVER injected into research prefetch \u2014 these return non-citable payloads that would dilute the grounded-citation ratio and inflate a token budget already at ~300K/template. Not the engine's business RESEARCH profile (2026-10-21), whose citable WEB/SEC/WB/DOI sources are lane research; this lane stays out of BOTH prefetch maps.",
     "security": "No live surface since 2026-12-04: Falcon, the Firewalla MCP, sudo-gate, klsense-btt and phone-gate went with Security Everything, and security is set by hand in each product's own console. Never reachable from the engine. (term-bridge RETIRED 2026-07-28; the local falcon MCP RETIRED 2026-10-09.)",
     "infra": "Session, scheduling, filesystem, and docs plumbing. Not a product data source."
@@ -2018,22 +2018,22 @@
         "purpose": "Claude Code / Claude Desktop app plumbing: ccd_session, ccd_session_mgmt, ccd_directory, and also ccd_turn, ccd_view, ccd_pr, ccd_settings, ccd_host, ccd_sidebar, ccd_window, ccd_connectors and terminal (the Terminal panel; its run_in_terminal / open_terminal_tab / stop_terminal_tab are in the session-gate MATCHER). Not a data source."
       },
       {
-        "id": "openclaw-obsidian",
+        "id": "trinc-obsidian",
         "lane": "infra",
-        "auth": "none of its own. Since 2026-12-04 there is no YubiKey token either: the engine's operator-approve gate and Security Everything's session-gate hook (which barred sub-agents and Ralph loops by the mcp__openclaw-obsidian__ prefix) were retired that day, so a real run_workflow starts the run; dry_run:true starts nothing",
-        "purpose": "Claude Code's dispatch lane into the Command Center bridge (its Unix socket command-center.sock since 2026-11-24; TCP :8799 is retired), registered in the repo .mcp.json 2026-10-07 (stdio adapter Copilot-Everything/bridges/obsidian-stdio-adapter, profile `openclaw`: a closed 27-tool allowlist since v0.5.0, 15 on the Command Center bridge and the 12 viz_* renders on Viz Studio's, viz-studio.sock). Also registered at local scope for the vault folder in ~/.claude.json (operator, 2026-11-28), byte for byte the repo entry, so Copilot's claude-backend agent reaches the same door. Starts and watches OpenClaw runs so the plugin's post-run chain fires; status.post_run_done is the reliable 'chain finished' signal. It DISPATCHES the engine and is never an evidence source: it must never enter a prefetch map. Dies with Obsidian (the tools answer obsidian_not_running)."
+        "auth": "none of its own. Since 2026-12-04 there is no YubiKey token either: the engine's operator-approve gate and Security Everything's session-gate hook (which barred sub-agents and Ralph loops by the mcp__trinc-obsidian__ prefix) were retired that day, so a real run_workflow starts the run; dry_run:true starts nothing",
+        "purpose": "Claude Code's dispatch lane into the Command Center bridge (its Unix socket command-center.sock since 2026-11-24; TCP :8799 is retired), registered in the repo .mcp.json 2026-10-07 (stdio adapter Copilot-Everything/bridges/obsidian-stdio-adapter, profile `trinc`: a closed 27-tool allowlist since v0.5.0, 15 on the Command Center bridge and the 12 viz_* renders on Viz Studio's, viz-studio.sock). Also registered at local scope for the vault folder in ~/.claude.json (operator, 2026-11-28), byte for byte the repo entry, so Copilot's claude-backend agent reaches the same door. Starts and watches TRINC runs so the plugin's post-run chain fires; status.post_run_done is the reliable 'chain finished' signal. It DISPATCHES the engine and is never an evidence source: it must never enter a prefetch map. Dies with Obsidian (the tools answer obsidian_not_running)."
       },
       {
         "id": "copilot-video",
         "lane": "infra",
-        "auth": "the Command Center bridge token, read at every call from its 0600 file (OPENCLAW_BRIDGE_TOKEN_FILE), never env or argv; the session-gate hook knows the prefix mcp__copilot-video__ and its two exact tools",
-        "purpose": "Copilot's claude-backend agent lane to Command Center's video pipeline (operator decision 2026-11-29). Built in code by Copilot-Everything/repos/obsidian-copilot-mcp-v4/src/agentMode/backends/claude/claudeVideoMcpServers.ts and passed as the Agent SDK's mcpServers, which the SDK writes onto the claude command line; registered in no .mcp.json and not in ~/.claude.json. It spawns the copilot plugin's deployed openclaw-stdio-proxy.mjs on command-center.sock with OPENCLAW_BRIDGE_TOOLS=video_pipeline_run,video_pipeline_status: the proxy trims tools/list to those two and refuses every other call locally. Not Claude Code's door and not a video tool on the stdio adapter. Present only while Copilot's MCP is on and its command-center server is enabled; dies with Obsidian. Never an evidence source."
+        "auth": "the Command Center bridge token, read at every call from its 0600 file (TRINC_BRIDGE_TOKEN_FILE), never env or argv; the session-gate hook knows the prefix mcp__copilot-video__ and its two exact tools",
+        "purpose": "Copilot's claude-backend agent lane to Command Center's video pipeline (operator decision 2026-11-29). Built in code by Copilot-Everything/repos/obsidian-copilot-mcp-v4/src/agentMode/backends/claude/claudeVideoMcpServers.ts and passed as the Agent SDK's mcpServers, which the SDK writes onto the claude command line; registered in no .mcp.json and not in ~/.claude.json. It spawns the copilot plugin's deployed trinc-stdio-proxy.mjs on command-center.sock with TRINC_BRIDGE_TOOLS=video_pipeline_run,video_pipeline_status: the proxy trims tools/list to those two and refuses every other call locally. Not Claude Code's door and not a video tool on the stdio adapter. Present only while Copilot's MCP is on and its command-center server is enabled; dies with Obsidian. Never an evidence source."
       },
       {
         "id": "copilot-zettelkasten",
         "lane": "infra",
-        "auth": "the Command Center bridge token, read at every call from its 0600 file (OPENCLAW_BRIDGE_TOKEN_FILE), never env or argv; the session-gate hook knows the prefix mcp__copilot-zettelkasten__ and its seven exact tools (sub-agents barred; under a Ralph loop only zk_vault_health without writeReport)",
-        "purpose": "Copilot's claude-backend agent lane to Command Center's seven Zettelkasten analyses (operator decision 2026-12-01; record ops/security/copilot-zettelkasten-2026-12-01.md). Built in code by Copilot-Everything/repos/obsidian-copilot-mcp-v4/src/agentMode/backends/claude/claudeZettelkastenMcpServers.ts (the shared builder is commandCenterLane.ts) and passed as the Agent SDK's mcpServers; registered in no .mcp.json and not in ~/.claude.json. It spawns the copilot plugin's deployed openclaw-stdio-proxy.mjs on command-center.sock with OPENCLAW_BRIDGE_TOOLS = zk_serendipity, zk_cross_domain, zk_echo_chamber, zk_semantic_linker, zk_orphan_rescue, zk_vault_health, zk_full_pipeline, and OPENCLAW_BRIDGE_CALL_TIMEOUT_MS from Copilot's own command-center timeoutMs (the bridge answers only when an analysis has finished). The vault skill copilot/skills/zettelkasten-analysis says when to call which tool. The analyses spend hosted-model calls on the Copilot Plus licence; each note analysis appends a dated section to the analyzed note unless appendToNote is false (Copilot chat's catalog always sends false), and writeReport:true also writes one report note in Zettelkasten/Reports/. Deployed and verified in a live agent chat on 2026-12-02. Not Claude Code's door (openclaw-obsidian still forbids every zk tool) and not on the stdio adapter. Present only while Copilot's MCP is on and its command-center server is enabled; dies with Obsidian. Never an evidence source."
+        "auth": "the Command Center bridge token, read at every call from its 0600 file (TRINC_BRIDGE_TOKEN_FILE), never env or argv; the session-gate hook knows the prefix mcp__copilot-zettelkasten__ and its seven exact tools (sub-agents barred; under a Ralph loop only zk_vault_health without writeReport)",
+        "purpose": "Copilot's claude-backend agent lane to Command Center's seven Zettelkasten analyses (operator decision 2026-12-01; record ops/security/copilot-zettelkasten-2026-12-01.md). Built in code by Copilot-Everything/repos/obsidian-copilot-mcp-v4/src/agentMode/backends/claude/claudeZettelkastenMcpServers.ts (the shared builder is commandCenterLane.ts) and passed as the Agent SDK's mcpServers; registered in no .mcp.json and not in ~/.claude.json. It spawns the copilot plugin's deployed trinc-stdio-proxy.mjs on command-center.sock with TRINC_BRIDGE_TOOLS = zk_serendipity, zk_cross_domain, zk_echo_chamber, zk_semantic_linker, zk_orphan_rescue, zk_vault_health, zk_full_pipeline, and TRINC_BRIDGE_CALL_TIMEOUT_MS from Copilot's own command-center timeoutMs (the bridge answers only when an analysis has finished). The vault skill copilot/skills/zettelkasten-analysis says when to call which tool. The analyses spend hosted-model calls on the Copilot Plus licence; each note analysis appends a dated section to the analyzed note unless appendToNote is false (Copilot chat's catalog always sends false), and writeReport:true also writes one report note in Zettelkasten/Reports/. Deployed and verified in a live agent chat on 2026-12-02. Not Claude Code's door (trinc-obsidian still forbids every zk tool) and not on the stdio adapter. Present only while Copilot's MCP is on and its command-center server is enabled; dies with Obsidian. Never an evidence source."
       },
       {
         "id": "opencode",
@@ -2168,10 +2168,10 @@
           "consensus",
           "open-targets-graphql"
         ],
-        "duplicate_note": "Claude-host duplicates of already-registered connectors: pubmed and clinicaltrials-gov reach the engine through ToolUniverse, open-targets-graphql is a project adapter, chembl is a tombstone (the engine has no ChEMBL connector; ChEMBL ids arrive in Open Targets records), and biorxiv-medrxiv and consensus are host-only. Interactive/chat-side only \u2014 the engine reaches its sources through ToolUniverse and its own local fetchers under openclaw-bridge/mcp/. Do NOT double-register and do NOT add to tool-prefetch-map.json: doing so would dilute the grounded-citation ratio the Phase-30 gate computes.",
+        "duplicate_note": "Claude-host duplicates of already-registered connectors: pubmed and clinicaltrials-gov reach the engine through ToolUniverse, open-targets-graphql is a project adapter, chembl is a tombstone (the engine has no ChEMBL connector; ChEMBL ids arrive in Open Targets records), and biorxiv-medrxiv and consensus are host-only. Interactive/chat-side only \u2014 the engine reaches its sources through ToolUniverse and its own local fetchers under trinc-bridge/mcp/. Do NOT double-register and do NOT add to tool-prefetch-map.json: doing so would dilute the grounded-citation ratio the Phase-30 gate computes.",
         "mcp_inert_placeholders": 1,
         "mcp_note_2026-10-21": "needs auth: biorender, owkin, synapse, wiley; benchling ships an empty url (inert). Connected: pubmed, biorxiv, consensus, c-trials, chembl, ot.",
-        "mcp_note_2026-11-23": "Transport changed, surface did not. Operator decision 2026-11-23 (Security Everything mcp-loopback lane, commits 67147e6 and 797d990): in Claude Code's cli-local-marketplace copy, which now declares six servers, pubmed, biorxiv, c-trials, chembl and ot run over stdio through the pinned mcp-remote 0.1.38 (same URLs and server names), with NODE_OPTIONS loading the loopback preload; consensus stays on HTTP by decision. Cowork's desktop-rpm copy still lists all eleven on HTTP. They remain Claude-host servers and are still NOT engine connectors (operator, in chat the same day: keep the rule). A stdio server can be started from a subprocess, but the engine must not start one: the duplicate_note reasons stand, and every role call runs with zero MCP servers on purpose (openclaw-bridge/core/llm-adapter.js, --strict-mcp-config with config/claude-code-print-mcp.json, pinned by tests/core/phase33-claude-code-provider.test.js). Verified 2026-11-23: no engine code names a plugin host or an mcp__plugin_bio-research_ tool, and the role-call isolation probe on CLI 2.1.327 started 0 MCP servers and answered NO."
+        "mcp_note_2026-11-23": "Transport changed, surface did not. Operator decision 2026-11-23 (Security Everything mcp-loopback lane, commits 67147e6 and 797d990): in Claude Code's cli-local-marketplace copy, which now declares six servers, pubmed, biorxiv, c-trials, chembl and ot run over stdio through the pinned mcp-remote 0.1.38 (same URLs and server names), with NODE_OPTIONS loading the loopback preload; consensus stays on HTTP by decision. Cowork's desktop-rpm copy still lists all eleven on HTTP. They remain Claude-host servers and are still NOT engine connectors (operator, in chat the same day: keep the rule). A stdio server can be started from a subprocess, but the engine must not start one: the duplicate_note reasons stand, and every role call runs with zero MCP servers on purpose (trinc-bridge/core/llm-adapter.js, --strict-mcp-config with config/claude-code-print-mcp.json, pinned by tests/core/phase33-claude-code-provider.test.js). Verified 2026-11-23: no engine code names a plugin host or an mcp__plugin_bio-research_ tool, and the role-call isolation probe on CLI 2.1.327 started 0 MCP servers and answered NO."
       },
       {
         "id": "pdf-viewer",
@@ -2361,5 +2361,5 @@
     "reconciled": "2026-10-21"
   },
   "last_reconciled": "2026-10-21",
-  "reconciliation_note": "2026-07-24 pass: added lane taxonomy to every entry; declared ctgov-supplemental (was used in prefetch, declared nowhere); registered scholar-sidekick (host-auth 2026-07-10, missed the 7-day rule) and consensus; registered the three citation-gate modules as gate-consumed-not-prefetched; tombstoned AdisInsight as declined-no-public-api; added operator_surfaces as the complete non-research ledger; declared report_generator/quality_auditor prefetch-exempt. 2026-07-24 second pass (plugin weave): added plugin_surfaces \u2014 the 13 operator-selected plugins bound to the business via config/plugin-bindings.json, 2 installed-not-bound recorded as decisions, and bio-research flagged as a Claude-host duplicate of six already-registered research connectors so it never double-registers or enters prefetch. 2026-08-27 targeted pass (not a full reconciliation): tombstoned scholar-sidekick as RETIRED EVERYWHERE per operator direction (leaked API key; rotation failed twice service-side) \u2014 business_value 'superseded', adapter_status 'retired-never-built', history kept in place per registry convention; citation-verification guidance in config/plugin-bindings.json + PLUGIN-BINDINGS.md repointed to the surviving lanes (PubMed metadata title-vs-record checks, searxng-search topic:'science' for Crossref/OpenAlex, in-engine crossref-retraction.js/pubmed-retraction.js); FEAT-20260724-001 annotated MOOT. Canonical record: Security Everything's docs/scholar-sidekick-removal-2026-08-27.md (repo archived 2026-12-04). 2026-10-21 pass (connector registry + plugin bindings reconciliation): registered the business research profile's four local fetchers (web-evidence, sec-filings-citable, world-bank-indicators, openalex-works; lane research, research_profile business, prefetch_map tool-prefetch-map.business.json, commit 6ca9d78) and recorded their resolvers on citation-reresolver and sec-edgar; lanes text names the second prefetch map and the business-research-vs-business-lane naming trap; operator_surfaces made complete against all three host configs (added openclaw-obsidian, opencode, perseus-vault, perseus-business, miyo, FilesystemPlus, klsense-btt, phone-gate, the claude.ai documents/visualize connectors; trinc-content source + gate, gmail out of service since 09-05, falcon MCP retired 10-09, term-bridge retired 07-28, computer-use disabled 07-26, Zoho account closed + DNS clean); needs_host_auth replaced with the 2026-10-21 host list; plugin_surfaces: the seven plugins uninstalled 2026-08-12 moved to removed (tombstones, verified absent), math-olympiad and both output-style plugins recorded as installed-not-bound, needs-auth counts corrected for empty-url placeholders. 2026-11-04 targeted pass (not a full reconciliation): the seven project adapter folders chembl-mcp, clinicaltrials-mcp, pubmed-mcp, huggingface-mcp, npi-mcp, icd10-mcp and owkin-mcp under openclaw-bridge/mcp/ were removed (operator-approved cleanup; added 2026-04-27 in 7b1ca04 and never required by any code, prefetch entry or test). pubmed and clinicaltrials-gov were corrected to tooluniverse-tool, which is how their prefetch tools always ran; chembl, huggingface-metadata, npi-registry, icd10 and owkin were tombstoned in place (business_value 'superseded', adapter_status 'retired', unbound); pubmed-fulltext, clinicaltrials-enriched, icd10-host-enriched, npi-host-validate, huggingface-host-rich, synthesize-bio, needs_host_auth and the bio-research plugin_surfaces entry no longer describe the removed adapters as existing. 2026-11-15 targeted pass (not a full reconciliation): registered scholarly-search (Europe PMC + Crossref, queried directly) as gate-consumed-not-prefetched, bound to the quality_check step of all ten templates, because since c98c155 it is the section gate's science search; searxng-search lost those quality_check bindings and now describes what it still serves (the business lane's general-web evidence search, a non-science section gate, Claude-host search). Found by the S1 review. 2026-11-23 targeted pass (not a full reconciliation): recorded that the bio-research plugin's five keyless servers moved to stdio in Claude Code (mcp-remote 0.1.38 plus the loopback preload; consensus stays on HTTP) without becoming engine connectors (plugin_surfaces bio-research mcp_note_2026-11-23; the operator kept the rule that the engine uses its own connectors); added the cli-local-marketplace install surface (kwp-archive), which is what Claude Code loads; noted that its copy of the data plugin declares no MCP servers. 2026-11-24 targeted pass (not a full reconciliation): searxng-search 1.1.0 adds the docs_search and search_health tools and judges every general/news answer (tools list, purpose and health_check updated); no binding, lane or prefetch change."
+  "reconciliation_note": "2026-07-24 pass: added lane taxonomy to every entry; declared ctgov-supplemental (was used in prefetch, declared nowhere); registered scholar-sidekick (host-auth 2026-07-10, missed the 7-day rule) and consensus; registered the three citation-gate modules as gate-consumed-not-prefetched; tombstoned AdisInsight as declined-no-public-api; added operator_surfaces as the complete non-research ledger; declared report_generator/quality_auditor prefetch-exempt. 2026-07-24 second pass (plugin weave): added plugin_surfaces \u2014 the 13 operator-selected plugins bound to the business via config/plugin-bindings.json, 2 installed-not-bound recorded as decisions, and bio-research flagged as a Claude-host duplicate of six already-registered research connectors so it never double-registers or enters prefetch. 2026-08-27 targeted pass (not a full reconciliation): tombstoned scholar-sidekick as RETIRED EVERYWHERE per operator direction (leaked API key; rotation failed twice service-side) \u2014 business_value 'superseded', adapter_status 'retired-never-built', history kept in place per registry convention; citation-verification guidance in config/plugin-bindings.json + PLUGIN-BINDINGS.md repointed to the surviving lanes (PubMed metadata title-vs-record checks, searxng-search topic:'science' for Crossref/OpenAlex, in-engine crossref-retraction.js/pubmed-retraction.js); FEAT-20260724-001 annotated MOOT. Canonical record: Security Everything's docs/scholar-sidekick-removal-2026-08-27.md (repo archived 2026-12-04). 2026-10-21 pass (connector registry + plugin bindings reconciliation): registered the business research profile's four local fetchers (web-evidence, sec-filings-citable, world-bank-indicators, openalex-works; lane research, research_profile business, prefetch_map tool-prefetch-map.business.json, commit 6ca9d78) and recorded their resolvers on citation-reresolver and sec-edgar; lanes text names the second prefetch map and the business-research-vs-business-lane naming trap; operator_surfaces made complete against all three host configs (added trinc-obsidian, opencode, perseus-vault, perseus-business, miyo, FilesystemPlus, klsense-btt, phone-gate, the claude.ai documents/visualize connectors; trinc-content source + gate, gmail out of service since 09-05, falcon MCP retired 10-09, term-bridge retired 07-28, computer-use disabled 07-26, Zoho account closed + DNS clean); needs_host_auth replaced with the 2026-10-21 host list; plugin_surfaces: the seven plugins uninstalled 2026-08-12 moved to removed (tombstones, verified absent), math-olympiad and both output-style plugins recorded as installed-not-bound, needs-auth counts corrected for empty-url placeholders. 2026-11-04 targeted pass (not a full reconciliation): the seven project adapter folders chembl-mcp, clinicaltrials-mcp, pubmed-mcp, huggingface-mcp, npi-mcp, icd10-mcp and owkin-mcp under trinc-bridge/mcp/ were removed (operator-approved cleanup; added 2026-04-27 in 7b1ca04 and never required by any code, prefetch entry or test). pubmed and clinicaltrials-gov were corrected to tooluniverse-tool, which is how their prefetch tools always ran; chembl, huggingface-metadata, npi-registry, icd10 and owkin were tombstoned in place (business_value 'superseded', adapter_status 'retired', unbound); pubmed-fulltext, clinicaltrials-enriched, icd10-host-enriched, npi-host-validate, huggingface-host-rich, synthesize-bio, needs_host_auth and the bio-research plugin_surfaces entry no longer describe the removed adapters as existing. 2026-11-15 targeted pass (not a full reconciliation): registered scholarly-search (Europe PMC + Crossref, queried directly) as gate-consumed-not-prefetched, bound to the quality_check step of all ten templates, because since c98c155 it is the section gate's science search; searxng-search lost those quality_check bindings and now describes what it still serves (the business lane's general-web evidence search, a non-science section gate, Claude-host search). Found by the S1 review. 2026-11-23 targeted pass (not a full reconciliation): recorded that the bio-research plugin's five keyless servers moved to stdio in Claude Code (mcp-remote 0.1.38 plus the loopback preload; consensus stays on HTTP) without becoming engine connectors (plugin_surfaces bio-research mcp_note_2026-11-23; the operator kept the rule that the engine uses its own connectors); added the cli-local-marketplace install surface (kwp-archive), which is what Claude Code loads; noted that its copy of the data plugin declares no MCP servers. 2026-11-24 targeted pass (not a full reconciliation): searxng-search 1.1.0 adds the docs_search and search_health tools and judges every general/news answer (tools list, purpose and health_check updated); no binding, lane or prefetch change."
 }

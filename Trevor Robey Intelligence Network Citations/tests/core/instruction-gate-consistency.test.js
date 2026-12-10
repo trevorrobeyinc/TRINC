@@ -23,7 +23,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { assertNoBannedContent } = require("../../openclaw-bridge/distribution/license-allowlist.js");
+const { assertNoBannedContent } = require("../../trinc-bridge/distribution/license-allowlist.js");
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -88,13 +88,13 @@ describe("the shipment gate itself stays strict", () => {
 });
 
 // T2-7 (2026-11-16): a paying client's run is instructed only with identifier types a paid deliverable may
-// carry and the gate checks (openclaw-bridge/core/customer-run.js). No delivery path ships a ChEMBL id, and
+// carry and the gate checks (trinc-bridge/core/customer-run.js). No delivery path ships a ChEMBL id, and
 // the extractor never reads an ENSG id or an RxNorm CUI, so no biomedical role's assembled customer-run
 // instructions may ask for one; the run of 2026-11-16 cited two ChEMBL ids and could not be delivered.
 // An ordinary run keeps today's prompt (operator default D4), which the last test pins.
 describe("a customer run's assembled instructions ask only for allowlisted identifier types (T2-7)", () => {
-  const { buildPrompt } = require("../../openclaw-bridge/core/agent-engine.js");
-  const { createAgentContextLoader } = require("../../openclaw-bridge/core/agent-context-loader.js");
+  const { buildPrompt } = require("../../trinc-bridge/core/agent-engine.js");
+  const { createAgentContextLoader } = require("../../trinc-bridge/core/agent-context-loader.js");
   const rolePrompts = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "role-prompts.json"), "utf8")).prompts;
   const loader = createAgentContextLoader({ rootDir: ROOT });
   const task = { type: "analyze", description: "Fixture task.", output_format: "markdown", constraints: {} };

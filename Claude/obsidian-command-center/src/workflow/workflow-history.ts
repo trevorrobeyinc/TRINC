@@ -14,14 +14,14 @@ export interface WorkflowHistoryEntry {
 }
 
 /**
- * Scan the OpenClaw workspace for past workflow runs.
+ * Scan the TRINC workspace for past workflow runs.
  * Returns entries sorted by creation date (newest first).
  */
 export function getWorkflowHistory(
-  openclawPath: string,
+  trincPath: string,
   limit = 20
 ): WorkflowHistoryEntry[] {
-  const resolver = new PathResolver(openclawPath);
+  const resolver = new PathResolver(trincPath);
   const workflowsDir = resolver.workflowsDir;
 
   let dirs: string[];

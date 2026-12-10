@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {
   extractCitations, extractCitationSpans, deduplicateCitations, countByType, crossCheckCitations, roleLabel
-} = require("../../openclaw-bridge/core/citation-extractor.js");
+} = require("../../trinc-bridge/core/citation-extractor.js");
 
 const ids = (text, type) => extractCitations(text).filter((c) => !type || c.type === type).map((c) => c.id);
 const one = (text) => deduplicateCitations(extractCitations(text));
@@ -231,7 +231,7 @@ describe("citation-extractor — the documented unread spellings (T2-17)", () =>
 });
 
 describe("citation-extractor — review fixes (2026-11-14)", () => {
-  const { enrichWithWikiLinks } = require("../../openclaw-bridge/core/wiki-link-enricher.js");
+  const { enrichWithWikiLinks } = require("../../trinc-bridge/core/wiki-link-enricher.js");
 
   it("F1: a PMID list whose first item the vault enricher linked is read in full", () => {
     const enriched = enrichWithWikiLinks("Two trials (PMID: 31111111, 32222222; 33333333) agreed.").markdown;

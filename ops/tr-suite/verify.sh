@@ -176,9 +176,9 @@ if not missing:
 # once, only when the block itself changes), so this list is the authority.
 BLOCK_BEGIN, BLOCK_END = b"// BEGIN bridges-uds client v1", b"// END bridges-uds client v1"
 block_files = [
-    "Copilot-Everything/bridges/openclaw-stdio-proxy/index.mjs",
+    "Copilot-Everything/bridges/trinc-stdio-proxy/index.mjs",
     "Copilot-Everything/bridges/obsidian-stdio-adapter/index.mjs",
-    "Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp/base-mcp.js",
+    "Trevor Robey Intelligence Network Citations/trinc-bridge/mcp/base-mcp.js",
     "Copilot-Everything/scripts/mcp-health-check.js",
     "Claude/searxng-search-mcp/src/searxng-socket.js",
 ]
@@ -217,11 +217,11 @@ launcher_files = sorted(
     for fn in files
     if fn.endswith(".ts") and not fn.endswith((".test.ts", ".spec.ts"))
 )
-engine_mcp = "Trevor Robey Intelligence Network Citations/openclaw-bridge/mcp"
+engine_mcp = "Trevor Robey Intelligence Network Citations/trinc-bridge/mcp"
 path_rule = [
     ("stdio adapter", ["Copilot-Everything/bridges/obsidian-stdio-adapter/index.mjs"],
      ["command-center.sock", "viz-studio.sock"], ["vault-bridge.sock"]),
-    ("stdio proxy", ["Copilot-Everything/bridges/openclaw-stdio-proxy/index.mjs"],
+    ("stdio proxy", ["Copilot-Everything/bridges/trinc-stdio-proxy/index.mjs"],
      ["command-center.sock", "viz-studio.sock"], []),
     ("Copilot fork udsClient.ts", ["Copilot-Everything/repos/obsidian-copilot-mcp-v4/src/mcp/udsClient.ts"],
      ["vault-bridge.sock", "command-center.sock", "viz-studio.sock"], []),
@@ -270,7 +270,7 @@ else:
 
 # (e) opencode execs the deployed stdio proxy directly, so it must stay executable. deploy.sh keeps a source's
 # executable bit since bridges-uds; before that it wrote every file 0644.
-PROXY_SRC = "Copilot-Everything/bridges/openclaw-stdio-proxy/index.mjs"
+PROXY_SRC = "Copilot-Everything/bridges/trinc-stdio-proxy/index.mjs"
 cp = next((p for p in m["obsidian_plugins"] if p["id"] == "copilot"), {})
 xd = next((x for x in cp.get("extra_deploy", []) if x["from"] == PROXY_SRC), None)
 if xd is None:
