@@ -25,6 +25,7 @@ Paste-ready blocks mapped to Datarade's intake form. Each `##` heading correspon
 |---|---|
 | Company (legal) | Trevor Robey Intelligence Network Citations LLC |
 | Brand / trading name | Trevor Robey, INC. (powered by TRINC) — *INC = Intelligence Network Citations* |
+| Disclosure line | *"Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. INC = Intelligence Network Citations."* |
 | Website | https://trevorobeyinc.com |
 | Primary contact | Trevor Robey · trevor@trevorobeyinc.com |
 | Country | United States |

@@ -97,7 +97,7 @@ Sourced only from public-domain ClinicalTrials.gov records (U.S. NIH / National 
 
 Research and informational use only. Not clinical decision support; not for diagnosis, treatment or any patient-care decision. Each row reflects the public registry record as of its `as_of` date, and the registry may update or withdraw records afterwards.
 
-Provider: Trevor Robey, INC., the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. Contact: support@trevorobeyinc.com · https://trevorobeyinc.com
+Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. Contact: support@trevorobeyinc.com · https://trevorobeyinc.com
 ```
 
 > **Breast cancer is not in the table above.** It hit the build's 2,000-record safety cap: 2,000 of

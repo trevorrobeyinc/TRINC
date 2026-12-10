@@ -117,6 +117,10 @@ Every mission bundle now seals two audit-trail artifacts alongside the report:
 
 trevor-robey-inc is powered by **TRINC**, its own citation-traced research engine. TRINC is short for Trevor Robey Intelligence Network Citations; Trevor Robey Intelligence Network Citations LLC is the company behind the "Trevor Robey, INC." wordmark (INC = Intelligence Network Citations). Reports are written by hosted Claude models under TRINC's citation-discipline gate.
 
+**Entity disclosure.** Copy built from this file carries this sentence verbatim on every customer-facing surface (Cal. Bus. & Prof. Code §17910.5(a); Cal. Corp. Code §17701.08(e) bars "Inc." in an LLC's name):
+
+> *Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.*
+
 ## Source
 
 Demand-Validation Report (2026-04-30); locked decisions and per-file diff plan. *(Original source files lived on the operator's prior, since-wiped machine — `~/Downloads/…Demand-Validation Report.md`, `~/.claude/plans/…merry-spark.md`, `/tmp/rebrand-diffs-2026-04-30.md` — and are not on the current machine; retained here as provenance only. The offering ladder above is the canonical carry-forward.)*

@@ -128,6 +128,8 @@ This Agreement, together with the applicable AWS Data Exchange offer terms, the 
 
 Questions about this Agreement or the Data Product: **trevor@trevorobeyinc.com** — Trevor Robey, INC. (Trevor Robey Intelligence Network Citations LLC), https://trevorobeyinc.com.
 
+*Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.*
+
 ---
 
 *By subscribing through AWS Data Exchange, Subscriber acknowledges having read this Agreement and agrees to be bound by its terms.*
