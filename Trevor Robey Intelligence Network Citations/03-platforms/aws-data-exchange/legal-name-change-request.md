@@ -131,7 +131,9 @@ EIN confirmation letter will follow in this case as soon as it is issued."*
   (<https://www.irs.gov/pub/irs-pdf/fw9.pdf>, read 2026-11-04).
   `[PENDING: the LLC's federal tax classification and the TIN to give AWS — with a tax preparer]`. Until then
   the default applies (a disregarded single-member LLC). Claude never fills in a TIN.
-- **Bank account.** Disbursements go to the ACH account ending 262. Whose name it is in is not recorded here.
+- **Bank account.** Disbursements go to the ACH account ending 262, the operator's personal Varo account
+  (operator, 2026-12-10). Varo's terms bar business use, so it is replaced with the business account before
+  the first paid listing (`bank-verification.md`).
   `[PENDING: whether AWS needs a bank account in the LLC's name; a business account is blocked on the EIN]`
 - **Business verification / KYC.** Global KYC was ruled out on 2026-07-22 as not needed for US selling
   (`../business-identity-map.md` §1). A legal-name change may still trigger business verification. Answer what
