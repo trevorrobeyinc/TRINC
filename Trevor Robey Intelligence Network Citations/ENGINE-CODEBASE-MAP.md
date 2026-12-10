@@ -137,8 +137,9 @@ A gate-passing mission exports `workspace/releases/offer-…-export.zip` contain
 - `deliverables/citation-integrity.md` — graded provenance ledger (§3, `integrity-rating.js`).
 - `deliverables/graveyard-memo.md` — NCT-traced stopped-trial memo (§3, `graveyard-memo.js`).
 - `deliverables/fact-table.md` + `fact-table.json` — the counts computed by code from the design-benchmark cohort,
-  beside `design-benchmark.md`/`.csv` whenever a run builds the benchmark (§3, `fact-compiler.js`; 2026-12-08). Not in
-  the buyer ZIP's file list (order form §4) until the operator adds it there.
+  beside `design-benchmark.md`/`.csv` whenever a run builds the benchmark (§3, `fact-compiler.js`; 2026-12-08). In the
+  Benchmark buyer ZIP and the order form's §4 list since 2026-12-10: `build-buyer-zip.js` refuses a Benchmark release
+  without them.
 - `citation-verification.json` + `report-annotated.md` — gate output (grounded/ungrounded detail).
 - `manifest.json` + `checksums.txt` — bundle inventory + integrity seal.
 - store copy + a marketplace submission pack (per the distribution adapter).

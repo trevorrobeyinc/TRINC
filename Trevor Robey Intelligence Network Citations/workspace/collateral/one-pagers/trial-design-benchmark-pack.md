@@ -22,6 +22,7 @@ Comparative Phase 3 structure analysis vs **up to 20** comparable programs — a
 ## What you get
 
 - **Benchmark table (Markdown + CSV).** One row per program, each linked to its ClinicalTrials.gov record, plus a structure summary in which every figure carries its own denominator. The table is rendered from the registry records with no language model.
+- **Fact table (Markdown + JSON).** The benchmarked programs counted by phase, status, sponsor class, design, enrollment type and primary endpoint, each count with its denominator and the programs behind it. The counts are computed from the registry records with no language model.
 - **Narrative report.** It sets the cohort against published evidence. Every cited identifier is checked against the evidence the run retrieved. Any identifier not found there is tagged `[UNVERIFIED]` in the report and listed in the citation-integrity ledger. A report below the grounded-citation floor does not ship.
 - **Citation Integrity & Provenance ledger.** It shows grounded and unverified counts, the retraction screen (Crossref and PubMed) and the grade.
 - **Reproducibility manifest.** Every cited PMID, NCT and DOI is re-resolved against its issuing registry at delivery and marked VERIFIED, UNRESOLVED or UNCHECKED. Any UNRESOLVED identifier blocks delivery.

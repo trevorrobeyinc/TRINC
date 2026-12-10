@@ -4,6 +4,24 @@ All notable changes to this repository are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2026-12-10] The fact table joins the Trial Design Benchmark buyer ZIP
+
+On the operator's go (2026-12-10), the fact table every Trial Design Benchmark run has written since 2026-12-08 now
+reaches the buyer.
+
+- **`scripts/build-buyer-zip.js`:** `FACT_TABLE_FILES` (`fact-table.md`, `fact-table.json`) join the Benchmark SKU's
+  file list. They are required like every listed file, so a Benchmark release sealed before 2026-12-08 is refused
+  (`missing: fact-table.json`, `missing: fact-table.md`). The SKU is still chosen by the two design-benchmark files
+  alone, so such a release is refused as a Benchmark rather than built as Failed Trial Archaeology. The seal and
+  ChEMBL checks cover the two files like any other.
+- **Order form §4** (`08-contracts-legal/common-paper/sow-template.md`) lists the two files (Trial Design Benchmark
+  Pack only), in step with the builder. The ALS sample's "What the full pack contains" and the one-pager's "What you
+  get" list them too; the sample says they came after its proof run.
+- **Existing releases:** none changes state. All five Benchmark releases on disk were already refused, four for
+  wording retired on 2026-11-06 and three for ChEMBL ids; run #7's is now also refused for the missing fact table.
+- **Tests:** `tests/scripts/build-buyer-zip.test.js` 16 → 18 (a release without the fact table; a ChEMBL id in
+  `fact-table.json`), and the run #7 check now expects the two missing files.
+
 ## [2026-12-08] Computed numbers reach every section of the run (blueprint Phase 1b)
 
 Phase 1 (below) put the computed counts only into the prompt of the role that receives the cohort records. Run #7's

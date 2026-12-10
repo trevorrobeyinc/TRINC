@@ -31,7 +31,7 @@ const { RETIRED_WORDING, contentProblems, manifestProblems, sealProblems } = req
 
 const DEFAULT_RELEASES_DIR = path.resolve(__dirname, "..", "workspace", "releases");
 
-// The order form's section 4. Keep the two lists in step with it.
+// The order form's section 4. Keep these lists in step with it.
 const COMMON_FILES = Object.freeze([
   "report.md",
   "graveyard-memo.md",
@@ -42,8 +42,13 @@ const COMMON_FILES = Object.freeze([
   "reproducibility-manifest.json"
 ]);
 const BENCHMARK_FILES = Object.freeze(["design-benchmark.md", "design-benchmark.csv"]);
+// The counts computed by code from the benchmark's own records (openclaw-bridge/core/fact-compiler.js),
+// written beside the benchmark since 2026-12-08 and on the order form's list since 2026-12-10. Required in
+// a Benchmark ZIP like every listed file, but left out of the SKU test in chooseSku: a Benchmark release
+// sealed before the fact table existed is then refused for the missing files, not taken for Archaeology.
+const FACT_TABLE_FILES = Object.freeze(["fact-table.md", "fact-table.json"]);
 const SKU_FILES = Object.freeze({
-  benchmark: Object.freeze([...BENCHMARK_FILES, ...COMMON_FILES].sort()),
+  benchmark: Object.freeze([...BENCHMARK_FILES, ...FACT_TABLE_FILES, ...COMMON_FILES].sort()),
   archaeology: Object.freeze([...COMMON_FILES].sort())
 });
 const SKU_NAMES = Object.freeze({ benchmark: "Trial Design Benchmark Pack", archaeology: "Failed Trial Archaeology" });
@@ -177,4 +182,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { buildBuyerZip, BuyerZipError, COMMON_FILES, BENCHMARK_FILES, RETIRED_WORDING };
+module.exports = { buildBuyerZip, BuyerZipError, COMMON_FILES, BENCHMARK_FILES, FACT_TABLE_FILES, RETIRED_WORDING };

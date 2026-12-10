@@ -3,7 +3,8 @@
 // scripts/build-buyer-zip.js (2026-11-06, decision #5): a buyer ZIP holds only the order form's
 // section-4 files plus a fresh checksums.txt, and is refused, with nothing written, when the
 // release is incomplete, altered after sealing, blocked, unresolved, carries a ChEMBL identifier
-// or still carries wording retired by decisions #6 and #7.
+// or still carries wording retired by decisions #6 and #7. Since 2026-12-10 a Benchmark ZIP also holds
+// the fact table (fact-table.md and fact-table.json), which the order form lists.
 
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -12,7 +13,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const { buildBuyerZip, BuyerZipError, COMMON_FILES, BENCHMARK_FILES } = require("../../scripts/build-buyer-zip.js");
+const { buildBuyerZip, BuyerZipError, COMMON_FILES, BENCHMARK_FILES, FACT_TABLE_FILES } = require("../../scripts/build-buyer-zip.js");
 
 const OFFER = "offer-0123456789abcdef01234567";
 const INTERNAL_FILES = ["store-copy.md", "sample-preview.md", "evidence-appendix.md", "private-delivery-note.md", "delivery-manifest.json", "submission-metadata.json"];
@@ -47,7 +48,9 @@ function writeRelease(root, { benchmark = true, overrides = {}, omit = [], decis
     "reproducibility-manifest.json": reproManifest({ decision, unresolved, flags, reresolutionCompleted }),
     ...(benchmark ? {
       "design-benchmark.md": "# Trial Design Benchmark\n\nThe table itself is not graded.\n",
-      "design-benchmark.csv": "nct_id\nNCT00000011\n"
+      "design-benchmark.csv": "nct_id\nNCT00000011\n",
+      "fact-table.md": "# Fact Table: Counts Computed From the Registry Records\n\n| Fact | Counted | Count | Trials |\n|---|---|---|---|\n| F1 | Programs retrieved, of those eligible | 1 of 1 | every row of the benchmark |\n",
+      "fact-table.json": "{\n  \"schema\": \"fact-table-v1\"\n}\n"
     } : {}),
     ...Object.fromEntries(INTERNAL_FILES.map((name) => [name, `internal ${name}\n`])),
     ...overrides
@@ -105,7 +108,7 @@ describe("build-buyer-zip", () => {
     assert.equal(result.sku, "benchmark");
     assert.equal(result.decision, "DELIVER");
     const entries = readStoredZip(out);
-    const expected = [...BENCHMARK_FILES, ...COMMON_FILES, "checksums.txt"].sort();
+    const expected = [...BENCHMARK_FILES, ...FACT_TABLE_FILES, ...COMMON_FILES, "checksums.txt"].sort();
     assert.deepEqual([...entries.keys()].sort(), expected, "nothing else reaches the buyer");
     for (const name of INTERNAL_FILES) assert.ok(!entries.has(name), `${name} must not reach the buyer`);
     assert.deepEqual(result.leftOut, [...INTERNAL_FILES].sort());
@@ -148,6 +151,10 @@ describe("build-buyer-zip", () => {
     ["the re-resolution pass did not complete", { decision: "DELIVER_WITH_FLAGS", flags: ["unchecked_over_threshold"], reresolutionCompleted: false }, /re-resolution did not complete; re-run the order/],
     ["a ChEMBL identifier is present", { overrides: { "tables.csv": "id,type\nCHEMBL25,ChEMBL\n" } }, /ChEMBL identifier in tables\.csv:2 \("CHEMBL25"\)/],
     ["a ChEMBL-derived field is present", { overrides: { "reproducibility-manifest.md": "| chemblId | x |\n" } }, /ChEMBL identifier in reproducibility-manifest\.md:1/],
+    ["the fact table carries a ChEMBL identifier", { overrides: { "fact-table.json": "{\n  \"note\": \"CHEMBL25\"\n}\n" } }, /ChEMBL identifier in fact-table\.json:2 \("CHEMBL25"\)/],
+    // 2026-12-10: a Benchmark release sealed before 2026-12-08 has no fact table; it is still a Benchmark (the SKU
+    // test reads the two design files only), so it is refused for the missing files rather than shipped as Archaeology.
+    ["a Benchmark release has no fact table", { omit: ["fact-table.md", "fact-table.json"] }, /missing: fact-table\.json\nmissing: fact-table\.md/],
     ["the memo keeps the retired funding sentence", { overrides: { "graveyard-memo.md": "Use it to avoid re-funding a path others have already abandoned.\n" } }, /graveyard-memo\.md still says "re-funding a path"/],
     ["the benchmark keeps the retired scope note", { overrides: { "design-benchmark.md": "and no identifier below was counted in it.\n" } }, /design-benchmark\.md still says "no identifier below was counted"/]
   ];
@@ -169,7 +176,9 @@ describe("build-buyer-zip", () => {
     writeRelease(root, { omit: ["design-benchmark.csv"] });
     assert.match(refusal(() => buildBuyerZip({ offerId: OFFER, outPath: out, releasesDir: root })), /only design-benchmark\.md of the two/);
     const result = buildBuyerZip({ offerId: OFFER, outPath: out, releasesDir: root, sku: "archaeology" });
-    assert.ok(!readStoredZip(result.out).has("design-benchmark.md"), "an Archaeology ZIP leaves the design files out");
+    const entries = readStoredZip(result.out);
+    assert.ok(!entries.has("design-benchmark.md"), "an Archaeology ZIP leaves the design files out");
+    for (const name of FACT_TABLE_FILES) assert.ok(!entries.has(name), `an Archaeology ZIP leaves ${name} out`);
   });
 
   it("never overwrites an existing file and checks its arguments", () => {
@@ -184,8 +193,9 @@ describe("build-buyer-zip", () => {
   });
 
   // Run #7 (ALS) was sealed before decisions #6 and #7, so its memo and scope note carry the retired
-  // wording: the builder must refuse it. Releases are gitignored, so this skips on a clean checkout.
-  it("refuses run #7's sealed release for its retired wording only", (t) => {
+  // wording, and before 2026-12-08, so it has no fact table: the builder must refuse it for those reasons
+  // and no other. Releases are gitignored, so this skips on a clean checkout.
+  it("refuses run #7's sealed release for its retired wording and missing fact table only", (t) => {
     const releasesDir = path.resolve(__dirname, "..", "..", "workspace", "releases");
     const offerId = "offer-6e024a207af1d5e62c6a15ef";
     if (!fs.existsSync(path.join(releasesDir, offerId, "manifest.json"))) {
@@ -193,8 +203,11 @@ describe("build-buyer-zip", () => {
       return;
     }
     const problems = refusal(() => buildBuyerZip({ offerId, outPath: out, releasesDir })).split("\n");
-    assert.ok(problems.length >= 1);
-    for (const problem of problems) assert.match(problem, /still says .*retired on 2026-11-06/, problem);
+    const missingFactTable = problems.filter((problem) => /^missing: fact-table\.(md|json)$/.test(problem));
+    assert.equal(missingFactTable.length, FACT_TABLE_FILES.length, "both fact-table files are reported missing");
+    const rest = problems.filter((problem) => !missingFactTable.includes(problem));
+    assert.ok(rest.length >= 1);
+    for (const problem of rest) assert.match(problem, /still says .*retired on 2026-11-06/, problem);
     assert.ok(!fs.existsSync(out));
   });
 });

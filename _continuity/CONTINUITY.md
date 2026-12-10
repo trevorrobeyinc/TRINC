@@ -297,6 +297,20 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-10T10:15Z · Desktop Claude Code (TRINC, engine-blueprint session) · **The fact table joins the Trial Design Benchmark buyer ZIP and the order form**
+- **Did** (operator: "Yes, start it", the no-spend half of proving "computed numbers"):
+  - `scripts/build-buyer-zip.js`: `fact-table.md` and `fact-table.json` join the Benchmark file list, required like every listed file. The SKU is still chosen by the two design-benchmark files, so a Benchmark release sealed before 2026-12-08 is refused for the missing files, not built as Archaeology.
+  - Order form §4 (`08-contracts-legal/common-paper/sow-template.md`) lists the two files (Benchmark Pack only), in step with the builder. The ALS sample's "What the full pack contains" and the Benchmark one-pager's "What you get" list them; the sample says they came after its proof run.
+  - Docs: `SYSTEM-REALITY.md` (§2, §3), `ENGINE-CODEBASE-MAP.md`, `CHANGELOG.md`, the engine `CLAUDE.md`, root `STATUS.md`. Outside the repo: `trinc-engineering` 2.1.16 (deliverable-preflight's file list), installed, its cache identical to the source.
+- **Verified:** engine suite 1,839/1,839 (baseline 1,837, plus 2 new); buyer-ZIP tests 18/18, the run #7 check included; secret scan, transport lint and `verify.sh` (0 FAIL, 0 WARN) clean. The five Benchmark releases on disk were already refused (retired wording or ChEMBL ids) and still are, now also for the missing fact table. A fact table compiled from run #7's own records (27 facts, ALSFRS-R 9 of 20) clears the builder's content checks.
+- **Found (not edited):**
+  - `OFFERINGS.md` ("Bundle deliverables") and the landing page do not mention the fact table; left for the proposition pass.
+  - The buyer app (`Xcode/TRINCKit`) predates `5c42940`: it shows the `numeral_mismatch` flag as its raw code, does not know the `[NUMBER MISMATCH: …]` mark and does not rank `fact-table.md`. No false contradiction (its ledger check tests only the flags it can derive), but its own rule says update TRINCKit, both fixtures and `swift test` with the engine.
+  - The order form's Third-Party Materials PENDING asks for a description of every change to registry fields; the fact table covers derived counts, not shortening or normalisation, so it stays PENDING.
+  - Drive's `Skills-Integrations/` holds `trinc-engineering` 2.1.15; refresh at the next backup cut.
+- **State:** committed on `claude/board-2026-12-01` with this entry, signed, for the operator to push.
+- **Next:** (1) the operator pushes; (2) on the operator's go, one real ALS Trial Design Benchmark run through the door, dry run first: it passes if the report's counts equal `fact-table.md`'s, no `numeral_mismatch` is raised, and the buyer ZIP builds with the fact table; (3) TRINCKit for the new flag, mark and file; (4) the proposition, then Phase 2 (claim ledger).
+
 ### 2026-12-09T07:05Z · Desktop Claude Code (TRINC, side session of the engine-blueprint session) · **Backups refreshed to `067f89f`: the 22:40 bundle, the Drive snapshot and restore notes, NotebookLM (3 canon copies, 5 chapters) and `Skills-Integrations/`**
 - **SCOPE NOTE:** infra (the monorepo backups and the Drive's offsite copies). Current focus is unchanged.
 - **Did:** on the operator's "Yes, after push" (relayed by the engine-blueprint session). The 04:35Z sweep landed as `067f89f`, signed, and was pushed at 22:35:37 PST; then, in the brief's order:

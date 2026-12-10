@@ -60,7 +60,9 @@ starts (section 4).
 
 - **Deliverable:** one sealed ZIP bundle containing exactly these files: `report.md` (the narrative
   report); `design-benchmark.md` and `design-benchmark.csv` (Trial Design Benchmark Pack only);
-  `graveyard-memo.md` (the NCT-indexed record of terminated, withdrawn and suspended programs, each with the
+  `fact-table.md` and `fact-table.json` (Trial Design Benchmark Pack only: the benchmarked trials counted by
+  phase, status, sponsor class, design, enrollment type and primary endpoint, computed from their registry
+  records, with the trials behind each count); `graveyard-memo.md` (the NCT-indexed record of terminated, withdrawn and suspended programs, each with the
   sponsor's stated stop reason; its protocol amendment-risk section reads "Not available"); `tables.csv`
   (the citation index); `citation-integrity.md` (the Citation Integrity & Provenance ledger);
   `search-coverage.md` (the search-coverage ledger); `reproducibility-manifest.md` and

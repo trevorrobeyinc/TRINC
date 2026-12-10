@@ -161,6 +161,7 @@ The full pack is one sealed ZIP, handed over manually, with these files:
 
 - `report.md`: the full narrative report, with its closing citation summary. An identifier not found in the run's evidence is tagged `[UNVERIFIED]` inline; this run had none.
 - `design-benchmark.md` and `design-benchmark.csv`: all 20 programs with the structure summary. The CSV adds each program's start date and record link.
+- `fact-table.md` and `fact-table.json`: the benchmarked programs counted by phase, status, sponsor class, design, enrollment type and primary endpoint, each count with its denominator and the programs behind it, computed from the registry records with no language model. Added to the pack after this proof run, so this excerpt quotes none of it.
 - `graveyard-memo.md`: all 116 stopped-program entries for the condition term, each with the sponsor's stated stop reason or "(none stated by sponsor)" and a record link. Its closing section states that protocol version history was not available for this run, so the memo gives no protocol-change signal.
 - `tables.csv`: an index of the 38 cited identifiers with type and context.
 - `citation-integrity.md`: the graded Citation Integrity & Provenance ledger.
