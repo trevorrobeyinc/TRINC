@@ -148,6 +148,7 @@ node scripts/distribute.js --workflow-id <id> --targets datarade,kaggle,training
 | `workspace/collateral/` | Sales collateral, landing page, email sequences, prospect targeting, sample deliverables |
 | `trinc-bridge/distribution/` | Format adapters (Datarade, Kaggle, HuggingFace, AWS, Data & Sons) and training data generator |
 | `workspace/collateral/platform-guides/` | Setup guides for 4 distribution platforms (Datarade, Kaggle, HuggingFace, AWS). The Outlier and Mindrift contributor guides were removed in the 2026-10 reorg (both are rejected channels — `03-platforms/rejected-channels/`). |
+| `01-brand-system/founder-profiles/` | Trevor's personal hiring and contributor profiles (LinkedIn, Outlier.ai, DataAnnotation, Google Scholar) and the resume behind them, added 2026-12-13. Personal, not a sales channel: Outlier.ai stays rejected (`03-platforms/rejected-channels/outlier-ai.md`). Its `README.md` says where each live profile is. |
 | `workspace/distribution/` | Distribution output (created at runtime by `scripts/distribute.js`) |
 
 ## Architecture
