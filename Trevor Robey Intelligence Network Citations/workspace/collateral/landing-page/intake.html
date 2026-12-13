@@ -18,7 +18,7 @@
   --color-text-muted:     #8888a0;
   --color-accent-primary: #4a90d9;
   --color-accent-hover:   #5da0e9;
-  --color-error:          #c0392b;
+  --color-error:          #e74c3c; /* 5.2:1 on the page background (WCAG AA for small text); #c0392b was 3.6:1 */
   --font-body:            "IBM Plex Sans", "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-data:            "IBM Plex Mono", "JetBrains Mono", "SF Mono", "Fira Code", "Consolas", monospace;
 }
@@ -162,6 +162,11 @@ body {
   margin-bottom: 8px;
 }
 .radio-card input { position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; }
+/* the radio itself is invisible, so its keyboard focus is drawn on the card */
+.radio-card:has(input:focus-visible) { outline: 2px solid var(--color-accent-primary); outline-offset: 2px; }
+@supports not selector(:has(*)) {
+  .radio-card:focus-within { outline: 2px solid var(--color-accent-primary); outline-offset: 2px; }
+}
 .radio-card.card-selected {
   border-color: var(--color-accent-primary);
   background: #13131e;
@@ -189,8 +194,9 @@ body {
   font-size: 12px;
   color: var(--color-accent-primary);
   margin-top: 12px;
-  display: none;
 }
+/* never display:none: a live region must stay in the accessibility tree to be announced */
+.sku-summary:empty { margin-top: 0; }
 
 /* field labels + inputs */
 label.field-label, .field-label {
@@ -216,7 +222,9 @@ input, textarea, select {
 textarea { font-family: var(--font-body); resize: vertical; }
 input:focus, textarea:focus, select:focus {
   border-color: var(--color-accent-primary);
-  outline: none;
+  /* the outline keeps focus visible on a field in error, whose border stays red */
+  outline: 1px solid var(--color-accent-primary);
+  outline-offset: 0;
 }
 input.input-error, textarea.input-error, select.input-error {
   border-color: var(--color-error);
@@ -276,6 +284,15 @@ input.input-error, textarea.input-error, select.input-error {
   margin-top: 28px;
 }
 #submit-btn:hover { background: var(--color-accent-hover); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent-primary); outline-offset: 2px; }
+.submit-status {
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--color-accent-primary);
+  margin-top: 12px;
+}
+.submit-status:empty { margin-top: 0; }
+.submit-status.is-error { color: var(--color-error); }
 .submit-note {
   font-family: var(--font-data);
   font-size: 11px;
@@ -410,7 +427,7 @@ code {
 
 <!-- TITLE BLOCK -->
 <div class="container title-block">
-  <div class="section-label" style="margin-bottom:16px;">CLIENT INTAKE</div>
+  <div class="section-label" role="heading" aria-level="1" style="margin-bottom:16px;">CLIENT INTAKE</div>
 
   <div class="pillar-strip">
     <div class="pillar-cell">
@@ -443,9 +460,10 @@ code {
       <form id="intake-form" novalidate>
 
         <!-- SECTION A -->
-        <div class="form-section-header first">// 01 &mdash; WHAT DO YOU NEED?</div>
+        <div class="form-section-header first" id="qt-heading" role="heading" aria-level="2"><span aria-hidden="true">// 01 &mdash; </span>WHAT DO YOU NEED?</div>
         <span class="section-error" id="error-question-type"></span>
 
+        <div role="radiogroup" aria-labelledby="qt-heading" aria-describedby="error-question-type" aria-required="true">
         <label class="radio-card" data-value="drug-discovery-full">
           <input type="radio" name="question_type" value="drug-discovery-full">
           <div class="rc-label">De-risk a specific asset</div>
@@ -494,11 +512,12 @@ code {
           <div class="rc-sku">Scoped Research Pack &middot; $4,950</div>
           <div class="rc-desc">One agreed biomedical research question outside the categories above, scoped in writing before the run and answered at fixed depth through the full citation-integrity gate. If the evidence does not exist, you get a record of what was searched instead of a padded report.</div>
         </label>
+        </div>
 
-        <div class="sku-summary" id="sku-summary"></div>
+        <div class="sku-summary" id="sku-summary" role="status"></div>
 
         <!-- SECTION B -->
-        <div class="form-section-header">// 02 &mdash; BIOMEDICAL ENTITY</div>
+        <div class="form-section-header" role="heading" aria-level="2"><span aria-hidden="true">// 02 &mdash; </span>BIOMEDICAL ENTITY</div>
         <span class="section-error" id="error-entity"></span>
         <div class="entity-placeholder" id="entity-placeholder">Select an engagement type above to see the relevant entity fields.</div>
 
@@ -564,7 +583,7 @@ code {
         </div>
 
         <!-- SECTION C -->
-        <div class="form-section-header">// 03 &mdash; SCOPE</div>
+        <div class="form-section-header" role="heading" aria-level="2"><span aria-hidden="true">// 03 &mdash; </span>SCOPE</div>
         <label class="field-label" for="f-turnaround">DESIRED TURNAROUND</label>
         <div class="select-wrapper">
           <select id="f-turnaround" name="turnaround">
@@ -573,28 +592,29 @@ code {
             <option value="expedited">Expedited (discuss timeline)</option>
             <option value="flexible">Flexible / no deadline</option>
           </select>
-          <span class="select-arrow">&#9662;</span>
+          <span class="select-arrow" aria-hidden="true">&#9662;</span>
         </div>
         <label class="field-label" for="f-notes">ADDITIONAL CONTEXT OR CONSTRAINTS</label>
         <textarea id="f-notes" name="notes" rows="4" placeholder="Prior work, specific concerns, internal deal code, target filing date..."></textarea>
 
         <!-- SECTION D -->
-        <div class="form-section-header">// 04 &mdash; CONTACT</div>
+        <div class="form-section-header" role="heading" aria-level="2"><span aria-hidden="true">// 04 &mdash; </span>CONTACT</div>
         <label class="field-label" for="f-contact_name">FULL NAME</label>
-        <input type="text" id="f-contact_name" name="contact_name">
-        <span class="field-error" data-for-field="contact_name"></span>
+        <input type="text" id="f-contact_name" name="contact_name" autocomplete="name" aria-required="true" aria-describedby="err-contact_name">
+        <span class="field-error" id="err-contact_name" data-for-field="contact_name"></span>
         <label class="field-label" for="f-contact_org">ORGANIZATION</label>
-        <input type="text" id="f-contact_org" name="contact_org">
-        <span class="field-error" data-for-field="contact_org"></span>
+        <input type="text" id="f-contact_org" name="contact_org" autocomplete="organization" aria-required="true" aria-describedby="err-contact_org">
+        <span class="field-error" id="err-contact_org" data-for-field="contact_org"></span>
         <label class="field-label" for="f-contact_email">EMAIL</label>
-        <input type="email" id="f-contact_email" name="contact_email">
-        <span class="field-error" data-for-field="contact_email"></span>
+        <input type="email" id="f-contact_email" name="contact_email" autocomplete="email" aria-required="true" aria-describedby="err-contact_email">
+        <span class="field-error" id="err-contact_email" data-for-field="contact_email"></span>
         <label class="field-label" for="f-contact_role">ROLE / TITLE (OPTIONAL)</label>
-        <input type="text" id="f-contact_role" name="contact_role">
+        <input type="text" id="f-contact_role" name="contact_role" autocomplete="organization-title">
         <div class="field-note">Helps route to the right SKU tier</div>
 
         <!-- SUBMIT -->
         <button type="button" id="submit-btn">SEND INTAKE REQUEST</button>
+        <p class="submit-status" id="submit-status" role="status"></p>
         <p class="submit-note">This opens your email client with all fields pre-filled. No data is transmitted to any server.</p>
         <p class="submit-note">Citation-Audit SLA &mdash; refund-backed.</p>
       </form>
@@ -798,6 +818,7 @@ function clearFieldErrors() {
   $all(".field-error").forEach(function (s) { s.style.display = "none"; s.textContent = ""; });
   $all(".input-error").forEach(function (i) { i.classList.remove("input-error"); });
   $all(".section-error").forEach(function (s) { s.style.display = "none"; s.textContent = ""; });
+  $all('[aria-invalid="true"]').forEach(function (el) { el.removeAttribute("aria-invalid"); });
 }
 
 function onRadioChange() {
@@ -845,38 +866,68 @@ function val(name) {
 
 function showFieldError(name, msg) {
   var input = $('[name="' + name + '"]');
-  if (input) input.classList.add("input-error");
+  if (input) { input.classList.add("input-error"); input.setAttribute("aria-invalid", "true"); }
   var span = $('.field-error[data-for-field="' + name + '"]');
   if (span) { span.textContent = msg; span.style.display = "block"; }
 }
 
+// One polite live region (#submit-status) tells screen-reader users what each press of the
+// button did. It is emptied first so the same message is announced again on a repeat press.
+function announce(msg, isError) {
+  var s = document.getElementById("submit-status");
+  s.classList.toggle("is-error", !!isError);
+  s.textContent = "";
+  setTimeout(function () { s.textContent = msg; }, 50);
+}
+
+function addDescribedBy(el, id) {
+  var ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+  if (ids.indexOf(id) === -1) ids.push(id);
+  el.setAttribute("aria-describedby", ids.join(" "));
+}
+
+// Tie the entity error and each field note to its input, and name each engagement card by
+// its title and price, with its description read after (the whole card as a name is too long).
+function wireAccessibility() {
+  $all(".field-group input").forEach(function (el) { addDescribedBy(el, "error-entity"); });
+  $all(".field-note").forEach(function (note) {
+    var control = note.previousElementSibling;
+    if (!control || !/^(INPUT|SELECT|TEXTAREA)$/.test(control.tagName) || !control.name) return;
+    note.id = "note-" + control.name;
+    addDescribedBy(control, note.id);
+  });
+  $all(".radio-card").forEach(function (card) {
+    var v = card.getAttribute("data-value");
+    [["rc-label", "lbl"], ["rc-sku", "sku"], ["rc-desc", "desc"]].forEach(function (p) {
+      var el = $("." + p[0], card);
+      if (el) el.id = "rc-" + p[1] + "-" + v;
+    });
+    var input = $("input", card);
+    input.setAttribute("aria-labelledby", "rc-lbl-" + v + " rc-sku-" + v);
+    input.setAttribute("aria-describedby", "rc-desc-" + v);
+  });
+}
+
 function onSubmit() {
   clearFieldErrors();
-  var hasError = false;
-  var firstErrorEl = null;
+  var problems = [];        // short names, read out in the status line
+  var firstErrorEl = null;  // first problem in page order: scrolled into view
+  var firstFocusEl = null;  // the control that takes keyboard focus
 
+  function addProblem(name, scrollEl, focusEl) {
+    problems.push(name);
+    if (!firstErrorEl) { firstErrorEl = scrollEl; firstFocusEl = focusEl; }
+  }
+
+  // Checked in page order (sections 01, 02, 04), so focus lands on the first problem a reader meets.
   var checked = $('input[name="question_type"]:checked');
   if (!checked) {
     var qErr = document.getElementById("error-question-type");
     qErr.textContent = "Please select an engagement type.";
     qErr.style.display = "block";
-    hasError = true;
-    if (!firstErrorEl) firstErrorEl = qErr;
-  }
-
-  ["contact_name", "contact_org", "contact_email"].forEach(function (name) {
-    if (!val(name)) {
-      showFieldError(name, "Required");
-      hasError = true;
-      if (!firstErrorEl) firstErrorEl = $('[name="' + name + '"]');
-    }
-  });
-
-  var email = val("contact_email");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showFieldError("contact_email", "Enter a valid email address");
-    hasError = true;
-    if (!firstErrorEl) firstErrorEl = $('[name="contact_email"]');
+    var group = $('[role="radiogroup"]');
+    if (group) group.setAttribute("aria-invalid", "true");
+    addProblem("engagement type", qErr, $('input[name="question_type"]'));
   }
 
   if (checked) {
@@ -886,16 +937,36 @@ function onSubmit() {
       var eErr = document.getElementById("error-entity");
       eErr.textContent = "Enter at least one entity field for the selected analysis type";
       eErr.style.display = "block";
-      hasError = true;
-      if (!firstErrorEl) firstErrorEl = eErr;
+      info.required.forEach(function (f) {
+        var el = $('[name="' + f + '"]');
+        if (el) el.setAttribute("aria-invalid", "true");
+      });
+      addProblem("biomedical entity", eErr, $('[name="' + info.required[0] + '"]'));
     }
   }
 
-  if (hasError) {
+  [["contact_name", "full name"], ["contact_org", "organization"], ["contact_email", "email"]].forEach(function (f) {
+    if (!val(f[0])) {
+      showFieldError(f[0], "Required");
+      addProblem(f[1], $('[name="' + f[0] + '"]'), $('[name="' + f[0] + '"]'));
+    }
+  });
+
+  var email = val("contact_email");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showFieldError("contact_email", "Enter a valid email address");
+    addProblem("email", $('[name="contact_email"]'), $('[name="contact_email"]'));
+  }
+
+  if (problems.length) {
+    announce("Not ready to send. " + problems.length + (problems.length === 1 ? " field needs" : " fields need") +
+      " attention: " + problems.join(", ") + ".", true);
     if (firstErrorEl && firstErrorEl.getBoundingClientRect) {
       var rect = firstErrorEl.getBoundingClientRect();
-      window.scrollTo({ top: window.pageYOffset + rect.top - 80, behavior: "smooth" });
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: window.pageYOffset + rect.top - 80, behavior: reduceMotion ? "auto" : "smooth" });
     }
+    if (firstFocusEl) firstFocusEl.focus({ preventScroll: true });
     return;
   }
 
@@ -957,6 +1028,8 @@ function onSubmit() {
   window.location.href = "mailto:trevor@trevorobeyinc.com?subject=" +
     encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 
+  announce("Your email app should now open with this request filled in. It is sent only when you press Send there.", false);
+
   var btn = document.getElementById("submit-btn");
   btn.textContent = "OPENING YOUR EMAIL CLIENT...";
   btn.style.pointerEvents = "none";
@@ -972,7 +1045,7 @@ document.addEventListener("DOMContentLoaded", function () {
   hideAllFieldGroups();
   document.getElementById("entity-placeholder").style.display = "block";
   hideConditionalPanels();
-  document.getElementById("sku-summary").style.display = "none";
+  wireAccessibility();
 
   $all('input[name="question_type"]').forEach(function (r) {
     r.addEventListener("change", onRadioChange);

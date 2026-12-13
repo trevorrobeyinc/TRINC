@@ -105,11 +105,14 @@ node scripts/export-release.js --offer-id offer-XXX --format zip --confirm
 #  against the live wrangler.jsonc. A separate Cloudflare worker literally named "openclaw-landing-deploy",
 #  if it exists, is NOT the live site — it is for something else.)
 # 1. Copy the page source(s) into the served assets dir (assets.directory = ./public):
-cp workspace/collateral/landing-page/index.html  /Users/myhome/trinc-landing-deploy/public/
-cp workspace/collateral/landing-page/intake.html /Users/myhome/trinc-landing-deploy/public/   # -> /intake.html
+cp workspace/collateral/landing-page/index.html   /Users/myhome/trinc-landing-deploy/public/
+cp workspace/collateral/landing-page/intake.html  /Users/myhome/trinc-landing-deploy/public/   # -> /intake
+cp workspace/collateral/landing-page/founder.html /Users/myhome/trinc-landing-deploy/public/   # -> /founder
 # 2. Deploy via dashboard: https://dash.cloudflare.com/f3b10bacc7e94c72e445b078433aa1d4/workers/services/view/shy-grass-fccd/production
 #    -> "New deployment" -> drag /Users/myhome/trinc-landing-deploy/ -> Deploy
-# 3. Or via Wrangler: cd /Users/myhome/trinc-landing-deploy && npx --yes wrangler@latest deploy
+# 3. Or via Wrangler: cd /Users/myhome/trinc-landing-deploy && npx --yes wrangler@4.172.1 deploy
+#    (pinned 2026-12-13: wrangler 4.173+ needs Node >= 22.19 and this Mac's nvm default is 22.13.1, so
+#    @latest stops at its engine check; lift the pin once `node -v` reports 22.19 or later)
 #    (wrangler.jsonc pins name="shy-grass-fccd", assets.directory="./public")
 
 # Distribute workflow output to all platforms
@@ -482,7 +485,7 @@ GitHub's built-in secret scanning provides push protection for provider-specific
 - **Source**: `workspace/collateral/landing-page/index.html` (self-contained, zero dependencies)
 - **Hosting**: Cloudflare Workers static-assets. **Live worker = `shy-grass-fccd`** (Cloudflare account `f3b10bacc7e94c72e445b078433aa1d4`), deployed from the local staging folder `/Users/myhome/trinc-landing-deploy/` (served assets live in its `public/` subdir). The folder's name `trinc-landing-deploy` is NOT the worker name — the folder's `wrangler.jsonc` pins `name = "shy-grass-fccd"` (verified 2026-06-30 against the live file; a separate worker literally named `openclaw-landing-deploy`, if any, is for something else). Domain `trevorobeyinc.com` is on Cloudflare Registrar; custom domain attached via Worker Settings → Domains & Routes (cookie-auth Universal SSL, no API key, no GitHub). Verified serving production traffic 2026-05-06.
 - **Old URL (retired)**: https://trevorrobeyinc.github.io — superseded by trevorobeyinc.com on 2026-04-26. The GitHub Pages repo can be archived.
-- **Deployment**: Copy the page source(s) from `workspace/collateral/landing-page/` into `/Users/myhome/trinc-landing-deploy/public/`, then drag the `/Users/myhome/trinc-landing-deploy/` folder into the **`shy-grass-fccd`** project's "New deployment" UI, or `cd /Users/myhome/trinc-landing-deploy && npx --yes wrangler@latest deploy` (the wrangler.jsonc pins `name = "shy-grass-fccd"` and `assets.directory = "./public"`). Site updates within ~30 seconds. **Correction (2026-06-30):** the live worker IS `shy-grass-fccd` — an earlier note here wrongly called it "stale" and credited `openclaw-landing-deploy` (that is only the folder name). Confirmed against the live `wrangler.jsonc`; this also matches `README.brand.md`, `brand-system.md`, and the brand spec.
+- **Deployment**: Copy the page source(s) from `workspace/collateral/landing-page/` into `/Users/myhome/trinc-landing-deploy/public/`, then drag the `/Users/myhome/trinc-landing-deploy/` folder into the **`shy-grass-fccd`** project's "New deployment" UI, or `cd /Users/myhome/trinc-landing-deploy && npx --yes wrangler@4.172.1 deploy` (pinned: wrangler 4.173+ needs Node 22.19 or later, and this Mac runs 22.13.1; the wrangler.jsonc pins `name = "shy-grass-fccd"` and `assets.directory = "./public"`). Site updates within ~30 seconds. **Correction (2026-06-30):** the live worker IS `shy-grass-fccd` — an earlier note here wrongly called it "stale" and credited `openclaw-landing-deploy` (that is only the folder name). Confirmed against the live `wrangler.jsonc`; this also matches `README.brand.md`, `brand-system.md`, and the brand spec.
 
 ### Brand Identity
 
