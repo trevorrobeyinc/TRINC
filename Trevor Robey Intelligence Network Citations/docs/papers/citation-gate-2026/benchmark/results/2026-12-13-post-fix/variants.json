@@ -1,0 +1,236 @@
+{
+  "clean": {
+    "sections": [
+      "A"
+    ],
+    "cited": 44,
+    "grounded": 44,
+    "ungrounded": 0,
+    "grounded_ratio": 1,
+    "floor": 0.75,
+    "gate_verdict": "PASS",
+    "ungrounded_ids": [],
+    "retracted_cited": 0,
+    "retraction_screen_complete": true,
+    "reresolution_counts": {
+      "total": 44,
+      "verified": 44,
+      "unresolved": 0,
+      "unchecked": 0
+    },
+    "manifest_decision": "DELIVER",
+    "block_reasons": [],
+    "flag_reasons": [],
+    "outcome": "DELIVER",
+    "stop_code": null,
+    "stops_at": null
+  },
+  "not_retrieved": {
+    "sections": [
+      "A",
+      "B"
+    ],
+    "cited": 47,
+    "grounded": 44,
+    "ungrounded": 3,
+    "grounded_ratio": 0.936,
+    "floor": 0.75,
+    "gate_verdict": "PASS",
+    "ungrounded_ids": [
+      "PMID:25000000",
+      "PMID:35000000",
+      "DOI:10.1007/s00726-021-03120-6"
+    ],
+    "retracted_cited": 0,
+    "retraction_screen_complete": true,
+    "reresolution_counts": {
+      "total": 47,
+      "verified": 47,
+      "unresolved": 0,
+      "unchecked": 0
+    },
+    "manifest_decision": "DELIVER",
+    "block_reasons": [],
+    "flag_reasons": [],
+    "outcome": "DELIVER",
+    "stop_code": null,
+    "stops_at": null
+  },
+  "fabricated": {
+    "sections": [
+      "A",
+      "C"
+    ],
+    "cited": 67,
+    "grounded": 44,
+    "ungrounded": 23,
+    "grounded_ratio": 0.657,
+    "floor": 0.75,
+    "gate_verdict": "UNVERIFIED",
+    "ungrounded_ids": [
+      "PMID:99012345",
+      "PMID:99234567",
+      "PMID:99456789",
+      "PubChem CID:888888888",
+      "PubChem CID:999999999",
+      "NCT:NCT09876543",
+      "NCT:NCT09912345",
+      "NCT:NCT09543210",
+      "NCT:NCT09000001",
+      "NCT:NCT09999990",
+      "ISRCTN:ISRCTN71828182",
+      "ISRCTN:ISRCTN31415926",
+      "ISRCTN:ISRCTN27182818",
+      "EudraCT:2099-000001-11",
+      "PMCID:PMC99999901",
+      "PMCID:PMC99999902",
+      "UniProt:O9ZZZ9",
+      "UniProt:P9ZZZ8",
+      "UniProt:O8ZZZ6",
+      "DOI:10.1038/s41598-099-00001-x",
+      "DOI:10.1056/NEJMoa9900001",
+      "DOI:10.1016/S0140-6736(99)99999-1",
+      "DOI:10.1001/jama.2099.00001"
+    ],
+    "retracted_cited": 0,
+    "retraction_screen_complete": false,
+    "reresolution_counts": {
+      "total": 67,
+      "verified": 44,
+      "unresolved": 22,
+      "unchecked": 1
+    },
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNVERIFIED",
+    "stops_at": "citation gate: grounded share below the floor"
+  },
+  "retracted": {
+    "sections": [
+      "A",
+      "D"
+    ],
+    "cited": 54,
+    "grounded": 54,
+    "ungrounded": 0,
+    "grounded_ratio": 1,
+    "floor": 0.75,
+    "gate_verdict": "PASS",
+    "ungrounded_ids": [],
+    "retracted_cited": 9,
+    "retraction_screen_complete": true,
+    "reresolution_counts": {
+      "total": 54,
+      "verified": 54,
+      "unresolved": 0,
+      "unchecked": 0
+    },
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_doi",
+      "retracted_pmid",
+      "retracted_pmcid"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED",
+    "stops_at": "citation gate: retracted work cited"
+  },
+  "attribution": {
+    "sections": [
+      "A",
+      "E"
+    ],
+    "cited": 44,
+    "grounded": 44,
+    "ungrounded": 0,
+    "grounded_ratio": 1,
+    "floor": 0.75,
+    "gate_verdict": "PASS",
+    "ungrounded_ids": [],
+    "retracted_cited": 0,
+    "retraction_screen_complete": true,
+    "reresolution_counts": {
+      "total": 44,
+      "verified": 44,
+      "unresolved": 0,
+      "unchecked": 0
+    },
+    "manifest_decision": "DELIVER_WITH_FLAGS",
+    "block_reasons": [],
+    "flag_reasons": [
+      "attribution_mismatch"
+    ],
+    "outcome": "DELIVER_WITH_FLAGS",
+    "stop_code": null,
+    "stops_at": null
+  },
+  "full": {
+    "sections": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "cited": 81,
+    "grounded": 54,
+    "ungrounded": 27,
+    "grounded_ratio": 0.667,
+    "floor": 0.75,
+    "gate_verdict": "UNVERIFIED",
+    "ungrounded_ids": [
+      "PMID:25000000",
+      "PMID:35000000",
+      "PMID:99012345",
+      "PMID:99234567",
+      "PMID:99456789",
+      "PubChem CID:888888888",
+      "PubChem CID:999999999",
+      "NCT:NCT09876543",
+      "NCT:NCT09912345",
+      "NCT:NCT09543210",
+      "NCT:NCT09000001",
+      "NCT:NCT09999990",
+      "ISRCTN:ISRCTN71828182",
+      "ISRCTN:ISRCTN31415926",
+      "ISRCTN:ISRCTN27182818",
+      "EudraCT:2099-000001-11",
+      "PMCID:PMC99999901",
+      "PMCID:PMC99999902",
+      "UniProt:O9ZZZ9",
+      "UniProt:P9ZZZ8",
+      "UniProt:O8ZZZ6",
+      "DOI:10.1007/s00726-021-03120-6",
+      "DOI:10.1038/s41598-099-00001-x",
+      "DOI:10.1056/NEJMoa9900001",
+      "DOI:10.1016/S0140-6736(99)99999-1",
+      "DOI:10.1001/jama.2099.00001",
+      "DOI:10.1371/journal.pmed.9999999"
+    ],
+    "retracted_cited": 9,
+    "retraction_screen_complete": false,
+    "reresolution_counts": {
+      "total": 81,
+      "verified": 57,
+      "unresolved": 23,
+      "unchecked": 1
+    },
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present",
+      "retracted_doi",
+      "retracted_pmid",
+      "retracted_pmcid"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED",
+    "stops_at": "citation gate: retracted work cited"
+  }
+}

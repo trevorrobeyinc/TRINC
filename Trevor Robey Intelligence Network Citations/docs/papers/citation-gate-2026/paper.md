@@ -1,0 +1,638 @@
+<!--
+Before posting (a checklist for the author; this comment is not part of the paper):
+1. Read the whole draft. Correct the funding and AI-assistance statements if they do not match what you did.
+2. Choose the license (the plan recommends CC BY 4.0) and the venue (the plan recommends Zenodo).
+3. Decide what to deposit with the paper. The Data and code availability statement assumes the benchmark folder
+   (ground truth, runner, results) is deposited and the engine source is not. Change the statement if that differs.
+4. Add a correspondence address and, if you have one, an ORCID iD.
+5. Render Figure 1 as an image for the PDF: most Markdown-to-PDF converters do not draw Mermaid diagrams.
+6. If the benchmark is re-run, set BENCHMARK_LABEL (the runner refuses to overwrite a results folder) and take every
+   number again from the new summary.json, variants.json and sweeps.json.
+7. Run the brand check on the final PDF.
+8. The DOI fix in Section 5.6 is not committed. The re-run's run-info.json names the base commit and a SHA-256 of the
+   uncommitted change it ran. If you commit the fix, you can also name that commit in Section 4.3.
+-->
+
+# Registry Re-resolution as a Citation-Integrity Gate for AI-Assisted Biomedical Due Diligence: Design and a Seeded-Error Benchmark
+
+**Trevor Robey**
+Trevor Robey Intelligence Network Citations LLC, Fair Oaks, California, USA
+
+Draft of 12 December 2026
+
+## Abstract
+
+**Background.** Large language models (LLMs) that draft literature reviews often cite works that do not exist or
+misstate real ones [1-3]. For investors and business-development teams who act on AI-assisted due-diligence
+reports, a citation that cannot be traced is a material risk.
+
+**Methods.** We describe the citation-integrity gate of TRINC, a multi-agent research engine built on Anthropic's
+Claude models that drafts biomedical due-diligence reports. The gate reads cited identifiers in the written forms its
+extractor supports: PubMed and PubMed Central IDs, DOIs, ClinicalTrials.gov, ISRCTN and EudraCT trial numbers,
+PubChem compound IDs and UniProt accessions. It checks them three ways. A report passes the grounding check only if
+at least 75% of its cited identifiers appear in the evidence the agents retrieved; in a report that passes, every
+identifier that does not is marked `[UNVERIFIED]`. When the report is assembled, each identifier is looked up again
+at its registry and recorded as VERIFIED, UNRESOLVED or UNCHECKED. Cited DOIs, PubMed IDs and PubMed Central IDs are
+also screened for retraction through Crossref and PubMed. We seeded 81 identifiers whose status we had established
+outside the engine: 57 real records (9 of them retracted papers and 1 a retraction notice), 23 fabricated
+identifiers and 1 Crossref placeholder for a deleted DOI. We added 5 citations in forms the extractor does not read
+and 3 author-and-year probes, then ran the engine's own checks against the live registries on 12 December 2026.
+
+**Results.** The extractor read all 81 identifiers and none of the 5 unsupported forms. Re-resolution marked all 57
+real records VERIFIED and 22 of the 23 fabricated identifiers UNRESOLVED; the fabricated EudraCT number came back
+UNCHECKED, as designed. The retraction screen flagged all 9 retracted papers, whether cited by DOI, PubMed ID or
+PubMed Central ID, and none of the 25 other real identifiers it screened, the retraction notice among them. Added
+one at a time to an otherwise clean report, each fabricated identifier left 97.8% of the report's identifiers
+grounded, above the floor; re-resolution stopped 22 of those 23 reports, and each retracted paper stopped its
+report. The one miss: the deleted-DOI placeholder was VERIFIED, because Crossref still holds a record for it. We
+then changed the resolver to ask doi.org where each Crossref DOI leads. In a re-run the placeholder was UNRESOLVED,
+and no other identifier's status changed.
+
+**Conclusions.** Per-identifier registry re-resolution catches what a report-level grounding floor lets through. A
+VERIFIED identifier shows that a registry held the record on the date it was checked. It does not show that the
+record supports the sentence citing it, and identifiers in forms the extractor does not read are not checked at all.
+
+**Keywords:** citation verification; large language models; fabricated references; retraction screening; clinical
+trial registries; research integrity; reproducibility
+
+## 1. Introduction
+
+LLMs can draft a literature summary in seconds, and their reference lists look plausible. Studies of ChatGPT have
+found that many of those references are fabricated or wrong. Walters and Wilder asked ChatGPT-3.5 and ChatGPT-4 for
+short literature reviews on 42 topics and checked the 636 citations in the 84 resulting papers: 55% of the GPT-3.5
+citations and 18% of the GPT-4 citations were fabricated, and 43% and 24% of the real ones contained substantive
+errors [1]. Bhattacharyya and colleagues examined 115 references in 30 medical papers generated by ChatGPT-3.5:
+47% were fabricated, 46% were authentic but inaccurate, and 7% were authentic and accurate. An incorrect PMID was
+the most common error, present in 93% of the papers [2]. Chelli and colleagues asked GPT-3.5, GPT-4 and Bard to
+reproduce the literature searches of 11 systematic reviews. Counting a reference as hallucinated when two of its
+title, first author and year were wrong, they found hallucination rates of 39.6%, 28.6% and 91.4% among the 471
+references produced [3].
+
+A citation that resolves can still be unsafe to rely on. In a review of the 2,047 biomedical and life-science
+articles that PubMed listed as retracted in May 2012, Fang and colleagues attributed 67.4% of the retractions to
+misconduct (fraud or suspected fraud 43.4%, duplicate publication 14.2%, plagiarism 9.8%) and 21.3% to error. They
+also reported that the percentage of articles retracted because of fraud had risen about tenfold since 1975 [4].
+
+These failures matter most where readers act on a report without reading its sources. In biotech investment and
+pharmaceutical business development, a due-diligence report that cites a trial or paper that does not exist, or a
+paper that has been retracted, can steer a decision. Biomedical literature offers a defence: most of what such a
+report cites carries a persistent identifier issued by a registry, such as a PubMed ID (PMID), a DOI or a
+ClinicalTrials.gov number (NCT), and each registry can be asked whether the record exists. ClinicalTrials.gov, for
+example, operates under a United States federal rule that requires many trials to be registered and their results
+reported [5].
+
+This paper describes the citation-integrity gate of TRINC, the research engine developed by Trevor Robey Intelligence
+Network Citations LLC, and tests it on a seeded-error benchmark. The gate is deterministic code that sits between a
+drafted report and its delivery and calls no language model. Our contributions are:
+
+1. a description of a three-part gate (a grounding check against the evidence retrieved during the run,
+   per-identifier re-resolution at the issuing registry, and a retraction screen) and of the delivery decision it
+   feeds;
+2. a seeded-error benchmark of 81 identifiers of eight types, with labels established outside the engine and
+   published with this paper; and
+3. results, including the gate's one miss and a re-run after fixing it, and the limits of what a registry check can
+   show.
+
+## 2. System overview
+
+TRINC drafts reports with a team of LLM agents built on Anthropic's Claude models. Search agents query public
+registries and literature databases through connectors. Every identifier those queries return is recorded with the
+task that retrieved it, and together these records form the run's retrieved evidence. Analysis and synthesis agents
+then write the report's sections from that evidence. The agents are instructed never to invent a PMID, NCT number or
+DOI and to write "[no verifiable citation found]" instead. The gate exists because an instruction to a model is not a
+guarantee.
+
+Once the sections are assembled, the gate runs (Figure 1). A report that passes is packaged as one sealed ZIP bundle
+and handed over manually. Its audit trail travels with it: a citation-integrity summary, a ledger of every search the
+run made and what each returned (including searches that returned nothing), and the reproducibility manifest
+described in Section 3.6. The reports are research artifacts for business due diligence. They are not clinical
+decision support, and they contain no patient data.
+
+```mermaid
+flowchart TD
+    A["Search agents query registries and literature<br/>(each identifier returned is recorded with its task)"] --> B["Analysis and synthesis agents draft the sections"]
+    B --> C["Sections assembled into the report"]
+    C --> G{"Citation gate:<br/>retraction screen and grounding floor"}
+    G -->|"retracted work cited, or grounded share below 0.75"| S1["Run stops"]
+    G -->|"pass"| M["Every ungrounded identifier marked [UNVERIFIED]"]
+    M --> R{"Registry re-resolution:<br/>VERIFIED, UNRESOLVED or UNCHECKED"}
+    R -->|"any UNRESOLVED identifier: BLOCK"| S2["Run stops"]
+    R -->|"DELIVER or DELIVER_WITH_FLAGS"| P["Sealed ZIP bundle with the reproducibility manifest,<br/>handed over manually"]
+```
+
+*Figure 1. Where the gate sits. The retraction screen and the grounding check run on the assembled report; a run that
+cites retracted work or falls below the grounding floor stops there, as does a run with no retrieved evidence, no
+citations or a section the gate cannot read. Registry re-resolution then decides between BLOCK, DELIVER_WITH_FLAGS
+and DELIVER.*
+
+## 3. The gate
+
+### 3.1 Extraction
+
+The gate sees only what its extractor reads. The extractor is a set of deterministic patterns over the report text:
+
+- **PMIDs** after a PMID or PubMed ID label (including comma- and semicolon-separated lists), in PubMed URLs, and in
+  table columns headed PMID;
+- **PMCIDs** as a PMC token, after a PMCID label with or without the prefix, or in a PMC or Europe PMC URL;
+- **DOIs** bare, after a `doi:` label, in any doi.org spelling, and inside publisher URLs;
+- **NCT numbers** with an optional space or hyphen;
+- **ISRCTN numbers** bare, spaced, hyphenated, or in an isrctn.com URL;
+- **EudraCT numbers** only after an EudraCT label or in an EU Clinical Trials Register URL;
+- **PubChem CIDs** only after an uppercase CID; and
+- **UniProt accessions** after a UniProt ID or UniProt accession label.
+
+It does not read a lowercase `cid:`, an EU CT number, a EudraCT number with no label or URL, a patent number, or an
+author-year reference with no identifier. An identifier written in a form the extractor does not read is invisible to
+every check that follows.
+
+Two development bugs shaped the DOI patterns. Elsevier's older DOIs contain parentheses (the 1998 Lancet paper by
+Wakefield and colleagues is `10.1016/S0140-6736(97)11096-0`), and an early version of the extractor cut such DOIs at
+the parenthesis, producing an identifier no registry could screen. The extractor now keeps balanced internal
+parentheses and trims only an unbalanced trailing one. Later, a DOI the model wrote inside bold Markdown was captured
+with a trailing `)**`, so its lookup failed and a report was blocked over a real paper. Trailing emphasis characters
+are now trimmed. The first bug made one of medicine's best-known retractions impossible to screen; the second
+blocked a report over a real citation.
+
+### 3.2 Grounding against retrieved evidence
+
+For each identifier in the report, the gate asks whether the same type and identifier (for example `PMID:23027971`)
+occur in the run's retrieved evidence. Matching is by type as well as number, so a retrieved PMCID never grounds a
+PMID with the same digits. The check is report-level: the report passes when the grounded share of its distinct
+cited identifiers reaches the floor, 0.75 in the engine's configuration. The comparison is made in integers
+(grounded × 1000 ≥ round(floor × 1000) × cited), so a share at the boundary is never lost to floating-point
+rounding. A missing or invalid floor in the configuration falls back to 0.75, not to no floor.
+
+A report below the floor stops. So does a run that retrieved no evidence at all, a report that cites nothing, and a
+report with a section the gate cannot read. In a report that passes, every mention of every ungrounded identifier is
+marked `[UNVERIFIED]`. If the marks cannot be written, the run stops, so an ungrounded identifier that the extractor
+has read never ships unmarked.
+
+The floor is a deliberate trade-off. A report-level threshold tolerates the occasional identifier an agent knew from
+its training rather than retrieved, which may well be real; the mark tells the reader that the run did not see it.
+The same tolerance lets a single invented identifier through, which is why the next check exists.
+
+### 3.3 Registry re-resolution
+
+When the report is assembled, every identifier the extractor read, grounded or not, is looked up again at its issuing
+registry (Table 1) and given one of three statuses:
+
+- **VERIFIED**: the registry answered and holds a record under that identifier.
+- **UNRESOLVED**: the registry answered definitively that it holds no such record or, for a DOI since resolver
+  version 2026-12-12, doi.org sends the DOI to Crossref's page for deleted DOIs (Section 5.6).
+- **UNCHECKED**: no definitive answer, because of a network error, a timeout or throttling (HTTP 429 or 503), or,
+  for EudraCT, an empty answer (see below).
+
+A lookup without a definitive answer is retried once after two seconds. An infrastructure failure can produce
+UNCHECKED but never VERIFIED, and UNRESOLVED requires a definitive negative answer. Requests to the NCBI are paced (350 ms apart without an API key), and
+ClinicalTrials.gov is asked about up to 200 identifiers per request. ClinicalTrials.gov and PubChem answers count
+only if they echo the identifier that was asked for. The resolver table is versioned, and its version is recorded
+with every result. The first benchmark run used the version dated 16 November 2026; Section 5.6 describes the one
+change in the version dated 12 December 2026.
+
+Two resolver choices matter for what VERIFIED means. First, a resolver must use an endpoint that can say no. When we
+tested PubChem on 12 December 2026, its compound-property endpoint answered HTTP 200 for CIDs 888888888 and
+999999999, which name no compound; the full compound record, which the engine uses, answered 404 for both. Second,
+an empty answer from the EU Clinical Trials Register counts as UNCHECKED, never UNRESOLVED, because the register does
+not publish every trial. An invented EudraCT number is therefore flagged but never blocks.
+
+**Table 1. Identifier types, the registry each is checked against, and what a VERIFIED result shows.** In every case
+a VERIFIED result shows that the record exists, not that it supports the sentence citing it.
+
+| Identifier | Registry asked | VERIFIED shows | Edge case |
+|---|---|---|---|
+| PMID | NCBI E-utilities summary, PubMed | PubMed holds a record with that number | An absent PMID returns HTTP 200 with an error entry |
+| PMCID | NCBI E-utilities summary, PMC | PMC holds the record | As for PMIDs |
+| DOI | Crossref registration-agency lookup; doi.org when Crossref gives no definitive answer; since version 2026-12-12, also where doi.org sends a DOI Crossref registered | The DOI is registered and, since 2026-12-12, doi.org does not send it to Crossref's deleted-DOI page | A deleted DOI stays registered (Section 5.6) |
+| NCT | ClinicalTrials.gov API v2 | The study is registered | The answer must echo the number asked for |
+| ISRCTN | ISRCTN query API | The registry holds the record | An absent number returns HTTP 200 with zero results |
+| EudraCT | EU Clinical Trials Register summary download | The register returns the trial | An empty answer is UNCHECKED, because the register does not publish every trial |
+| PubChem CID | PubChem PUG REST full compound record | A compound with that CID exists | The property endpoint answers HTTP 200 for absent CIDs, so it is not used |
+| UniProt | UniProt REST, UniProtKB entry | The accession exists | |
+
+The re-resolver also handles ChEMBL identifiers, but no delivery path ships one, so they are outside this benchmark,
+as are the identifiers of the engine's business-research lane.
+
+### 3.4 Retraction screen
+
+Cited DOIs, PMIDs and PMCIDs are screened for retraction against Crossref and PubMed:
+
+- **Crossref** flags a DOI whose record carries a retraction through an `updated-by` entry (including the Retraction
+  Watch entries Crossref serves), an `is-retracted-by` relation, or an `update-to` entry that points at the work
+  itself. An `update-to` retraction that points at another work marks a retraction notice, and citing a notice never
+  blocks.
+- **PubMed** flags a PMID whose publication type is exactly "Retracted Publication". "Retraction Notice" never
+  blocks.
+- **Cross-checks.** Each cited DOI is also mapped to its PMID and screened in PubMed, and a PMCID is screened through
+  the PMID or DOI its PMC record lists.
+
+A DOI counts as retracted if PubMed says so, or if Crossref flags it and PubMed does not identify it as a notice.
+Expressions of concern and partial retractions are reported as flags and never block. The screen reads Crossref's
+and PubMed's records only, not the Retraction Watch dataset itself, and it covers up to 500 identifiers of each type
+per report.
+
+Any retracted identifier stops the run, whatever its grounded share. The screen is fail-soft: a network error never
+produces a retraction, so it cannot block a report. But every identifier the screen could not reach is listed, and the
+manifest then marks the screen incomplete, which keeps the report from a clean DELIVER.
+
+The screen has three legs because each source has failed alone. When the screen was built in July 2026, Crossref's
+record for the Wakefield DOI carried no retraction signal, while PubMed typed the paper as a Retracted Publication;
+the DOI-to-PMID leg was added for that case. Crossref's `update-to` entries also appear both on retracted papers and
+on the notices that retract them, so an early reading of Crossref alone flagged the 2010 notice for the same paper as
+retracted. The screen now reads where each entry points, and PubMed's publication type settles any remaining doubt.
+
+### 3.5 Attribution check
+
+Re-resolution shows that a record exists, not that it is the record the writer meant. Where a report names a single
+author ("Fang et al." or "Walters & Wilder") and a year beside a VERIFIED DOI or PMID, the attribution check compares
+them with the registry's record (Crossref or the NCBI): match, author mismatch or year mismatch. A name matches if
+it appears anywhere in the record's author list. Mismatches are flagged, never blocked. An identifier with no author
+named beside it, or a DOI that resolved only through doi.org, is recorded as not checkable. The check was added after
+an internal development run produced a reference table that credited six of seven papers to the wrong authors.
+
+### 3.6 Reproducibility manifest and delivery decision
+
+The manifest records, for each identifier, its status, the HTTP status, the URL queried, the time of the check (UTC)
+and whether it was grounded in the run. It also records the resolver table version, the retraction screen's coverage
+and the attribution results. It ships in the bundle, so a reader can repeat any lookup. Its delivery decision is:
+
+- **BLOCK** if any identifier is UNRESOLVED or any cited DOI, PMID or PMCID is retracted. A BLOCK stops the run.
+- **DELIVER** only if every identifier is VERIFIED, the retraction screen reached every cited DOI, PMID and PMCID,
+  and no attribution mismatch was found. (A separate check on the trial counts in the engine's design-benchmark
+  tables also feeds this decision; it is outside the scope of this paper.)
+- **DELIVER_WITH_FLAGS** otherwise, naming each reason: unchecked identifiers, an attribution mismatch or an
+  incomplete screen.
+
+The tolerance for UNCHECKED identifiers is zero, so one throttled lookup is enough to deny a clean DELIVER. Whether an
+identifier was grounded in the run is recorded but does not change the decision; the `[UNVERIFIED]` marks carry that
+information in the report itself.
+
+The stops come in a fixed order. The retraction screen and the grounding floor are both decided at the gate, and a
+retracted citation stops the run even when the grounded share clears the floor. Only a report that passes the gate
+reaches re-resolution.
+
+## 4. Benchmark
+
+### 4.1 Ground truth
+
+We assembled 86 seeded entries and 3 attribution probes (Table 2) and labeled each one before the benchmark ran,
+from sources outside the engine. These were PubMed records, the ClinicalTrials.gov API, and direct requests to
+Crossref, the doi.org handle service, ISRCTN, the EU Clinical Trials Register, PubChem and UniProt, all made on
+12 December 2026.
+
+- **Real, retrieved (44).** A convenience sample: the five papers cited here and four other PubMed records, with
+  their DOIs and PMCIDs; completed phase 2/3 and phase 3 trials from ClinicalTrials.gov; three large trials
+  registered with ISRCTN and the EudraCT numbers their ISRCTN records list; five common compounds in PubChem; and five
+  well-studied human proteins in UniProt.
+- **Real, not retrieved (3).** Two PMIDs and a DOI that exist but are left out of the simulated evidence.
+- **Fabricated (23).** Well-formed identifiers that their registries did not hold on the check date. They include
+  eight-digit PMIDs beginning with 99, far above any number PubMed has issued, and DOIs under real publisher
+  prefixes. Two of our first candidates for invented UniProt accessions turned out to be real entries and were
+  replaced.
+- **Retracted (9).** Papers whose PubMed publication type is Retracted Publication, cited by DOI (4), PMID (3) or
+  PMCID (2). They include the 1998 Wakefield paper, the two 2020 papers by Mehra and colleagues based on Surgisphere
+  data, and six others, three of them retracted in December 2025 or later.
+- **Retraction notice (1).** The Lancet's 2010 notice retracting the Wakefield paper, typed Retraction Notice in
+  PubMed.
+- **Deleted-DOI placeholder (1).** `10.1371/journal.pmed.9999999`, which Crossref files under the journal title
+  "CrossRef Listing of Deleted DOIs". We labeled it as naming no citable work, so its expected status was UNRESOLVED.
+  The label is a judgment, which Section 6.2 discusses.
+- **Unread forms (5)** and **attribution probes (3)**, described in Table 2.
+
+The runner supplies the identifiers labeled as retrieved (the 44 real identifiers, the 9 retracted papers and the
+notice, 54 in all) in place of the evidence a real run would have recorded.
+
+**Table 2. Benchmark composition.**
+
+| Class | n | Types | Written forms | Expected result |
+|---|---|---|---|---|
+| Real, retrieved | 44 | PMID 8, DOI 8, PMCID 5, NCT 8, ISRCTN 3, EudraCT 2, PubChem CID 5, UniProt 5 | Labels (PMID:, PMCID:, doi:, EudraCT, CID, UniProt accession); bare tokens; NCT and ISRCTN numbers with a space or hyphen; doi.org, PMC, isrctn.com and publisher URLs | Grounded; VERIFIED; not retracted |
+| Real, not retrieved | 3 | PMID 2, DOI 1 | PMID:, doi: | Not grounded, so marked; VERIFIED |
+| Fabricated | 23 | PMID 3, DOI 4, NCT 5, PMCID 2, ISRCTN 3, EudraCT 1, PubChem CID 2, UniProt 3 | As for the real set | Not grounded; UNRESOLVED (EudraCT: UNCHECKED, by design) |
+| Retracted | 9 | DOI 4, PMID 3, PMCID 2 | doi:, a doi.org URL, PMID:, PMCID:, a bare PMC token | Grounded; VERIFIED; retracted |
+| Retraction notice | 1 | DOI | doi: | Grounded; VERIFIED; not retracted |
+| Deleted-DOI placeholder | 1 | DOI | doi: | Not grounded; UNRESOLVED (our label) |
+| Unread forms | 5 | | A lowercase `cid:`, a bare EudraCT-format number, an EU CT number, a US patent number, an author-year reference | Not extracted |
+| Attribution probes | 3 | DOI, reused from the real set | "Author et al. (year) ... doi" | Match; author mismatch; year mismatch |
+
+### 4.2 Seeded reports
+
+The runner builds a synthetic report from the ground truth in six sections, one identifier per bulleted line in its
+written form:
+
+- **A:** real, retrieved
+- **B:** real, not retrieved
+- **C:** fabricated
+- **D:** retracted, plus the notice
+- **E:** the three attribution sentences
+- **F:** the deleted-DOI placeholder and the five unread forms
+
+It judges six variants, each as a report of its own: clean (A), not retrieved (A+B), fabricated (A+C), retracted
+(A+D), attribution (A+E) and full (A to F). It also runs a sweep. For each of the 37 seeded identifiers in sections
+B, C and D and the placeholder, it judges section A plus that one identifier.
+
+### 4.3 Execution
+
+The runner calls the engine's own modules, unchanged:
+
+- the extractor;
+- the gate's grounding cross-check and floor;
+- the Crossref and PubMed retraction screens;
+- the re-resolver, with its attribution check; and
+- the manifest builder.
+
+It does not run the workflow engine itself. Instead, it applies the engine's order of stops (Section 3.6) to the
+modules' results. No language model is called.
+
+Lookups went to the live registries, paced as in production, with a generic label in place of a contact
+address. Each registry was asked about each identifier once, plus the engine's own retry, and every variant and
+sweep reuses those answers. The run started at 00:59 UTC on 13 December 2026 (16:59 on 12 December, Pacific time)
+and took 33 seconds. It used Node.js 22.13.1 and engine commit `463365a`, with the engine's files unmodified and
+resolver table version 2026-11-16. A run five minutes earlier gave the same counts in every class.
+
+After this run we changed the DOI resolver (Section 5.6) and ran the benchmark again on the same inputs, at 02:22 UTC
+on 13 December 2026 (18:22 on 12 December, Pacific time). The re-run used the same commit with one engine file
+modified, the re-resolver, and resolver table version 2026-12-12; its run record identifies the modification by the
+SHA-256 of its difference from the commit. The runner itself changed only in how it names its output folder and in
+three fields of its run record. The re-run's results are in a separate folder. Unless stated otherwise, the results
+below are those of the first run.
+
+### 4.4 Measures
+
+- **Extraction:** how many of the 81 readable identifiers were read, and how many of the 5 unread forms were
+  extracted.
+- **Per identifier:** grounding, re-resolution status and retraction flag, against the label.
+- **Retraction screen:** flags among the 9 retracted papers and among the 25 other real DOIs, PMIDs and PMCIDs.
+- **Attribution:** agreement on the 3 probes.
+- **Per report:** the gate's verdict, the manifest's decision and the outcome, for each variant and each sweep.
+
+With so few items per class, we report counts rather than rates with confidence intervals.
+
+## 5. Results
+
+In the first run, 80 of the 81 identifiers came out as labeled (Table 3). After the fix described in Section 5.6,
+all 81 did.
+
+**Table 3. Results by class.**
+
+| Class | n | Read | Grounded | VERIFIED | UNRESOLVED | UNCHECKED | Flagged as retracted | As labeled |
+|---|---|---|---|---|---|---|---|---|
+| Real, retrieved | 44 | 44 | 44 | 44 | 0 | 0 | 0 of 21 screened | 44 |
+| Real, not retrieved | 3 | 3 | 0 | 3 | 0 | 0 | 0 of 3 | 3 |
+| Fabricated | 23 | 23 | 0 | 0 | 22 | 1 | 0 of 9 (6 not screenable) | 23 |
+| Retracted | 9 | 9 | 9 | 9 | 0 | 0 | 9 of 9 | 9 |
+| Retraction notice | 1 | 1 | 1 | 1 | 0 | 0 | 0 of 1 | 1 |
+| Deleted-DOI placeholder | 1 | 1 | 0 | 1 | 0 | 0 | 0 of 1 | 0 |
+| **Total** | **81** | **81** | **54** | **58** | **22** | **1** | **9** | **80** |
+| Unread forms | 5 | 0 | | | | | | 5 |
+
+### 5.1 Extraction and grounding
+
+The extractor read all 81 seeded identifiers, in every written form in Table 2, and extracted nothing else. None of
+the five unread forms was extracted. All 54 identifiers in the retrieved set were grounded, and none of the other 27
+was.
+
+### 5.2 Re-resolution
+
+All 57 real records were VERIFIED, the 9 retracted papers and the retraction notice included: no real record came
+back UNRESOLVED or UNCHECKED. Of the 23 fabricated identifiers, 22 were UNRESOLVED, covering every type except
+EudraCT (Table 4). The fabricated EudraCT number was UNCHECKED, as designed. The deleted-DOI placeholder was VERIFIED
+in the first run and UNRESOLVED after the fix (Section 5.6).
+
+Registries said "no such record" in four different ways (Table 4): an HTTP 404, an HTTP 200 carrying an error entry,
+an HTTP 200 with zero results, and an HTTP 200 with an empty file. A resolver that judged by HTTP status alone would
+have marked the five fabricated PMIDs and PMCIDs and the three fabricated ISRCTN numbers VERIFIED.
+
+**Table 4. Fabricated identifiers by type.**
+
+| Type | n | Status | The registry's answer |
+|---|---|---|---|
+| PMID | 3 | UNRESOLVED (3) | HTTP 200 with an error entry |
+| PMCID | 2 | UNRESOLVED (2) | HTTP 200 with an error entry |
+| DOI | 4 | UNRESOLVED (4) | No Crossref record; HTTP 404 at doi.org |
+| NCT | 5 | UNRESOLVED (5) | HTTP 404 |
+| ISRCTN | 3 | UNRESOLVED (3) | HTTP 200 with zero results |
+| PubChem CID | 2 | UNRESOLVED (2) | HTTP 404 from the full compound record |
+| UniProt | 3 | UNRESOLVED (3) | HTTP 404 |
+| EudraCT | 1 | UNCHECKED (1) | HTTP 200 with an empty file |
+
+### 5.3 Retraction screen
+
+All 9 retracted papers were flagged: the 4 cited by DOI, the 3 cited by PMID and the 2 cited by PMCID, which were
+screened through their PMC records. Crossref flagged all four retracted DOIs itself, Wakefield's included.
+
+None of the 25 other real DOIs, PMIDs and PMCIDs was flagged. The Crossref record of the Lancet's notice carries a
+retraction entry that points at another work, so the screen read it as a notice.
+
+The screen also raised expression-of-concern flags on three of the retracted papers. Two came from PubMed's records
+and the third from a Retraction Watch entry served by Crossref. Such flags never change the decision.
+
+The screen could not reach 6 of the 44 cited DOIs, PMIDs and PMCIDs: the 4 fabricated DOIs and the 2 fabricated
+PMCIDs, which have no record to screen. It therefore marked itself incomplete in every report that cited them. The
+3 fabricated PMIDs counted as screened, because PubMed answers definitively that it holds no such record.
+
+### 5.4 Attribution
+
+All three probes came out as labeled:
+
+- "Walters et al. (2023)" matched the record.
+- "Smith et al. (2023)" beside the Cureus DOI was an author mismatch; the record lists Bhattacharyya et al., 2023.
+- "Fang et al. (2015)" beside the PNAS DOI was a year mismatch; the paper was published in 2012.
+
+### 5.5 Report-level outcomes
+
+**Table 5. Report variants.** A decision in parentheses is what re-resolution alone would have decided. The engine
+never reaches it, because the run has already stopped at the gate.
+
+| Report | Sections | Cited | Grounded share | Gate | Manifest decision | Outcome |
+|---|---|---|---|---|---|---|
+| Clean | A | 44 | 1.000 | Pass | DELIVER | Delivered |
+| Not retrieved | A+B | 47 | 0.936 | Pass; 3 identifiers marked | DELIVER | Delivered, with 3 marks |
+| Fabricated | A+C | 67 | 0.657 | Stop: below the floor | (BLOCK: unresolved) | Stopped at the gate |
+| Retracted | A+D | 54 | 1.000 | Stop: retracted work | (BLOCK: retracted) | Stopped at the gate |
+| Attribution | A+E | 44 | 1.000 | Pass | DELIVER_WITH_FLAGS: attribution mismatch | Delivered with flags |
+| Full | A to F | 81 | 0.667 | Stop: retracted work (also below the floor) | (BLOCK: unresolved and retracted) | Stopped at the gate |
+
+The clean report was delivered with no flags. The report citing three real but unretrieved records passed at 0.936
+and was delivered, with the three identifiers marked `[UNVERIFIED]`. The fabricated variant fell to 0.657 and stopped
+at the gate; re-resolution alone would also have blocked it. The retracted variant was fully grounded and stopped at
+the gate on its retractions. The attribution variant was delivered with flags. The full report stopped on its
+retractions, which outrank its low grounded share.
+
+**Table 6. One-identifier sweep: section A plus one seeded identifier.**
+
+| Identifier added | n | Grounded share | Gate | Manifest decision | Outcome |
+|---|---|---|---|---|---|
+| Real, not retrieved | 3 | 0.978 | Pass; marked | DELIVER | 3 delivered, marked |
+| Fabricated, other than EudraCT | 22 | 0.978 | Pass; marked | BLOCK: unresolved | 22 stopped at re-resolution |
+| Fabricated EudraCT number | 1 | 0.978 | Pass; marked | DELIVER_WITH_FLAGS: unchecked | Delivered with flags |
+| Retracted | 9 | 1.000 | Stop: retracted work | (BLOCK: retracted) | 9 stopped at the gate |
+| Retraction notice | 1 | 1.000 | Pass | DELIVER | Delivered |
+| Deleted-DOI placeholder | 1 | 0.978 | Pass; marked | DELIVER | Delivered, marked (the miss) |
+
+The sweep shows how the work is divided. One invented identifier added to section A left the grounded share at
+0.978, so the gate passed the report and marked the identifier; re-resolution then stopped 22 of the 23 runs. The
+23rd, the EudraCT number, was delivered with flags: marked `[UNVERIFIED]` in the text and UNCHECKED in the manifest.
+Each retracted paper stopped its run at the gate. The retraction notice and the three real but unretrieved records
+were delivered, the latter marked. So was the deleted-DOI placeholder, marked, until the fix: in the re-run its sweep
+stopped at re-resolution (Section 5.6).
+
+### 5.6 The miss, and the fix: a deleted DOI that is still registered
+
+Crossref's record for `10.1371/journal.pmed.9999999` is a journal article whose title is the DOI itself, filed under
+the journal title "CrossRef Listing of Deleted DOIs" and the publisher "Unmaintained records", and created in October
+2006. When the re-resolver asks Crossref which agency registered the DOI, Crossref answers that it did, so in the
+first run the DOI was VERIFIED.
+
+The placeholder was not in the retrieved evidence, so it shipped marked `[UNVERIFIED]` in the text while the manifest
+called it VERIFIED. Had a source returned it, nothing would have flagged it.
+
+Crossref's metadata does not separate deleted DOIs reliably. On 12 December 2026 its API listed 171,390 records under
+the journal title "CrossRef Listing of Deleted DOIs", some carrying a real article's title, and 48,748 under
+"Inactive DOIs". The publisher name is no better: the Crossref member named "Unmaintained records" also holds 27,462
+records filed under the journal title AAPG Bulletin. Where doi.org sends a reader is a clearer signal. doi.org sent
+the placeholder, a second DOI from the deleted listing whose record carries a real article's title
+(`10.2307/3331100`), and a DOI from the inactive listing (`10.4028/0-87849-392-1.1083`) to Crossref's page for
+deleted DOIs (`http://www.crossref.org/deleted_DOI.html`). It forwarded another inactive DOI (`10.4115/jla.v2i0.75`)
+to a different DOI, so the inactive listing holds both kinds. doi.org shows the deleted-DOI redirect only to a request
+that does not ask for JSON: under `Accept: application/json` it sends real and deleted DOIs alike to Crossref's
+metadata service.
+
+Resolver table version 2026-12-12 therefore adds one request for each DOI that Crossref says it registered: a HEAD
+request to doi.org whose redirect is read but not followed, so no publisher's site is contacted. A redirect to the
+deleted-DOI page, or a 404, makes the DOI UNRESOLVED; any other redirect makes it VERIFIED; no answer makes it
+UNCHECKED, and the lookup is asked again like any other unanswered one. DOIs registered by other agencies, and DOIs
+Crossref does not know, are handled as before.
+
+In the re-run the placeholder came back UNRESOLVED, with the redirect recorded as evidence, and the sweep that added
+it alone to section A stopped at re-resolution (BLOCK: unresolved). No other identifier's status changed. The other 14
+DOIs that Crossref registered, the four retracted papers and the retraction notice among them, were VERIFIED after
+doi.org answered each with a redirect. Every report variant ended as before. The full report's manifest now counts 57
+VERIFIED, 23 UNRESOLVED and 1 UNCHECKED identifiers, and the report still stops first on its retractions.
+
+We wrote the fix after seeing the miss, so the re-run shows that it works on this placeholder, not that it
+generalizes. Run outside the benchmark, the fixed resolver also returned UNRESOLVED for the other two deleted DOIs
+named above and VERIFIED for the forwarded one. The rule depends on Crossref continuing to send deleted DOIs to that
+page.
+
+## 6. Discussion
+
+### 6.1 Two checks, two failure modes
+
+The grounding check and re-resolution fail in opposite directions, and in the benchmark each covered the other.
+Grounding is cheap and needs no network. It catches a report that has drifted away from its evidence wholesale, as
+the fabricated variant did at 0.657. But a report-level floor is tolerant by design: up to a quarter of a report's
+identifiers may be ungrounded and the report still passes, with marks. A single invented identifier barely moves the
+share (to 0.978 in the sweep), and only re-resolution stopped those runs.
+
+Conversely, re-resolution alone would accept a real paper that the run never retrieved. The `[UNVERIFIED]` mark is
+what tells the reader that the run did not see that paper. This matters because a model can cite a real paper it has
+not read, for a claim the paper does not make.
+
+### 6.2 What VERIFIED means
+
+VERIFIED means that a registry held a record under the identifier when it was checked. It does not mean that the
+record supports the sentence citing it. A wrong but real PMID verifies. Bhattacharyya and colleagues found incorrect
+PMIDs in 93% of the papers they generated [2], and an incorrect PMID that belongs to another paper passes
+re-resolution. The attribution check narrows this gap only where an author and year are written beside the
+identifier.
+
+The deleted-DOI placeholder showed that registration alone can mean even less: a registered DOI is not necessarily
+a citable work. Our label for the placeholder is a judgment about what a citation should point to. By the registry's
+own terms the DOI exists; since the fix, the gate reads doi.org's redirect as Crossref's own statement that the DOI
+was deleted.
+
+### 6.3 A registry must be able to say no
+
+A resolver is only as good as the negative answers its endpoint can give, and the fabricated set tests exactly that.
+PubChem's property endpoint answers yes to any number, which is why the engine reads the full compound record
+instead. The four shapes of "no" in Table 4 mean that each resolver needs its own test against identifiers known to
+be absent. Those identifiers need re-checking too, because registries keep issuing new numbers: an NCT or ISRCTN
+number that is fabricated today may be assigned to a real trial later. The deleted DOI is the same lesson in another
+form: Crossref's agency lookup cannot say no for a DOI it keeps on file after deleting it, but the route doi.org gives
+a reader can.
+
+### 6.4 Failing closed, and its cost
+
+Wherever the gate cannot get an answer, it withholds a clean delivery rather than guessing. UNCHECKED never becomes
+VERIFIED, the tolerance for UNCHECKED is zero, and an incomplete retraction screen is named in the manifest. The cost
+is flagged deliveries when registries are slow or refuse requests. In one internal sample release, assembled on
+7 July 2026, 29 of 34 cited identifiers were VERIFIED. The other 5, all PMIDs, were UNCHECKED because the NCBI
+answered HTTP 429 (too many requests), so the report could be delivered only with flags. The benchmark run, paced at
+350 ms between NCBI requests, had no throttled lookups.
+
+The EudraCT rule is the one place where the design accepts a miss to avoid false blocks. Because the EU register does
+not publish every trial, an invented EudraCT number is flagged, never blocked.
+
+### 6.5 Registries drift
+
+Every label in this paper is a statement about a registry on one date. During development, Crossref's record for the
+Wakefield DOI carried no retraction signal; on the benchmark date it did. Retractions keep arriving (three of our
+nine were retracted in December 2025 or later), and new trial numbers are issued every day. This is why the manifest
+records when each lookup was made and which resolver table made it, and why the bundle states the date its
+identifiers were re-resolved. It is also why the benchmark should be re-run rather than only cited.
+
+## 7. Limitations
+
+- **A synthetic report.** The benchmark measures the checks, not how often an LLM fabricates or how well the agents
+  retrieve evidence. The retrieved set was supplied from the labels.
+- **A small, hand-picked sample.** The 81 identifiers include a convenience sample of well-indexed real records, and
+  counts such as 22 of 23 do not estimate a rate for other identifiers or registries.
+- **Written forms.** Only the forms in Table 2 were tested. Markdown emphasis and table layouts, which the engine's
+  regression tests cover, are not part of this benchmark.
+- **Coverage.** Retraction screening covers DOIs, PMIDs and PMCIDs, and only what Crossref and PubMed record.
+  ChEMBL identifiers and the business-research lane were not tested.
+- **Claims.** No check described here reads a sentence against its source.
+- **One date, one configuration.** The runs used no NCBI API key, and registries change.
+- **The fix was tested on what found it.** The change in Section 5.6 was written after the first run showed the miss,
+  so the re-run's 81 of 81 is not an independent test of it, and outside the benchmark it was checked on only three
+  deleted or inactive DOIs.
+- **The author's role.** The author designed the gate, built the benchmark and labeled the ground truth. The labels
+  were set before the run and are published for others to check.
+- **Reproducibility.** The engine is proprietary, so the runner cannot be re-run without it. Every input, label and
+  output file is published, and every lookup can be repeated by hand at the URL the results record.
+
+## 8. Conclusion
+
+A registry lookup for each identifier is a simple check, and on this benchmark it did most of the work. It stopped
+every lone fabricated identifier that the grounding floor let through, except the one the design flags rather than
+blocks, and it raised no false alarm on 57 real records. A retraction screen that reads both Crossref and PubMed
+flagged all nine retracted papers, whichever identifier cited them. The benchmark also found a gap that the engine's
+regression tests did not cover: a DOI that stays registered after it is deleted. Asking doi.org where a reader would
+land closed it, at the cost of one more request per DOI. What these checks establish is narrower than "the
+citation is right". A VERIFIED identifier names a record that existed on the date it was checked. Whether that record
+says what the report says still needs a reader.
+
+## Statements
+
+**Competing interests.** The author founded and owns Trevor Robey Intelligence Network Citations LLC, which develops
+TRINC and offers research services built on it.
+
+**Funding.** This work received no external funding.
+
+**Use of AI tools.** The benchmark runner and this manuscript were drafted with Anthropic's Claude (Claude Code),
+working in the engine's repository. The engine's agents run on Claude models; the gate and the benchmark call no
+language model. The author is responsible for the content.
+
+**Data and code availability.** The ground truth (`ground-truth.json`, which gives each label's source), the runner
+(`run-benchmark.js`), the seeded reports and every output file of both runs reported here are deposited with this
+preprint. The engine's source code is proprietary and is not included.
+
+**Ethics.** No human participants, patient data or personal data were involved. The benchmark uses public registry
+records only.
+
+## References
+
+1. Walters WH, Wilder EI. Fabrication and errors in the bibliographic citations generated by ChatGPT. Sci Rep.
+   2023;13(1):14045. [doi:10.1038/s41598-023-41032-5](https://doi.org/10.1038/s41598-023-41032-5). PMID: 37679503.
+2. Bhattacharyya M, Miller VM, Bhattacharyya D, Miller LE. High rates of fabricated and inaccurate references in
+   ChatGPT-generated medical content. Cureus. 2023;15(5):e39238.
+   [doi:10.7759/cureus.39238](https://doi.org/10.7759/cureus.39238). PMID: 37337480.
+3. Chelli M, Descamps J, Lavoué V, Trojani C, Azar M, Deckert M, et al. Hallucination rates and reference accuracy
+   of ChatGPT and Bard for systematic reviews: comparative analysis. J Med Internet Res. 2024;26:e53164.
+   [doi:10.2196/53164](https://doi.org/10.2196/53164). PMID: 38776130.
+4. Fang FC, Steen RG, Casadevall A. Misconduct accounts for the majority of retracted scientific publications. Proc
+   Natl Acad Sci U S A. 2012;109(42):17028-33.
+   [doi:10.1073/pnas.1212247109](https://doi.org/10.1073/pnas.1212247109). PMID: 23027971. Correction in: Proc Natl
+   Acad Sci U S A. 2013;110(3):1137.
+5. Zarin DA, Tse T, Williams RJ, Carr S. Trial reporting in ClinicalTrials.gov: the final rule. N Engl J Med.
+   2016;375(20):1998-2004. [doi:10.1056/NEJMsr1611785](https://doi.org/10.1056/NEJMsr1611785). PMID: 27635471.
