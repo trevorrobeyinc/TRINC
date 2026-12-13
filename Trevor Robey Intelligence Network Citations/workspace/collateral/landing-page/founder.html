@@ -263,8 +263,8 @@ footer p { color: var(--muted); font-size: 13px; max-width: 720px; margin-bottom
       </article>
       <article class="card">
         <h3>AI training and evaluation</h3>
-        <p>Measuring what an AI system gets right and wrong against ground truth. I built a seeded-error benchmark that shows which fabricated citations an LLM pipeline's checks catch, and which they miss.</p>
-        <p class="receipts"><b>Receipts</b><a href="#work-gate">Citation-gate benchmark</a><a href="#publications">Preprint</a></p>
+        <p>Measuring what an AI system gets right and wrong against ground truth. I built a seeded-error benchmark that shows which fabricated citations an LLM pipeline's checks catch, and which they miss. I also take on AI training and evaluation work, with the habits it rewards: check each claim against the record, leave missing data missing, and test before calling anything done.</p>
+        <p class="receipts"><b>Receipts</b><a href="#work-gate">Citation-gate benchmark</a><a href="#publications">Preprint</a><a href="#work-feed">Trial Graveyard Feed</a><a href="#work-pva">PVA Loan Closet</a></p>
       </article>
       <article class="card">
         <h3>Research integrity and biomedical data</h3>
@@ -318,11 +318,12 @@ footer p { color: var(--muted); font-size: 13px; max-width: 720px; margin-bottom
       </article>
 
       <article class="card" id="work-feed">
-        <div class="tags">Research data</div>
+        <div class="tags">Research data &middot; Data quality</div>
         <h3>Trial Graveyard Feed</h3>
         <div class="when">2026</div>
-        <p>A CSV data set of stopped clinical trials (terminated, withdrawn or suspended), grouped by therapeutic area. Each row links to the trial's ClinicalTrials.gov record and carries the sponsor's stated stop reason where the registry has one.</p>
+        <p>A CSV data set of stopped clinical trials (terminated, withdrawn or suspended), grouped by therapeutic area. Each row links to the trial's ClinicalTrials.gov record and carries the sponsor's stated stop reason.</p>
         <ul>
+          <li>Missing data stays missing: when the registry has no stop reason, the row says &ldquo;(none stated by sponsor)&rdquo; instead of a guess. In the pancreatic-cancer file that is 54 of 734 trials.</li>
           <li>Built from ClinicalTrials.gov's public API, with a refresh that stages each rebuild in a dated folder for review before anything ships.</li>
         </ul>
         <p class="status"><b>Status</b>Built; not yet listed.</p>
@@ -394,14 +395,15 @@ footer p { color: var(--muted); font-size: 13px; max-width: 720px; margin-bottom
       </article>
 
       <article class="card" id="work-pva">
-        <div class="tags">Automation &middot; Data modeling</div>
+        <div class="tags">Automation &middot; Testing</div>
         <h3>PVA Mobility Equipment Loan Closet</h3>
         <div class="when">2026</div>
         <p>A medical-equipment lending system designed for a volunteer ambulance service: staff track inventory, loans, returns, donations and support tickets in one app.</p>
         <ul>
           <li>Three layers: AppSheet for the interface and event bots, Google Sheets as the system of record, Apps Script for integration, secrets and scheduled jobs.</li>
           <li>Automated reminders for overdue equipment, and a match-before-create donor-CRM sync behind a mock/live flag, with a fail-closed webhook.</li>
-          <li>11 of 11 automated tests passing.</li>
+          <li>11 of 11 automated tests passing against a mocked CRM.</li>
+          <li>Documented in a step-by-step build guide for assembling the AppSheet front end.</li>
         </ul>
         <p class="status"><b>Status</b>Backend, integration, tests and build guide complete; the AppSheet front end assembles from the guide.</p>
         <div class="stack">Google AppSheet &middot; Google Sheets &middot; Apps Script &middot; Little Green Light API (mocked)</div>
