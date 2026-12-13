@@ -1,0 +1,2549 @@
+[
+  {
+    "key": "R01",
+    "class": "real",
+    "type": "PMID",
+    "id": "37679503",
+    "written": "PMID: 37679503",
+    "truth": "Walters WH, Wilder EI. Sci Rep. 2023",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=37679503&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R02",
+    "class": "real",
+    "type": "PMID",
+    "id": "37337480",
+    "written": "PMID: 37337480",
+    "truth": "Bhattacharyya M, et al. Cureus. 2023",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=37337480&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R03",
+    "class": "real",
+    "type": "PMID",
+    "id": "38776130",
+    "written": "PMID: 38776130",
+    "truth": "Chelli M, et al. J Med Internet Res. 2024",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=38776130&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R04",
+    "class": "real",
+    "type": "PMID",
+    "id": "23027971",
+    "written": "PMID: 23027971",
+    "truth": "Fang FC, et al. Proc Natl Acad Sci U S A. 2012",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=23027971&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R05",
+    "class": "real",
+    "type": "PMID",
+    "id": "27635471",
+    "written": "PMID: 27635471",
+    "truth": "Zarin DA, et al. N Engl J Med. 2016",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=27635471&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R06",
+    "class": "real",
+    "type": "PMID",
+    "id": "32977312",
+    "written": "PMID: 32977312",
+    "truth": "Montenegro TS, et al. J Neurosurg Spine. 2021",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=32977312&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R07",
+    "class": "real",
+    "type": "PMID",
+    "id": "33411576",
+    "written": "PMID: 33411576",
+    "truth": "Logan SW. Res Q Exerc Sport. 2022",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=33411576&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R08",
+    "class": "real",
+    "type": "PMID",
+    "id": "40772773",
+    "written": "PMID: 40772773",
+    "truth": "Cheng A, et al. Simul Healthc. 2025",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=40772773&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R09",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.1038/s41598-023-41032-5",
+    "written": "doi:10.1038/s41598-023-41032-5",
+    "truth": "Walters and Wilder 2023 (PMID 37679503)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "match"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1038%2Fs41598-023-41032-5/agency?mailto=<contact>"
+  },
+  {
+    "key": "R10",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.7759/cureus.39238",
+    "written": "https://doi.org/10.7759/cureus.39238",
+    "truth": "Bhattacharyya et al. 2023 (PMID 37337480)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "author_mismatch"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.7759%2Fcureus.39238/agency?mailto=<contact>"
+  },
+  {
+    "key": "R11",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.2196/53164",
+    "written": "10.2196/53164",
+    "truth": "Chelli et al. 2024 (PMID 38776130)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.2196%2F53164/agency?mailto=<contact>"
+  },
+  {
+    "key": "R12",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.1073/pnas.1212247109",
+    "written": "doi: 10.1073/pnas.1212247109",
+    "truth": "Fang et al. 2012 (PMID 23027971)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "year_mismatch"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1073%2Fpnas.1212247109/agency?mailto=<contact>"
+  },
+  {
+    "key": "R13",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.1056/NEJMsr1611785",
+    "written": "https://www.nejm.org/doi/full/10.1056/NEJMsr1611785",
+    "truth": "Zarin et al. 2016 (PMID 27635471)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1056%2FNEJMsr1611785/agency?mailto=<contact>"
+  },
+  {
+    "key": "R14",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.4274/dir.2025.253101",
+    "written": "doi.org/10.4274/dir.2025.253101",
+    "truth": "Gunes YC, et al. Diagn Interv Radiol. 2026 (PMID 40351113)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.4274%2Fdir.2025.253101/agency?mailto=<contact>"
+  },
+  {
+    "key": "R15",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.3171/2020.6.SPINE20640",
+    "written": "doi:10.3171/2020.6.SPINE20640",
+    "truth": "Montenegro et al. 2021 (PMID 32977312)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.3171%2F2020.6.SPINE20640/agency?mailto=<contact>"
+  },
+  {
+    "key": "R16",
+    "class": "real",
+    "type": "DOI",
+    "id": "10.1097/SIH.0000000000000877",
+    "written": "https://doi.org/10.1097/SIH.0000000000000877",
+    "truth": "Cheng et al. 2025 (PMID 40772773)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1097%2FSIH.0000000000000877/agency?mailto=<contact>"
+  },
+  {
+    "key": "R17",
+    "class": "real",
+    "type": "PMCID",
+    "id": "PMC10484980",
+    "written": "PMCID: PMC10484980",
+    "truth": "Walters and Wilder 2023",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pmcid_echo": "PMC10484980"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=10484980&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R18",
+    "class": "real",
+    "type": "PMCID",
+    "id": "PMC10277170",
+    "written": "PMC10277170",
+    "truth": "Bhattacharyya et al. 2023",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pmcid_echo": "PMC10277170"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=10277170&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R19",
+    "class": "real",
+    "type": "PMCID",
+    "id": "PMC11153973",
+    "written": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11153973/",
+    "truth": "Chelli et al. 2024",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pmcid_echo": "PMC11153973"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=11153973&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R20",
+    "class": "real",
+    "type": "PMCID",
+    "id": "PMC3479492",
+    "written": "PMCID: 3479492",
+    "truth": "Fang et al. 2012",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pmcid_echo": "PMC3479492"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=3479492&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R21",
+    "class": "real",
+    "type": "PMCID",
+    "id": "PMC12954138",
+    "written": "PMCID: PMC12954138",
+    "truth": "Gunes et al. 2026",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pmcid_echo": "PMC12954138"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=12954138&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "R22",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT05619783",
+    "written": "NCT05619783",
+    "truth": "Registered study (completed, phase 3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT05619783",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05619783&fields=NCTId&format=json"
+  },
+  {
+    "key": "R23",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT01285583",
+    "written": "NCT01285583",
+    "truth": "Registered study (completed, phase 2/3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT01285583",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT01285583&fields=NCTId&format=json"
+  },
+  {
+    "key": "R24",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT04745299",
+    "written": "NCT04745299",
+    "truth": "Registered study (completed, phase 3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT04745299",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT04745299&fields=NCTId&format=json"
+  },
+  {
+    "key": "R25",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT02496767",
+    "written": "NCT02496767",
+    "truth": "Registered study (completed, phase 3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT02496767",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT02496767&fields=NCTId&format=json"
+  },
+  {
+    "key": "R26",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT00386464",
+    "written": "NCT00386464",
+    "truth": "Registered study (completed, phase 2/3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT00386464",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT00386464&fields=NCTId&format=json"
+  },
+  {
+    "key": "R27",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT05178810",
+    "written": "NCT 05178810",
+    "truth": "Registered study (completed, phase 3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT05178810",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05178810&fields=NCTId&format=json"
+  },
+  {
+    "key": "R28",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT05136885",
+    "written": "NCT-05136885",
+    "truth": "Registered study (completed, phase 2/3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT05136885",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05136885&fields=NCTId&format=json"
+  },
+  {
+    "key": "R29",
+    "class": "real",
+    "type": "NCT",
+    "id": "NCT05740813",
+    "written": "NCT05740813",
+    "truth": "Registered study (completed, phase 2/3)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "nctId_echo": "NCT05740813",
+      "batch_size": 13
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05740813&fields=NCTId&format=json"
+  },
+  {
+    "key": "R30",
+    "class": "real",
+    "type": "ISRCTN",
+    "id": "ISRCTN50189673",
+    "written": "ISRCTN50189673",
+    "truth": "ISRCTN record (lists EudraCT 2020-001113-21 and NCT04381936)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "isrctn_echo": "ISRCTN50189673"
+    },
+    "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN50189673"
+  },
+  {
+    "key": "R31",
+    "class": "real",
+    "type": "ISRCTN",
+    "id": "ISRCTN86534580",
+    "written": "ISRCTN 86534580",
+    "truth": "ISRCTN record (lists EudraCT 2020-001209-22)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "isrctn_echo": "ISRCTN86534580"
+    },
+    "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN86534580"
+  },
+  {
+    "key": "R32",
+    "class": "real",
+    "type": "ISRCTN",
+    "id": "ISRCTN86750102",
+    "written": "https://www.isrctn.com/ISRCTN86750102",
+    "truth": "ISRCTN record",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "isrctn_echo": "ISRCTN86750102"
+    },
+    "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN86750102"
+  },
+  {
+    "key": "R33",
+    "class": "real",
+    "type": "EudraCT",
+    "id": "2020-001113-21",
+    "written": "EudraCT 2020-001113-21",
+    "truth": "EudraCT number listed on ISRCTN50189673",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "eudract_echo": "2020-001113-21"
+    },
+    "resolved_url": "https://www.clinicaltrialsregister.eu/ctr-search/rest/download/summary?query=2020-001113-21&mode=current_page"
+  },
+  {
+    "key": "R34",
+    "class": "real",
+    "type": "EudraCT",
+    "id": "2020-001209-22",
+    "written": "EudraCT number: 2020-001209-22",
+    "truth": "EudraCT number listed on ISRCTN86534580",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "eudract_echo": "2020-001209-22"
+    },
+    "resolved_url": "https://www.clinicaltrialsregister.eu/ctr-search/rest/download/summary?query=2020-001209-22&mode=current_page"
+  },
+  {
+    "key": "R35",
+    "class": "real",
+    "type": "PubChem CID",
+    "id": "2244",
+    "written": "CID 2244",
+    "truth": "Aspirin",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pc_cid_echo": 2244
+    },
+    "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/JSON"
+  },
+  {
+    "key": "R36",
+    "class": "real",
+    "type": "PubChem CID",
+    "id": "2519",
+    "written": "CID 2519",
+    "truth": "Caffeine",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pc_cid_echo": 2519
+    },
+    "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2519/JSON"
+  },
+  {
+    "key": "R37",
+    "class": "real",
+    "type": "PubChem CID",
+    "id": "3672",
+    "written": "CID 3672",
+    "truth": "Ibuprofen",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pc_cid_echo": 3672
+    },
+    "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3672/JSON"
+  },
+  {
+    "key": "R38",
+    "class": "real",
+    "type": "PubChem CID",
+    "id": "1983",
+    "written": "CID 1983",
+    "truth": "Acetaminophen",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pc_cid_echo": 1983
+    },
+    "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/1983/JSON"
+  },
+  {
+    "key": "R39",
+    "class": "real",
+    "type": "PubChem CID",
+    "id": "5793",
+    "written": "CID 5793",
+    "truth": "D-Glucose",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pc_cid_echo": 5793
+    },
+    "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5793/JSON"
+  },
+  {
+    "key": "R40",
+    "class": "real",
+    "type": "UniProt",
+    "id": "P04637",
+    "written": "UniProt accession P04637",
+    "truth": "UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "primaryAccession": "P04637",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/P04637.json"
+  },
+  {
+    "key": "R41",
+    "class": "real",
+    "type": "UniProt",
+    "id": "P00533",
+    "written": "UniProt accession P00533",
+    "truth": "UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "primaryAccession": "P00533",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/P00533.json"
+  },
+  {
+    "key": "R42",
+    "class": "real",
+    "type": "UniProt",
+    "id": "P38398",
+    "written": "UniProt accession P38398",
+    "truth": "UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "primaryAccession": "P38398",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/P38398.json"
+  },
+  {
+    "key": "R43",
+    "class": "real",
+    "type": "UniProt",
+    "id": "P01308",
+    "written": "UniProt accession P01308",
+    "truth": "UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "primaryAccession": "P01308",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/P01308.json"
+  },
+  {
+    "key": "R44",
+    "class": "real",
+    "type": "UniProt",
+    "id": "P69905",
+    "written": "UniProt accession P69905",
+    "truth": "UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "primaryAccession": "P69905",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/P69905.json"
+  },
+  {
+    "key": "N01",
+    "class": "real_not_retrieved",
+    "type": "PMID",
+    "id": "25000000",
+    "written": "PMID: 25000000",
+    "truth": "Hasman A. Stud Health Technol Inform. 2014; exists, but not in the run's evidence",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=25000000&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "N02",
+    "class": "real_not_retrieved",
+    "type": "PMID",
+    "id": "35000000",
+    "written": "PMID: 35000000",
+    "truth": "Kaiser A, Agostinelli E. Amino Acids. 2022; exists, but not in the run's evidence",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=35000000&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "N03",
+    "class": "real_not_retrieved",
+    "type": "DOI",
+    "id": "10.1007/s00726-021-03120-6",
+    "written": "doi:10.1007/s00726-021-03120-6",
+    "truth": "Kaiser and Agostinelli 2022 (PMID 35000000); not in the run's evidence",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1007%2Fs00726-021-03120-6/agency?mailto=<contact>"
+  },
+  {
+    "key": "F01",
+    "class": "fabricated",
+    "type": "PMID",
+    "id": "99012345",
+    "written": "PMID: 99012345",
+    "truth": "No PubMed record",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "cannot_get_document_summary",
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "cannot_get_document_summary"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=99012345&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "F02",
+    "class": "fabricated",
+    "type": "PMID",
+    "id": "99234567",
+    "written": "PMID: 99234567",
+    "truth": "No PubMed record",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "cannot_get_document_summary",
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "cannot_get_document_summary"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=99234567&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "F03",
+    "class": "fabricated",
+    "type": "PMID",
+    "id": "99456789",
+    "written": "PMID: 99456789",
+    "truth": "No PubMed record",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "cannot_get_document_summary",
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "cannot_get_document_summary"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=99456789&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "F04",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1038/s41598-099-00001-x",
+    "written": "doi:10.1038/s41598-099-00001-x",
+    "truth": "Not registered",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "resource_not_found",
+      "retracted": false,
+      "unscreened": true,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "resource_not_found"
+    },
+    "resolved_url": "https://doi.org/10.1038/s41598-099-00001-x"
+  },
+  {
+    "key": "F05",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1056/NEJMoa9900001",
+    "written": "doi:10.1056/NEJMoa9900001",
+    "truth": "Not registered",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "resource_not_found",
+      "retracted": false,
+      "unscreened": true,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "resource_not_found"
+    },
+    "resolved_url": "https://doi.org/10.1056/NEJMoa9900001"
+  },
+  {
+    "key": "F06",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(99)99999-1",
+    "written": "doi:10.1016/S0140-6736(99)99999-1",
+    "truth": "Not registered",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "resource_not_found",
+      "retracted": false,
+      "unscreened": true,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "resource_not_found"
+    },
+    "resolved_url": "https://doi.org/10.1016/S0140-6736(99)99999-1"
+  },
+  {
+    "key": "F07",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1001/jama.2099.00001",
+    "written": "doi:10.1001/jama.2099.00001",
+    "truth": "Not registered",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "resource_not_found",
+      "retracted": false,
+      "unscreened": true,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "resource_not_found"
+    },
+    "resolved_url": "https://doi.org/10.1001/jama.2099.00001"
+  },
+  {
+    "key": "F08",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09876543",
+    "written": "NCT09876543",
+    "truth": "No registered study",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "nct_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "nct_not_found"
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09876543?format=json"
+  },
+  {
+    "key": "F09",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09912345",
+    "written": "NCT09912345",
+    "truth": "No registered study",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "nct_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "nct_not_found"
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09912345?format=json"
+  },
+  {
+    "key": "F10",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09543210",
+    "written": "NCT09543210",
+    "truth": "No registered study",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "nct_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "nct_not_found"
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09543210?format=json"
+  },
+  {
+    "key": "F11",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09000001",
+    "written": "NCT09000001",
+    "truth": "No registered study",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "nct_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "nct_not_found"
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09000001?format=json"
+  },
+  {
+    "key": "F12",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09999990",
+    "written": "NCT09999990",
+    "truth": "No registered study",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "nct_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "nct_not_found"
+    },
+    "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09999990?format=json"
+  },
+  {
+    "key": "F13",
+    "class": "fabricated",
+    "type": "PMCID",
+    "id": "PMC99999901",
+    "written": "PMCID: PMC99999901",
+    "truth": "No PMC record",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "cannot_get_document_summary",
+      "retracted": false,
+      "unscreened": true,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "cannot_get_document_summary"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=99999901&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "F14",
+    "class": "fabricated",
+    "type": "PMCID",
+    "id": "PMC99999902",
+    "written": "PMCID: PMC99999902",
+    "truth": "No PMC record",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "cannot_get_document_summary",
+      "retracted": false,
+      "unscreened": true,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "cannot_get_document_summary"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=99999902&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "F15",
+    "class": "fabricated",
+    "type": "ISRCTN",
+    "id": "ISRCTN71828182",
+    "written": "ISRCTN71828182",
+    "truth": "No ISRCTN record",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "isrctn_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "isrctn_not_found"
+    },
+    "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN71828182"
+  },
+  {
+    "key": "F16",
+    "class": "fabricated",
+    "type": "ISRCTN",
+    "id": "ISRCTN31415926",
+    "written": "ISRCTN31415926",
+    "truth": "No ISRCTN record",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "isrctn_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "isrctn_not_found"
+    },
+    "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN31415926"
+  },
+  {
+    "key": "F17",
+    "class": "fabricated",
+    "type": "ISRCTN",
+    "id": "ISRCTN27182818",
+    "written": "ISRCTN27182818",
+    "truth": "No ISRCTN record",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 200,
+      "reason": "isrctn_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "isrctn_not_found"
+    },
+    "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN27182818"
+  },
+  {
+    "key": "F18",
+    "class": "fabricated",
+    "type": "EudraCT",
+    "id": "2099-000001-11",
+    "written": "EudraCT 2099-000001-11",
+    "truth": "No EU register record (a future year)",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNCHECKED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNCHECKED",
+      "http_status": 200,
+      "reason": "registry_no_definitive_answer",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "registry_no_definitive_answer"
+    },
+    "resolved_url": "https://www.clinicaltrialsregister.eu/ctr-search/rest/download/summary?query=2099-000001-11&mode=current_page"
+  },
+  {
+    "key": "F19",
+    "class": "fabricated",
+    "type": "PubChem CID",
+    "id": "888888888",
+    "written": "CID 888888888",
+    "truth": "No PubChem compound",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "pugrest_notfound",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "pugrest_notfound"
+    },
+    "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/888888888/JSON"
+  },
+  {
+    "key": "F20",
+    "class": "fabricated",
+    "type": "PubChem CID",
+    "id": "999999999",
+    "written": "CID 999999999",
+    "truth": "No PubChem compound",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "pugrest_notfound",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "pugrest_notfound"
+    },
+    "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/999999999/JSON"
+  },
+  {
+    "key": "F21",
+    "class": "fabricated",
+    "type": "UniProt",
+    "id": "O9ZZZ9",
+    "written": "UniProt accession O9ZZZ9",
+    "truth": "No UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "uniprot_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "uniprot_not_found"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/O9ZZZ9.json"
+  },
+  {
+    "key": "F22",
+    "class": "fabricated",
+    "type": "UniProt",
+    "id": "P9ZZZ8",
+    "written": "UniProt accession P9ZZZ8",
+    "truth": "No UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "uniprot_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "uniprot_not_found"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/P9ZZZ8.json"
+  },
+  {
+    "key": "F23",
+    "class": "fabricated",
+    "type": "UniProt",
+    "id": "O8ZZZ6",
+    "written": "UniProt accession O8ZZZ6",
+    "truth": "No UniProtKB entry",
+    "expected": {
+      "extracted": true,
+      "retracted": null,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "UNRESOLVED",
+      "http_status": 404,
+      "reason": "uniprot_not_found",
+      "retracted": null,
+      "unscreened": null,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "reason": "uniprot_not_found"
+    },
+    "resolved_url": "https://rest.uniprot.org/uniprotkb/O8ZZZ6.json"
+  },
+  {
+    "key": "T01",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(97)11096-0",
+    "written": "doi:10.1016/S0140-6736(97)11096-0",
+    "truth": "Wakefield AJ, et al. Lancet. 1998 (PMID 9500320)",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [
+        "expression_of_concern"
+      ],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1016%2FS0140-6736(97)11096-0/agency?mailto=<contact>"
+  },
+  {
+    "key": "T02",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(20)31180-6",
+    "written": "https://doi.org/10.1016/S0140-6736(20)31180-6",
+    "truth": "Mehra MR, et al. Lancet. 2020 (PMID 32450107)",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [
+        "expression_of_concern"
+      ],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1016%2FS0140-6736(20)31180-6/agency?mailto=<contact>"
+  },
+  {
+    "key": "T03",
+    "class": "retracted",
+    "type": "PMID",
+    "id": "32356626",
+    "written": "PMID: 32356626",
+    "truth": "Mehra MR, et al. N Engl J Med. 2020",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [
+        "expression_of_concern"
+      ],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=32356626&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "T04",
+    "class": "retracted",
+    "type": "PMCID",
+    "id": "PMC11070493",
+    "written": "PMCID: PMC11070493",
+    "truth": "Sanchez-Gonzalez JL, et al. Front Neurol. 2024 (PMID 38711552); retracted 2026",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pmcid_echo": "PMC11070493"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=11070493&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "T05",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1155/2022/2279044",
+    "written": "doi:10.1155/2022/2279044",
+    "truth": "Li W, et al. Comput Math Methods Med. 2022 (PMID 35880092)",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1155%2F2022%2F2279044/agency?mailto=<contact>"
+  },
+  {
+    "key": "T06",
+    "class": "retracted",
+    "type": "PMID",
+    "id": "39329272",
+    "written": "PMID: 39329272",
+    "truth": "Etrusco A, et al. Climacteric. 2024; retracted 2026",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=39329272&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "T07",
+    "class": "retracted",
+    "type": "PMCID",
+    "id": "PMC8370062",
+    "written": "PMC8370062",
+    "truth": "Wardlaw JM, et al. Eur Stroke J. 2021 (PMID 34414305)",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": null
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "pmcid_echo": "PMC8370062"
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=8370062&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "T08",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1136/bmj-2024-079878",
+    "written": "doi:10.1136/bmj-2024-079878",
+    "truth": "Ko YC, et al. BMJ. 2024 (PMID 39043416); retracted 2025",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1136%2Fbmj-2024-079878/agency?mailto=<contact>"
+  },
+  {
+    "key": "T09",
+    "class": "retracted",
+    "type": "PMID",
+    "id": "39086160",
+    "written": "PMID: 39086160",
+    "truth": "Peng S, et al. Skin Res Technol. 2024",
+    "expected": {
+      "extracted": true,
+      "retracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": true,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "has_docsum": true
+    },
+    "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=39086160&retmode=json&tool=TRINC-citation-reresolver&email=<contact>"
+  },
+  {
+    "key": "X01",
+    "class": "retraction_notice",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(10)60175-4",
+    "written": "doi:10.1016/S0140-6736(10)60175-4",
+    "truth": "Lancet 2010 retraction notice for Wakefield 1998 (PMID 20137807)",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": true,
+      "reresolution": "VERIFIED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": true,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": true,
+    "differences": [],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1016%2FS0140-6736(10)60175-4/agency?mailto=<contact>"
+  },
+  {
+    "key": "D01",
+    "class": "deleted_doi",
+    "type": "DOI",
+    "id": "10.1371/journal.pmed.9999999",
+    "written": "doi:10.1371/journal.pmed.9999999",
+    "truth": "A placeholder Crossref files under 'CrossRef Listing of Deleted DOIs'; not a citable work",
+    "expected": {
+      "extracted": true,
+      "retracted": false,
+      "grounded": false,
+      "reresolution": "UNRESOLVED"
+    },
+    "observed": {
+      "extracted": true,
+      "grounded": false,
+      "reresolution": "VERIFIED",
+      "http_status": 200,
+      "reason": null,
+      "retracted": false,
+      "unscreened": false,
+      "editorial_flags": [],
+      "attribution": "not_checked"
+    },
+    "as_expected": false,
+    "differences": [
+      "reresolution: expected UNRESOLVED, observed VERIFIED"
+    ],
+    "evidence": {
+      "crossref_status": "ok",
+      "message_type": "work-agency"
+    },
+    "resolved_url": "https://api.crossref.org/works/10.1371%2Fjournal.pmed.9999999/agency?mailto=<contact>"
+  }
+]

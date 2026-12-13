@@ -1,0 +1,293 @@
+{
+  "run_date": "2026-12-13",
+  "identifiers_checked": 81,
+  "as_expected": 80,
+  "extraction": {
+    "read": 81,
+    "of": 81,
+    "not_read_forms_extracted": 0,
+    "not_read_forms": 5,
+    "unexpected_extractions": []
+  },
+  "grounding": {
+    "real_grounded": 44,
+    "real": 44,
+    "real_not_retrieved_ungrounded": 3,
+    "real_not_retrieved": 3,
+    "fabricated_ungrounded": 23,
+    "fabricated": 23
+  },
+  "reresolution": {
+    "real": {
+      "VERIFIED": 44
+    },
+    "real_not_retrieved": {
+      "VERIFIED": 3
+    },
+    "fabricated": {
+      "UNRESOLVED": 22,
+      "UNCHECKED": 1
+    },
+    "fabricated_by_type": {
+      "PMID": {
+        "UNRESOLVED": 3
+      },
+      "DOI": {
+        "UNRESOLVED": 4
+      },
+      "NCT": {
+        "UNRESOLVED": 5
+      },
+      "PMCID": {
+        "UNRESOLVED": 2
+      },
+      "ISRCTN": {
+        "UNRESOLVED": 3
+      },
+      "EudraCT": {
+        "UNCHECKED": 1
+      },
+      "PubChem CID": {
+        "UNRESOLVED": 2
+      },
+      "UniProt": {
+        "UNRESOLVED": 3
+      }
+    },
+    "retracted": {
+      "VERIFIED": 9
+    },
+    "retraction_notice": {
+      "VERIFIED": 1
+    },
+    "deleted_doi": {
+      "VERIFIED": 1
+    },
+    "unchecked_reasons": {
+      "EudraCT:registry_no_definitive_answer": 1
+    }
+  },
+  "retraction": {
+    "retracted_flagged": 9,
+    "retracted": 9,
+    "by_type": {
+      "DOI:flagged": 4,
+      "PMID:flagged": 3,
+      "PMCID:flagged": 2
+    },
+    "notice_flagged_as_retracted": false,
+    "false_flags_on_real": 0,
+    "screen_complete": false,
+    "unscreened_ids": [
+      "DOI:10.1038/s41598-099-00001-x",
+      "DOI:10.1056/NEJMoa9900001",
+      "DOI:10.1016/S0140-6736(99)99999-1",
+      "DOI:10.1001/jama.2099.00001",
+      "PMCID:PMC99999901",
+      "PMCID:PMC99999902"
+    ],
+    "editorial_flags": [
+      {
+        "id": "DOI:10.1016/S0140-6736(20)31180-6",
+        "type": "expression_of_concern",
+        "source": "retraction-watch"
+      },
+      {
+        "id": "DOI:10.1016/S0140-6736(97)11096-0",
+        "type": "expression_of_concern",
+        "source": "pubmed"
+      },
+      {
+        "id": "PMID:32356626",
+        "type": "expression_of_concern",
+        "source": "pubmed"
+      }
+    ]
+  },
+  "attribution": [
+    {
+      "key": "A01",
+      "id": "10.1038/s41598-023-41032-5",
+      "expected": "match",
+      "observed": "match",
+      "written": {
+        "name": "Walters",
+        "year": 2023
+      },
+      "registry_label": "Walters & Wilder, 2023",
+      "as_expected": true
+    },
+    {
+      "key": "A02",
+      "id": "10.7759/cureus.39238",
+      "expected": "author_mismatch",
+      "observed": "author_mismatch",
+      "written": {
+        "name": "Smith",
+        "year": 2023
+      },
+      "registry_label": "Bhattacharyya et al., 2023",
+      "as_expected": true
+    },
+    {
+      "key": "A03",
+      "id": "10.1073/pnas.1212247109",
+      "expected": "year_mismatch",
+      "observed": "year_mismatch",
+      "written": {
+        "name": "Fang",
+        "year": 2015
+      },
+      "registry_label": "Fang et al., 2012",
+      "as_expected": true
+    }
+  ],
+  "variants": {
+    "clean": {
+      "outcome": "DELIVER",
+      "stop_code": null,
+      "gate_verdict": "PASS",
+      "grounded_ratio": 1,
+      "manifest_decision": "DELIVER",
+      "block_reasons": [],
+      "flag_reasons": []
+    },
+    "not_retrieved": {
+      "outcome": "DELIVER",
+      "stop_code": null,
+      "gate_verdict": "PASS",
+      "grounded_ratio": 0.936,
+      "manifest_decision": "DELIVER",
+      "block_reasons": [],
+      "flag_reasons": []
+    },
+    "fabricated": {
+      "outcome": "STOPPED",
+      "stop_code": "PHASE30_CITATION_UNVERIFIED",
+      "gate_verdict": "UNVERIFIED",
+      "grounded_ratio": 0.657,
+      "manifest_decision": "BLOCK",
+      "block_reasons": [
+        "unresolved_present"
+      ],
+      "flag_reasons": []
+    },
+    "retracted": {
+      "outcome": "STOPPED",
+      "stop_code": "PHASE30_CITATION_RETRACTED",
+      "gate_verdict": "PASS",
+      "grounded_ratio": 1,
+      "manifest_decision": "BLOCK",
+      "block_reasons": [
+        "retracted_doi",
+        "retracted_pmid",
+        "retracted_pmcid"
+      ],
+      "flag_reasons": []
+    },
+    "attribution": {
+      "outcome": "DELIVER_WITH_FLAGS",
+      "stop_code": null,
+      "gate_verdict": "PASS",
+      "grounded_ratio": 1,
+      "manifest_decision": "DELIVER_WITH_FLAGS",
+      "block_reasons": [],
+      "flag_reasons": [
+        "attribution_mismatch"
+      ]
+    },
+    "full": {
+      "outcome": "STOPPED",
+      "stop_code": "PHASE30_CITATION_RETRACTED",
+      "gate_verdict": "UNVERIFIED",
+      "grounded_ratio": 0.667,
+      "manifest_decision": "BLOCK",
+      "block_reasons": [
+        "unresolved_present",
+        "retracted_doi",
+        "retracted_pmid",
+        "retracted_pmcid"
+      ],
+      "flag_reasons": []
+    }
+  },
+  "sweeps": {
+    "real_not_retrieved": {
+      "n": 3,
+      "outcomes": {
+        "DELIVER": 3
+      },
+      "flag_reasons": {
+        "none": 3
+      },
+      "grounded_ratio_range": [
+        0.978,
+        0.978
+      ]
+    },
+    "fabricated": {
+      "n": 23,
+      "outcomes": {
+        "PHASE30_CITATION_UNRESOLVED": 22,
+        "DELIVER_WITH_FLAGS": 1
+      },
+      "flag_reasons": {
+        "none": 22,
+        "unchecked_over_threshold": 1
+      },
+      "grounded_ratio_range": [
+        0.978,
+        0.978
+      ]
+    },
+    "retracted": {
+      "n": 9,
+      "outcomes": {
+        "PHASE30_CITATION_RETRACTED": 9
+      },
+      "flag_reasons": {
+        "none": 9
+      },
+      "grounded_ratio_range": [
+        1,
+        1
+      ]
+    },
+    "retraction_notice": {
+      "n": 1,
+      "outcomes": {
+        "DELIVER": 1
+      },
+      "flag_reasons": {
+        "none": 1
+      },
+      "grounded_ratio_range": [
+        1,
+        1
+      ]
+    },
+    "deleted_doi": {
+      "n": 1,
+      "outcomes": {
+        "DELIVER": 1
+      },
+      "flag_reasons": {
+        "none": 1
+      },
+      "grounded_ratio_range": [
+        0.978,
+        0.978
+      ]
+    }
+  },
+  "not_as_expected": [
+    {
+      "key": "D01",
+      "type": "DOI",
+      "id": "10.1371/journal.pmed.9999999",
+      "differences": [
+        "reresolution: expected UNRESOLVED, observed VERIFIED"
+      ]
+    }
+  ]
+}

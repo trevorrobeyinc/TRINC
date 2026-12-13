@@ -1,0 +1,1521 @@
+{
+  "citations": [
+    {
+      "id": "NCT05619783",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05619783&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT05619783",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT01285583",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT01285583&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT01285583",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT04745299",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT04745299&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT04745299",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT02496767",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT02496767&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT02496767",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT00386464",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT00386464&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT00386464",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT05178810",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05178810&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT05178810",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT05136885",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05136885&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT05136885",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT05740813",
+      "type": "NCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05740813&fields=NCTId&format=json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.193Z",
+      "evidence": {
+        "nctId_echo": "NCT05740813",
+        "batch_size": 13
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "2244",
+      "type": "PubChem CID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/JSON",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.237Z",
+      "evidence": {
+        "pc_cid_echo": 2244
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT09876543",
+      "type": "NCT",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09876543?format=json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:24.300Z",
+      "evidence": {
+        "reason": "nct_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "2519",
+      "type": "PubChem CID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2519/JSON",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.348Z",
+      "evidence": {
+        "pc_cid_echo": 2519
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "3672",
+      "type": "PubChem CID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3672/JSON",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.491Z",
+      "evidence": {
+        "pc_cid_echo": 3672
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT09912345",
+      "type": "NCT",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09912345?format=json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:24.529Z",
+      "evidence": {
+        "reason": "nct_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "37679503",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=37679503&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.539Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1038/s41598-023-41032-5",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1038%2Fs41598-023-41032-5/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.586Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "match",
+        "reason": null,
+        "written": {
+          "name": "Walters",
+          "year": 2023
+        },
+        "registry_label": "Walters & Wilder, 2023"
+      }
+    },
+    {
+      "id": "NCT09543210",
+      "type": "NCT",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09543210?format=json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:24.637Z",
+      "evidence": {
+        "reason": "nct_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "1983",
+      "type": "PubChem CID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/1983/JSON",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.656Z",
+      "evidence": {
+        "pc_cid_echo": 1983
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "NCT09000001",
+      "type": "NCT",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09000001?format=json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:24.740Z",
+      "evidence": {
+        "reason": "nct_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "ISRCTN50189673",
+      "type": "ISRCTN",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN50189673",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.751Z",
+      "evidence": {
+        "isrctn_echo": "ISRCTN50189673"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "37337480",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=37337480&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.823Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "NCT09999990",
+      "type": "NCT",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://clinicaltrials.gov/api/v2/studies/NCT09999990?format=json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:24.845Z",
+      "evidence": {
+        "reason": "nct_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "10.7759/cureus.39238",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.7759%2Fcureus.39238/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:24.885Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "author_mismatch",
+        "reason": null,
+        "written": {
+          "name": "Smith",
+          "year": 2023
+        },
+        "registry_label": "Bhattacharyya et al., 2023"
+      }
+    },
+    {
+      "id": "38776130",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=38776130&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.036Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "5793",
+      "type": "PubChem CID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/5793/JSON",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.099Z",
+      "evidence": {
+        "pc_cid_echo": 5793
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "ISRCTN86534580",
+      "type": "ISRCTN",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN86534580",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.112Z",
+      "evidence": {
+        "isrctn_echo": "ISRCTN86534580"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "10.2196/53164",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.2196%2F53164/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.202Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "888888888",
+      "type": "PubChem CID",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/888888888/JSON",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:25.213Z",
+      "evidence": {
+        "reason": "pugrest_notfound"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "P04637",
+      "type": "UniProt",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/P04637.json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.233Z",
+      "evidence": {
+        "primaryAccession": "P04637",
+        "entryType": "UniProtKB reviewed (Swiss-Prot)"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "ISRCTN86750102",
+      "type": "ISRCTN",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN86750102",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.406Z",
+      "evidence": {
+        "isrctn_echo": "ISRCTN86750102"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "999999999",
+      "type": "PubChem CID",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/999999999/JSON",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:25.421Z",
+      "evidence": {
+        "reason": "pugrest_notfound"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "P00533",
+      "type": "UniProt",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/P00533.json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.441Z",
+      "evidence": {
+        "primaryAccession": "P00533",
+        "entryType": "UniProtKB reviewed (Swiss-Prot)"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "10.1073/pnas.1212247109",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1073%2Fpnas.1212247109/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.542Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "year_mismatch",
+        "reason": null,
+        "written": {
+          "name": "Fang",
+          "year": 2015
+        },
+        "registry_label": "Fang et al., 2012"
+      }
+    },
+    {
+      "id": "P38398",
+      "type": "UniProt",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/P38398.json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.641Z",
+      "evidence": {
+        "primaryAccession": "P38398",
+        "entryType": "UniProtKB reviewed (Swiss-Prot)"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "ISRCTN71828182",
+      "type": "ISRCTN",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN71828182",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.668Z",
+      "evidence": {
+        "reason": "isrctn_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "P01308",
+      "type": "UniProt",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/P01308.json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.816Z",
+      "evidence": {
+        "primaryAccession": "P01308",
+        "entryType": "UniProtKB reviewed (Swiss-Prot)"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "10.1056/NEJMsr1611785",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1056%2FNEJMsr1611785/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.840Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "ISRCTN31415926",
+      "type": "ISRCTN",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN31415926",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:25.885Z",
+      "evidence": {
+        "reason": "isrctn_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "P69905",
+      "type": "UniProt",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/P69905.json",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:26.005Z",
+      "evidence": {
+        "primaryAccession": "P69905",
+        "entryType": "UniProtKB reviewed (Swiss-Prot)"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "10.4274/dir.2025.253101",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.4274%2Fdir.2025.253101/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:26.080Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "ISRCTN27182818",
+      "type": "ISRCTN",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.isrctn.com/api/query/format/default?q=ISRCTN27182818",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:26.100Z",
+      "evidence": {
+        "reason": "isrctn_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "O9ZZZ9",
+      "type": "UniProt",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/O9ZZZ9.json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:26.164Z",
+      "evidence": {
+        "reason": "uniprot_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "2020-001113-21",
+      "type": "EudraCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.clinicaltrialsregister.eu/ctr-search/rest/download/summary?query=2020-001113-21&mode=current_page",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:26.241Z",
+      "evidence": {
+        "eudract_echo": "2020-001113-21"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "10.3171/2020.6.SPINE20640",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.3171%2F2020.6.SPINE20640/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:26.393Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1097/SIH.0000000000000877",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1097%2FSIH.0000000000000877/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:26.712Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "P9ZZZ8",
+      "type": "UniProt",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/P9ZZZ8.json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:26.812Z",
+      "evidence": {
+        "reason": "uniprot_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "10.1007/s00726-021-03120-6",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1007%2Fs00726-021-03120-6/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:26.943Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": false,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "O8ZZZ6",
+      "type": "UniProt",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://rest.uniprot.org/uniprotkb/O8ZZZ6.json",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:26.964Z",
+      "evidence": {
+        "reason": "uniprot_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "10.1038/s41598-099-00001-x",
+      "type": "DOI",
+      "status": "UNRESOLVED",
+      "resolver_type": "fallback",
+      "resolved_url": "https://doi.org/10.1038/s41598-099-00001-x",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:27.314Z",
+      "evidence": {
+        "reason": "resource_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "23027971",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=23027971&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:27.477Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 2,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1056/NEJMoa9900001",
+      "type": "DOI",
+      "status": "UNRESOLVED",
+      "resolver_type": "fallback",
+      "resolved_url": "https://doi.org/10.1056/NEJMoa9900001",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:27.613Z",
+      "evidence": {
+        "reason": "resource_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "2020-001209-22",
+      "type": "EudraCT",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.clinicaltrialsregister.eu/ctr-search/rest/download/summary?query=2020-001209-22&mode=current_page",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:27.817Z",
+      "evidence": {
+        "eudract_echo": "2020-001209-22"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "27635471",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=27635471&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:27.857Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1016/S0140-6736(99)99999-1",
+      "type": "DOI",
+      "status": "UNRESOLVED",
+      "resolver_type": "fallback",
+      "resolved_url": "https://doi.org/10.1016/S0140-6736(99)99999-1",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:27.893Z",
+      "evidence": {
+        "reason": "resource_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "32977312",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=32977312&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:28.184Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1001/jama.2099.00001",
+      "type": "DOI",
+      "status": "UNRESOLVED",
+      "resolver_type": "fallback",
+      "resolved_url": "https://doi.org/10.1001/jama.2099.00001",
+      "http_status": 404,
+      "checked_at": "2026-12-13T02:22:28.278Z",
+      "evidence": {
+        "reason": "resource_not_found"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "10.1016/S0140-6736(97)11096-0",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1016%2FS0140-6736(97)11096-0/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:28.506Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "33411576",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=33411576&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:28.525Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1016/S0140-6736(20)31180-6",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1016%2FS0140-6736(20)31180-6/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:28.751Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "40772773",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=40772773&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:28.887Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "2099-000001-11",
+      "type": "EudraCT",
+      "status": "UNCHECKED",
+      "resolver_type": "primary",
+      "resolved_url": "https://www.clinicaltrialsregister.eu/ctr-search/rest/download/summary?query=2099-000001-11&mode=current_page",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:28.947Z",
+      "evidence": {
+        "reason": "registry_no_definitive_answer"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "10.1155/2022/2279044",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1155%2F2022%2F2279044/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:28.984Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "25000000",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=25000000&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:29.229Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": false,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1136/bmj-2024-079878",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1136%2Fbmj-2024-079878/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:29.283Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "35000000",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=35000000&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:29.579Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": false,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1016/S0140-6736(10)60175-4",
+      "type": "DOI",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://api.crossref.org/works/10.1016%2FS0140-6736(10)60175-4/agency?mailto=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:29.597Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "doi_org_status": 302
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "10.1371/journal.pmed.9999999",
+      "type": "DOI",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://doi.org/10.1371/journal.pmed.9999999",
+      "http_status": 302,
+      "checked_at": "2026-12-13T02:22:29.846Z",
+      "evidence": {
+        "crossref_status": "ok",
+        "message_type": "work-agency",
+        "agency": "crossref",
+        "reason": "crossref_deleted_doi",
+        "doi_org_location": "http://www.crossref.org/deleted_DOI.html"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "99012345",
+      "type": "PMID",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=99012345&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:30.054Z",
+      "evidence": {
+        "reason": "cannot_get_document_summary"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "99234567",
+      "type": "PMID",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=99234567&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:30.284Z",
+      "evidence": {
+        "reason": "cannot_get_document_summary"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "99456789",
+      "type": "PMID",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=99456789&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:30.626Z",
+      "evidence": {
+        "reason": "cannot_get_document_summary"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "32356626",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=32356626&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:31.113Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "39329272",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=39329272&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:31.342Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "39086160",
+      "type": "PMID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=39086160&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:31.691Z",
+      "evidence": {
+        "has_docsum": true
+      },
+      "grounded_in_run": true,
+      "attempts": 1,
+      "attribution": {
+        "status": "not_checked",
+        "reason": "no_author_named",
+        "written": null,
+        "registry_label": null
+      }
+    },
+    {
+      "id": "PMC10484980",
+      "type": "PMCID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=10484980&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:34.142Z",
+      "evidence": {
+        "pmcid_echo": "PMC10484980"
+      },
+      "grounded_in_run": true,
+      "attempts": 2
+    },
+    {
+      "id": "PMC10277170",
+      "type": "PMCID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=10277170&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:34.496Z",
+      "evidence": {
+        "pmcid_echo": "PMC10277170"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "PMC11153973",
+      "type": "PMCID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=11153973&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:34.853Z",
+      "evidence": {
+        "pmcid_echo": "PMC11153973"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "PMC12954138",
+      "type": "PMCID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=12954138&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:35.188Z",
+      "evidence": {
+        "pmcid_echo": "PMC12954138"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "PMC99999901",
+      "type": "PMCID",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=99999901&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:35.538Z",
+      "evidence": {
+        "reason": "cannot_get_document_summary"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "PMC99999902",
+      "type": "PMCID",
+      "status": "UNRESOLVED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=99999902&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:35.895Z",
+      "evidence": {
+        "reason": "cannot_get_document_summary"
+      },
+      "grounded_in_run": false,
+      "attempts": 1
+    },
+    {
+      "id": "PMC11070493",
+      "type": "PMCID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=11070493&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:36.272Z",
+      "evidence": {
+        "pmcid_echo": "PMC11070493"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "PMC8370062",
+      "type": "PMCID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=8370062&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:36.596Z",
+      "evidence": {
+        "pmcid_echo": "PMC8370062"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    },
+    {
+      "id": "PMC3479492",
+      "type": "PMCID",
+      "status": "VERIFIED",
+      "resolver_type": "primary",
+      "resolved_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pmc&id=3479492&retmode=json&tool=TRINC-citation-reresolver&email=<contact>",
+      "http_status": 200,
+      "checked_at": "2026-12-13T02:22:36.945Z",
+      "evidence": {
+        "pmcid_echo": "PMC3479492"
+      },
+      "grounded_in_run": true,
+      "attempts": 1
+    }
+  ],
+  "summary": {
+    "report_id": "benchmark-full",
+    "delivery_id": "benchmark-full",
+    "engine_version": null,
+    "resolver_table_version": "2026-12-12",
+    "as_of": "2026-12-13",
+    "verification_started_at": "2026-12-13T02:22:23.868Z",
+    "verification_completed_at": "2026-12-13T02:22:51.385Z",
+    "counts": {
+      "total": 81,
+      "verified": 57,
+      "unresolved": 23,
+      "unchecked": 1
+    },
+    "by_type": {
+      "NCT": {
+        "total": 13,
+        "verified": 8,
+        "unresolved": 5,
+        "unchecked": 0
+      },
+      "PubChem CID": {
+        "total": 7,
+        "verified": 5,
+        "unresolved": 2,
+        "unchecked": 0
+      },
+      "PMID": {
+        "total": 16,
+        "verified": 13,
+        "unresolved": 3,
+        "unchecked": 0
+      },
+      "DOI": {
+        "total": 19,
+        "verified": 14,
+        "unresolved": 5,
+        "unchecked": 0
+      },
+      "ISRCTN": {
+        "total": 6,
+        "verified": 3,
+        "unresolved": 3,
+        "unchecked": 0
+      },
+      "UniProt": {
+        "total": 8,
+        "verified": 5,
+        "unresolved": 3,
+        "unchecked": 0
+      },
+      "EudraCT": {
+        "total": 3,
+        "verified": 2,
+        "unresolved": 0,
+        "unchecked": 1
+      },
+      "PMCID": {
+        "total": 9,
+        "verified": 7,
+        "unresolved": 2,
+        "unchecked": 0
+      }
+    },
+    "verified_ratio": 0.704,
+    "unresolved_ratio": 0.284,
+    "unchecked_ratio": 0.012,
+    "delivery_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present",
+      "retracted_doi",
+      "retracted_pmid",
+      "retracted_pmcid"
+    ],
+    "flag_reasons": [],
+    "retraction_screen": {
+      "checked": false,
+      "retracted_dois": [
+        "10.1016/S0140-6736(97)11096-0",
+        "10.1016/S0140-6736(20)31180-6",
+        "10.1155/2022/2279044",
+        "10.1136/bmj-2024-079878"
+      ],
+      "retracted_pmids": [
+        "32356626",
+        "39329272",
+        "39086160"
+      ],
+      "retracted_pmcids": [
+        "PMC11070493",
+        "PMC8370062"
+      ],
+      "unscreened_ids": [
+        "DOI:10.1038/s41598-099-00001-x",
+        "DOI:10.1056/NEJMoa9900001",
+        "DOI:10.1016/S0140-6736(99)99999-1",
+        "DOI:10.1001/jama.2099.00001",
+        "PMCID:PMC99999901",
+        "PMCID:PMC99999902"
+      ],
+      "cited": 44
+    },
+    "gate_crosscheck": {
+      "cited": 81,
+      "grounded": 54,
+      "ungrounded": 27,
+      "grounded_ratio": 0.667,
+      "min_grounded_ratio": 0.75
+    },
+    "thresholds": {
+      "max_unchecked_ratio": 0,
+      "block_on_unresolved": true
+    },
+    "environment": {
+      "offline": false
+    },
+    "reresolution_completed": true,
+    "attribution_check": {
+      "checked": true,
+      "counts": {
+        "cited": 27,
+        "checked": 3,
+        "matched": 1,
+        "mismatched": 2,
+        "mismatched_works": 2,
+        "not_checked": 24
+      },
+      "mismatches": [
+        {
+          "id": "10.7759/cureus.39238",
+          "type": "DOI",
+          "kind": "author_mismatch",
+          "written": {
+            "name": "Smith",
+            "year": 2023
+          },
+          "registry_label": "Bhattacharyya et al., 2023"
+        },
+        {
+          "id": "10.1073/pnas.1212247109",
+          "type": "DOI",
+          "kind": "year_mismatch",
+          "written": {
+            "name": "Fang",
+            "year": 2015
+          },
+          "registry_label": "Fang et al., 2012"
+        }
+      ],
+      "marked_lines": null,
+      "error": null
+    }
+  }
+}

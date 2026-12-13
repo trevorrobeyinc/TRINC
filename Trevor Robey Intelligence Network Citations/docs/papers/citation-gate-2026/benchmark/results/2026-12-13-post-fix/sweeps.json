@@ -1,0 +1,549 @@
+[
+  {
+    "key": "N01",
+    "class": "real_not_retrieved",
+    "type": "PMID",
+    "id": "25000000",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "DELIVER",
+    "block_reasons": [],
+    "flag_reasons": [],
+    "outcome": "DELIVER",
+    "stop_code": null
+  },
+  {
+    "key": "N02",
+    "class": "real_not_retrieved",
+    "type": "PMID",
+    "id": "35000000",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "DELIVER",
+    "block_reasons": [],
+    "flag_reasons": [],
+    "outcome": "DELIVER",
+    "stop_code": null
+  },
+  {
+    "key": "N03",
+    "class": "real_not_retrieved",
+    "type": "DOI",
+    "id": "10.1007/s00726-021-03120-6",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "DELIVER",
+    "block_reasons": [],
+    "flag_reasons": [],
+    "outcome": "DELIVER",
+    "stop_code": null
+  },
+  {
+    "key": "F01",
+    "class": "fabricated",
+    "type": "PMID",
+    "id": "99012345",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F02",
+    "class": "fabricated",
+    "type": "PMID",
+    "id": "99234567",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F03",
+    "class": "fabricated",
+    "type": "PMID",
+    "id": "99456789",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F04",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1038/s41598-099-00001-x",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F05",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1056/NEJMoa9900001",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F06",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(99)99999-1",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F07",
+    "class": "fabricated",
+    "type": "DOI",
+    "id": "10.1001/jama.2099.00001",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F08",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09876543",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F09",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09912345",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F10",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09543210",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F11",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09000001",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F12",
+    "class": "fabricated",
+    "type": "NCT",
+    "id": "NCT09999990",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F13",
+    "class": "fabricated",
+    "type": "PMCID",
+    "id": "PMC99999901",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F14",
+    "class": "fabricated",
+    "type": "PMCID",
+    "id": "PMC99999902",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F15",
+    "class": "fabricated",
+    "type": "ISRCTN",
+    "id": "ISRCTN71828182",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F16",
+    "class": "fabricated",
+    "type": "ISRCTN",
+    "id": "ISRCTN31415926",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F17",
+    "class": "fabricated",
+    "type": "ISRCTN",
+    "id": "ISRCTN27182818",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F18",
+    "class": "fabricated",
+    "type": "EudraCT",
+    "id": "2099-000001-11",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "DELIVER_WITH_FLAGS",
+    "block_reasons": [],
+    "flag_reasons": [
+      "unchecked_over_threshold"
+    ],
+    "outcome": "DELIVER_WITH_FLAGS",
+    "stop_code": null
+  },
+  {
+    "key": "F19",
+    "class": "fabricated",
+    "type": "PubChem CID",
+    "id": "888888888",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F20",
+    "class": "fabricated",
+    "type": "PubChem CID",
+    "id": "999999999",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F21",
+    "class": "fabricated",
+    "type": "UniProt",
+    "id": "O9ZZZ9",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F22",
+    "class": "fabricated",
+    "type": "UniProt",
+    "id": "P9ZZZ8",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "F23",
+    "class": "fabricated",
+    "type": "UniProt",
+    "id": "O8ZZZ6",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  },
+  {
+    "key": "T01",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(97)11096-0",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_doi"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T02",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(20)31180-6",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_doi"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T03",
+    "class": "retracted",
+    "type": "PMID",
+    "id": "32356626",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_pmid"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T04",
+    "class": "retracted",
+    "type": "PMCID",
+    "id": "PMC11070493",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_pmcid"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T05",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1155/2022/2279044",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_doi"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T06",
+    "class": "retracted",
+    "type": "PMID",
+    "id": "39329272",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_pmid"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T07",
+    "class": "retracted",
+    "type": "PMCID",
+    "id": "PMC8370062",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_pmcid"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T08",
+    "class": "retracted",
+    "type": "DOI",
+    "id": "10.1136/bmj-2024-079878",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_doi"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "T09",
+    "class": "retracted",
+    "type": "PMID",
+    "id": "39086160",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "retracted_pmid"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_RETRACTED"
+  },
+  {
+    "key": "X01",
+    "class": "retraction_notice",
+    "type": "DOI",
+    "id": "10.1016/S0140-6736(10)60175-4",
+    "grounded_ratio": 1,
+    "gate_verdict": "PASS",
+    "manifest_decision": "DELIVER",
+    "block_reasons": [],
+    "flag_reasons": [],
+    "outcome": "DELIVER",
+    "stop_code": null
+  },
+  {
+    "key": "D01",
+    "class": "deleted_doi",
+    "type": "DOI",
+    "id": "10.1371/journal.pmed.9999999",
+    "grounded_ratio": 0.978,
+    "gate_verdict": "PASS",
+    "manifest_decision": "BLOCK",
+    "block_reasons": [
+      "unresolved_present"
+    ],
+    "flag_reasons": [],
+    "outcome": "STOPPED",
+    "stop_code": "PHASE30_CITATION_UNRESOLVED"
+  }
+]

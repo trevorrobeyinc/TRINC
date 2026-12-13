@@ -29,7 +29,8 @@ const {
 const STATUS = Object.freeze({ VERIFIED: "VERIFIED", UNRESOLVED: "UNRESOLVED", UNCHECKED: "UNCHECKED" });
 // 2026-11-16 (Tier 2): PMCID, ISRCTN and EudraCT resolvers added (T2-16); ChEMBL through its id lookup,
 // a UniProt 404 UNRESOLVED and a PubChem 503 rate_limited (T2-3).
-const RESOLVER_TABLE_VERSION = "2026-11-16";
+// 2026-12-12: a Crossref DOI that doi.org sends to Crossref's deleted-DOI page is UNRESOLVED (routeCrossrefDoi).
+const RESOLVER_TABLE_VERSION = "2026-12-12";
 
 function normType(type) {
   const t = String(type == null ? "" : type).trim().toUpperCase();
@@ -87,6 +88,30 @@ function maskKeys(url) {
   return String(url).replace(/([?&](?:registrationkey|key|api_key)=)[^&]+/gi, "$1***");
 }
 
+// A DOI Crossref has deleted stays registered: /agency still answers "crossref", so registration alone marked it
+// VERIFIED (found by the citation-gate benchmark, docs/papers/citation-gate-2026/). doi.org sends such a DOI to
+// Crossref's own deleted-DOI page (read live 2026-12-12: 10.1371/journal.pmed.9999999 and 10.2307/3331100 answer
+// 302 http://www.crossref.org/deleted_DOI.html). The route is the signal, not the record: Crossref files 171,390
+// placeholders under the journal title "CrossRef Listing of Deleted DOIs", but of the DOIs it files under
+// "Inactive DOIs" some forward to a live DOI (10.4115/jla.v2i0.75 -> 10.4115/jla.2010.2.8) and some go to the
+// deleted page (10.4028/0-87849-392-1.1083), so no journal title separates them.
+function isCrossrefDeletedDoiPage(location) {
+  if (!location) return false;
+  try {
+    const u = new URL(String(location), "https://doi.org/");
+    return /(^|\.)crossref\.org$/i.test(u.hostname) && /\/deleted_doi\.html$/i.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function headerValue(res, name) {
+  const h = res && res.headers;
+  if (!h) return null;
+  if (typeof h.get === "function") return h.get(name);
+  return h[name] || h[String(name).toLowerCase()] || null;
+}
+
 function createCitationReresolver(options = {}) {
   const logger = options.logger && typeof options.logger.warn === "function"
     ? options.logger
@@ -132,14 +157,14 @@ function createCitationReresolver(options = {}) {
 
   const UA = `TRINC/1.0 (mailto:${contactEmail})`;
 
-  async function doFetch(url, { method = "GET", userAgent, accept = "application/json" } = {}) {
+  async function doFetch(url, { method = "GET", userAgent, accept = "application/json", redirect = "follow" } = {}) {
     if (typeof fetchImpl !== "function") return { networkError: true, error: "no fetch implementation" };
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       return await fetchImpl(url, {
         method,
-        redirect: "follow",
+        redirect,
         signal: controller.signal,
         headers: { "User-Agent": userAgent || UA, Accept: accept },
       });
@@ -197,6 +222,30 @@ function createCitationReresolver(options = {}) {
     return { status: STATUS.VERIFIED, http_status: 200, resolved_url, evidence: { has_docsum: true }, attempts };
   }
 
+  // 2026-12-12: where doi.org sends a DOI Crossref registered (see isCrossrefDeletedDoiPage). One HEAD request whose
+  // redirect is read, never followed, so nothing reaches the publisher's site. It asks for */* because under
+  // application/json doi.org content-negotiates to Crossref's metadata API and the deleted page never shows (read
+  // live 2026-12-12). The deleted page or doi.org's 404 -> UNRESOLVED; any other route -> VERIFIED; no answer ->
+  // UNCHECKED with the transport reason, which the deferred retry asks again: a Crossref DOI is VERIFIED only once
+  // doi.org has said where it leads.
+  async function routeCrossrefDoi(id, crUrl, evidence) {
+    const routeUrl = `https://doi.org/${id}`;
+    const res = await doFetch(routeUrl, { method: "HEAD", redirect: "manual", accept: "*/*" });
+    const t = classifyTransport(res);
+    if (t) return { status: STATUS.UNCHECKED, http_status: res.status || null, resolved_url: routeUrl, resolver_type: "primary", evidence: { ...evidence, ...t, step: "doi_org_route" } };
+    const location = headerValue(res, "location");
+    if (isCrossrefDeletedDoiPage(location)) {
+      return { status: STATUS.UNRESOLVED, http_status: res.status, resolved_url: routeUrl, resolver_type: "primary", evidence: { ...evidence, reason: "crossref_deleted_doi", doi_org_location: String(location) } };
+    }
+    if (res.status === 404) {
+      return { status: STATUS.UNRESOLVED, http_status: 404, resolved_url: routeUrl, resolver_type: "primary", evidence: { ...evidence, reason: "resource_not_found", step: "doi_org_route" } };
+    }
+    if (res.status >= 200 && res.status < 400) {
+      return { status: STATUS.VERIFIED, http_status: 200, resolved_url: crUrl, resolver_type: "primary", evidence: { ...evidence, doi_org_status: res.status } };
+    }
+    return { status: STATUS.UNCHECKED, http_status: res.status, resolved_url: routeUrl, resolver_type: "primary", evidence: { ...evidence, reason: "unexpected_status", step: "doi_org_route" } };
+  }
+
   async function resolveDOI(id) {
     const crUrl = `https://api.crossref.org/works/${encodeURIComponent(id)}/agency?mailto=${encodeURIComponent(contactEmail)}`;
     const res = await doFetch(crUrl);
@@ -205,7 +254,12 @@ function createCitationReresolver(options = {}) {
     if (res.status === 200) {
       const body = await safeJson(res);
       if (body && body.status === "ok" && body["message-type"] === "work-agency") {
-        return { status: STATUS.VERIFIED, http_status: 200, resolved_url: crUrl, resolver_type: "primary", evidence: { crossref_status: "ok", message_type: "work-agency" } };
+        const agency = body.message && body.message.agency && body.message.agency.id
+          ? String(body.message.agency.id).toLowerCase()
+          : null;
+        const evidence = { crossref_status: "ok", message_type: "work-agency", ...(agency ? { agency } : {}) };
+        if (agency === "crossref") return routeCrossrefDoi(id, crUrl, evidence);
+        return { status: STATUS.VERIFIED, http_status: 200, resolved_url: crUrl, resolver_type: "primary", evidence };
       }
       return { status: STATUS.UNCHECKED, http_status: 200, resolved_url: crUrl, resolver_type: "primary", evidence: { reason: "unparseable" } };
     }

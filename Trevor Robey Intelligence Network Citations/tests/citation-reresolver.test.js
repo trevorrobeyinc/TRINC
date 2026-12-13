@@ -13,7 +13,10 @@ function mockFetch(routes, counter) {
       if (url.includes(r.match)) {
         if (r.throw) throw new Error("network down");
         if (r.abort) { const e = new Error("aborted"); e.name = "AbortError"; throw e; }
-        return { status: r.status, json: async () => r.body, text: async () => JSON.stringify(r.body) };
+        const res = { status: r.status, json: async () => r.body, text: async () => JSON.stringify(r.body) };
+        // Response headers only where a route sets them (a redirect's Location), so every other route keeps its shape.
+        if (r.headers) res.headers = { get: (name) => r.headers[String(name).toLowerCase()] || null };
+        return res;
       }
     }
     throw new Error("no mock route for " + url);
@@ -94,6 +97,82 @@ test("DOI: crossref 404 -> doi.org 404 -> UNRESOLVED", async () => {
     { match: "doi.org", status: 404, body: {} },
   ]).resolveOne({ type: "DOI", id: "10.1038/this-does-not-exist" });
   assert.equal(r.status, "UNRESOLVED");
+});
+
+// 2026-12-12: a DOI Crossref has deleted stays registered (/agency answers "crossref"), and doi.org sends it to
+// Crossref's deleted-DOI page (read live 2026-12-12; found by the benchmark in docs/papers/citation-gate-2026/).
+const CROSSREF_AGENCY = { status: "ok", "message-type": "work-agency", message: { agency: { id: "crossref", label: "Crossref" } } };
+test("DOI: a Crossref DOI that doi.org sends to Crossref's deleted-DOI page -> UNRESOLVED crossref_deleted_doi", async () => {
+  const r = await rr([
+    { match: "/agency", status: 200, body: CROSSREF_AGENCY },
+    { match: "doi.org/", status: 302, headers: { location: "http://www.crossref.org/deleted_DOI.html" }, body: {} },
+  ]).resolveOne({ type: "DOI", id: "10.1371/journal.pmed.9999999" });
+  assert.equal(r.status, "UNRESOLVED");
+  assert.equal(r.evidence.reason, "crossref_deleted_doi");
+  assert.equal(r.evidence.agency, "crossref");
+  assert.equal(r.resolved_url, "https://doi.org/10.1371/journal.pmed.9999999", "the manifest points at the route a reader can repeat");
+});
+test("DOI: a Crossref DOI that doi.org routes to its publisher -> VERIFIED primary; the redirect is read, never followed", async () => {
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    seen.push({ url, init });
+    if (url.includes("/agency")) return { status: 200, json: async () => CROSSREF_AGENCY };
+    if (url.startsWith("https://doi.org/")) {
+      const location = "https://pnas.org/doi/full/10.1073/pnas.1212247109";
+      return { status: 302, headers: { get: (name) => (String(name).toLowerCase() === "location" ? location : null) }, json: async () => ({}) };
+    }
+    throw new Error("no route for " + url);
+  };
+  const r = await createCitationReresolver({ fetchImpl, nowIso: NOW, sleep: async () => {} }).resolveOne({ type: "DOI", id: "10.1073/pnas.1212247109" });
+  assert.equal(r.status, "VERIFIED");
+  assert.equal(r.resolver_type, "primary");
+  assert.equal(r.evidence.doi_org_status, 302);
+  assert.equal(seen.length, 2, "the agency lookup and one doi.org request");
+  const route = seen[1].init;
+  assert.equal(route.method, "HEAD");
+  assert.equal(route.redirect, "manual", "the publisher's site is never fetched");
+  assert.equal(route.headers.Accept, "*/*", "under application/json doi.org content-negotiates and hides the deleted page");
+});
+test("DOI: doi.org's 404 for a Crossref DOI -> UNRESOLVED; an unanswered route check -> UNCHECKED, never VERIFIED", async () => {
+  const gone = await rr([
+    { match: "/agency", status: 200, body: CROSSREF_AGENCY },
+    { match: "doi.org/", status: 404, body: {} },
+  ]).resolveOne({ type: "DOI", id: "10.1038/gone" });
+  assert.equal(gone.status, "UNRESOLVED");
+  assert.equal(gone.evidence.reason, "resource_not_found");
+  const silent = await rr([
+    { match: "/agency", status: 200, body: CROSSREF_AGENCY },
+    { match: "doi.org/", abort: true },
+  ]).resolveOne({ type: "DOI", id: "10.1073/pnas.1212247109" });
+  assert.equal(silent.status, "UNCHECKED");
+  assert.equal(silent.evidence.reason, "timeout");
+  assert.equal(silent.evidence.step, "doi_org_route");
+});
+test("DOI: the deferred retry asks doi.org again and settles the status", async () => {
+  let routeCalls = 0;
+  const fetchImpl = async (url) => {
+    if (url.includes("/agency")) return { status: 200, json: async () => CROSSREF_AGENCY };
+    if (url.startsWith("https://doi.org/")) {
+      routeCalls += 1;
+      if (routeCalls === 1) { const e = new Error("aborted"); e.name = "AbortError"; throw e; }
+      return { status: 302, headers: { get: () => "http://www.crossref.org/deleted_DOI.html" }, json: async () => ({}) };
+    }
+    throw new Error("no route for " + url);
+  };
+  const [r] = await createCitationReresolver({ fetchImpl, nowIso: NOW, sleep: async () => {} })
+    .resolveAll([{ type: "DOI", id: "10.1371/journal.pmed.9999999" }]);
+  assert.equal(routeCalls, 2);
+  assert.equal(r.status, "UNRESOLVED");
+  assert.equal(r.evidence.reason, "crossref_deleted_doi");
+  assert.equal(r.attempts, 2);
+});
+test("DOI: another agency's DOI is not routed through doi.org (one request)", async () => {
+  const counter = { n: 0 };
+  const datacite = { status: "ok", "message-type": "work-agency", message: { agency: { id: "datacite", label: "DataCite" } } };
+  const r = await rr([{ match: "/agency", status: 200, body: datacite }], counter).resolveOne({ type: "DOI", id: "10.5061/dryad.abc123" });
+  assert.equal(r.status, "VERIFIED");
+  assert.equal(r.evidence.agency, "datacite");
+  assert.equal(counter.n, 1);
 });
 
 test("NCT: id echo match -> VERIFIED", async () => {

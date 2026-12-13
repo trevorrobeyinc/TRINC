@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-12-13T00:59:21.589Z",
+  "live_checks_completed_at": "2026-12-13T00:59:54.125Z",
+  "finished_at": "2026-12-13T00:59:54.714Z",
+  "node": "v22.13.1",
+  "engine_commit": "463365aeb26fbb8365ef9874ae1cddecff8660ab",
+  "engine_files_unmodified": true,
+  "resolver_table_version": "2026-11-16",
+  "grounded_floor": 0.75,
+  "ncbi_api_key_used": false,
+  "ncbi_min_request_interval_ms": 350,
+  "contact": "generic label (citation-benchmark)",
+  "redaction": "The contact address in request URLs (email=, mailto=) is replaced with <contact>.",
+  "logged_events": 0,
+  "events": []
+}
