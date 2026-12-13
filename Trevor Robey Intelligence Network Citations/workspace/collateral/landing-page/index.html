@@ -3,19 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trevor Robey, INC. — Citation-Backed Biomedical Due Diligence | Trevor Robey Intelligence Network Citations LLC</title>
-<meta name="description" content="Autonomous multi-agent research engine producing citation-backed pharmacovigilance, drug discovery, and clinical trial intelligence. Every cited PMID, NCT, and DOI is re-resolved against its issuing registry when the report is assembled and recorded VERIFIED, UNRESOLVED, or UNCHECKED in a Reproducibility Manifest.">
+<title>Trevor Robey, INC. — Citation-Traced Biomedical Due Diligence | Trevor Robey Intelligence Network Citations LLC</title>
+<meta name="description" content="Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included.">
+<link rel="canonical" href="https://trevorobeyinc.com/">
 <meta property="og:title" content="Trevor Robey, INC.">
-<meta property="og:description" content="Citation-backed biomedical intelligence. Every cited PMID, NCT, and DOI re-resolved against its issuing registry when the report is assembled, with a Reproducibility Manifest. INC = Intelligence Network Citations.">
+<meta property="og:description" content="Every citation, checked. Every risk, named. In days, not weeks.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://trevorobeyinc.com">
+<meta property="og:url" content="https://trevorobeyinc.com/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230a0a0f'/><g fill='%234a90d9'><rect x='3' y='9' width='10' height='2'/><rect x='7' y='11' width='2' height='9'/><rect x='15' y='9' width='2' height='11'/><rect x='17' y='9' width='6' height='2'/><rect x='21' y='11' width='2' height='4'/><rect x='17' y='13' width='6' height='2'/><polygon points='19,15 21,15 23,20 21,20'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Trevor Robey, INC.">
-<meta name="twitter:description" content="Citation-backed biomedical intelligence. citations per report (count varies by topic; each grounded in retrieved evidence). INC = Intelligence Network Citations.">
+<meta name="twitter:description" content="Every citation, checked. Every risk, named. In days, not weeks.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://trevorobeyinc.com/#organization",
+  "name": "Trevor Robey Intelligence Network Citations LLC",
+  "alternateName": "Trevor Robey, INC.",
+  "url": "https://trevorobeyinc.com/",
+  "email": "trevor@trevorobeyinc.com",
+  "slogan": "Every citation, checked. Every risk, named. In days, not weeks.",
+  "founder": {
+    "@type": "Person",
+    "@id": "https://trevorobeyinc.com/founder#person",
+    "name": "Trevor Robey",
+    "url": "https://trevorobeyinc.com/founder"
+  }
+}
+</script>
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -169,55 +188,34 @@ section {
   margin-bottom: 40px;
 }
 
-/* ── Products Grid ── */
-.products-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.product-card {
+/* ── About the founder ── */
+.founder-block {
   background: var(--card);
   border: 1px solid var(--card-border);
   padding: 28px;
+  max-width: 760px;
 }
 
-.product-card h3 {
+.founder-block .lockup {
   font-size: 17px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.product-card .stat {
-  font-family: var(--font-data);
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--accent);
   margin-bottom: 12px;
 }
 
-.product-card .stat-label {
-  font-family: var(--font-data);
-  font-size: 11px;
+.founder-block .lockup strong { font-weight: 600; }
+.founder-block .lockup span { color: var(--text-secondary); }
+
+.founder-block p {
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-size: 15px;
+  margin-bottom: 20px;
 }
 
-.product-card p {
+.founder-block .cta-secondary { margin-left: 0; }
+
+.offer-note {
   color: var(--text-secondary);
   font-size: 14px;
-  margin-top: 12px;
-  line-height: 1.6;
-}
-
-.product-card .sources {
-  font-family: var(--font-data);
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--card-border);
+  margin-top: 24px;
 }
 
 /* ── How It Works ── */
@@ -336,7 +334,7 @@ section {
 /* ── Pricing ── */
 .pricing-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 
@@ -346,9 +344,13 @@ section {
   padding: 36px 28px;
 }
 
+/* The primary SKU takes the full row: its three-tier price needs one line. */
 .pricing-card.featured {
   border-color: var(--accent);
+  grid-column: 1 / -1;
 }
+
+.pricing-card.featured ul { max-width: 760px; }
 
 .pricing-card h3 {
   font-size: 17px;
@@ -363,6 +365,8 @@ section {
   color: var(--accent);
   margin-bottom: 4px;
 }
+
+.pricing-card .price .tier { white-space: nowrap; }
 
 .pricing-card .price-unit {
   font-family: var(--font-data);
@@ -425,7 +429,6 @@ section {
   .hero h1 { font-size: 28px; }
   .hero p { font-size: 15px; }
 
-  .products-grid,
   .pipeline,
   .pricing-grid { grid-template-columns: 1fr; }
 
@@ -442,6 +445,7 @@ section {
 
 @media (max-width: 480px) {
   .sample-stats { grid-template-columns: 1fr; }
+  .pricing-card .price { font-size: 22px; }
 }
 </style>
 </head>
@@ -466,51 +470,13 @@ section {
       <span class="wordmark">TREVOR ROBEY, INC.</span>
     </div>
     <div class="hero-label">Intelligence Network Citations</div>
-    <h1>Citation-backed biomedical intelligence for enterprise decision-making</h1>
-    <p>Autonomous multi-agent research engine that synthesizes pharmacovigilance signals, drug discovery data, and clinical trial landscapes from authoritative public databases. Every cited identifier is grounded against the source records actually retrieved during the run, any citation not grounded in retrieved evidence is flagged, and cited DOIs are screened against Crossref for retractions. When the report is assembled, each cited PMID, NCT, and DOI is additionally re-resolved against its issuing registry (NCBI E-utilities, ClinicalTrials.gov, Crossref) and recorded &mdash; VERIFIED, UNRESOLVED, or UNCHECKED &mdash; in a Reproducibility Manifest shipped with the report. Resolution confirms an identifier resolves to a source record; it does not assess the source&rsquo;s scientific conclusions.</p>
+    <h1>Every citation, checked. Every risk, named. In days, not weeks.</h1>
+    <p>Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included.</p>
     <a href="/intake" class="cta">Request a Report &rarr;</a>
     <a href="mailto:trevor@trevorobeyinc.com?subject=Request%3A%20Sample%20Deliverable&body=I%27d%20like%20to%20review%20a%20sample%20deliverable%20from%20Trevor%20Robey%2C%20INC." class="cta cta-secondary">Request Sample Deliverable</a>
-    <a href="#products" class="cta cta-secondary">View Products</a>
+    <a href="#pricing" class="cta cta-secondary">View Offerings</a>
   </div>
 </header>
-
-<!-- Products -->
-<section id="products">
-  <div class="container">
-    <div class="section-label">Intelligence Products</div>
-    <h2 class="section-title">Research-grade data packs</h2>
-    <div class="products-grid">
-      <div class="product-card">
-        <h3>Pharmacovigilance Signal Synthesis</h3>
-        <div class="stat">135+</div>
-        <div class="stat-label">Cited identifiers per report</div>
-        <p>Adverse event signal detection, AEMS (formerly FAERS, daily updates since Aug 2025) disproportionality analysis, drug interaction profiling, and clinical action recommendations across compound cohorts.</p>
-        <div class="sources">OpenFDA AEMS, DailyMed, RxNorm, PubMed, OpenFDA</div>
-      </div>
-      <div class="product-card">
-        <h3>Drug Discovery Intelligence</h3>
-        <div class="stat">200+</div>
-        <div class="stat-label">Cited identifiers per report</div>
-        <p>Compound profiling with ADMET properties, target-compound mapping, molecular interaction networks, and competitive landscape analysis.</p>
-        <div class="sources">PubChem, ChEMBL, RxNorm, UniProt, OpenTargets</div>
-      </div>
-      <div class="product-card">
-        <h3>Clinical Trial Landscape</h3>
-        <div class="stat">180+</div>
-        <div class="stat-label">Cited identifiers per report</div>
-        <p>Global trial mapping, endpoint analysis, enrollment trends, competitor pipeline tracking, and regulatory milestone timelines.</p>
-        <div class="sources">ClinicalTrials.gov, PubMed, WHO ICTRP, EuropePMC</div>
-      </div>
-      <div class="product-card">
-        <h3>Target Validation Dossier</h3>
-        <div class="stat">289+</div>
-        <div class="stat-label">Cited identifiers per report</div>
-        <p>Multi-omics target-disease association scoring, genetic evidence mapping, tissue expression profiling, and druggability assessment.</p>
-        <div class="sources">OpenTargets, UniProt, HPA, ChEMBL, RxNorm</div>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- How It Works -->
 <section id="pipeline">
@@ -520,53 +486,23 @@ section {
     <div class="pipeline">
       <div class="pipeline-step">
         <div class="step-number">01 &mdash; Scout</div>
-        <h3>Systematic Database Scan</h3>
-        <p>Autonomous scan of FDA registries, peer-reviewed literature, and pharmacological databases. Cross-reference normalization across identifier systems (PMID, NCT, RxNorm, PubChem CID, UniProt).</p>
+        <h3>Evidence retrieval</h3>
+        <p>Searches the public sources mapped to the workflow: PubMed, Europe PMC, Semantic Scholar, OpenAlex, ClinicalTrials.gov, Open Targets, openFDA, DailyMed, NIH RePORTER and SEC EDGAR. Every record retrieved is kept as the run&rsquo;s evidence.</p>
       </div>
       <div class="pipeline-step">
         <div class="step-number">02 &mdash; Analyst</div>
-        <h3>Quantitative Signal Analysis</h3>
-        <p>Disproportionality metrics (ROR, PRR), drug interaction matrices, pharmacokinetic and pharmacodynamic profiling with molecular-level specificity.</p>
+        <h3>Structured analysis</h3>
+        <p>Works through the retrieved records for the question at hand, such as trial design and endpoints, prior terminations in the indication, and the competitive landscape, under an instruction to cite only identifiers found in that evidence.</p>
       </div>
       <div class="pipeline-step">
         <div class="step-number">03 &mdash; Synthesizer</div>
-        <h3>Cross-Validated Synthesis</h3>
-        <p>Signal hierarchy integrating scout and analyst outputs. Contradiction resolution, confidence tier assignment, and actionable clinical or strategic recommendations.</p>
+        <h3>Report synthesis</h3>
+        <p>Writes the report from the scout&rsquo;s and analyst&rsquo;s work. Where no verifiable citation exists, it is instructed to write &ldquo;no verifiable citation found&rdquo; rather than invent one.</p>
       </div>
       <div class="pipeline-step">
-        <div class="step-number">04 &mdash; Quality Audit</div>
-        <h3>Citation Verification</h3>
-        <p>Automated enforcement of citation density and grounding thresholds: every cited identifier is checked against the source records retrieved at runtime (ungrounded cites flagged), cited papers are retraction-screened against Crossref and PubMed, every cited paper and trial is re-resolved at its registry when the report is assembled (results recorded in the reproducibility manifest), and every file in the sealed bundle carries a SHA-256 checksum.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- AWS Marketplace Delivery -->
-<section id="aws-delivery">
-  <div class="container">
-    <div class="section-label">AWS Marketplace Delivery</div>
-    <h2 class="section-title">Native AWS data-product delivery</h2>
-    <div class="pipeline">
-      <div class="pipeline-step">
-        <div class="step-number">01 &mdash; Amazon S3</div>
-        <h3>Per-subscriber S3 buckets</h3>
-        <p>Each AWS Marketplace subscription provisions a dedicated Amazon S3 bucket. Citation-traced research dossiers, citation-index CSVs, and provenance manifests land directly in the subscriber's bucket on a defined schedule.</p>
-      </div>
-      <div class="pipeline-step">
-        <div class="step-number">02 &mdash; Amazon Athena</div>
-        <h3>SQL-queryable citation indexes</h3>
-        <p>Citation indexes ship as Parquet alongside the markdown report. Subscribers query the index directly with Amazon Athena &mdash; filter by PMID, NCT, ChEMBL CID, or DOI; join against internal pipeline data; build dashboards on top.</p>
-      </div>
-      <div class="pipeline-step">
-        <div class="step-number">03 &mdash; Redshift / Snowflake</div>
-        <h3>Federation to your warehouse</h3>
-        <p>Output schemas are compatible with Amazon Redshift Data Sharing and Snowflake Secure Data Sharing. Federate dossier metadata into your existing analytics warehouse; enrich with your own RWE, claims, or trial data &mdash; no ETL pipeline to maintain.</p>
-      </div>
-      <div class="pipeline-step">
-        <div class="step-number">04 &mdash; AWS Data Exchange</div>
-        <h3>Listed on AWS Data Exchange</h3>
-        <p>trevor-robey-inc data products are available through AWS Data Exchange for biotech investors, hedge funds, and pharma BD/licensing teams running portfolio diligence on AWS. Discoverable in the AWS Marketplace catalog; subscribed to with one click; billed through your existing AWS account.</p>
+        <div class="step-number">04 &mdash; Citation gate</div>
+        <h3>Citation verification</h3>
+        <p>Every cited identifier is checked against the records retrieved in the run: fewer than 75% traced stops the report, and each untraced identifier is flagged [UNVERIFIED] at every mention. Cited papers are screened for retraction against Crossref and PubMed, and a retracted paper stops the report. When the report is assembled, every cited paper and trial is re-resolved at its registry and recorded VERIFIED, UNRESOLVED or UNCHECKED in the reproducibility manifest; an UNRESOLVED identifier blocks delivery. Re-resolution confirms that a record exists, not that it supports the sentence citing it. Every file in the sealed bundle carries a SHA-256 checksum.</p>
       </div>
     </div>
   </div>
@@ -643,47 +579,59 @@ section {
 <section id="pricing">
   <div class="container">
     <div class="section-label">Engagement</div>
-    <h2 class="section-title">Pricing</h2>
+    <h2 class="section-title">Offerings</h2>
     <div class="pricing-grid">
-      <div class="pricing-card">
-        <h3>Research Intelligence Pack</h3>
-        <div class="price">$2,500 &ndash; $4,950</div>
-        <div class="price-unit">per report</div>
-        <ul>
-          <li>Single-topic research report (48+ pages)</li>
-          <li>citations grounded in retrieved evidence (count varies by topic) across all identifier types</li>
-          <li>Citation index CSV with provenance</li>
-          <li>Methodology statement</li>
-          <li>72-hour delivery via secure email</li>
-        </ul>
-        <a href="/intake?type=pharmacovigilance-report" class="cta">Request a Pack</a>
-      </div>
-      <div class="pricing-card">
+      <div class="pricing-card featured">
         <h3>Investor Pre-Mortem</h3>
-        <div class="price">$9,950 &ndash; $19,950</div>
-        <div class="price-unit">per asset dossier</div>
+        <div class="price"><span class="tier">$9,950 /</span> <span class="tier">$14,950 /</span> <span class="tier">$19,950</span></div>
+        <div class="price-unit">(+ KOL primary) &middot; per asset</div>
         <ul>
-          <li>Per-asset risk dossier: trial design, comparable failures, KOL sentiment, IP runway</li>
-          <li>Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged</li>
-          <li>Citation index CSV and reproducibility manifest (registry result per cited paper and trial)</li>
-          <li>$9,950 anchor / $14,950 standard / $19,950 custom (with KOL primary)</li>
-          <li>5&ndash;10 business days, refund-backed citation-audit SLA</li>
+          <li>Per-asset risk dossier: trial design, comparable failures, KOL sentiment and IP runway</li>
+          <li>Every cited PMID, NCT and DOI checked against the evidence retrieved for the report; cited papers screened for retraction, with any the screen could not reach named</li>
+          <li>Reproducibility manifest with the registry result for each cited paper and trial</li>
+          <li>5&ndash;10 business days, written Speed SLA</li>
+          <li>Refund-backed Citation-Audit SLA</li>
         </ul>
         <a href="/intake?type=drug-discovery-full" class="cta">Request a Pre-Mortem</a>
       </div>
-      <div class="pricing-card featured">
-        <h3>Failed Trial Archaeology &amp; Custom Engagements</h3>
-        <div class="price">$14,950+</div>
-        <div class="price-unit">per engagement &middot; custom &amp; enterprise via private offer</div>
+      <div class="pricing-card">
+        <h3>Failed Trial Archaeology</h3>
+        <div class="price">$14,950</div>
+        <div class="price-unit">single mechanism</div>
         <ul>
-          <li>Structured post-mortem of Phase 2/3 terminations in a mechanism (NCT-indexed failure matrix)</li>
-          <li>Custom multi-asset and ongoing portfolio coverage, scoped via discovery call</li>
-          <li>Citation index CSV and reproducibility manifest (registry result per cited paper and trial)</li>
-          <li>Delivery via Snowflake, AWS Data Exchange, or BigQuery</li>
-          <li>Refund-backed citation-audit SLA</li>
+          <li>Structured post-mortem of Phase 2/3 terminations in a single mechanism</li>
+          <li>NCT-indexed failure pattern matrix</li>
+          <li>Reproducibility manifest with the registry result for each cited paper and trial</li>
+          <li>Refund-backed Citation-Audit SLA</li>
         </ul>
-        <a href="/intake?type=clinical-trial-landscape" class="cta">Discuss an Engagement</a>
+        <a href="/intake?type=clinical-trial-landscape" class="cta">Request an Archaeology</a>
       </div>
+      <div class="pricing-card">
+        <h3>Trial Design Benchmark Pack</h3>
+        <div class="price">$4,950</div>
+        <div class="price-unit">up to 20 comparable programs</div>
+        <ul>
+          <li>Comparative Phase 3 structure analysis: allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class</li>
+          <li>Cohort reported as N of M eligible under a stated selection rule; where an indication has fewer than 20 eligible programs, the pack covers the entire eligible population and says so</li>
+          <li>5 business days after the Agreed Question is confirmed</li>
+          <li>The ALS sample above comes from an internal proof run of this pack</li>
+        </ul>
+        <a href="/intake?type=trial-design-benchmark" class="cta">Request a Benchmark</a>
+      </div>
+    </div>
+    <p class="offer-note">More offerings are listed on the <a href="/intake">intake form</a>.</p>
+  </div>
+</section>
+
+<!-- About the founder -->
+<section id="founder">
+  <div class="container">
+    <div class="section-label">About the founder</div>
+    <h2 class="section-title">Trevor Robey</h2>
+    <div class="founder-block">
+      <p class="lockup"><strong>Truth Seeker, Receipt Keeper.</strong> <span>Real data beats sweet hallucination. You decide.</span></p>
+      <p>Trevor founded Trevor Robey, INC. and built TRINC, the research engine behind every report. Its citation gate, with a seeded-error benchmark, is described in a preprint by Trevor submitted to bioRxiv in December 2026: forthcoming, and not peer-reviewed.</p>
+      <a href="/founder" class="cta cta-secondary">Founder portfolio &rarr;</a>
     </div>
   </div>
 </section>
@@ -696,10 +644,11 @@ section {
     <div class="contact-info">
       <a href="mailto:trevor@trevorobeyinc.com">trevor@trevorobeyinc.com</a>
       <a href="https://trevorobeyinc.com">trevorobeyinc.com</a>
+      <a href="/founder">About the founder</a>
     </div>
     <div class="legal">
-      <p>Reports are research artifacts produced using AI-assisted research synthesis with human editorial oversight; every cited paper and trial is checked against the evidence retrieved and at its registry, and anything unconfirmed is flagged. For research and informational use only &mdash; not clinical decision support, and not a basis for prescribing, diagnostic, or regulatory decisions. No PHI is processed.</p>
-      <p><strong>Trevor Robey, INC.</strong> is the wordmark of <strong>Trevor Robey Intelligence Network Citations LLC</strong>, a California limited liability company (California Secretary of State Entity No. B20260217250). <strong>INC = Intelligence Network Citations</strong>. Powered by TRINC.</p>
+      <p>Reports are research artifacts written by hosted Claude models under TRINC&rsquo;s citation gate; every cited paper and trial is checked against the evidence retrieved and at its registry, and anything unconfirmed is flagged. For research and informational use only &mdash; not clinical decision support, and not a basis for prescribing, diagnostic, or regulatory decisions. No PHI is processed.</p>
+      <p>Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. California Secretary of State Entity No. B20260217250. INC = Intelligence Network Citations. Powered by TRINC.</p>
     </div>
   </div>
 </footer>
