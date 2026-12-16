@@ -320,7 +320,7 @@ stays first.
   - The AWS reminder is in Current focus and in file memory (`business-buildout-plan-2026-12`, listed in the `MEMORY.md` index).
 - **State:** Phase 2's session starts right after this commit. Phase 1 is on hold, and Phase 3 waits for Phase 2.
 - **Next:**
-  1. The operator pushes: `git -C /Users/myhome/TRINC push origin claude/board-2026-12-01`.
+  1. The operator pushes: `git -C /Users/myhome/TRINC push origin main`. The checkout is on `main` now (another session switched it from `docs/handshake-tailored-resume`); `claude/board-2026-12-01` still points at `1cc230c6`.
   2. Phase 2: the byte-for-byte check and the audit, then mockups for the operator to review. Nothing deploys without the operator's OK.
   3. When the operator says so: brainstorm the Phase 1 app.
   4. After Phase 3: remind the operator that the AWS Data Exchange work is next.
