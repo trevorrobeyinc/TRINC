@@ -123,6 +123,13 @@ are *logical*, and each has a guard:
 > The single source of "what are we working on right now." Overwrite this to keep it true.
 > If nothing is in flight, leave the placeholder so the next surface knows the board is idle.
 
+**🔴 2026-12-16 — BUILD-OUT PLAN, approved by the operator:
+[`../Trevor Robey Intelligence Network Citations/product-strategy/business-buildout-plan-2026-12.md`](../Trevor%20Robey%20Intelligence%20Network%20Citations/product-strategy/business-buildout-plan-2026-12.md).**
+Phase 1, an app made with Claude's artifact tools, is **on hold** until the operator brainstorms it ("don't do
+anything yet for this"). Phase 2, trevorobeyinc.com, started on 2026-12-16 in its own session. Phase 3, design,
+follows Phase 2. **When Phase 3 is done, remind the operator that the AWS Data Exchange seller work is next**
+(Phase 4). The 2026-11-04 money plan below still holds.
+
 **🔴 2026-11-04 — REVENUE FIRST. START HERE: [`../STATUS.md`](../STATUS.md), rewritten today as an 8-step money
 plan** (operator's instruction: "the sole goal right now is make as much money from this research engine as
 possible"). Hub session: Desktop "Research engine AWS Data Exchange setup" (`local_1ad8daa7…`); the 26 older
@@ -296,6 +303,28 @@ stays first.
 ## 📋 Log — newest first
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
+
+### 2026-12-16T09:56Z · Desktop Claude Code (TRINC, build-out planning session) · **The operator approved a four-phase build-out: an app (on hold), the website, design, then AWS**
+- **Did** (operator: "create for me a plan that can be created in 3 phases for my entire business … the following plan to implement after these 3 phases which i want you to remind me about will be to begin the actual implementation of this within AWS data management seller profile"):
+  - Wrote the plan: `Trevor Robey Intelligence Network Citations/product-strategy/business-buildout-plan-2026-12.md`.
+  - Each phase maps to a Claude tool that Claude Code reaches through the artifacts connector, so no claude.ai session has to be started:
+    - Phase 1, an artifact app;
+    - Phase 2, Design-canvas mockups for trevorobeyinc.com, built into the repo's three pages and deployed only on the operator's OK;
+    - Phase 3, the Design System, Design and Slides types. Standalone Claude Design closed on 2026-12-14; its tools now live in Claude as these types.
+  - The operator's answers:
+    - brainstorm the app before anything is built;
+    - Phase 2 is trevorobeyinc.com;
+    - Phase 3 covers all four pieces (design system, sales collateral, pitch deck, AWS and social visuals);
+    - each phase runs in its own session, which Claude starts;
+    - Phase 2 starts now.
+  - The AWS reminder is in Current focus and in file memory (`business-buildout-plan-2026-12`, listed in the `MEMORY.md` index).
+- **State:** Phase 2's session starts right after this commit. Phase 1 is on hold, and Phase 3 waits for Phase 2.
+- **Next:**
+  1. The operator pushes: `git -C /Users/myhome/TRINC push origin claude/board-2026-12-01`.
+  2. Phase 2: the byte-for-byte check and the audit, then mockups for the operator to review. Nothing deploys without the operator's OK.
+  3. When the operator says so: brainstorm the Phase 1 app.
+  4. After Phase 3: remind the operator that the AWS Data Exchange work is next.
+- **Touches:** the plan (new), this board.
 
 ### 2026-12-14T02:31Z · Desktop Claude Code (TRINC, payroll-and-EIN session) · **The EIN is issued (2026-12-13); the business bank account is next**
 - **Did:** the operator got the EIN online on 2026-12-13 (IRS Notice CP575G). Recorded in
