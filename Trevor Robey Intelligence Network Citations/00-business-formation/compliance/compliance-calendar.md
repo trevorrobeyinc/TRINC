@@ -6,6 +6,9 @@
 > [`../llc/certificate-of-formation.md`](../llc/certificate-of-formation.md) and
 > [`../llc/ein-confirmation.md`](../llc/ein-confirmation.md). If a date here and those files disagree,
 > those files win — fix this one.
+>
+> **2026-12-13: item 1 is done** (EIN issued; `../llc/ein-confirmation.md`). No filing is recorded for
+> items 2 and 3, which stay past due.
 
 Entity: **Trevor Robey Intelligence Network Citations LLC** · CA Entity No. **B20260217250** · filed
 2026-05-06 · approved **2026-06-18**.
@@ -14,7 +17,7 @@ Entity: **Trevor Robey Intelligence Network Citations LLC** · CA Entity No. **B
 
 | # | Obligation | Due | Status 2026-10-21 | Cost (from the filing record) | Where |
 |---|---|---|---|---|---|
-| 1 | **IRS EIN** (federal; no California filing ever produces one) | No statutory deadline — but it blocks the bank account and the AWS "Legal business name" update | **Not applied for** | Free | IRS online EIN application: <https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online> |
+| 1 | **IRS EIN** (federal; no California filing ever produces one) | No statutory deadline — but it blocks the bank account and the AWS "Legal business name" update | **Done 2026-12-13** (IRS Notice CP575G; `../llc/ein-confirmation.md`) | Free | IRS online EIN application: <https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online> |
 | 2 | **Statement of Information, Form LLC-12** (CA Secretary of State) | Within 90 days of the **filing** (2026-05-06) → **2026-08-04**: bizfile's due date, and the approval letter says "within 90 days of the initial filing". This cell said 2026-09-16, counted from approval, until 2026-11-06. Then every two years. | **NOT FILED — past due (78 days on 2026-10-21; 94 on 2026-11-06)** | $20 filing fee | bizfileOnline.sos.ca.gov — since **2026-08-01** the online LLC-12 needs **User Access** to the entity record. The login that filed the Articles online (2026-05-06), on the operator's personal Gmail, **has it (checked 2026-11-06), so no PIN is needed.** |
 | 3 | **$800 annual LLC tax, Form FTB 3522** (CA Franchise Tax Board) | 15th day of the 4th month after formation → **2026-08-15** (a Saturday; FTB moves a weekend due date to the next business day, 2026-08-17) | **NOT PAID — past due (67 days on 2026-10-21)** | $800 | FTB **Web Pay for Businesses** (ftb.ca.gov/pay), entity ID **`20260217250`** (the 11 digits of the SOS number; Web Pay does not take the EIN). Paying by Web Pay = do not also mail a 3522. |
 

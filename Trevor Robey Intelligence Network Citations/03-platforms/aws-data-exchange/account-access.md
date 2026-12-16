@@ -35,7 +35,7 @@ works today.
 |---|---|
 | AWS account ID | `833390816446` (account name as the console shows it 2026-10-21: "Trevoralexanderrobey"; this row said "Trevor Robey Inc" until then) |
 | Account / management email (root) | **`aws@trevorobeyinc.com`** since 2026-10-21 (a Google Workspace group, owner/member trevor@; was `Trevor.Robey@my.strayer.edu`, risk R1, now closed — see [Root email → `aws@` runbook](#root-email--aws-runbook-risk-r1)). Root has MFA, **no** access keys. |
-| Alternate contacts | Billing + Operations = `aws@trevorobeyinc.com`; Security = `trevor@trevorobeyinc.com` (all: Trevor Robey, Founder & CEO, +1 2792200923). Payment-preferences billing contact email: not set, so invoices go to root + the Billing contact. |
+| Alternate contacts | Billing + Operations = `aws@trevorobeyinc.com`; Security = `trevor@trevorobeyinc.com` (all: Trevor Robey, Founder & CEO, +1 9163904502; number updated here 2026-12-11, so change it in the console too). Payment-preferences billing contact email: not set, so invoices go to root + the Billing contact. |
 | AWS Organization | `o-dram9st6t2` (FeatureSet `ALL`); this account is the **management account** |
 | Home region | `us-east-1` |
 | Legal entity | Trevor Robey Intelligence Network Citations LLC (California) — wordmark **"Trevor Robey, INC."** (INC = Intelligence Network Citations) |

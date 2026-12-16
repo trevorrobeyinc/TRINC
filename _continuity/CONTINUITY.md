@@ -297,6 +297,106 @@ stays first.
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
 
+### 2026-12-14T02:31Z · Desktop Claude Code (TRINC, payroll-and-EIN session) · **The EIN is issued (2026-12-13); the business bank account is next**
+- **Did:** the operator got the EIN online on 2026-12-13 (IRS Notice CP575G). Recorded in
+  `00-business-formation/llc/ein-confirmation.md` (EIN, date, the IRS's name lines, where the PDF is), the
+  compliance calendar (item 1 done) and STATUS.md. Earlier in this session (2026-12-10, commit `7002008`): payroll
+  research found no payroll is needed, because the owner of a default single-member LLC takes owner's draws; and
+  the AWS payout account (ACH ending 262) is the operator's personal Varo account, whose terms bar business use, so
+  it moves to the business account before the first paid listing.
+- **Watch:** the notice's name line reads `TREVOR ROBEY INTELLIGENCE NETWORK`, without "CITATIONS LLC" (name
+  control `TREV`). If a bank or AWS questions it, the fix is in `ein-confirmation.md`. W-9s stay on the owner's SSN.
+- **Next (operator):** open the business account (Mercury or Relay), then swap the AWS payout account, then the AWS
+  Support case for the legal name. The LLC-12 and the FTB 3522 still have no filing recorded.
+
+### 2026-12-13T10:23Z · Desktop Claude Code (side session of founder-portfolio, outlier-into-trinc) · **The Outlier.ai profile records move into TRINC, the citation-gate paper is merged, and `main` and this branch are at `1cc230c6`**
+- **Did** (operator: "move all of this outlier.ai work … into the TRINC monorepo and then make sure TRINC is setup with all of the changes"):
+  - **New folder:** `01-brand-system/founder-profiles/` holds the resume (DOCX and PDF) and the four profile notes: the LinkedIn backup and edits, DataAnnotation, and the Scholar plan.
+    - The files are byte-identical copies from the "Outlier.ai profile setup" session's folder, which the app deletes along with that session.
+    - A README gives each live profile; Google Scholar and the DOI read "Not yet".
+    - These are personal records, not collateral. Outlier.ai stays a rejected business channel; `03-platforms/rejected-channels/outlier-ai.md` now points to the folder.
+    - Signed as `ff290184`.
+  - **Paper merged:** `claude/citation-gate-paper` (`3514a61e`) merged as signed `1cc230c6`, after that session said yes. It brings the paper and its benchmark, plus the re-resolver fix: a deleted Crossref DOI is now UNRESOLVED, with 5 new tests.
+    - The gates ran in a gate clone on the exact merge tree.
+    - `npm test`: 1,805 tests, 1,804 pass, 0 fail, 1 skipped. The baseline at `bcb90f4a` was 1,800 / 1,799 / 0 / 1.
+    - `phase30:verify` passed 30 of 30. The globals, secrets and transport lints were clean.
+  - **Fast-forwards:** `main` went from `bcb90f4a` and `claude/board-2026-12-01` (this checkout) from `463365ae`, both to `1cc230c6`. This checkout's uncommitted files were left as they were.
+  - **Memory:** two memories moved into TRINC's file memory. The preprint fact went to `perseus-business` (`reference/citation-gate-preprint-biorxiv-2026-12`).
+- **State:** done. Not pushed.
+- **Next:**
+  1. The operator pushes: `git -C /Users/myhome/TRINC push origin main claude/board-2026-12-01 claude/outlier-into-trinc-062ead claude/citation-gate-paper`.
+  2. Cut a fresh backup bundle after the push. The current one is at `7f8a76d` (root `CLAUDE.md`, Backups).
+  3. When bioRxiv posts the paper:
+     - The DOI commit on `claude/citation-gate-paper`, which also takes its 7 uncommitted files, then a second merge.
+     - The site's DOI items.
+     - The README's "Not yet" rows.
+- **Touches:**
+  - `Trevor Robey Intelligence Network Citations/01-brand-system/founder-profiles/` (new), `03-platforms/rejected-channels/outlier-ai.md`, the business `CLAUDE.md` Key Directories table, `README.brand.md`.
+  - Through the merge: `trinc-bridge/mcp/citation-reresolver/citation-reresolver.js`, `tests/citation-reresolver.test.js`, `SYSTEM-REALITY.md`, `docs/papers/citation-gate-2026/`.
+- **For whoever's next:** the 08:07Z entry below says the revamp is not merged into `claude/board-2026-12-01`. That is out of date: it is on this branch now.
+- **Update 10:28Z** (founder-portfolio, which pasted this entry; the outlier-into-trinc session's worktree hook refused its own edit of this file):
+  - The operator pushed `main` and `claude/board-2026-12-01` at 10:25:56Z, both at `1cc230c6` (the `origin/main` reflog reads "update by push").
+  - `claude/outlier-into-trinc-062ead` and `claude/citation-gate-paper` are not on origin. Pushing them is optional, since `main` holds their commits.
+  - Rechecked:
+    - The six `founder-profiles/` files match the originals by SHA-256.
+    - The merge commit's tree is `f3c2abba`, the tree the gates ran on.
+    - The paper worktree's 7 uncommitted files are untouched.
+
+### 2026-12-13T08:07Z · Desktop Claude Code (side session of `local_97d41bcb`, founder-portfolio) · **trevorobeyinc.com revamp live: a `/founder` portfolio added, the homepage and intake brought to OFFERINGS canon**
+- **Did** (operator: "Revamp my existing website … build out my portfolio … add to the site I have"):
+  - New `founder.html`, served at `/founder`: a founder-voice portfolio. Four target-role cards (AI operations and agents, AI training and evaluation, research integrity and data, AI marketing and automation) link to project receipts.
+  - Nine real projects only. The operator asked for invented ones; declined.
+  - The bioRxiv preprint is listed as "forthcoming, not peer-reviewed". JSON-LD: ProfilePage, Person (sameAs LinkedIn and GitHub), Organization, and a ScholarlyArticle with no URL or DOI yet.
+  - Homepage:
+    - Tagline and elevator verbatim. The offer cards come word for word from the ladder: Pre-Mortem, Archaeology, Trial Design Benchmark Pack.
+    - An About-the-founder block and the disclosure verbatim.
+    - Removed: the unlicensed database (named three times), per-report counts, the false "Listed on AWS Data Exchange", Snowflake/BigQuery delivery, and off-canon prices.
+  - Intake, copy only:
+    - Canon prices and SKUs. The rare-disease option now shows the Plain-Language Patient Brief at $2,500, and the general option the Scoped Research Pack at $4,950 (it was "Quoted on request").
+    - Dropped: the McKinsey line, the paused amendment band, "~2,116 tools", and sources the prefetch map does not wire (RxNorm, OMIM, Orphanet, HPA, InterPro, PPI). Grades below 75% are shown as never shipping.
+    - The live "Powered by OpenClaw" is gone.
+  - The operator then said to keep the Trial Graveyard Feed and PVA cards and frame them for the Outlier (AI training and evaluation) setup: done in `20502015`.
+- **State:** done.
+  - Signed `c7b79d03` and `20502015` sit on `claude/founder-portfolio` (worktree `/Users/myhome/Worktrees/TRINC/founder-portfolio`, based on `463365ae`): not pushed, and not merged into `claude/board-2026-12-01`.
+  - Deployed with the operator's approval: worker `shy-grass-fccd`, version `bb826122-1168-4924-884b-cd19c5e31631`.
+  - Live `/`, `/founder` and `/intake` are SHA-256-identical to the branch, on both cache-busted and plain GETs. `/founder.html` redirects (307) to `/founder`.
+  - The previous live pages are backed up in `~/.claude/backups/trinc-landing/20261213T080428Z/`.
+- **Next:**
+  1. The operator pushes: `git -C /Users/myhome/TRINC push origin claude/founder-portfolio`.
+  2. When bioRxiv posts the paper: add the link and DOI to `founder.html` #publications, and `url`, `identifier` and `publisher` to its ScholarlyArticle JSON-LD. Change "forthcoming" in the homepage founder block. Redeploy.
+  3. Merge into the board branch on the operator's word. Until then, the live site is ahead of `claude/board-2026-12-01`.
+- **Touches:** `Trevor Robey Intelligence Network Citations/workspace/collateral/landing-page/{index,intake,founder}.html`; `/Users/myhome/trinc-landing-deploy/public/`.
+- **For whoever's next:** the documented `npx --yes wrangler@latest deploy` now fails before upload. Wrangler 4.173.x needs Node ≥ 22.19, and this Mac has 22.13.1. `wrangler@4.172.1` is the newest release that runs here, and it is what deployed today. Until Node is upgraded, the deploy-surface command needs that pin.
+- **Update 08:28Z** (operator: "fix that and everything else your response mentions"):
+  - Signed `6e304f1a` on the same branch, deployed with the operator's approval (version `bdec7e7c-728a-4b1c-a1bc-ba6361b34efe`). Live `/`, `/founder` and `/intake` are SHA-256-identical to it.
+  - Intake form accessibility:
+    - Errors are tied to their fields and marked `aria-invalid`; required state is marked; the cards form a radiogroup.
+    - Each press of the button is announced in a `role="status"` region, and focus moves to the first problem in page order.
+    - Focus is visible on the cards; the error red is now AA (`#e74c3c`).
+  - `/founder` no longer implies the LLC existed in 2025. The LLC was filed on 2026-05-06, and the work before that was independent.
+  - The pre-change pages are backed up in `~/.claude/backups/trinc-landing/20261213T082810Z/`.
+  - Found already done, not changed: LinkedIn's AI Operations Lead entry already carries the pre-LLC line, and Outlier's Personal Website field already reads `https://trevorobeyinc.com/founder`.
+  - The bioRxiv preprint has not posted, so the DOI items still wait.
+  - Deploy docs: the deploy-surface skill (trinc-engineering 2.2.1) and the engine `CLAUDE.md` on this branch now pin `wrangler@4.172.1` and copy all three pages. The web-surface skill (trinc-design 1.0.2) records the three pages and the new accessibility baseline.
+- **Update 08:38Z** (Trevor, relayed by the parent session: "Yes, update the site"):
+  - `/founder`'s AI Operations Lead role now carries LinkedIn's line word for word, and its employer line is back to the LLC's name.
+  - Deployed as `e8fb2d55-742c-4f10-af35-68636d1c0148`. The live page equals the source byte for byte: plain curl matches, and Chrome's copy matches once AdGuard's two injected tags are removed. The page before this deploy is in `~/.claude/backups/trinc-landing/20261213T083408Z/`.
+  - **Committed** as signed `bcb90f4a` at 08:47Z, once the operator was at the keyboard. Two earlier PIN prompts had timed out at 60 s. Not pushed: this checkout's view of origin is still `20502015`, so `6e304f1a` and `bcb90f4a` wait for the operator's push.
+  - **Found:** Cloudflare's edge adds its Web Analytics beacon to pages served to browsers. So the live site sends page-view analytics to Cloudflare, though the repo docs say "no analytics". Keeping it or turning it off is the operator's call in the Cloudflare dashboard.
+
+### 2026-12-10T11:07Z · Desktop Claude Code (TRINC, engine-blueprint session) · **Fact-check of the week's work; the ALS proof run should be a terminal customer run**
+- **Did** (operator: "explain the buyer app and everything that's been done simply", then "determine the next course of action"): a read-only workflow of four readers and four independent checkers went over the buyer app, the 12-08 to 12-10 commits, the strategy documents and the order-to-buyer-ZIP path. 163 claims re-checked: 132 held, 31 corrected, none unsupported; 24 facts added. Nothing in the repo changed except this entry.
+- **Found (not edited):**
+  - **TRINCReader cannot check the buyer ZIP.** It reads `manifest.json` and `deliverables/reproducibility-manifest.json`; the ZIP `build-buyer-zip.js` makes (decision #5) carries neither and puts the ledger at its root. Opened in TRINCKit (a synthetic release built with the repo's own builder), it shows the documents but "No seal", "No citation ledger" and no decision. An update could restore the decision, the ledger and the contradiction check from the root ledger. The full seal and approval checks need `manifest.json` and `release-approval.json`, which the order form leaves out by design, so that part is a decision about what the box carries. The app also still lacks `numeral_mismatch`, `[NUMBER MISMATCH` and `fact-table.md`. It is part of no delivery and was never shipped.
+  - **A door run can be undeliverable.** Normal biomedical runs are told to cite ChEMBL ids (`openclaw-bridge/core/research-profiles.js:21`), and the Benchmark's cohort step fetches Open Targets records that carry them; only `--customer-run` hides both (`core/customer-run.js`). `build-buyer-zip.js` refuses any ChEMBL id, and 3 of the 5 benchmark-shaped releases on disk carry them (offer-3dec 20 mentions, 7e37 31, d5ad 19; run #7 none). So the proof run planned "through the door" could pass the engine and still fail its own pass test.
+  - **Refund policy vs flags.** The draft refund policy counts one registry-unlisted author name beside a cited DOI or PMID as a Material Defect; the engine only flags it (`DELIVER_WITH_FLAGS`), and a sealed file cannot be hand-edited, so a flagged report means sending a known defect or re-running. For the counsel hour.
+  - **Copy.** The Benchmark one-pager still says "at delivery" (lines 28, 33, 51; the checks run when the report is assembled). `OFFERINGS.md:118` says OpenClaw "provides the underlying multi-agent runtime", and "Powered by OpenClaw" remains on the intake page, the ALS sample and the one-pagers while the homepage says "Powered by TRINC." Both wait on the engine-name decision.
+  - **At risk.** The relabel worktree's 676 uncommitted files exist only on this Mac (no branch, bundle or Drive copy).
+  - **Push line.** Root `CLAUDE.md` gives `push origin main`; `main` is 26 commits behind this branch, so that command pushes nothing new.
+- **State:** `d3a7a51` is on GitHub (reflog "update by push", 02:18 PST). Obsidian is closed (its three sockets down); searxng and vault-search are up.
+- **Next:** (1) On the operator's go, the ALS proof run from the terminal as a customer run, with run #7's input: `node scripts/run-workflow.js --template trial-design-benchmark --inputs '{"indication":"amyotrophic lateral sclerosis"}' --customer-run --confirm`. It passes if the report's counts equal `fact-table.md`, the decision is DELIVER or DELIVER_WITH_FLAGS, and `build-buyer-zip.js` builds with the fact table. This replaces "through the door" in the 10:15Z entry's Next. (2) The operator's own: the EIN, the LLC-12 and the FTB 3522, which the repo still records as not done and STATUS.md puts ahead of both a direct sale and the AWS listing. (3) The buyer app stays parked until a buyer asks for it.
+- **Update 12:32Z:** the relabel (`23a6ebe`, signed, 664 files) fast-forwarded onto this branch after this entry. It settles two findings above. First, the engine is named TRINC (operator, 2026-12-10), and OFFERINGS.md and the customer pages say "Powered by TRINC." Second, the relabel is a signed commit, no longer loose files; the 12-02 prep is saved in `~/.local/share/trinc-rollback/relabel-2026-12-02/snapshots-20261210/`. The ChEMBL instruction now lives at `trinc-bridge/core/research-profiles.js:21`. Not pushed yet: the push is step 7 of `ops/trinc-relabel/README.md`. The proof run waits for that cutover, for two reasons: its runbook allows no research run until step 6's checks pass, and step 9 restarts Claude Code, which would end a run started in the background. So start the proof run after step 9.
+
 ### 2026-12-10T10:15Z · Desktop Claude Code (TRINC, engine-blueprint session) · **The fact table joins the Trial Design Benchmark buyer ZIP and the order form**
 - **Did** (operator: "Yes, start it", the no-spend half of proving "computed numbers"):
   - `scripts/build-buyer-zip.js`: `fact-table.md` and `fact-table.json` join the Benchmark file list, required like every listed file. The SKU is still chosen by the two design-benchmark files, so a Benchmark release sealed before 2026-12-08 is refused for the missing files, not built as Archaeology.

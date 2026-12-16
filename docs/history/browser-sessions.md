@@ -14,6 +14,285 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-15 · Claude-in-Chrome · admin.google.com: looked for a per-device Bluetooth allowlist for the Mac mini (Magic
+  Keyboard + Magic Trackpad), Chrome Enterprise Premium first (read only, nothing saved) · **None exists.**
+  - Chrome browser > Security guide carries the "Premium" badge (there is no separate Premium page): DLP rules and alerts,
+    Gen AI/SaaS app visits, sensitive file transfers. It still shows "Your Chrome Enterprise Premium trial expired on Nov
+    13, 2026", although the operator reports CEP is no longer suspended.
+  - Console search "Bluetooth": 3 settings, all mobile (Android > Networks > Bluetooth, iOS > Networks > Bluetooth, iOS >
+    Connections > Print settings).
+  - Chrome browser > Settings filtered on "Bluetooth": 5 rows. Web Bluetooth API (Chrome browser, ChromeOS, Android) reads
+    "Do not allow sites to request access to Bluetooth devices via the Web Bluetooth API"; Fast Pair, Google Drive syncing
+    over cellular, Smart Lock and Audio output are ChromeOS only.
+  - Google Admin has no macOS device policy; the Mac's manager is Apple Business. The earlier Z Flip idea (HID_UUID in KSP)
+    was dropped: the operator meant the Mac. Gotcha: Claude in Chrome was disconnected at first; the operator reconnected it.
+  - Tab closed.
+- 2026-12-14 ~00:45, ~19:05 and ~19:16 · Claude-in-Chrome · admin.google.com: Z Flip policies checked against Sophos
+  Intercept X for Mobile, then two KSP saves (each on the operator's go):
+  - Read only first:
+    - Google Admin's Android settings and app list: Sophos isn't listed, because it came from public Play.
+    - KSP "Z Flip firewall", read in full: Group 5 lacks Sophos (harmless), Device Admin allowlisting OFF with an empty
+      list, Auto Blocker ON and locked, permission controls OFF.
+    - Nothing blocks Sophos.
+  - Saved 12:41:54 AM: Battery optimization allowlist = `com.sophos.smsec` (16/5,000). A fresh reload and read-back
+    matched: neighbours unchanged, still applied to 1 organizational unit.
+  - Saved 7:04:04 PM: Device Admin allowlisting ON + `com.sophos.smsec`, after the phone said "Security policy
+    prevents turning on device administrators" (KSP blocks new device admins by default). A fresh reload and
+    read-back matched.
+  - Gotcha: Claude in Chrome dropped its connection mid-session (empty connected-browsers list), and the operator
+    reconnected the extension.
+  - Gotcha: wait a second after keyboard scrolling before a screenshot. A mid-scroll capture put the toggle
+    28 px off.
+  - ~19:16 read-only check after the operator turned App Protection on: Installed apps lists Intercept X
+    9.8.4276, and the device log shows the 7:04 push landing (syncs 7:04:09 and 7:05:41). Google Admin logs nothing
+    about device admins, so only the phone shows App Protection. Draft investigation not saved; tabs closed.
+  - Gotcha: in the KSP editor, Page_Down jumps further than the visible box and skips fields. Read with Down 9-12 times
+    plus a zoom. The battery field is at Home, Page_Down x6, Down x72, Page_Down x3, Up x8.
+  - Gotcha: Sophos KBAs (Salesforce) fail through searxng extract ("CSS Error"). Open them in a Chrome tab and use
+    get_page_text.
+  - Tabs closed.
+- 2026-12-13 ~03:25 · Claude-in-Chrome · admin.google.com follow-up: Messenger taken out of the Z Flip's Separated Apps
+  folder too, and the config renamed (operator's go):
+  - One save at 3:24:01 AM: the folder list now reads Instagram and TikTok (46/5,000), and the config is named
+    "Folder - 2 apps inside + Gboard both sides". A fresh reload and a full read-back matched; every other setting is
+    unchanged, and it is still applied to one organizational unit.
+  - KSP was read only: allow rule Group 5 (39 packages, 1,075/5,000) already lists `com.facebook.orca`. Closed without
+    saving; Last update still reads 12-12 8:39:46 PM.
+  - Gotcha: in the KSP editor, click a blank spot and press End to reach the bottom, then Page_Up to the firewall
+    rules, which sit just above the proxy settings and the NPA section.
+  - Tab closed.
+- 2026-12-13 ~03:10 · Claude-in-Chrome · admin.google.com: Facebook taken out of the Z Flip's Separated Apps folder
+  (operator's go), then checked against KSP "Z Flip firewall":
+  - The Separated Apps managed config ("Folder - 4 apps inside + Gboard both sides", name unchanged) now lists
+    Instagram, Messenger and TikTok (64/5,000), saved 3:09:35 AM. A fresh reload and a full read-back matched; the
+    other 14 settings are unchanged.
+  - KSP was read only: allow rule Group 5 (1,075/5,000) already lists `com.facebook.katana`, and the deny rule is
+    unchanged. Closed without saving; Last update still reads 12-12 8:39:46 PM.
+  - Gotcha: a rule dialog's Applications box shows one line. Click into it and press Down to bring the next line into
+    view, then zoom; Cancel leaves the rule as it was.
+  - The pane wasn't signed in to Google Admin, so this ran in Chrome after the operator re-verified there. Tab closed.
+- 2026-12-13 ~00:38 · Claude-in-Chrome · trevorobeyinc.com: fresh-load byte check of `/founder` after deploy
+  `e8fb2d55`:
+  - Chrome's copy hashed differently from the source. AdGuard's HTTPS filtering on this Mac adds two
+    `local.adguard.org` scripts to every page and strips Cloudflare's beacon. With those two tags removed, the copy is
+    byte-identical (31,033 bytes).
+  - A curl with a Chrome user-agent gets Cloudflare's Web Analytics beacon added before `</body>` instead.
+  - So hash live pages with plain curl.
+  - Tab closed.
+- 2026-12-13 ~00:28 · Claude-in-Chrome · trevorobeyinc.com follow-ups:
+  - Read-only reads of the Outlier Project Profile and LinkedIn's experience details, then a fresh-load check of the live
+    `/intake` after deploy `bdec7e7c`.
+  - Both profile items were already set, so nothing was changed. Outlier's Personal Website field reads
+    `https://trevorobeyinc.com/founder`, and LinkedIn's AI Operations Lead entry carries the pre-LLC line.
+  - The live form's accessibility wiring runs.
+  - Tabs closed.
+- 2026-12-13 ~00:25 · Claude-Browser · localhost preview of the intake form's accessibility fixes at 1024 and 375:
+  - Behaviour tested by script, without pressing Send on a valid form, since a mailto: would open Mail.app.
+  - An empty press focused the first card and announced 4 fields. A missing entity focused `compound_name` ahead of
+    the contact fields.
+  - All 50 id references in `aria-labelledby` and `aria-describedby` resolve.
+  - The read_page tree shows a radio's `value` and not its computed name, so check names through the referenced ids.
+  - The server was stopped and the pane closed.
+- 2026-12-13 ~00:07 · Claude-in-Chrome · trevorobeyinc.com revamp: LinkedIn, GitHub and the Outlier profile read
+  (read-only) for portfolio facts on 12-12 ~23:20, then a post-deploy fresh-load check of `/founder`, `/` and
+  `/intake?type=trial-design-benchmark` · the live pages match branch `20502015`; no profile changed (Outlier's
+  Personal Website field is still empty, the operator's to fill); the 12-12 tab group had already closed, and the
+  check tab was closed.
+- 2026-12-13 ~00:05 · Claude-Browser · localhost preview of the three landing pages at desktop 1024 and mobile 375,
+  checking the preselect deep links and the console · a side session cannot use `preview_start` by name: it reads
+  `launch.json` only from the session's own folder, whose `.claude/` a hook keeps a side session from writing.
+  Ran a loopback-only clean-URL server via Bash instead and opened it with `preview_start` by URL. Found and fixed
+  the three-tier price wrapping at 1024 and 375; the server was stopped and the pane closed.
+- 2026-12-09 ~22:45 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall" read-only check of the operator's
+  22:35:29 FOTA save (all five fields match) and a full read of Advanced Restriction policies (Premium) for the Auto
+  Blocker step · group switch OFF, so the operator's USB = MTP choice isn't applied yet; SIM Lock Control with PLMN is
+  configured but empty. The viewport flipped 1056x911 -> 1527x784 mid-read; the editor iframe is cross-origin
+  (play.google.com/managed/mcm) and the extension blocks reading its URL, so paging plus zooms is the only read. Closed
+  without saving (Last update unchanged); tab closed.
+- 2026-12-09 ~19:55 · Claude-in-Chrome · admin.google.com: Z Flip > Apps re-read in full (533, unchanged) to check the
+  19:43 disables · Google's list still shows Knox-disabled apps (Quick Share, Android Auto, SmartThings Companion,
+  Smart View), so it cannot confirm a disable; only the phone (Settings > Apps) or KSP Debug Mode can. No console
+  change; tab closed.
+- 2026-12-09 ~19:43 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": Storage Share, Call & text,
+  Continue apps (`mcfds`), Link to Windows Service (`mdx`) and Multi control (`inputshare`) appended to the disable
+  list, and DeX blocked through KSP's DeX policy group (controls ON, "Allow Dex connection" OFF; the group's other
+  fields checked first, all off or empty) · **Saved 7:43:21 PM and verified after a fresh load** (607/5,000, all six
+  lines re-read; DeX switches held; install blocklist 30/5,000; Debug Mode off). The DeX group sits about 66
+  Page_Downs below the disable list after a margin click. Gotcha: every wheel scroll returns a full screenshot, so
+  Page_Down plus small zooms is far cheaper. Music Share and Audio broadcast have no package (they live inside
+  Bluetooth): not touched. Closed without saving; tab closed.
+- 2026-12-09 ~19:27 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": Camera Share
+  (`com.samsung.android.hwresourceshare`) appended to the disable list (operator: "now disable camera share the same
+  way") · **Saved 7:27:19 PM and verified after a fresh load** (445/5,000; install blocklist still 30/5,000; Debug Mode
+  off). A fresh tab group came up at 1485x812 again, so the old positions held (Home + 12 Page_Down to the header,
+  then 22 wheel ticks to the blocklist and 5 more to the disable list). Closed without saving; tab closed.
+- 2026-12-09 ~19:18 · Claude-in-Chrome · admin.google.com: Z Flip > Apps read in full (533 apps; JS over the 11
+  pages, matching names and package ids, because the page's search box matches names only) to find the casting
+  packages, then KSP "Z Flip firewall": Smart View, AudioMirroring and Nearby Service appended to "Disable Application
+  without user interaction" (operator: "any and all that are related to smart view that have casting ability") ·
+  **Saved 7:18:39 PM and verified after a fresh load** (408/5,000; install blocklist still 30/5,000; Debug Mode off).
+  The Chrome viewport changed from 1485x812 to 1527x784 mid-session and shifted the editor (blocklist about 25 wheel
+  ticks below the header, disable list about 33): re-screenshot after a resize. Closed without saving; tab closed.
+- 2026-12-09 ~19:06 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": SmartThings
+  (`com.samsung.android.oneconnect`) added to the device-wide "Application Blocklist by Pkg Name" (operator: the
+  Connected devices download "should also be disabled") · **Saved 7:06:24 PM and verified after a fresh load** (30/5,000;
+  the disable list still 287/5,000, Debug Mode off). Google's "verify it's you" password page came up first; the operator
+  signed in, the tab group disappeared meanwhile, and a standalone navigate opened a new one (66305515, tab 1386423092).
+  Home + 12 Page_Down put the "Application management policies" header at y~412 both times this visit. The blocklist
+  field is 22 wheel ticks below it, the disable list 5 more. Closed without saving; tab closed.
+- 2026-12-09 ~18:15 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": SmartThings Companion
+  (`com.samsung.android.service.stplatform`) added to "Disable Application without user interaction" (operator: "Yes,
+  disable it") · **Saved 6:14:57 PM and verified after a fresh load.** New tab group (680332258, tab 1386423083). The
+  device-wide "Application management policies" header turned up after Home + 12 Page_Down on the first visit and 10
+  wheel ticks later on the second (drift). The list field is about 27-28 ticks below the header. Typed after the
+  existing text: click the field, `cmd+Down` (the end of the text; safer than `End` now that it wraps), type. The
+  counter went 247 -> 287, as computed. The list now wraps to three lines, and line 3 holds only the new package.
+  Reopened: all three lines intact, Debug Mode off; closed without saving, tab closed.
+- 2026-12-09 ~18:05 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall" Debug Mode OFF after the car-app
+  test passed (operator: "android auto isn't there in connected devices so yes it worked"), plus a read-only look for the
+  apps the operator wants gone · **Saved 6:06:47 PM and verified after a fresh load** (the editor's toggle read off;
+  nothing else changed). The Z Flip's Installed apps (534) has no Falcon, SwiftKey, Bitwarden or SmartThings ("SmartThings"
+  finds only SmartThings Companion, `com.samsung.android.service.stplatform`). Web and mobile apps (72, at
+  `ac/apps/unified`, two pages of 50) lists none of them. So SmartThings did not go into KSP's disable list, though the
+  operator had asked for it: the control acts only on installed packages. A new tab group opened (1997812592, tab
+  1386423079); the tab was closed and the group auto-removed. Gotcha: get_page_text reads the apps list one page at a
+  time; the next page is the ">" at the bottom right.
+- 2026-12-09 ~17:45 · Claude-in-Chrome · admin.google.com: what changed in the KSP config, and why KSP popped up on
+  the phone (read-only, operator's request) · **Nothing after the 04:53:06 save.** The session's old tab group was gone
+  (tabs_context: no group), so a standalone `navigate` made a new one. `ac/reporting/audit/admin` redirects to the
+  Investigation tool, opens a draft investigation (the admin log records "Create Investigation") and runs the default
+  7-day search on load. Every Z Flip firewall save since 12-08 19:44 is trevor@ from the home IP. For Device log events,
+  open the data-source menu, type "Device log" in its search box and pick it; set Date After with triple-click, cmd+a
+  and an ISO time; click SEARCH. `get_page_text` truncates at max_chars and prints each cell twice: let it save to a
+  file and parse rows by their ISO dates. Tab closed after.
+- 2026-12-09 · Claude-in-Chrome · admin.google.com: looked for a Bluetooth pairing freeze (read-only, operator's
+  go) · **Found in Google Admin, not in KSP.** Devices > Mobile & endpoints > Settings > Android (`get_page_text`
+  reads that whole settings page in one call) > Networks > Bluetooth: "Allow changes to Bluetooth settings", ON,
+  applied at the root OU. KSP's Bluetooth Policy group has five fields only (group switch, "Enable bluetooth
+  profiles", UUID allowlist, UUID blocklist, discoverable mode). Gotcha: a Page_Down count from Home drifts between
+  visits (58 landed in Wi-Fi once and past the Bluetooth lists another time), so step through long stretches with
+  wheel scrolls and zoom each step. 6 ticks moved about 560 px against a 458 px view, so use 5 ticks for overlap.
+  Editor closed without saving; Last update still 4:53:06.
+- 2026-12-09 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": the four car apps added to "Disable
+  Application without user interaction" (operator: "block all 4 car related pieces") · **Saved 4:53:06 AM and verified
+  after a fresh load.** The old tab group had closed, so the session opened a new Chrome window (tab 1386422753); Google
+  asked to verify the sign-in and the operator did it. First Admin > Z Flip > Installed apps: its search matches app
+  names, and "Auto", "Car", "Driv", "Key" and "Wallet" turned up Android Auto (`com.google.android.projection.gearhead`),
+  Driving report (`com.samsung.android.drivingplus`), Digital Key Framework (`com.samsung.android.carkey`) and Samsung
+  Wallet Digital Key (`com.samsung.android.dkey`), all installed. The new BLU B160V in the device list (Android 14,
+  company owned) is not a Samsung, so KSP can't reach it. In the editor, Debug Mode went back on (the toggle at
+  (244,550) after Home and 3 wheel ticks), and the four names were typed after the existing text (click the field's
+  empty right side, `End`, type). Gotcha: the list field now wraps onto two lines and shows only one, so `Home` jumps
+  to the start of the visible line and the first line seems missing. Read both lines with Up/Down, and trust the
+  counter (247/5,000). The `find` tool sees only the outer page, never the editor's iframe. After the reload: Debug Mode
+  on, both lines intact, key 35/5,000; closed without saving.
+- 2026-12-09 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": Quick Share extension
+  (`com.google.android.mosey`) and Quick Share Agent (`com.samsung.android.aware.service`) added to "Disable Application
+  without user interaction" (operator: "implement the other candidates") · **Saved 3:15:15 AM and verified after a
+  fresh load.** The operator's test of the 01:59 save passed (Quick Share tile gone, an iPad could neither find nor send
+  to the phone), and the headset's Calls switch, faded once, came back by itself. A research run with fact-checks
+  cleared both packages and downgraded Link to Windows Service (`com.samsung.android.mdx`) to caution: little gain with
+  its Microsoft half already off, Samsung may refuse to disable it, and one failed entry may make KSP keep re-trying
+  the whole list. So it was held for its own save. Before the save, the fresh load bounced to Google's "verify it's you"
+  page; the operator signed in. Typed after the existing text (click in the field's empty right side, `End`, type);
+  the field read 120/5,000, the count worked out beforehand. Reopened: the list, the app-management switch on, both
+  allowlists still "Configure", Debug Mode on, key 35/5,000 and the Bluetooth lists unchanged; closed without saving.
+  **Later (03:52):** the operator's phone test passed: the KSP results line was in black text, both packages were gone
+  from Settings > Apps, and there was no Quick Share in the share sheet. So Claude switched Debug Mode off in one save
+  at 3:52:12 AM. A fresh load shows it off, with the list (120/5,000) and the key unchanged.
+- 2026-12-09 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": Samsung Quick Share and Link to Windows
+  disabled through device-wide app management (operator: "Yes, apply it") · **Saved 1:59:46 AM and verified after a
+  fresh load.** First the Z Flip's device page → Installed apps (534; the search matches app names, not package ids)
+  showed Quick Share (`com.samsung.android.app.sharelive`), Quick Share Agent (`com.samsung.android.aware.service`),
+  Quick Share Connectivity (`com.samsung.android.mdx.kit`), Quick Share extension (`com.google.android.mosey`), Link to
+  Windows (`com.microsoft.appmanager`) and Link to Windows Service (`com.samsung.android.mdx`), and no Samsung Flow.
+  In the editor: Device-wide policies → Application management policies → "Enable application management controls"
+  on, "Disable Application without user interaction" = `com.samsung.android.app.sharelive, com.microsoft.appmanager`,
+  "Notifications allowlist" and "Widget Allowed List" clicked back to "Configure" (Samsung's text: once enabled,
+  everything not listed is blocked), Debug Mode on; one save (toast "Managed configuration edited"). The fresh load
+  read back all of it, plus the Bluetooth lists unchanged (SPP ticked, blocklist ALL only, discoverable off); closed
+  without saving. Gotchas: (8) Google's iframe pre-fills every field that has a schema default as "Configured" and
+  sends it on save, so switching a KSP group on applies all of that group's defaults: read the whole group first.
+  (9) There are two "Application management policies" groups: the device-wide one about 13 Page_Downs from `Home`
+  ("on the DO"), and a work-profile twin about 118 down under "Work profile policies (Profile Owner)" ("on the PO"),
+  which does nothing on a fully managed phone. Rough positions from `Home`: Device-wide header 3, Wi-Fi 53, Bluetooth
+  55-58, key mapping 62, Device Restrictions 70, Firewall 94, Work profile policies 115.
+- 2026-12-09 · Claude-in-Chrome · admin.google.com: KSP "Z Flip firewall": `SPP_UUID` added to the Bluetooth allowlist,
+  "Enable bluetooth profiles" reverted, Debug Mode on (operator: "Yes, do both") · **Saved and verified.** The
+  operator's retest after the 12-08 22:30 save still showed "security policy prevent use of bluetooth via all serial
+  ports, media audio". Samsung's BluetoothUUID reference marks HSP and HFP "Depends on SPP", and DISA's Samsung Android
+  16 headset rule (KNOX-16-008300) allowlists HSP, HFP, SPP, A2DP_ADVAUDIODIST, AVRCP_CONTROLLER and AVRCP_TARGET with
+  the default blacklist on; ours lacked only SPP. In the open editor the operator had clicked Configure on "Enable
+  bluetooth profiles" (nothing ticked): Claude clicked the chip back to "Configure", ticked `SPP_UUID` (the allowlist's
+  last row, just above the blocklist header) and switched Debug Mode on, in one save (toast "Managed configuration
+  edited"). The fresh reload bounced to Google's "verify it's you" page; the operator signed in. Then: Last update Dec
+  9, 2026, 12:07:35 AM, Applied to 1 organizational unit; reopened, every field read back (Debug Mode on, key
+  35/5,000, policy controls on, profiles "Configure", allowlist 10 = A2DP x3, AVRCP x2, HFP, HFP_AG, HSP, HSP_AG, SPP,
+  blocklist ALL only, discoverable off) and closed without saving. Device page: Android 17, Last sync 12/9/26, 12:09
+  AM. Gotcha (7): in the cross-origin editor, a click on the blank left margin then `Home` jumps to the top, and
+  Page_Down x53 from there reaches the Bluetooth section; the mouse wheel moves about 90 px a tick. **Later (00:21):**
+  the operator's phone test passed (music and calls on the headset), so Claude switched Debug Mode off in one save at
+  12:21:02 AM; a fresh load shows it off, with `SPP_UUID` still ticked and the profiles field still "Configure".
+- 2026-12-08 · Claude-in-Chrome · Apple Business (business.apple.com): lock Bluetooth Sharing off on the Mac mini
+  (operator decision: file sharing with the Z Flip is USB-only) · **Saved and on the Mac.** Gap check first: the type
+  picker finds nothing for "Bluetooth" or "Sharing", and "App Access" is iOS, tvOS and visionOS only, supervised only
+  (a draft opened read-only and cancelled; still 15 Configurations). Apple's Restrictions reference says
+  `allowBluetoothSharingModification` (macOS 14+, not in User Enrollment, no supervision) only "prevents modifying"
+  the setting, so it freezes the current state; Bluetooth Sharing was already off (`PrefKeyServicesEnabled` 0 in the
+  ByHost `com.apple.Bluetooth`, OBEXAgent not running). Claude added the key to "No remote access - macOS" in place
+  (new PayloadUUIDs, description updated, Note now "Bluetooth Sharing locked 2026-12-08", 293 of 300 characters) and
+  saved at 20:38. A fresh load shows Date Updated Dec 8, platform macOS only, and a stored profile byte-identical to
+  `~/IT-Setup/apple-business/no-remote-macos.mobileconfig` (SHA-256 compared in the page); Mac baseline still lists it
+  (11 Configurations). The Mac installed it at 20:38:21 (one copy), and `/Library/Managed Preferences/
+  com.apple.applicationaccess.plist` reads `allowBluetoothSharingModification` false beside the other keys, which are
+  unchanged. The operator then confirmed by eye: System Settings → General → Sharing shows Bluetooth Sharing greyed
+  out. AirDrop was already off (the AirDrop configuration: `DisableAirDrop` 1, `allowAirDrop` false), so
+  nothing else changed. GOTCHAS: (1) a Custom Configuration's "…" menu holds only Edit name and Delete; the file is
+  replaced under the Configuration tab → Edit, where Replace fronts a hidden file input (upload to the input; clicking
+  Replace opens a native picker). (2) The replacement re-ticked iOS, tvOS and visionOS; untick them by real click
+  before Next. (3) Save jumped to Home with no toast; only the fresh load proved it. (4) The Note textarea sits in a
+  shadow root (maxLength 300), so `document.querySelectorAll('textarea')` finds nothing. (5) Apple Business rewrites
+  the delivered profile's identifier to `com.trevorobeyinc.mdm.no-remote.macos.<configuration id>` (Organization
+  "Apple Inc."), so the file's PayloadUUIDs are bookkeeping only. (6) The Mac is not supervised (`profiles status`:
+  Enrolled via DEP No, User Approved), so the two 12-05 keys Apple Business marks "Requires supervision"
+  (`allowiPhoneMirroring`, `allowUIConfigurationProfileInstallation`) may not be enforced (not tested). (7) Bluetooth
+  File Exchange (`/System/Applications/Utilities/`) can still send from the Mac, and no Apple Business control blocks
+  a Mac app; the Z Flip's headset-only allowlist is what stops Mac-to-phone pushes.
+- 2026-12-08 · Claude-in-Chrome · Z Flip Knox Service Plugin config "Z Flip firewall" in admin.google.com: Bluetooth
+  file transfer, trial license key, assignment · **Assigned and live** (operator chose "Workspace + Knox plugin", then
+  "Trial key now"). Read first: Admin → device SM-F776U1 → Device security shows **Privilege: Device owner** (the
+  list's "User owned" only means not in the company-owned inventory), so KSP's device-wide sections apply with no
+  re-enrollment. Claude ticked `OBEXOBJECTPUSH_UUID` in the Bluetooth allowlist and saved (19:44; ticked after a fresh
+  load). Gmail: of three SalesPortal "License Generated" emails only "Knox Suite - Enterprise Plan Trial"
+  (MI-KXKSSWWCT0, 30 seats, 20261208-20270307) fits KSP; the other two are Knox Configure trials. **The operator pasted
+  the key and saved** (Last update 20:17:55; field reads 35/5,000 after a fresh load). Claude then set KSP Settings →
+  Managed configuration for the top OU to "Z Flip firewall" → SAVE; a fresh load shows Applied to "1 organizational
+  unit." and the child OU "Trevor Robey Intelligence Network Citations" inherits it. Reaches the Tab S10 (profile
+  owner, work-profile sections only). Gmail also showed a Workspace banner: subscription renewal failed, update
+  payment by Dec 31, 2026 (told the operator). GOTCHAS: (1) the operator clicking out of Chrome dropped the session's
+  tab group (`tabs_context_mcp` said it no longer exists, and tabs from the old group were refused); recreate it with
+  `createIfEmpty: true` and reopen. (2) Choosing one managed configuration shows "2 unsaved changes"; every other field
+  was unchanged. (3) In the KSP editor, a click on the blank left margin, then `Down` ×5 lands on the license field,
+  and `Page_Down` ×55 lands on the Bluetooth allowlist (window size varies; screenshot before each click).
+  **Then reversed and tested:** the operator decided file sharing is USB-only ("i need that blocked"), so
+  `OBEXOBJECTPUSH_UUID` was unticked again (allowlist A2DP ×2 / AVRCP ×2 / HFP / HSP, blocklist ALL), and **Debug Mode**
+  was turned ON for the test, in one save at 20:30:43. A fresh load shows both, plus the key; the phone synced at 20:30.
+  Read-only: Android settings → "USB file transfer" allowed, "Screen capture" NOT allowed (no screenshots on the phone).
+  The Mac's Bluetooth Sharing went to a separate session in Apple Business. Gotcha (4): two sessions driving Claude in
+  Chrome share one tab group (the other session's business.apple.com tab appeared in this session's tab list); touch
+  only your own tab ids. **Later (22:30):** the headset's media audio was refused on the phone ("security policy
+  prevent use of bluetooth via all serial ports, media audio"): the allowlist held only the headset-side roles. The
+  Admin console had bounced to a "verify it's you" password page at ~20:40; after the operator signed in, Claude ticked
+  `A2DP_AUDIOSOURCE_UUID`, `HFP_AG_UUID` and `HSP_AG_UUID` (allowlist 9, blocklist ALL) and switched Debug Mode and
+  Allow Device discoverable Mode OFF, in one save at 22:30:37 (toast "Managed configuration edited"). A fresh load
+  shows all of it with the key still 35/5,000, and the device page reads Last sync 12/8/26, 10:30 PM. Gotcha (5): the
+  allowlist and blocklist show the same 21 names; before ticking, check the header text above the list (allowlist:
+  "...are blocked from operating"; blocklist: "...are allowed from operating"). **Correction (later 12-08):** the
+  operator's retest still showed the same toast, so "only the headset-side roles" was the wrong cause: Samsung's
+  BluetoothUUID reference says `A2DP_ADVAUDIODIST_UUID`, allowlisted since 20:30, "Includes both Sink and Source
+  roles". KSP's "Enable bluetooth profiles" was never configured (its Configure button showed), so it is not the cause
+  either. Gotcha (6): clicking Configure on a KSP field marks it Configured, and a save then sends a value for it
+  (possibly KSP's default, which for that field is undocumented); revert it before saving.
 - 2026-12-08 · Claude-in-Chrome · app.central.arubanetworks.com: Central NAC rule `blu2` pointed at the BLU's new
   certificate · The reset BLU (certificate `blu3@home.arpa` installed) got "Authentication problem" on `Blu`. NAC
   Monitoring (last 3 hours): 4 rejections, all reason "Unauthorized", the policy's final Deny All. Rule `blu2` of

@@ -1,7 +1,21 @@
 # EIN Confirmation Letter
 
-> **Status: NOT YET APPLIED FOR (as of 2026-07-22; operator re-confirmed 2026-10-21).** This file awaits
-> the IRS confirmation notice. Order of the open filings: [`../compliance/compliance-calendar.md`](../compliance/compliance-calendar.md).
+> **Status: ISSUED 2026-12-13 (IRS Notice CP575G; the Record below).** The notice lists no
+> employment-tax filing requirement (the application answered "no employees"), and its Form 8832 / 2553
+> paragraph is the IRS's standard LLC text: no election was made, so the LLC stays a disregarded
+> single-member LLC. Next: the business bank account, then the AWS Support case. Order of the open
+> filings: [`../compliance/compliance-calendar.md`](../compliance/compliance-calendar.md).
+>
+> **Name on the IRS record (2026-12-13).** The notice's name lines read `TREVOR ROBEY INTELLIGENCE
+> NETWORK` / `TREVOR ROBEY SOLE MBR`, without "CITATIONS LLC"; the name control is `TREV`. That is the cut
+> the filing walk-through expected: the IRS manual caps a name line at 35 characters, and the full name
+> has 47. Applications still use the full legal name from the Articles. If a bank or AWS questions the
+> difference, the notice says to send corrections to the address at its top, and a Letter 147C
+> (800-829-4933) shows the name the IRS has on file.
+>
+> **W-9s stay on the owner (the default disregarded LLC).** Line 1 is the owner's name, line 2 the LLC's,
+> and the TIN is the owner's SSN; this EIN goes on a W-9 only if the LLC elects corporate tax treatment
+> (`../../03-platforms/aws-data-exchange/legal-name-change-request.md` § Tax interview).
 >
 > **Where the EIN does — and does not — come from (verified 2026-07-22).** The EIN is a **federal
 > IRS** identifier. It is **NOT** issued by, stored in, or retrievable from **bizfileOnline / the
@@ -34,8 +48,8 @@
 
 | Field | Value |
 |---|---|
-| EIN | _pending_ |
-| Date issued | _pending_ |
-| Legal name as the IRS recorded it | _pending_ |
-| Confirmation letter (CP 575) saved at | _pending_ (outside the repo, e.g. `~/Documents/`) |
+| EIN | 43-3457305 |
+| Date issued | 2026-12-13 (IRS Notice CP575G, Philadelphia) |
+| Legal name as the IRS recorded it | `TREVOR ROBEY INTELLIGENCE NETWORK` / `TREVOR ROBEY SOLE MBR` (name control `TREV`); address = the principal office in `certificate-of-formation.md` |
+| Confirmation letter (CP 575) saved at | `~/Downloads/CP_575_G.pdf` on 2026-12-13, outside the repo; update this cell if it moves. The IRS sends it only once (a lost copy → Letter 147C) |
 | Then | business bank account → AWS Support case for the seller "Legal business name" |
