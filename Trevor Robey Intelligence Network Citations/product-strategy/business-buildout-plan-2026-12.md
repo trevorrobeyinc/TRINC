@@ -19,13 +19,16 @@
 > that's only if phase 2 is done and obviously phase 3 needs to match the SaaS migration since AWS data exchange
 > is shutting down". Phase 1 stays paused.
 
+> **Phase 3 done on 2026-12-17.** You reviewed the four pieces in claude.ai, and they're merged into main, with the
+> review's fixes as `5e4a5ce8`. Phase 1 stays paused, and Phase 4 carries on.
+
 ## The phases
 
 | Phase | What | State |
 |---|---|---|
 | 1 | An app made with Claude's app tool | **Paused** (2026-12-16). Brainstormed; your pick waits. |
 | 2 | The website, trevorobeyinc.com | **Done** (2026-12-16): deployed, merged into main as `9bf82d7e` and pushed. |
-| 3 | Design: a design system, sales collateral, a pitch deck, AWS and social visuals | **Restarted** (2026-12-16, late), re-scoped for Data as a Service. |
+| 3 | Design: a design system, sales collateral, a pitch deck, AWS and social visuals | **Done** (2026-12-17): you reviewed it in claude.ai, and it is merged into main, with the review's fixes as `5e4a5ce8`. |
 | 4 | AWS: the Trial Graveyard Feed on AWS Marketplace as Data as a Service | **First** (2026-12-16). Plan: [`03-platforms/aws-marketplace-daas/`](../03-platforms/aws-marketplace-daas/README.md). |
 
 Your answers (2026-12-16):
@@ -129,7 +132,7 @@ Goal: make the live site sell what can be sold now. Nothing goes live until you 
 - **Done when:** you've approved the deploy, the live pages match the branch, and the commit is merged and
   pushed.
 
-## Phase 3: design (own session, after Phase 2; paused, then restarted late on 2026-12-16)
+## Phase 3: design (own session, after Phase 2; paused, then restarted late on 2026-12-16; done 2026-12-17)
 
 Re-scoped for Data as a Service (DaaS): AWS Data Exchange (ADX) is closing, so nothing here names ADX.
 
@@ -179,6 +182,17 @@ Re-scoped for Data as a Service (DaaS): AWS Data Exchange (ADX) is closing, so n
   - each gets a signed commit, which you push.
 - **Done when:** you've reviewed all four in claude.ai, the checks pass, the exports are committed and the
   branch is merged on your word.
+
+**Done (2026-12-17).** You reviewed all four pieces in claude.ai.
+- Four signed commits built them: `1a9a74a8`, `d2f4a9d1`, `a40352b4` and `83cd45e4`.
+- An independent review then confirmed 27 findings. `5e4a5ce8` fixed the ones in Phase 3's own files.
+- The exports are in the repo. The four artifacts are in claude.ai, private to you.
+- **Open for counsel:**
+  - Cal. Bus. & Prof. Code §17910.5(a) bars anyone but a corporation from using "Inc." in a fictitious business
+    name.
+  - The canon cites that section as the reason for the entity disclosure.
+  - It belongs with item 38 of `08-contracts-legal/decision-sheet-2026-11.md`.
+  - The canon is unchanged until counsel answers.
 
 ## Phase 4: AWS, as Data as a Service (first since 2026-12-16)
 
