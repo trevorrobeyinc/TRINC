@@ -2,195 +2,14 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
-const {
-  buildGraveyardFeed, renderSampleNotice, historyOutcome, FEED_FILES,
-} = require("../trinc-bridge/monetization/graveyard-feed.js");
 
-const SAMPLE = [
-  { nctId: "NCT00000001", title: "Trial A", status: "TERMINATED", phase: "PHASE2",
-    whyStopped: "Low accrual, and futility", changeSummary: { versions: 12, amended_modules: ["Eligibility", "Outcomes"], first: "2019-01-01", last: "2021-06-01" } },
-  { nctId: "NCT00000002", title: "Trial B", status: "WITHDRAWN", phase: "PHASE3",
-    whyStopped: "", changeSummary: { versions: 6, amended_modules: ["Arms"] } },
-  { nctId: "NCT00000003", title: 'Trial "C"', status: "SUSPENDED", phase: "PHASE1",
-    whyStopped: 'Sponsor said "pause", then resumed', changeSummary: { versions: 2, amended_modules: [] } },
-  { nctId: "NCT00000004", title: "Trial D", status: "TERMINATED", phase: "PHASE2", whyStopped: "Safety — smart “quotes”" }, // non-ASCII -> sanitized, no history -> UNKNOWN
-  { nctId: "NCT00000001", title: "DUPLICATE", status: "TERMINATED", phase: "PHASE2", whyStopped: "dup" }, // dedup
-  { nctId: "", title: "no-nct", status: "TERMINATED" }, // dropped (no nctId)
-];
-
-function parseRows(csv) {
-  return csv.trim().split("\n");
-}
-
-test("header + row count (dedup + drop no-nct)", () => {
-  const f = buildGraveyardFeed(SAMPLE, { indication: "glioblastoma", asOf: "2026-06-19" });
-  const rows = parseRows(f.feedCsv);
-  assert.match(rows[0], /^nct_id,title,overall_status,phase,why_stopped/);
-  assert.equal(rows.length, 1 + 4); // header + 4 unique valid trials
-  assert.equal(f.summary.total, 4);
-});
-
-test("missing reason -> '(none stated by sponsor)'", () => {
-  const f = buildGraveyardFeed(SAMPLE, { asOf: "2026-06-19" });
-  assert.match(f.feedCsv, /\(none stated by sponsor\)/);
-  assert.equal(f.summary.no_reason_count, 1);
-});
-
-test("per-trial amendment bands", () => {
-  const f = buildGraveyardFeed(SAMPLE, {});
-  assert.deepEqual(f.summary.band_counts, { HIGH: 1, MODERATE: 1, LOW: 1, UNKNOWN: 1 });
-});
-
-test("CSV escaping: comma field quoted; internal quotes doubled", () => {
-  const f = buildGraveyardFeed(SAMPLE, {});
-  // "Low accrual, and futility" must be quoted because it contains a comma
-  assert.match(f.feedCsv, /"Low accrual, and futility"/);
-  // 'Trial "C"' title -> doubled quotes inside quotes
-  assert.match(f.feedCsv, /"Trial ""C"""/);
-});
-
-test("non-ASCII is sanitized to ASCII", () => {
-  const f = buildGraveyardFeed(SAMPLE, {});
-  // em dash -> hyphen, smart quotes -> ascii (value is CSV-escaped, so check the un-quoted prefix)
-  assert.match(f.feedCsv, /Safety - smart/);
-  assert.ok(!/[^\x00-\x7F]/.test(f.feedCsv), "feed CSV must be pure ASCII");
-});
-
-test("cross-file integrity: every nct in register is in citation-index", () => {
-  const f = buildGraveyardFeed(SAMPLE, {});
-  const regNcts = parseRows(f.feedCsv).slice(1).map((r) => r.split(",")[0]).sort();
-  const citRows = parseRows(f.citationIndexCsv).slice(1);
-  const citNcts = citRows.map((r) => r.split(",")[1]).sort(); // identifier column
-  assert.deepEqual(regNcts, citNcts);
-  assert.match(parseRows(f.citationIndexCsv)[0], /^identifier_type,identifier,source_database,nct_id,context/);
-});
-
-test("study_url + indication + as_of populated", () => {
-  const f = buildGraveyardFeed(SAMPLE, { indication: "glioblastoma", asOf: "2026-06-19" });
-  assert.match(f.feedCsv, /https:\/\/clinicaltrials\.gov\/study\/NCT00000001/);
-  assert.match(f.feedCsv, /glioblastoma/);
-  assert.match(f.feedCsv, /2026-06-19/);
-});
-
-test("empty input -> header only, total 0", () => {
-  const f = buildGraveyardFeed([], { indication: "x", asOf: "y" });
-  assert.equal(parseRows(f.feedCsv).length, 1);
-  assert.equal(f.summary.total, 0);
-});
-
-// Generated copy of the v1.0 renderer. These strings were hand-corrected in the 2026-10-21 refresh
-// staging folder (marker "copy corrected 2026-10-21") and are pinned here. Since v1.1 (2026-12-16) the
-// feed build renders with trinc-bridge/mcp/ctgov-supplemental/trial-graveyard-feed.js instead (tests at
-// the end of this file); these pin the v1.0 module for as long as it stays in the repo.
-const REFUSED = { attempted: 40, succeeded: 0, firstError: "HTTP 403" };
-
-const HISTORY_NOTE_REFUSED =
-  "**Protocol-history columns.** `protocol_versions`, `most_amended_modules`, `history_first` and\n" +
-  "`history_last` are empty, and `amendment_risk_band` is UNKNOWN, on every row of this revision.\n" +
-  "Since 2026-10-08 ClinicalTrials.gov refuses the change-history endpoint (HTTP 403), and this\n" +
-  "feed does not work around the refusal. The columns stay in the schema so that a later revision\n" +
-  "can fill them without a schema change.\n";
-const MULTI_AREA_NOTE =
-  "**Trials in more than one area.** A trial whose conditions match more than one area's query\n" +
-  "appears in each of those areas' files. `nct_id` is unique within one area's file, not across\n" +
-  "areas: deduplicate on `nct_id` when you combine areas.\n";
-const NOTICE_REFUSED =
-  "Since 2026-10-08 ClinicalTrials.gov refuses the change-history endpoint (HTTP 403), so this " +
-  "revision carries every trial and its stop reason with the churn columns empty; the feed does not " +
-  "work around the refusal.";
-const NOTICE_SAMPLED =
-  "Protocol history must be fetched one trial at a time from ClinicalTrials.gov, so it is sampled " +
-  "deliberately rather than run across the whole register";
-
-function notice(overrides) {
-  return renderSampleNotice({
-    condition: "idiopathic pulmonary fibrosis", asOf: "2026-10-21", sampleTotal: 5, fullTotal: 78,
-    eligibleTotal: 78, censusComplete: true, churnRows: 0, history: REFUSED, ...overrides,
-  });
-}
-
-test("copy 1: the free dictionary documents the free files and says it is the sample", () => {
-  const free = buildGraveyardFeed(SAMPLE, { tier: "free", history: REFUSED }).dataDictionaryMd;
-  assert.match(free, /^## register-sample\.csv$/m);
-  assert.match(free, /^## citation-index-sample\.csv$/m);
-  assert.ok(free.includes("| nct_id | Foreign key back to register-sample.csv. |"));
-  assert.ok(free.includes(
-    "Cross-file integrity: every nct_id in register-sample.csv appears exactly once in citation-index-sample.csv.\n"));
-  assert.ok(free.includes(
-    "Public-domain source; no PHI.\n\n" +
-    "This is the free sample: the first 4 rows of the paid feed for this area, in the identical\n" +
-    "schema. The paid files are named `register.csv` and `citation-index.csv`.\n\n## register-sample.csv\n"));
-  assert.doesNotMatch(free, /^## (register|citation-index)\.csv$/m);
-
-  const paid = buildGraveyardFeed(SAMPLE, { history: REFUSED }).dataDictionaryMd;
-  assert.match(paid, /^## register\.csv$/m);
-  assert.match(paid, /^## citation-index\.csv$/m);
-  assert.ok(!paid.includes("This is the free sample"));
-  assert.deepEqual(FEED_FILES.free, { register: "register-sample.csv", citations: "citation-index-sample.csv" });
-});
-
-test("copy 2: both dictionaries carry the protocol-history and multi-area notes", () => {
-  for (const tier of ["free", "paid"]) {
-    const md = buildGraveyardFeed(SAMPLE, { tier, history: REFUSED }).dataDictionaryMd;
-    assert.ok(md.includes("| as_of | The feed revision date. |\n\n" + HISTORY_NOTE_REFUSED + "\n" + MULTI_AREA_NOTE + "\n## "),
-      `${tier} dictionary`);
-  }
-  // History came back: the 403 note would be false, so it is absent; the multi-area note stays.
-  const ok = buildGraveyardFeed(SAMPLE, { history: { attempted: 4, succeeded: 3, firstError: "" } }).dataDictionaryMd;
-  assert.ok(!ok.includes("Protocol-history columns"));
-  assert.ok(ok.includes(MULTI_AREA_NOTE));
-  // Every request failed, but not with a 403: no refusal is claimed.
-  const failed = buildGraveyardFeed(SAMPLE, { history: { attempted: 4, succeeded: 0, firstError: "HTTP 500" } }).dataDictionaryMd;
-  assert.ok(failed.includes("Protocol-history columns"));
-  assert.ok(failed.includes("(first error: HTTP 500)"));
-  assert.ok(!failed.includes("403"));
-});
-
-test("copy 3: the sample notice names the 403 refusal, and the sampling cause only when it is true", () => {
-  const refused = notice();
-  assert.ok(refused.includes(
-    "**Protocol-churn coverage.** Amendment-risk and protocol-churn columns are populated for 0 of 78 rows. " +
-    NOTICE_REFUSED + "\n\n"));
-  assert.ok(!refused.includes("sampled deliberately"));
-
-  // History came back for a subset: the sampling sentence is the true cause.
-  const sampled = notice({ churnRows: 40, history: { attempted: 40, succeeded: 40, firstError: "" } });
-  assert.ok(sampled.includes("populated for 40 of 78 rows. " + NOTICE_SAMPLED));
-  assert.ok(!sampled.includes("403"));
-
-  // History came back for every row: neither cause applies.
-  const whole = notice({ fullTotal: 40, eligibleTotal: 40, churnRows: 40, history: { attempted: 40, succeeded: 40 } });
-  assert.ok(whole.includes("populated for 40 of 40 rows.\n\n"));
-  assert.ok(!whole.includes("sampled deliberately"));
-
-  // Every request failed for another reason: no 403 claimed.
-  const failed = notice({ history: { attempted: 40, succeeded: 0, firstError: "HTTP 500" } });
-  assert.ok(failed.includes("(first error: HTTP 500)"));
-  assert.ok(!failed.includes("403"));
-});
-
-test("copy 4: the v1.0 notice keeps its complete** wording", () => {
-  assert.match(notice(), /complete\*\*/);
-  assert.ok(notice().includes(
-    'The paid subscription delivers the **complete** register for the ClinicalTrials.gov condition query ' +
-    '"idiopathic pulmonary fibrosis" — all 78 of the 78 terminated/withdrawn/suspended trials the registry counted'));
-  const partial = notice({ fullTotal: 2000, eligibleTotal: 2034, censusComplete: false });
-  assert.doesNotMatch(partial, /complete\*\*/);
-  assert.ok(partial.includes("This revision is a **PARTIAL** retrieval, not a census."));
-});
-
-test("historyOutcome: a cause is named only when observed", () => {
-  assert.equal(historyOutcome(undefined), "not_attempted");
-  assert.equal(historyOutcome({ attempted: 0 }), "not_attempted");
-  assert.equal(historyOutcome({ attempted: 3, succeeded: 1, firstError: "HTTP 403" }), "retrieved");
-  assert.equal(historyOutcome({ attempted: 3, succeeded: 0, firstError: "HTTP 403" }), "refused");
-  assert.equal(historyOutcome({ attempted: 3, succeeded: 0, firstError: "timeout" }), "failed");
-  assert.equal(historyOutcome({ attempted: 3, succeeded: 0, firstError: "" }), "failed");
-});
-
-// ---------------------------------------------------------------------------------------------------
 // Trial Graveyard Feed v1.1 (2026-12-16): the stop-reason rules, the connector's opt-in feed fields,
-// the v1.1 renderer, and the build script's staging guard and per-area check.
+// the renderer (trinc-bridge/monetization/graveyard-feed.js, rewritten in place from v1.0), and the
+// build script's staging guard and per-area check.
+//
+// v1.0's thirteen tests went with its code: the amendment bands, the churn columns and their 403
+// notes, historyOutcome, the ASCII-only text and the hand-corrected 2026-10-21 copy are all gone by
+// design. The v1.0 guarantees that v1.1 keeps are pinned in "v1.1 renderer: what v1.0 guaranteed".
 
 const fs = require("node:fs");
 const os = require("node:os");
@@ -201,7 +20,7 @@ const {
 const {
   createCtgovSupplemental, CENSUS_HARD_CEILING, CENSUS_MAX_RECORDS_DEFAULT, FEED_FIELDS,
 } = require("../trinc-bridge/mcp/ctgov-supplemental/ctgov-supplemental.js");
-const v11 = require("../trinc-bridge/mcp/ctgov-supplemental/trial-graveyard-feed.js");
+const v11 = require("../trinc-bridge/monetization/graveyard-feed.js");
 const { isShippedDataPath, verifyStagedArea, verifyListingCopy } = require("../scripts/build-graveyard-feed.js");
 
 const TEST_CONTACT = "test@example.invalid";
@@ -456,6 +275,41 @@ test("v1.1 renderer: a record fetched without feedFields is refused, not rendere
   assert.throws(() => v11.buildTrialGraveyardFeed(RECORDS, { ...OPTS, asOf: "16/12/2026" }), /asOf must be YYYY-MM-DD/);
   // The dictionary calls the retrieval time UTC, so a local time is refused rather than mislabelled.
   assert.throws(() => v11.buildTrialGraveyardFeed(RECORDS, { ...OPTS, retrievedAt: "2026-12-16T10:00:00-08:00" }), /ISO 8601 UTC time/);
+});
+
+test("v1.1 renderer: what v1.0 guaranteed, v1.1 keeps", () => {
+  // A record with no NCT number is dropped, as in v1.0, before the registry-fields check, and a repeat
+  // is kept once: four trials, not six.
+  const out = v11.buildTrialGraveyardFeed([...RECORDS, { nctId: "  ", title: "no NCT number", status: "TERMINATED", whyStopped: "x" }], OPTS);
+  assert.equal(out.summary.paid.total, 4);
+  const register = rowsOf(out.paid["register.csv"]);
+  const citations = rowsOf(out.paid["citation-index.csv"]);
+  const ids = register.slice(1).map((line) => line.split(",")[0]);
+
+  // The citation index keeps v1.0's header and holds each register row's NCT number once, in the same order.
+  assert.equal(citations[0], "identifier_type,identifier,source_database,nct_id,context");
+  assert.deepEqual(citations.slice(1).map((line) => line.split(",")[1]), ids);
+  assert.equal(citations[1], "NCT,NCT00000001,ClinicalTrials.gov,NCT00000001,WITHDRAWN");
+  assert.equal(citations[3], 'NCT,NCT00000003,ClinicalTrials.gov,NCT00000003,"TERMINATED: Low accrual, lack of funding"');
+
+  // Every row ends with the three columns the feed adds: the study's URL, the area and the processing date.
+  for (const [i, id] of ids.entries()) {
+    assert.ok(register[i + 1].endsWith(`,https://clinicaltrials.gov/study/${id},example condition,2026-12-16`), id);
+  }
+
+  // Both tiers' dictionaries still say how to combine areas.
+  for (const tier of ["paid", "free"]) {
+    assert.match(out[tier]["data-dictionary.md"], /\*\*Trials in more than one area\.\*\*/, tier);
+    assert.match(out[tier]["data-dictionary.md"], /deduplicate on/, tier);
+  }
+
+  // An area with no stopped trials renders its headers and nothing else.
+  const empty = v11.buildTrialGraveyardFeed([], { ...OPTS, census: { eligibleTotal: 0, complete: true } });
+  assert.equal(empty.paid["register.csv"], v11.REGISTER_COLUMNS.join(",") + "\n");
+  assert.equal(empty.paid["citation-index.csv"], v11.CITATION_COLUMNS.join(",") + "\n");
+  assert.equal(empty.free["register-sample.csv"], v11.REGISTER_COLUMNS.join(",") + "\n");
+  assert.equal(empty.summary.paid.total, 0);
+  assert.equal(empty.summary.stop_reason.coverage_pct, null);
 });
 
 test("v1.1 build: an --out inside trial-graveyard-feed/data is refused", () => {

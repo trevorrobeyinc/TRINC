@@ -2,8 +2,7 @@
 
 // build-graveyard-feed.js — build the Trial Graveyard Feed (v1.1) for one therapeutic area from live
 // ClinicalTrials.gov data: the full register (the paid files) and a free evaluation sample. The
-// render is deterministic (trinc-bridge/mcp/ctgov-supplemental/trial-graveyard-feed.js); the source is
-// public; no PHI.
+// render is deterministic (trinc-bridge/monetization/graveyard-feed.js); the source is public; no PHI.
 //
 // Usage:
 //   node scripts/build-graveyard-feed.js --condition "glioblastoma" [--out <dir>] [--asOf YYYY-MM-DD] [--teaserRows 5]
@@ -34,7 +33,7 @@ const {
   REGISTER_COLUMNS,
   SPONSOR_CLASSES,
   DATE_TYPES,
-} = require("../trinc-bridge/mcp/ctgov-supplemental/trial-graveyard-feed.js");
+} = require("../trinc-bridge/monetization/graveyard-feed.js");
 const {
   CATEGORY_IDS,
   NOT_STATED,
