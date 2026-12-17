@@ -80,7 +80,7 @@ runs on an IAM role, so no AWS key is stored anywhere. At this scale it costs we
 |---|---|---|
 | S3 bucket | `trinc-daas-feed-<account id>` | Holds the feed under `current/` and `revisions/<as_of>/`. Block Public Access is on, and so are SSE-S3 encryption and versioning. ACLs are off, and requests without TLS are refused. Only the accounts in `BuyerAccountIds` can list and read it, paying for their own downloads (Requester Pays). The bucket is kept if the stack is deleted. |
 | Lambda function and function URL | `trinc-daas-registration` | The registration page (Node.js 24, no dependencies to package). Its flow is described below. |
-| DynamoDB table | `trinc-daas-registrations` | One record per buyer AWS account. On-demand, with point-in-time recovery and deletion protection; kept if the stack is deleted. |
+| DynamoDB table | `trinc-daas-registrations` | One record per buyer AWS account. On-demand, with point-in-time recovery; kept if the stack is deleted. |
 | SNS topic, with an email subscription | `AlertEmail` | An email for every registration, every contact form and every Marketplace event. |
 | EventBridge rule | `trinc-daas-marketplace-events` | Sends every `aws.agreement-marketplace` event to the topic and to the event log. |
 | CloudWatch log group | `/aws/events/trinc-daas-marketplace-events` | The permanent record of Marketplace events. It never expires and is kept if the stack is deleted. |
@@ -95,7 +95,14 @@ runs on an IAM role, so no AWS key is stored anywhere. At this scale it costs we
 5. When the form comes back, it saves the details and emails you again.
 6. It tells the buyer when access arrives.
 
-Every value it shows is escaped, every input has a size cap, and it never logs the token.
+Every value it shows is escaped, every input has a size cap, and it never logs the token. An unexpected failure
+(ResolveCustomer or the table erroring) emails you too. A bad or expired token only shows the buyer a page telling
+them to try again, so junk requests to the public URL can't fill your inbox.
+
+**"Kept if the stack is deleted"** is CloudFormation's `RetainExceptOnCreate`. It keeps the bucket, the table and
+the event log when the stack is deleted, but removes them if the very first creation fails and rolls back. So a failed
+first deploy leaves nothing behind to block a retry. That is also why the table has no deletion protection: it would
+stop that rollback. Point-in-time recovery protects the data instead.
 
 **Access is a stack parameter.** To give or remove a buyer's access, you update the stack with a new `BuyerAccountIds`
 list. No one edits a policy by hand, and the stack's history is the audit trail.
@@ -110,22 +117,36 @@ list. No one edits a policy by hand, and the stack's history is the audit trail.
 - **Runtime:** Node.js 22 on Lambda is deprecated on 2027-05-30, so the stack uses Node.js 24, deprecated on
   2028-04-30. Node.js 26 (2029-04-30) is the next move.
 - **The SDK:** every Lambda Node.js runtime includes the AWS SDK for JavaScript v3.
+- **The buyer list:** CloudFormation applies a comma-separated list parameter's `AllowedPattern` to each value, after
+  trimming spaces. So `BuyerAccountIds` checks every entry for 12 digits, and an empty list is allowed.
+- **Rollback:** `RetainExceptOnCreate` deletes a resource only when the operation that created it rolls back, and keeps
+  it for every other operation.
+- **The events:** a license event names the buyer's account at `detail.acceptor.accountId` and the license at
+  `detail.license.arn`. The runbook matches an event to a registration by those two fields.
+
+Not checked: AWS hasn't validated the template yet. There's no AWS CLI or template linter on this Mac, so the first
+real check is your deploy. If it fails, the stack rolls back cleanly (see above).
 
 ## Files
 
 | File | What it is |
 |---|---|
 | [`decision-sheet.md`](decision-sheet.md) | Your open choices, in the order Partner Central asks for them |
-| `RUNBOOK.md` | Your console steps: deploy, upload, create the product, test, go public, each new buyer, each revision, teardown |
-| `usage-instructions.md` | The text for the product's "Set up your account" page and for the access email |
-| `data-handling.md` | The data-handling disclosure AWS requires |
-| `stack/registration.js` | The registration page's code |
-| `stack/render-stack.js` | Writes the template, with the code inlined |
-| `stack/trinc-daas-feed.json` | The template you upload. It's generated, so never edit it by hand |
-| `stack/test/` | The tests: `node --test` in `stack/` |
+| [`RUNBOOK.md`](RUNBOOK.md) | Your console steps: deploy, upload, create the product, test, go public, each new buyer, each revision, teardown |
+| [`usage-instructions.md`](usage-instructions.md) | Text A for the product's usage instructions, and text B, the access email |
+| [`data-handling.md`](data-handling.md) | The data-handling disclosure AWS requires |
+| [`stack/registration.js`](stack/registration.js) | The registration page's code |
+| [`stack/render-stack.js`](stack/render-stack.js) | Writes the template, with the code inlined |
+| [`stack/trinc-daas-feed.json`](stack/trinc-daas-feed.json) | The template you upload. It's generated, so never edit it by hand |
+| [`stack/test/`](stack/test/) | The tests |
 
-The stack files, the runbook and the two texts are built in the same session that wrote this README. Check the board's
-Log to see whether they've landed.
+To check the stack from any folder:
+
+```bash
+cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/03-platforms/aws-marketplace-daas/stack" && node --test && node render-stack.js --check
+```
+
+The second command confirms that the committed template equals a fresh render of `registration.js`.
 
 ## Sources
 
@@ -140,4 +161,6 @@ All on docs.aws.amazon.com, read on 2026-12-16:
 - The CloudFormation template reference (`AWSCloudFormation/latest/TemplateReference/`):
   - `aws-properties-lambda-function-code.html`;
   - `aws-resource-lambda-permission.html`;
-  - `aws-resource-s3-bucket.html`.
+  - `aws-resource-s3-bucket.html`;
+  - `aws-attribute-deletionpolicy.html`.
+- `AWSCloudFormation/latest/UserGuide/parameters-section-structure.html`.

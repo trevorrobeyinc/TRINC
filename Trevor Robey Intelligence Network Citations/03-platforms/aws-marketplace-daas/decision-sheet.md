@@ -44,6 +44,9 @@
 8. **Registration records.**
    - The question: how long to keep a buyer's record (their AWS account id, license, agreement and contact details)
      after their agreement ends.
+   - The same question covers AWS Marketplace's event notices. Today the stack keeps them without expiry, in the
+     CloudWatch log group `/aws/events/trinc-daas-marketplace-events`. CloudWatch counts a retention period from
+     each event's own date, not from the agreement's end.
    - `data-handling.md` states your answer.
    - Answer:
 9. **The access-time promise.** The registration page tells buyers when their access arrives. The draft says "within
@@ -52,4 +55,12 @@
 10. **Updates.**
     - No refresh schedule is promised today, and the listing copy won't promise one unless you choose it.
     - The question: a monthly revision, or none promised.
+    - Answer:
+11. **What registration contacts may be used for.**
+    - The registration page says the details are used only to set up access and to contact the buyer about their
+      subscription.
+    - `STATUS.md` once counted each registration as a lead for its step 5 (the outbound emails). That's only allowed
+      if the page and `data-handling.md` say so.
+    - The question: keep the narrow use, or also tell subscribers about related research services, with a way to opt
+      out. Whichever you choose, the page's sentence and the disclosure must match it.
     - Answer:

@@ -107,9 +107,9 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
    - **New fields from the same CT.gov call:** lead sponsor and its class, dates, enrollment and its type, conditions, interventions, hasResults.
    - **A coded stop reason:** a versioned, rule-based `stop_reason_category`, with the sponsor's own words kept as evidence. A 12-rule draft already covers 78.8% of the rows that state a reason.
    - **Truthful listing copy:** CT.gov attribution, the processing date, a description of every modification.
-   - **The stack and its runbook.**
+   - **The stack and its runbook.** Built and committed on 2026-12-16. Your deploy is its first check by AWS (`RUNBOOK.md`, step 1).
 
-   You deploy the stack, upload the data, create the product in Partner Central, and test it with a second AWS account. It goes public only after steps 1–2 (including the payout moved off Varo) and once your price is in `OFFERINGS.md`. Every registration names a company and a use case, which makes it a lead for step 5.
+   You deploy the stack, upload the data, create the product in Partner Central, and test it with a second AWS account. It goes public only after steps 1–2 (including the payout moved off Varo) and once your price is in `OFFERINGS.md`. Each registration names a company and a use case. Whether those contacts may also hear about other services is item 11 of the decision sheet, and the registration page says only what you decide.
 8. **[both] Week 3 onward, only when there's a signal.**
    - A monthly delta file (newly stopped trials), which is what makes subscribers renew.
    - ~~Time-limited ADX data grants for interested accounts~~ (ADX takes no new products from 2027-01-15; under DaaS, a free trial or a private offer does this).

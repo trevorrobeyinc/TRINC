@@ -137,8 +137,8 @@ delivery.
 
 The plan, runbook and decision sheet are in
 [`03-platforms/aws-marketplace-daas/`](../Trevor%20Robey%20Intelligence%20Network%20Citations/03-platforms/aws-marketplace-daas/README.md).
-Claude builds the stack, Feed v1.1 runs in its own session, and every AWS console step is the operator's. Facts: file
-memory `aws-data-exchange-end-of-support`.
+Claude built the stack on 2026-12-16, and it waits for the operator's deploy (`RUNBOOK.md`, step 1). Feed v1.1 runs in
+its own session, and every AWS console step is the operator's. Facts: file memory `aws-data-exchange-end-of-support`.
 
 **🔴 2026-12-16 — BUILD-OUT PLAN, approved by the operator, then re-ordered the same day:
 [`../Trevor Robey Intelligence Network Citations/product-strategy/business-buildout-plan-2026-12.md`](../Trevor%20Robey%20Intelligence%20Network%20Citations/product-strategy/business-buildout-plan-2026-12.md).**
@@ -322,6 +322,39 @@ stays first.
 ## 📋 Log — newest first
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
+
+### 2026-12-17T01:40Z · Desktop Claude Code (TRINC, build-out planning session) · **The DaaS stack is built: the registration page, a one-file template, 56 tests, the runbook and the buyer texts**
+- **Did** (step 2, "Build", of the approved DaaS plan):
+  - **The stack**, in [`03-platforms/aws-marketplace-daas/stack/`](../Trevor%20Robey%20Intelligence%20Network%20Citations/03-platforms/aws-marketplace-daas/stack/):
+    - `registration.js`, the registration page (Node.js 24, no dependencies to package);
+    - `render-stack.js`, which inlines it into `trinc-daas-feed.json` (15 resources, 46,381 of the 51,200 bytes a direct upload allows);
+    - 56 tests, passing on Node 22.13.1 and 26.14.0.
+  - **`RetainExceptOnCreate`** on the bucket, the table and the event log, checked on AWS's DeletionPolicy page:
+    - they're kept when the stack is deleted;
+    - they're removed if the very first creation rolls back, so a failed first deploy leaves nothing behind to block a retry;
+    - the table has no deletion protection, which would stop that rollback; point-in-time recovery protects its data.
+  - **Wrote** the buyer and operator texts:
+    - `RUNBOOK.md`: the six launch steps, then each new buyer, an agreement ending, each revision, reading the alert emails, failures, changing the stack, teardown;
+    - `usage-instructions.md`: text A for the listing, text B for the access email;
+    - `data-handling.md`: the disclosure AWS requires;
+    - decision item 11: whether registration contacts may hear about other services. The page's sentence must match the answer.
+  - **Brand check** on every text a buyer sees. The disclosure is word for word on all of them, with no retired phrase, banned name or price. Fixed:
+    - the page's colours and fonts now follow `brand-system.md`; inputs take the muted colour for 3:1 contrast;
+    - the form no longer says AWS "confirmed the subscription" before the license event;
+    - text A lost an unverified size claim, and promises email only to the address given;
+    - text B no longer promises to keep every revision;
+    - the disclosure names the permanent record of Marketplace events, and item 8 covers it.
+  - **Gates:** `node render-stack.js --check`, the transport lint (0 violations) and the secret scan pass.
+- **Found:**
+  - `aws s3 ls` and `aws s3 sync` both take `--request-payer` (AWS CLI 2.44.2 reference).
+  - AWS hasn't validated the template. There's no AWS CLI or template linter on this Mac, so the operator's deploy is the first check.
+- **State:** committed with this entry in one signed commit. Nothing is deployed. main is four commits ahead of origin.
+- **Next:**
+  1. The operator pushes: `git -C /Users/myhome/TRINC push origin main`.
+  2. The operator deploys the stack (`RUNBOOK.md`, step 1) and gives Claude the two outputs. Claude checks the stack read-only.
+  3. Feed v1.1 runs in its own session, which the operator started from the card ("Build Trial Graveyard Feed v1.1 for DaaS", its own worktree, branch `claude/affectionate-chaum-c1c593`).
+  4. The operator's track: the decision sheet (items 1–11), the bank and the payout, the LLC-12 and FTB 3522, the legal-name request, a test AWS account.
+- **Touches:** `03-platforms/aws-marketplace-daas/` (the stack, the runbook, the two texts, the README, the decision sheet), `STATUS.md`, this board.
 
 ### 2026-12-17T00:55Z · Desktop Claude Code (TRINC, build-out planning session) · **DaaS first: one AWS stack (the infra freeze's one exception), contract pricing, one 12-area product**
 - **Did** (operator: "Plan DaaS first", then the recommended answer to each of three questions, then approval of the plan):
