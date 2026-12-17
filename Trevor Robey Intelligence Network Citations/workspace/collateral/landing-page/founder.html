@@ -321,13 +321,15 @@ footer p { color: var(--muted); font-size: 13px; max-width: 720px; margin-bottom
         <div class="tags">Research data &middot; Data quality</div>
         <h3>Trial Graveyard Feed</h3>
         <div class="when">2026</div>
-        <p>A CSV data set of stopped clinical trials (terminated, withdrawn or suspended), grouped by therapeutic area. Each row links to the trial's ClinicalTrials.gov record and carries the sponsor's stated stop reason.</p>
+        <p>A CSV data set of stopped clinical trials (terminated, withdrawn or suspended) in 12 therapeutic areas. Each row links to the trial's ClinicalTrials.gov record and carries the sponsor's stated stop reason, with a reason code assigned by fixed rules.</p>
         <ul>
-          <li>Missing data stays missing: when the registry has no stop reason, the row says &ldquo;(none stated by sponsor)&rdquo; instead of a guess. In the pancreatic-cancer file that is 54 of 734 trials.</li>
-          <li>Built from ClinicalTrials.gov's public API, with a refresh that stages each rebuild in a dated folder for review before anything ships.</li>
+          <li>Each area is a complete census of the stopped trials the registry counts for its condition query: 7,501 rows and 7,058 distinct trials in the 2026-12-16 build.</li>
+          <li>Missing data stays missing: when the registry has no stop reason, the field is left blank and coded not_stated instead of a guess. In the pancreatic-cancer file that is 54 of 759 trials.</li>
+          <li>Built from ClinicalTrials.gov's public API, with a refresh that stages each rebuild in a dated folder and checks it before anything ships.</li>
+          <li>Delivery built for AWS Marketplace's Data as a Service: one CloudFormation stack with a buyer registration page, Marketplace agreement events and per-buyer read access to an S3 bucket. Deployed in December 2026.</li>
         </ul>
-        <p class="status"><b>Status</b>Built; not yet listed.</p>
-        <div class="stack">Node.js &middot; ClinicalTrials.gov API &middot; CSV</div>
+        <p class="status"><b>Status</b>Built, and its delivery stack deployed; not yet listed.</p>
+        <div class="stack">Node.js &middot; ClinicalTrials.gov API &middot; CSV &middot; AWS CloudFormation &middot; Lambda &middot; DynamoDB &middot; S3 &middot; EventBridge</div>
       </article>
 
       <article class="card" id="work-obsidian">

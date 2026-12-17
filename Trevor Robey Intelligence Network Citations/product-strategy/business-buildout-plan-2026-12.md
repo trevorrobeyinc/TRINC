@@ -10,12 +10,15 @@
 > Service (DaaS) on AWS Marketplace, and paused Phases 1 to 3. They're paused, not cancelled. The DaaS plan, runbook
 > and decision sheet are in [`03-platforms/aws-marketplace-daas/`](../03-platforms/aws-marketplace-daas/README.md).
 
+> **Phase 2 restarted the same day.** You restarted the website work alongside the DaaS work. Phases 1 and 3
+> stay paused.
+
 ## The phases
 
 | Phase | What | State |
 |---|---|---|
 | 1 | An app made with Claude's app tool | **Paused** (2026-12-16). Brainstormed; your pick waits. |
-| 2 | The website, trevorobeyinc.com | **Paused** (2026-12-16). Its session stays parked. |
+| 2 | The website, trevorobeyinc.com | **Restarted** (2026-12-16), alongside Phase 4. |
 | 3 | Design: a design system, sales collateral, a pitch deck, AWS and social visuals | **Paused** (2026-12-16). |
 | 4 | AWS: the Trial Graveyard Feed on AWS Marketplace as Data as a Service | **First** (2026-12-16). Plan: [`03-platforms/aws-marketplace-daas/`](../03-platforms/aws-marketplace-daas/README.md). |
 
@@ -83,7 +86,7 @@ Each source stays in the repo, so the backup bundle and the Drive snapshot cover
 - **Done when:** you've used it, it passes `trinc-business:brand-check` if buyers will see it, and its source
   is committed.
 
-## Phase 2: trevorobeyinc.com (own session; paused 2026-12-16)
+## Phase 2: trevorobeyinc.com (own session; paused and restarted 2026-12-16)
 
 Goal: make the live site sell what can be sold now. Nothing goes live until you approve it.
 

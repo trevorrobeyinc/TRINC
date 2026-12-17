@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client intake — trevorobeyinc.com</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 100vh; background: #0a0a0f; color: #e8e8ec; font-family: 'IBM Plex Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.6">
+
+<header style="background: #12121a; border-bottom: 1px solid #1e1e2a; padding: 20px 24px">
+<div style="max-width: 1032px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
+<a href="/" style="color: #e8e8ec; text-decoration: none"><span style="font-weight: 600; font-size: 18px">Trevor Robey, INC.</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #8888a0"> — Intelligence Network Citations</span></a>
+<a href="mailto:trevor@trevorobeyinc.com" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #4a90d9; text-decoration: none">trevor@trevorobeyinc.com</a>
+</div>
+</header>
+<div style="border-top: 2px solid #4a90d9"></div>
+
+<main>
+<div style="max-width: 1080px; margin: 0 auto; padding: 32px 24px 24px; box-sizing: border-box">
+<h1 style="margin: 0 0 16px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: #8888a0">Client intake</h1>
+<div style="display: flex; flex-wrap: wrap; border-top: 1px solid #1e1e2a; border-left: 1px solid #1e1e2a; margin-bottom: 24px">
+<div style="flex: 1 1 260px; min-width: 0; box-sizing: border-box; padding: 20px 24px; border-right: 1px solid #1e1e2a; border-bottom: 1px solid #1e1e2a">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0; margin-bottom: 8px">Verifiable</div>
+<div style="font-size: 17px; font-weight: 600; margin-bottom: 6px">Every citation, checked.</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.5; color: #8888a0">A report with fewer than 75% of its citations traced to retrieved evidence does not ship; each untraced one is flagged [UNVERIFIED].</div>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; box-sizing: border-box; padding: 20px 24px; border-right: 1px solid #1e1e2a; border-bottom: 1px solid #1e1e2a">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0; margin-bottom: 8px">Fast &amp; affordable</div>
+<div style="font-size: 17px; font-weight: 600; margin-bottom: 6px">In days, not weeks.</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.5; color: #8888a0">Trial Design Benchmark Pack: 5 business days after the Agreed Question is confirmed.</div>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; box-sizing: border-box; padding: 20px 24px; border-right: 1px solid #1e1e2a; border-bottom: 1px solid #1e1e2a">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0; margin-bottom: 8px">Every risk named</div>
+<div style="font-size: 17px; font-weight: 600; margin-bottom: 6px">Every risk, named.</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.5; color: #8888a0">NCT-traced graveyard memo — prior failures in the indication, sponsor stop reasons never invented.</div>
+</div>
+</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #4a90d9; margin-bottom: 12px">Every citation, checked. Every risk, named. In days, not weeks.</div>
+<div style="font-size: 13px; color: #8888a0">Choose an engagement: the form shows only the fields it needs, beside the evidence for it.</div>
+</div>
+
+<div style="max-width: 1080px; margin: 0 auto; padding: 0 24px 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px">
+
+<div style="flex: 58 1 520px; min-width: 0">
+<form>
+<h2 id="qt-heading" style="margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid #1e1e2a; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: #8888a0"><span aria-hidden="true">// 01 — </span>What do you need?</h2>
+<div role="radiogroup" aria-labelledby="qt-heading">
+<label style="display: block; position: relative; cursor: pointer; margin-bottom: 8px; padding: 16px 20px; border: 1px solid {{benchBorder}}; background: {{benchBg}}">
+<input type="radio" name="question_type" value="benchmark" checked="{{isBench}}" onChange="{{pickBench}}" style="position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0">
+<div style="font-size: 15px; font-weight: 600">How are comparable Phase 3 trials designed?</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; margin-top: 4px">Trial Design Benchmark Pack · $4,950</div>
+<div style="font-size: 12px; color: #8888a0; margin-top: 4px">Comparative Phase 3 structure across up to 20 comparable programs: allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class. Cohort reported as N of M eligible under a stated selection rule; never padded. 5 business days after the Agreed Question is confirmed.</div>
+</label>
+<label style="display: block; position: relative; cursor: pointer; margin-bottom: 8px; padding: 16px 20px; border: 1px solid {{archBorder}}; background: {{archBg}}">
+<input type="radio" name="question_type" value="archaeology" checked="{{isArch}}" onChange="{{pickArch}}" style="position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0">
+<div style="font-size: 15px; font-weight: 600">Why did programs fail in this space?</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; margin-top: 4px">Failed Trial Archaeology · $14,950</div>
+<div style="font-size: 12px; color: #8888a0; margin-top: 4px">Structured post-mortem of Phase 2/3 terminations in a single mechanism. NCT-indexed failure pattern matrix, with the sponsor's stated stop reason where the registry has one.</div>
+</label>
+</div>
+<p style="margin: 12px 0 0; font-size: 13px; color: #8888a0">A question outside these two? Email <a href="mailto:trevor@trevorobeyinc.com" style="color: #4a90d9; text-decoration: none">trevor@trevorobeyinc.com</a>.</p>
+<div role="status" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; margin-top: 12px">
+<sc-if value="{{isBench}}" hint-placeholder-val="{{true}}">Selected: Trial Design Benchmark Pack · $4,950</sc-if>
+<sc-if value="{{isArch}}" hint-placeholder-val="{{false}}">Selected: Failed Trial Archaeology · $14,950</sc-if>
+</div>
+
+<h2 style="margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 1px solid #1e1e2a; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: #8888a0"><span aria-hidden="true">// 02 — </span>Biomedical entity</h2>
+<sc-if value="{{isBench}}" hint-placeholder-val="{{true}}">
+<label for="f-tdb-indication" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Indication</label>
+<input type="text" id="f-tdb-indication" name="tdb_indication" placeholder="e.g. non-small cell lung cancer, ulcerative colitis" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<div style="margin-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8888a0">Scopes the comparable Phase 3 cohort in ClinicalTrials.gov. Name it exactly as you want it searched.</div>
+<label for="f-tdb-drug_class" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Mechanism or drug class (optional)</label>
+<input type="text" id="f-tdb-drug_class" name="tdb_drug_class" placeholder="e.g. PD-1 inhibitor, JAK inhibitor" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<div style="margin-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8888a0">Narrows comparators to a mechanism; leave blank to benchmark the whole indication.</div>
+</sc-if>
+<sc-if value="{{isArch}}" hint-placeholder-val="{{false}}">
+<label for="f-therapeutic_area" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Therapeutic area</label>
+<input type="text" id="f-therapeutic_area" name="therapeutic_area" placeholder="e.g. oncology – KRAS, metabolic disease" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<div style="margin-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8888a0">Scopes the failed-trial corpus in ClinicalTrials.gov.</div>
+<label for="f-phase_filter" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Clinical trial phase (optional)</label>
+<input type="text" id="f-phase_filter" name="phase_filter" placeholder="e.g. Phase 3, Phase 2/3" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<div style="margin-top: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8888a0">Used when we agree the question; the registry search itself is not filtered by phase.</div>
+</sc-if>
+
+<h2 style="margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 1px solid #1e1e2a; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: #8888a0"><span aria-hidden="true">// 03 — </span>Scope</h2>
+<label for="f-turnaround" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Desired turnaround</label>
+<select id="f-turnaround" name="turnaround" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<option value="">Select...</option>
+<option value="standard">Standard (the engagement's quoted turnaround)</option>
+<option value="expedited">Expedited (discuss timeline)</option>
+<option value="flexible">Flexible / no deadline</option>
+</select>
+<label for="f-notes" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Additional context or constraints</label>
+<textarea id="f-notes" name="notes" rows="4" placeholder="Prior work, specific concerns, internal deal code, target filing date..." style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; resize: vertical"></textarea>
+
+<h2 style="margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 1px solid #1e1e2a; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: #8888a0"><span aria-hidden="true">// 04 — </span>Contact</h2>
+<label for="f-contact_name" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Full name</label>
+<input type="text" id="f-contact_name" name="contact_name" aria-required="true" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<label for="f-contact_org" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Organization</label>
+<input type="text" id="f-contact_org" name="contact_org" aria-required="true" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<label for="f-contact_email" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Email</label>
+<input type="email" id="f-contact_email" name="contact_email" aria-required="true" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+<label for="f-contact_role" style="display: block; margin: 18px 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Role / title (optional)</label>
+<input type="text" id="f-contact_role" name="contact_role" style="display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0a0f; border: 1px solid #1e1e2a; color: #e8e8ec; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px">
+
+<button type="button" style="display: block; width: 100%; min-height: 48px; margin-top: 28px; padding: 14px 28px; border: none; background: #4a90d9; color: #0a0a0f; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase">Send intake request</button>
+<p style="margin: 10px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #8888a0">This opens your email client with all fields pre-filled. No data is transmitted to any server.</p>
+<p style="margin: 10px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #8888a0">Citation-Audit SLA — refund-backed.</p>
+</form>
+</div>
+
+<div style="flex: 40 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<div style="background: #12121a; border: 1px solid #1e1e2a; padding: 24px; font-size: 13px">
+<div style="margin-bottom: 14px; padding-left: 10px; border-left: 3px solid #4a90d9; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0">Grounded-citation gate — what ships and what doesn't</div>
+<p style="margin: 0 0 12px">Every cited identifier (PMID, PMCID, NCT, DOI and the other types the gate reads) is cross-checked against the records actually retrieved during the same run — not model memory. If fewer than 75% of cited identifiers are grounded, the report does not ship; configuration cannot lower that floor. Each remaining ungrounded identifier is flagged <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">[UNVERIFIED]</code> at every mention.</p>
+<p style="margin: 0 0 12px">Cited DOIs, PMIDs and PMCIDs are screened for retraction against Crossref and PubMed. A report citing any confirmed retracted paper does not ship. A paper the screen could not reach does not block the report; it is named in the integrity ledger.</p>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.5; color: #8888a0">Trial registrations are not retraction-screened; like every cited identifier, they are re-resolved at their registry when the report is assembled, and an UNRESOLVED identifier blocks delivery.</div>
+<div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e1e2a; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #4a90d9">Every citation, checked. Every risk, named. In days, not weeks.</div>
+</div>
+
+<div style="background: #12121a; border: 1px solid #1e1e2a; padding: 24px; font-size: 13px">
+<div style="margin-bottom: 14px; padding-left: 10px; border-left: 3px solid #4a90d9; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0">Turnaround &amp; price — what the numbers say</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Trial Design Benchmark Pack: 5 business days after the Agreed Question is confirmed — $4,950</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Failed Trial Archaeology: timeline confirmed at intake — $14,950</div>
+<div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 1.5; color: #8888a0">The Agreed Question is confirmed in writing by both sides before the run starts.</div>
+</div>
+
+<sc-if value="{{isArch}}" hint-placeholder-val="{{false}}">
+<div style="background: #12121a; border: 1px solid #1e1e2a; padding: 24px; font-size: 13px">
+<div style="margin-bottom: 14px; padding-left: 10px; border-left: 3px solid #4a90d9; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0">Citation-integrity grade — shipped with every report</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Every delivered bundle includes a <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">citation-integrity.md</code> provenance ledger — a deterministic (no LLM) grade computed from the grounding gate's output</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Grade <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">F / BLOCKED</code> if any cited paper is confirmed retracted; <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">N/A</code> if nothing is cited</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· The ledger lists every unverified identifier annotated inline — reviewable by your legal or compliance team</div>
+<table style="width: 100%; margin-top: 12px; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 12px; line-height: 1.5">
+<thead>
+<tr>
+<th scope="col" style="width: 24%; padding: 6px 8px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Grade</th>
+<th scope="col" style="width: 26%; padding: 6px 8px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Grounded ratio</th>
+<th scope="col" style="width: 50%; padding: 6px 8px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase; color: #8888a0">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="padding: 6px 8px; border-top: 1px solid #1e1e2a; text-align: left; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #4a90d9">A</th>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">≥ 90%</td>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">Nearly all cited identifiers grounded in retrieved records</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px 8px; border-top: 1px solid #1e1e2a; text-align: left; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #4a90d9">B</th>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">75–89%</td>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">Most cited identifiers grounded; the rest flagged [UNVERIFIED] inline</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px 8px; border-top: 1px solid #1e1e2a; text-align: left; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #4a90d9">C / D</th>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">&lt; 75%</td>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">Below the floor — the report does not ship</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 6px 8px; border-top: 1px solid #1e1e2a; text-align: left; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #4a90d9">F / BLOCKED</th>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">any retraction</td>
+<td style="padding: 6px 8px; border-top: 1px solid #1e1e2a; vertical-align: top">Retracted paper cited — delivery blocked</td>
+</tr>
+</tbody>
+</table>
+<div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 1.5; color: #8888a0">The grounded-citation ratio measures citations found in the runtime-fetched evidence set — not independent re-resolution against each live external database. The threshold is a delivery floor, not a quality target.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isArch}}" hint-placeholder-val="{{false}}">
+<div style="background: #12121a; border: 1px solid #1e1e2a; padding: 24px; font-size: 13px">
+<div style="margin-bottom: 14px; padding-left: 10px; border-left: 3px solid #4a90d9; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0">Graveyard memo — every prior failure, traced</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· A Failed Trial Archaeology bundle ships a <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">graveyard-memo.md</code>: a structured memo of terminated, withdrawn, and suspended programs in the indication, fetched from ClinicalTrials.gov API v2 at run time; if that fetch fails, the memo is left out rather than guessed</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Each entry includes the sponsor's stated stop reason — or an explicit "(none stated by sponsor)" when ClinicalTrials.gov has no text; stop reasons are never invented</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Every NCT resolves to a live <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">clinicaltrials.gov/study/NCT...</code> link</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Rendered deterministically from live CT.gov records — no LLM narration of stop reasons</div>
+</div>
+</sc-if>
+
+<div style="background: #12121a; border: 1px solid #1e1e2a; padding: 24px; font-size: 13px">
+<div style="margin-bottom: 14px; padding-left: 10px; border-left: 3px solid #4a90d9; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0">What you receive — one sealed ZIP</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">report.md</code>: the full report, with an inline [UNVERIFIED] mark on any identifier not traced to retrieved records</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">citation-integrity.md</code>: the graded provenance ledger</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">reproducibility-manifest.md</code> and <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">.json</code>: the registry result for each cited identifier</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">graveyard-memo.md</code>: stopped programs for the condition term</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">search-coverage.md</code>: every search the run made and what it returned, with zero-result searches listed apart from failed ones</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">tables.csv</code>: the citation index, one row per cited identifier</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Benchmark only: <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">design-benchmark.md</code> and <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">.csv</code> (the benchmark table) and <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">fact-table.md</code> and <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">.json</code> (the cohort counts)</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· <code style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; background: #0a0a0f; padding: 1px 4px">checksums.txt</code>: a SHA-256 checksum for every file</div>
+<div style="padding-left: 12px; margin-bottom: 6px">· Handed over manually · Citation-Audit SLA, refund-backed</div>
+</div>
+
+<div style="background: #12121a; border: 1px solid #1e1e2a; padding: 24px; font-size: 13px">
+<div style="margin-bottom: 14px; padding-left: 10px; border-left: 3px solid #4a90d9; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8888a0">Trial Graveyard Feed — data as a service</div>
+<p style="margin: 0 0 10px">Our stopped-trials data set is not ordered through this form. It is being listed on AWS Marketplace as Data as a Service, and is not yet available to subscribe.</p>
+<a href="mailto:trevor@trevorobeyinc.com?subject=Trial%20Graveyard%20Feed" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a90d9; text-decoration: none">Email to hear when it lists →</a>
+</div>
+
+</div>
+</div>
+</main>
+
+<footer style="margin-top: 64px; padding: 32px 24px; background: #12121a; border-top: 1px solid #1e1e2a">
+<div style="max-width: 1032px; margin: 0 auto; font-size: 12px; color: #8888a0">
+<p style="margin: 0 0 10px">Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. California Secretary of State Entity No. B20260217250. INC = Intelligence Network Citations. Powered by TRINC.</p>
+<p style="margin: 0 0 10px">Reports are research artifacts written by hosted Claude models under TRINC's citation gate; every cited paper and trial is checked against the evidence retrieved and at its registry, and anything unconfirmed is flagged. For research and informational use only — not clinical decision support, and not a basis for prescribing, diagnostic, or regulatory decisions. No PHI is hosted, transmitted, or processed. All data sources queried are public databases.</p>
+<p style="margin: 0 0 10px">External publication, marketplace submission, customer delivery, and authentication actions remain manual-only by architectural design; the system does not act autonomously on external systems.</p>
+<p style="margin: 0 0 10px">Citations are grounded in the retrieved source records, retraction-screened against Crossref and PubMed, and re-resolved per identifier (PMID, NCT, DOI) against the issuing public registry when the report is assembled, with each result recorded in a reproducibility manifest. Re-resolution confirms an identifier resolves to a real source record; it does not validate the source's scientific conclusions.</p>
+<p style="margin: 0; font-size: 11px"><a href="mailto:trevor@trevorobeyinc.com" style="color: #4a90d9; text-decoration: none">trevor@trevorobeyinc.com</a> · <a href="/" style="color: #4a90d9; text-decoration: none">trevorobeyinc.com</a> · <a href="/founder" style="color: #4a90d9; text-decoration: none">About the founder</a></p>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const offer = (this.state && this.state.offer) || 'benchmark';
+    const isBench = offer === 'benchmark';
+    return {
+      isBench: isBench,
+      isArch: !isBench,
+      pickBench: () => this.setState({ offer: 'benchmark' }),
+      pickArch: () => this.setState({ offer: 'archaeology' }),
+      benchBorder: isBench ? '#4a90d9' : '#1e1e2a',
+      benchBg: isBench ? '#13131e' : '#0a0a0f',
+      archBorder: isBench ? '#1e1e2a' : '#4a90d9',
+      archBg: isBench ? '#0a0a0f' : '#13131e'
+    };
+  }
+}
+</script>
+</body>
+</html>

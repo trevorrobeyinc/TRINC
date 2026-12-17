@@ -100,6 +100,7 @@ body {
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-hover); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .container {
   max-width: 1080px;
@@ -108,8 +109,11 @@ a:hover { color: var(--accent-hover); }
 }
 
 /* ── Hero ── */
+/* The brand mark sits in the page header; the hero section opens <main>. */
+.site-head { padding-top: 96px; }
+
 .hero {
-  padding: 96px 0 72px;
+  padding: 0 0 72px;
   border-bottom: 1px solid var(--card-border);
 }
 
@@ -342,15 +346,12 @@ section {
   background: var(--card);
   border: 1px solid var(--card-border);
   padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
 }
 
-/* The primary SKU takes the full row: its three-tier price needs one line. */
-.pricing-card.featured {
-  border-color: var(--accent);
-  grid-column: 1 / -1;
-}
-
-.pricing-card.featured ul { max-width: 760px; }
+/* The lead offer comes first, with an accent border. */
+.pricing-card.featured { border-color: var(--accent); }
 
 .pricing-card h3 {
   font-size: 17px;
@@ -366,8 +367,6 @@ section {
   margin-bottom: 4px;
 }
 
-.pricing-card .price .tier { white-space: nowrap; }
-
 .pricing-card .price-unit {
   font-family: var(--font-data);
   font-size: 12px;
@@ -375,9 +374,11 @@ section {
   margin-bottom: 24px;
 }
 
+/* The list grows, so both cards' buttons line up at the bottom of the row. */
 .pricing-card ul {
   list-style: none;
   margin-bottom: 28px;
+  flex-grow: 1;
 }
 
 .pricing-card li {
@@ -388,12 +389,61 @@ section {
   position: relative;
 }
 
-.pricing-card li::before {
+.pricing-card li::before,
+.feed-points li::before {
   content: "\2013";
   position: absolute;
   left: 0;
   color: var(--accent);
 }
+
+.pricing-card .cta { align-self: flex-start; }
+.pricing-card .cta-secondary { margin-left: 0; margin-top: 0; }
+
+/* ── Trial Graveyard Feed ── */
+.section-title.has-lead { margin-bottom: 16px; }
+
+.section-lead {
+  color: var(--text-secondary);
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+
+.feed-points {
+  list-style: none;
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+
+.feed-points li {
+  color: var(--text-secondary);
+  font-size: 15px;
+  padding: 6px 0 6px 20px;
+  position: relative;
+}
+
+.feed-status {
+  border: 1px solid var(--card-border);
+  border-left: 2px solid var(--accent);
+  padding: 20px 24px;
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+
+.feed-status .status-label {
+  font-family: var(--font-data);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.feed-status p { font-size: 14px; }
+
+#feed .cta-secondary { margin-left: 0; }
 
 /* ── Contact ── */
 .contact {
@@ -425,9 +475,11 @@ section {
 
 /* ── Responsive ── */
 @media (max-width: 768px) {
-  .hero { padding: 64px 0 48px; }
+  .site-head { padding-top: 64px; }
+  .hero { padding: 0 0 48px; }
   .hero h1 { font-size: 28px; }
-  .hero p { font-size: 15px; }
+  .hero p,
+  .section-lead { font-size: 15px; }
 
   .pipeline,
   .pricing-grid { grid-template-columns: 1fr; }
@@ -444,15 +496,20 @@ section {
 }
 
 @media (max-width: 480px) {
-  .sample-stats { grid-template-columns: 1fr; }
+  .sample-stat { padding: 24px 16px; }
   .pricing-card .price { font-size: 22px; }
+}
+
+/* Two stat tiles a row fit down to about 340px (a five-character value is 96px wide); below that, one. */
+@media (max-width: 340px) {
+  .sample-stats { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
 
-<!-- Hero -->
-<header class="hero">
+<!-- Page header: the brand mark -->
+<header class="site-head">
   <div class="container">
     <div class="brand-mark" aria-label="Trevor Robey, INC. - Intelligence Network Citations">
       <svg viewBox="0 0 140 64" fill="currentColor" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
@@ -469,6 +526,14 @@ section {
       <span class="accent-bar"></span>
       <span class="wordmark">TREVOR ROBEY, INC.</span>
     </div>
+  </div>
+</header>
+
+<main>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
     <div class="hero-label">Intelligence Network Citations</div>
     <h1>Every citation, checked. Every risk, named. In days, not weeks.</h1>
     <p>Citation-traced biomedical due diligence for biotech investors and pharma BD. Five days. Every cited paper and trial checked twice, against the evidence retrieved and at its registry, with retractions screened and anything unconfirmed flagged. Audit trail included.</p>
@@ -476,7 +541,7 @@ section {
     <a href="mailto:trevor@trevorobeyinc.com?subject=Request%3A%20Sample%20Deliverable&body=I%27d%20like%20to%20review%20a%20sample%20deliverable%20from%20Trevor%20Robey%2C%20INC." class="cta cta-secondary">Request Sample Deliverable</a>
     <a href="#pricing" class="cta cta-secondary">View Offerings</a>
   </div>
-</header>
+</section>
 
 <!-- How It Works -->
 <section id="pipeline">
@@ -487,7 +552,7 @@ section {
       <div class="pipeline-step">
         <div class="step-number">01 &mdash; Scout</div>
         <h3>Evidence retrieval</h3>
-        <p>Searches the public sources mapped to the workflow: PubMed, Europe PMC, Semantic Scholar, OpenAlex, ClinicalTrials.gov, Open Targets, openFDA, DailyMed, NIH RePORTER and SEC EDGAR. Every record retrieved is kept as the run&rsquo;s evidence.</p>
+        <p>Searches the public sources mapped to the workflow: PubMed, Europe PMC, OpenAlex, ClinicalTrials.gov, Open Targets, openFDA, DailyMed, NIH RePORTER and SEC EDGAR. Every record retrieved is kept as the run&rsquo;s evidence.</p>
       </div>
       <div class="pipeline-step">
         <div class="step-number">02 &mdash; Analyst</div>
@@ -582,17 +647,19 @@ section {
     <h2 class="section-title">Offerings</h2>
     <div class="pricing-grid">
       <div class="pricing-card featured">
-        <h3>Investor Pre-Mortem</h3>
-        <div class="price"><span class="tier">$9,950 /</span> <span class="tier">$14,950 /</span> <span class="tier">$19,950</span></div>
-        <div class="price-unit">(+ KOL primary) &middot; per asset</div>
+        <h3>Trial Design Benchmark Pack</h3>
+        <div class="price">$4,950</div>
+        <div class="price-unit">up to 20 comparable programs</div>
         <ul>
-          <li>Per-asset risk dossier: trial design, comparable failures, KOL sentiment and IP runway</li>
-          <li>Every cited PMID, NCT and DOI checked against the evidence retrieved for the report; cited papers screened for retraction, with any the screen could not reach named</li>
+          <li>Comparative Phase 3 structure analysis: allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class</li>
+          <li>Cohort reported as N of M eligible under a stated selection rule; where an indication has fewer than 20 eligible programs, the pack covers the entire eligible population and says so</li>
+          <li>Benchmark table and fact table rendered from the registry records, with no language model</li>
           <li>Reproducibility manifest with the registry result for each cited paper and trial</li>
-          <li>5&ndash;10 business days, written Speed SLA</li>
+          <li>5 business days after the Agreed Question is confirmed</li>
           <li>Refund-backed Citation-Audit SLA</li>
+          <li>The ALS sample above comes from an internal proof run of this pack</li>
         </ul>
-        <a href="/intake?type=drug-discovery-full" class="cta">Request a Pre-Mortem</a>
+        <a href="/intake?offer=benchmark" class="cta">Request a Benchmark</a>
       </div>
       <div class="pricing-card">
         <h3>Failed Trial Archaeology</h3>
@@ -602,24 +669,50 @@ section {
           <li>Structured post-mortem of Phase 2/3 terminations in a single mechanism</li>
           <li>NCT-indexed failure pattern matrix</li>
           <li>Reproducibility manifest with the registry result for each cited paper and trial</li>
+          <li>Timeline confirmed at intake</li>
           <li>Refund-backed Citation-Audit SLA</li>
         </ul>
-        <a href="/intake?type=clinical-trial-landscape" class="cta">Request an Archaeology</a>
-      </div>
-      <div class="pricing-card">
-        <h3>Trial Design Benchmark Pack</h3>
-        <div class="price">$4,950</div>
-        <div class="price-unit">up to 20 comparable programs</div>
-        <ul>
-          <li>Comparative Phase 3 structure analysis: allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class</li>
-          <li>Cohort reported as N of M eligible under a stated selection rule; where an indication has fewer than 20 eligible programs, the pack covers the entire eligible population and says so</li>
-          <li>5 business days after the Agreed Question is confirmed</li>
-          <li>The ALS sample above comes from an internal proof run of this pack</li>
-        </ul>
-        <a href="/intake?type=trial-design-benchmark" class="cta">Request a Benchmark</a>
+        <a href="/intake?offer=archaeology" class="cta cta-secondary">Request an Archaeology</a>
       </div>
     </div>
-    <p class="offer-note">More offerings are listed on the <a href="/intake">intake form</a>.</p>
+    <p class="offer-note">A question outside these two? Email <a href="mailto:trevor@trevorobeyinc.com">trevor@trevorobeyinc.com</a>.</p>
+  </div>
+</section>
+
+<!-- Trial Graveyard Feed: not yet listed. No price, and no Marketplace link until the listing is public. -->
+<section id="feed">
+  <div class="container">
+    <div class="section-label">Data product</div>
+    <h2 class="section-title has-lead">Trial Graveyard Feed</h2>
+    <p class="section-lead">Stopped clinical trials (terminated, withdrawn, suspended) in 12 therapeutic areas from ClinicalTrials.gov, with the sponsor&rsquo;s stop reason where stated, a rule-based reason code, lead sponsor, dates and enrollment.</p>
+    <div class="sample-stats">
+      <div class="sample-stat">
+        <div class="value">12</div>
+        <div class="label">Therapeutic Areas</div>
+      </div>
+      <div class="sample-stat">
+        <div class="value">7,058</div>
+        <div class="label">Distinct Trials (7,501 Rows)</div>
+      </div>
+      <div class="sample-stat">
+        <div class="value">12/12</div>
+        <div class="label">Areas Complete for Their Query</div>
+      </div>
+      <div class="sample-stat">
+        <div class="value">89.9%</div>
+        <div class="label">Rows with a Stated Reason</div>
+      </div>
+    </div>
+    <ul class="feed-points">
+      <li>Each area is a complete census of the stopped trials ClinicalTrials.gov counted for its condition query on the processing date, 2026-12-16.</li>
+      <li>Where a sponsor gave no reason, the field stays blank and is coded not_stated. 84.8% of the stated reasons carry one of 14 reason codes, assigned by fixed rules.</li>
+      <li>Every value is rendered by code from the registry&rsquo;s records; no language model writes any of it.</li>
+    </ul>
+    <div class="feed-status">
+      <div class="status-label">Status</div>
+      <p>Being listed on AWS Marketplace as Data as a Service; not yet available to subscribe. Once it lists, subscribers get read access to the feed&rsquo;s Amazon S3 bucket and pay their own download charges (Requester Pays).</p>
+    </div>
+    <a href="mailto:trevor@trevorobeyinc.com?subject=Trial%20Graveyard%20Feed&body=Please%20let%20me%20know%20when%20the%20Trial%20Graveyard%20Feed%20is%20listed." class="cta cta-secondary">Ask to Hear When It Lists</a>
   </div>
 </section>
 
@@ -635,6 +728,8 @@ section {
     </div>
   </div>
 </section>
+
+</main>
 
 <!-- Contact -->
 <footer class="contact">

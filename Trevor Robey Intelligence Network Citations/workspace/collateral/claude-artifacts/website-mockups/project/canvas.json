@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-17T04:06:15Z"},
+  "title": "Website mockups for trevorobeyinc.com",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 5400, "title": "Home · desktop", "expand": "fill"},
+    "HomePhone.dc.html": {"x": 1520, "y": 0, "w": 390, "h": 8000, "title": "Home · phone"},
+    "Intake.dc.html": {"x": 0, "y": 8400, "w": 1440, "h": 3800, "title": "Intake · desktop", "expand": "fill", "is_interactive": true},
+    "IntakePhone.dc.html": {"x": 1520, "y": 8400, "w": 390, "h": 7000, "title": "Intake · phone", "is_interactive": true},
+    "Founder.dc.html": {"x": 0, "y": 15900, "w": 1440, "h": 3800, "title": "Founder · desktop", "expand": "fill"},
+    "FounderPhone.dc.html": {"x": 1520, "y": 15900, "w": 390, "h": 6900, "title": "Founder · phone"}
+  },
+  "order": ["Main.dc.html", "HomePhone.dc.html", "Intake.dc.html", "IntakePhone.dc.html", "Founder.dc.html", "FounderPhone.dc.html"],
+  "notes": {
+    "t_home": {"x": 0, "y": -300, "text": "Home · trevorobeyinc.com/", "kind": "title1", "maxW": 1910},
+    "s_home": {"x": 1990, "y": 0, "w": 460, "text": "HOME: what changes\n\n• Offerings: the Benchmark comes first and featured, Archaeology second; Pre-Mortem comes off (finding 1). The Benchmark card gains the refund-backed SLA line and its no-model tables (7).\n• New section: Trial Graveyard Feed v1.1, marked 'listing in preparation'. No price, and no Marketplace link until it lists.\n• Semantic Scholar is dropped from the source list (8).\n• Offer links use ?offer=benchmark and ?offer=archaeology, not engine template ids (4).\n• A <main> landmark; focus outlines arrive in the build (9).\n• 'More offerings on the intake form' becomes an email line.\n• The founder block is unchanged, so it is folded into a dashed band here; on the site it stays exactly as it is."},
+    "t_intake": {"x": 0, "y": 8100, "text": "Intake · trevorobeyinc.com/intake", "kind": "title1", "maxW": 1910},
+    "s_intake": {"x": 1990, "y": 8400, "w": 460, "text": "INTAKE: what changes\n\n• Two engagements plus an email line; five cards come off (2, 10).\n• Play it and pick Failed Trial Archaeology: its fields swap in, with the grade and memo panels. The Benchmark keeps the grade panel off, as the live site does, because its benchmark table is not graded.\n• Archaeology's phase field says it is for scoping, not a registry filter (3, in part: the card keeps OFFERINGS.md's wording).\n• No PHASE30_ codes and no 'SKU tier' note; the drafted email names the service, not an engine template (4).\n• Speed copy: the Benchmark's 5 business days; Archaeology 'confirmed at intake' (6).\n• 'What you receive' matches the buyer ZIP (5).\n• A real <h1>, and the wordmark links home (9).\n• A feed note: not ordered here; listing in preparation."},
+    "t_founder": {"x": 0, "y": 15600, "text": "Founder · trevorobeyinc.com/founder", "kind": "title1", "maxW": 1910},
+    "s_founder": {"x": 1990, "y": 15900, "w": 460, "text": "FOUNDER: what changes\n\n• The feed card only, with v1.1 facts: 12 areas, 7,501 rows (7,058 distinct trials), a missing reason left blank and coded not_stated (54 of 759 in pancreatic cancer), and the DaaS delivery stack deployed in December. Status stays 'not yet listed' (13).\n• Unchanged sections are folded into dashed bands here; on the site they stay exactly as they are.\n• Not changed: the roles line, the missing TRINC credit and the GitHub link (11), og:image and the font host (12). Those are your call."}
+  },
+  "designSystems": []
+}

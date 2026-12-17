@@ -33,6 +33,9 @@ body {
   line-height: 1.6;
 }
 
+a { color: var(--color-accent-primary); text-decoration: none; }
+a:hover { color: var(--color-accent-hover); }
+
 .container {
   max-width: 1080px;
   margin: 0 auto;
@@ -54,11 +57,13 @@ body {
   gap: 16px;
   flex-wrap: wrap;
 }
+/* The wordmark links home; only the name itself lights up on hover. */
+.wordmark-link, .wordmark-link:hover { color: var(--color-text-primary); }
+.wordmark-link:hover .wordmark { color: var(--color-accent-hover); }
 .wordmark {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 18px;
-  color: var(--color-text-primary);
 }
 .wordmark-sub {
   font-family: var(--font-data);
@@ -80,6 +85,7 @@ body {
 .section-label {
   font-family: var(--font-data);
   font-size: 11px;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 2px;
   color: var(--color-text-muted);
@@ -142,6 +148,7 @@ body {
 .form-section-header {
   font-family: var(--font-data);
   font-size: 11px;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 2px;
   color: var(--color-text-muted);
@@ -188,6 +195,11 @@ body {
   font-size: 12px;
   color: var(--color-text-muted);
   margin-top: 4px;
+}
+.offer-note {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-top: 12px;
 }
 .sku-summary {
   font-family: var(--font-data);
@@ -340,6 +352,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent-pr
   line-height: 1.5;
 }
 .panel-note.sm { font-size: 11px; }
+.panel-link {
+  font-family: var(--font-data);
+  font-size: 12px;
+}
 code {
   font-family: var(--font-data);
   font-size: 12px;
@@ -355,27 +371,32 @@ code {
   padding-top: 14px;
   margin-top: 14px;
 }
-/* grade table */
+/* grade table: one rule above each row, no grid */
 .grade-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 12px;
+  line-height: 1.5;
   margin-top: 12px;
 }
-.grade-table td, .grade-table th {
+.grade-table th, .grade-table td {
   padding: 6px 8px;
-  border: 1px solid var(--color-border-subtle);
   text-align: left;
+  vertical-align: top;
+  font-weight: 400;
 }
-.grade-table th {
-  background: var(--color-bg-base);
+.grade-table thead th {
   font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
   color: var(--color-text-muted);
 }
-.grade-table td.grade-col {
+.grade-table thead th:nth-child(1) { width: 24%; }
+.grade-table thead th:nth-child(2) { width: 26%; }
+.grade-table tbody th, .grade-table tbody td { border-top: 1px solid var(--color-border-subtle); }
+.grade-table tbody th {
   font-family: var(--font-data);
   color: var(--color-accent-primary);
 }
@@ -415,10 +436,10 @@ code {
 <!-- HEADER -->
 <header class="site-header">
   <div class="site-header-inner">
-    <div>
+    <a class="wordmark-link" href="/">
       <span class="wordmark">Trevor Robey, INC.</span>
       <span class="wordmark-sub">&#8201;&mdash; Intelligence Network Citations</span>
-    </div>
+    </a>
     <a class="header-contact" href="mailto:trevor@trevorobeyinc.com">trevor@trevorobeyinc.com</a>
   </div>
 </header>
@@ -427,7 +448,7 @@ code {
 
 <!-- TITLE BLOCK -->
 <div class="container title-block">
-  <div class="section-label" role="heading" aria-level="1" style="margin-bottom:16px;">CLIENT INTAKE</div>
+  <h1 class="section-label" style="margin-bottom:16px;">CLIENT INTAKE</h1>
 
   <div class="pillar-strip">
     <div class="pillar-cell">
@@ -438,7 +459,7 @@ code {
     <div class="pillar-cell">
       <div class="pillar-label">FAST &amp; AFFORDABLE</div>
       <div class="pillar-heading">In days, not weeks.</div>
-      <div class="pillar-proof">Investor Pre-Mortem: 5&ndash;10 business days, written Speed SLA.</div>
+      <div class="pillar-proof">Trial Design Benchmark Pack: 5 business days after the Agreed Question is confirmed.</div>
     </div>
     <div class="pillar-cell">
       <div class="pillar-label">EVERY RISK NAMED</div>
@@ -448,7 +469,7 @@ code {
   </div>
 
   <div class="tagline">Every citation, checked. Every risk, named. In days, not weeks.</div>
-  <div class="framing">Select the type of analysis you need &mdash; the form will show only the relevant entity fields and the corresponding capability evidence panel.</div>
+  <div class="framing">Choose an engagement: the form shows only the fields it needs, beside the evidence for it.</div>
 </div>
 
 <!-- MAIN GRID -->
@@ -460,135 +481,64 @@ code {
       <form id="intake-form" novalidate>
 
         <!-- SECTION A -->
-        <div class="form-section-header first" id="qt-heading" role="heading" aria-level="2"><span aria-hidden="true">// 01 &mdash; </span>WHAT DO YOU NEED?</div>
+        <h2 class="form-section-header first" id="qt-heading"><span aria-hidden="true">// 01 &mdash; </span>WHAT DO YOU NEED?</h2>
         <span class="section-error" id="error-question-type"></span>
 
         <div role="radiogroup" aria-labelledby="qt-heading" aria-describedby="error-question-type" aria-required="true">
-        <label class="radio-card" data-value="drug-discovery-full">
-          <input type="radio" name="question_type" value="drug-discovery-full">
-          <div class="rc-label">De-risk a specific asset</div>
-          <div class="rc-sku">Investor Pre-Mortem &middot; $9,950 / $14,950 / $19,950 (+ KOL primary)</div>
-          <div class="rc-desc">Per-asset risk dossier: trial design, comparable failures, KOL sentiment and IP runway. Every cited PMID, NCT and DOI checked against the evidence retrieved for the report; cited papers screened for retraction, with any the screen could not reach named.</div>
+        <label class="radio-card" data-value="benchmark">
+          <input type="radio" name="question_type" value="benchmark">
+          <div class="rc-label">How are comparable Phase 3 trials designed?</div>
+          <div class="rc-sku">Trial Design Benchmark Pack &middot; $4,950</div>
+          <div class="rc-desc">Comparative Phase 3 structure across up to 20 comparable programs: allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class. Cohort reported as N of M eligible under a stated selection rule; never padded. 5 business days after the Agreed Question is confirmed.</div>
         </label>
 
-        <label class="radio-card" data-value="clinical-trial-landscape">
-          <input type="radio" name="question_type" value="clinical-trial-landscape">
+        <label class="radio-card" data-value="archaeology">
+          <input type="radio" name="question_type" value="archaeology">
           <div class="rc-label">Why did programs fail in this space?</div>
           <div class="rc-sku">Failed Trial Archaeology &middot; $14,950</div>
           <div class="rc-desc">Structured post-mortem of Phase 2/3 terminations in a single mechanism. NCT-indexed failure pattern matrix, with the sponsor's stated stop reason where the registry has one.</div>
         </label>
-
-        <label class="radio-card" data-value="trial-design-benchmark">
-          <input type="radio" name="question_type" value="trial-design-benchmark">
-          <div class="rc-label">How are comparable Phase 3 trials designed?</div>
-          <div class="rc-sku">Trial Design Benchmark Pack &middot; $4,950</div>
-          <div class="rc-desc">Comparative Phase 3 structure across up to 20 comparable programs &mdash; allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class. Cohort reported as N of M eligible under a stated selection rule; never padded.</div>
-        </label>
-
-        <label class="radio-card" data-value="pharmacovigilance-report">
-          <input type="radio" name="question_type" value="pharmacovigilance-report">
-          <div class="rc-label">Safety signal or adverse event review</div>
-          <div class="rc-sku">Pharmacovigilance Pack &middot; $2,500 &ndash; $4,950</div>
-          <div class="rc-desc">Safety-signal + AEMS/FAERS analysis with a graded citation-integrity ledger. FAERS reports, DailyMed labels and openFDA enforcement records are queried at runtime.</div>
-        </label>
-
-        <label class="radio-card" data-value="target-validation-pack">
-          <input type="radio" name="question_type" value="target-validation-pack">
-          <div class="rc-label">Validate or score a target</div>
-          <div class="rc-sku">Cross-Silo Connector Report &middot; $9,950 &ndash; $24,950</div>
-          <div class="rc-desc">Hidden mechanistic links across Open Targets, PubMed and ClinicalTrials.gov records, read as repurposing opportunities.</div>
-        </label>
-
-        <label class="radio-card" data-value="rare-disease-brief">
-          <input type="radio" name="question_type" value="rare-disease-brief">
-          <div class="rc-label">Rare disease landscape</div>
-          <div class="rc-sku">Plain-Language Patient Brief &middot; $2,500</div>
-          <div class="rc-desc">Orphan drug pipeline and genetic basis of a rare disease, from PubMed, Open Targets and ClinicalTrials.gov records. Written as a plain-language summary at an 8th-grade health-literacy level (EU CTR 536/2014).</div>
-        </label>
-
-        <label class="radio-card" data-value="general-research-pack">
-          <input type="radio" name="question_type" value="general-research-pack">
-          <div class="rc-label">General biomedical research question</div>
-          <div class="rc-sku">Scoped Research Pack &middot; $4,950</div>
-          <div class="rc-desc">One agreed biomedical research question outside the categories above, scoped in writing before the run and answered at fixed depth through the full citation-integrity gate. If the evidence does not exist, you get a record of what was searched instead of a padded report.</div>
-        </label>
         </div>
+
+        <p class="offer-note">A question outside these two? Email <a href="mailto:trevor@trevorobeyinc.com">trevor@trevorobeyinc.com</a>.</p>
 
         <div class="sku-summary" id="sku-summary" role="status"></div>
 
         <!-- SECTION B -->
-        <div class="form-section-header" role="heading" aria-level="2"><span aria-hidden="true">// 02 &mdash; </span>BIOMEDICAL ENTITY</div>
+        <h2 class="form-section-header"><span aria-hidden="true">// 02 &mdash; </span>BIOMEDICAL ENTITY</h2>
         <span class="section-error" id="error-entity"></span>
         <div class="entity-placeholder" id="entity-placeholder">Select an engagement type above to see the relevant entity fields.</div>
 
-        <div class="field-group" data-for="drug-discovery-full">
-          <label class="field-label" for="f-compound_name">COMPOUND / ASSET NAME</label>
-          <input type="text" id="f-compound_name" name="compound_name" placeholder="e.g. Sotorasib, BMS-986325, MRTX849">
-          <div class="field-note">Used to query PubMed, ClinicalTrials.gov and Open Targets at runtime</div>
-          <label class="field-label" for="f-indication">INDICATION / TARGET DISEASE</label>
-          <input type="text" id="f-indication" name="indication" placeholder="e.g. KRAS G12C NSCLC, HER2+ breast cancer">
-          <div class="field-note">Scopes the trial landscape and comparable failure set</div>
-        </div>
-
-        <div class="field-group" data-for="clinical-trial-landscape">
-          <label class="field-label" for="f-therapeutic_area">THERAPEUTIC AREA</label>
-          <input type="text" id="f-therapeutic_area" name="therapeutic_area" placeholder="e.g. oncology &ndash; KRAS, metabolic disease">
-          <div class="field-note">Scopes the failed-trial corpus in ClinicalTrials.gov</div>
-          <label class="field-label" for="f-phase_filter">CLINICAL TRIAL PHASE (OPTIONAL)</label>
-          <input type="text" id="f-phase_filter" name="phase_filter" placeholder="e.g. Phase 3, Phase 2/3">
-          <div class="field-note">Limits ClinicalTrials.gov stop-reason query to this phase</div>
-        </div>
-
-        <!-- Trial Design Benchmark Pack. NOTE: the `name` attributes are deliberately prefixed
-             `tdb_` and are NOT reused from the panels above. val() is a document-wide
-             querySelector on [name=...] and returns the FIRST match, so reusing `indication` or
-             `drug_class` would silently read the hidden inputs in the earlier panels — the
-             required-field check would never pass and the mailto would carry a blank value. -->
-        <div class="field-group" data-for="trial-design-benchmark">
+        <!-- Trial Design Benchmark Pack. NOTE: the `name` attributes keep their `tdb_` prefix.
+             val() is a document-wide querySelector on [name=...] and returns the FIRST match, so a
+             name shared with another field group would silently read that group's hidden input: the
+             required-field check would never pass and the mailto would carry a blank value. Keep
+             every field name unique across groups. -->
+        <div class="field-group" data-for="benchmark">
           <label class="field-label" for="f-tdb-indication">INDICATION</label>
           <input type="text" id="f-tdb-indication" name="tdb_indication" placeholder="e.g. non-small cell lung cancer, ulcerative colitis">
-          <div class="field-note">Scopes the comparable Phase 3 cohort in ClinicalTrials.gov</div>
+          <div class="field-note">Scopes the comparable Phase 3 cohort in ClinicalTrials.gov. Name it exactly as you want it searched.</div>
           <label class="field-label" for="f-tdb-drug_class">MECHANISM OR DRUG CLASS (OPTIONAL)</label>
           <input type="text" id="f-tdb-drug_class" name="tdb_drug_class" placeholder="e.g. PD-1 inhibitor, JAK inhibitor">
-          <div class="field-note">Narrows comparators to a mechanism; leave blank to benchmark the whole indication</div>
+          <div class="field-note">Narrows comparators to a mechanism; leave blank to benchmark the whole indication.</div>
         </div>
 
-        <div class="field-group" data-for="pharmacovigilance-report">
-          <label class="field-label" for="f-drug_class">DRUG CLASS OR COMPOUND</label>
-          <input type="text" id="f-drug_class" name="drug_class" placeholder="e.g. NSAID, PD-1 inhibitor, GLP-1 agonist">
-          <div class="field-note">Used to scope FAERS and DailyMed safety queries</div>
-        </div>
-
-        <div class="field-group" data-for="target-validation-pack">
-          <label class="field-label" for="f-target_gene">TARGET GENE / PROTEIN</label>
-          <input type="text" id="f-target_gene" name="target_gene" placeholder="e.g. KRAS, EGFR, BRCA1">
-          <div class="field-note">Queried in Open Targets target and disease records, PubMed and ClinicalTrials.gov</div>
-          <label class="field-label" for="f-disease_context">DISEASE CONTEXT (OPTIONAL)</label>
-          <input type="text" id="f-disease_context" name="disease_context" placeholder="e.g. pancreatic adenocarcinoma">
-          <div class="field-note">Narrows OpenTargets genetic association filter</div>
-        </div>
-
-        <div class="field-group" data-for="rare-disease-brief">
-          <label class="field-label" for="f-disease_name">RARE DISEASE NAME OR OMIM ID</label>
-          <input type="text" id="f-disease_name" name="disease_name" placeholder="e.g. Friedreich's Ataxia, OMIM:229300">
-          <div class="field-note">Queried against PubMed, Open Targets and ClinicalTrials.gov</div>
-          <label class="field-label" for="f-focus_area">FOCUS AREA (OPTIONAL)</label>
-          <input type="text" id="f-focus_area" name="focus_area" placeholder="e.g. orphan drug pipeline, genetic basis">
-          <div class="field-note">Focuses synthesis scope</div>
-        </div>
-
-        <div class="field-group" data-for="general-research-pack">
-          <label class="field-label" for="f-topic">RESEARCH TOPIC OR QUESTION</label>
-          <input type="text" id="f-topic" name="topic" placeholder="Free-form question or topic">
+        <div class="field-group" data-for="archaeology">
+          <label class="field-label" for="f-therapeutic_area">THERAPEUTIC AREA</label>
+          <input type="text" id="f-therapeutic_area" name="therapeutic_area" placeholder="e.g. oncology &ndash; KRAS, metabolic disease">
+          <div class="field-note">Scopes the failed-trial corpus in ClinicalTrials.gov.</div>
+          <label class="field-label" for="f-phase_filter">CLINICAL TRIAL PHASE (OPTIONAL)</label>
+          <input type="text" id="f-phase_filter" name="phase_filter" placeholder="e.g. Phase 3, Phase 2/3">
+          <div class="field-note">Used when we agree the question; the registry search itself is not filtered by phase.</div>
         </div>
 
         <!-- SECTION C -->
-        <div class="form-section-header" role="heading" aria-level="2"><span aria-hidden="true">// 03 &mdash; </span>SCOPE</div>
+        <h2 class="form-section-header"><span aria-hidden="true">// 03 &mdash; </span>SCOPE</h2>
         <label class="field-label" for="f-turnaround">DESIRED TURNAROUND</label>
         <div class="select-wrapper">
           <select id="f-turnaround" name="turnaround">
             <option value="" disabled selected>Select...</option>
-            <option value="standard">Standard (5&ndash;10 business days)</option>
+            <option value="standard">Standard (the engagement's quoted turnaround)</option>
             <option value="expedited">Expedited (discuss timeline)</option>
             <option value="flexible">Flexible / no deadline</option>
           </select>
@@ -598,7 +548,7 @@ code {
         <textarea id="f-notes" name="notes" rows="4" placeholder="Prior work, specific concerns, internal deal code, target filing date..."></textarea>
 
         <!-- SECTION D -->
-        <div class="form-section-header" role="heading" aria-level="2"><span aria-hidden="true">// 04 &mdash; </span>CONTACT</div>
+        <h2 class="form-section-header"><span aria-hidden="true">// 04 &mdash; </span>CONTACT</h2>
         <label class="field-label" for="f-contact_name">FULL NAME</label>
         <input type="text" id="f-contact_name" name="contact_name" autocomplete="name" aria-required="true" aria-describedby="err-contact_name">
         <span class="field-error" id="err-contact_name" data-for-field="contact_name"></span>
@@ -610,7 +560,6 @@ code {
         <span class="field-error" id="err-contact_email" data-for-field="contact_email"></span>
         <label class="field-label" for="f-contact_role">ROLE / TITLE (OPTIONAL)</label>
         <input type="text" id="f-contact_role" name="contact_role" autocomplete="organization-title">
-        <div class="field-note">Helps route to the right SKU tier</div>
 
         <!-- SUBMIT -->
         <button type="button" id="submit-btn">SEND INTAKE REQUEST</button>
@@ -627,25 +576,20 @@ code {
       <div class="panel" id="panel-h1">
         <span class="panel-title">GROUNDED-CITATION GATE &mdash; WHAT SHIPS AND WHAT DOESN'T</span>
         <div class="panel-body">
-          <p>Every cited identifier (PMID, PMCID, NCT, DOI and the other types the gate reads) is cross-checked against the records actually retrieved during the same run &mdash; not model memory. If fewer than 75% of cited identifiers are grounded, the report hard-fails <code>PHASE30_CITATION_UNVERIFIED</code> and does not ship; configuration cannot lower that floor. Each remaining ungrounded identifier is flagged <code>[UNVERIFIED]</code> at every mention.</p>
-          <p>Cited DOIs, PMIDs and PMCIDs are screened for retraction against Crossref and PubMed. A report citing any confirmed retracted paper hard-stops <code>PHASE30_CITATION_RETRACTED</code>. A paper the screen could not reach does not block the report; it is named in the integrity ledger.</p>
+          <p>Every cited identifier (PMID, PMCID, NCT, DOI and the other types the gate reads) is cross-checked against the records actually retrieved during the same run &mdash; not model memory. If fewer than 75% of cited identifiers are grounded, the report does not ship; configuration cannot lower that floor. Each remaining ungrounded identifier is flagged <code>[UNVERIFIED]</code> at every mention.</p>
+          <p>Cited DOIs, PMIDs and PMCIDs are screened for retraction against Crossref and PubMed. A report citing any confirmed retracted paper does not ship. A paper the screen could not reach does not block the report; it is named in the integrity ledger.</p>
           <div class="panel-note">Trial registrations are not retraction-screened; like every cited identifier, they are re-resolved at their registry when the report is assembled, and an UNRESOLVED identifier blocks delivery.</div>
           <div class="h1-tagline">Every citation, checked. Every risk, named. In days, not weeks.</div>
         </div>
       </div>
 
-      <!-- H_SPEED -->
-      <div class="panel" id="panel-hspeed">
-        <span class="panel-title">SPEED &amp; COST &mdash; WHAT THE NUMBERS ACTUALLY SAY</span>
+      <!-- TURNAROUND & PRICE -->
+      <div class="panel" id="panel-turnaround">
+        <span class="panel-title">TURNAROUND &amp; PRICE &mdash; WHAT THE NUMBERS SAY</span>
         <div class="panel-body">
-          <span class="bullet">&middot; Investor Pre-Mortem: written 5&ndash;10 business day Speed SLA &mdash; $9,950 / $14,950 / $19,950 (+ KOL primary)</span>
-          <span class="bullet">&middot; Conference Synthesis Brief: 24&ndash;48 hours (500+ ASCO/ESMO/AACR abstracts synthesized) &mdash; $4,950 / conference</span>
           <span class="bullet">&middot; Trial Design Benchmark Pack: 5 business days after the Agreed Question is confirmed &mdash; $4,950</span>
-          <span class="bullet">&middot; Failed Trial Archaeology: days, not weeks &mdash; $14,950</span>
-          <span class="bullet">&middot; Pharmacovigilance Pack &mdash; $2,500 &ndash; $4,950</span>
-          <span class="bullet">&middot; Cross-Silo Connector Report &mdash; $9,950 &ndash; $24,950</span>
-          <span class="bullet">&middot; Other SKUs: timeline confirmed at intake; no written Speed SLA outside Investor Pre-Mortem</span>
-          <div class="panel-note sm">The 5&ndash;10 business day Speed SLA applies to Investor Pre-Mortem deliveries only. The 24&ndash;48 hour turnaround is specific to the Conference Synthesis Brief. Timelines for other SKUs are confirmed at intake.</div>
+          <span class="bullet">&middot; Failed Trial Archaeology: timeline confirmed at intake &mdash; $14,950</span>
+          <div class="panel-note sm">The Agreed Question is confirmed in writing by both sides before the run starts.</div>
         </div>
       </div>
 
@@ -658,13 +602,13 @@ code {
           <span class="bullet">&middot; The ledger lists every unverified identifier annotated inline &mdash; reviewable by your legal or compliance team</span>
           <table class="grade-table">
             <thead>
-              <tr><th>Grade</th><th>Grounded ratio</th><th>Meaning</th></tr>
+              <tr><th scope="col">Grade</th><th scope="col">Grounded ratio</th><th scope="col">Meaning</th></tr>
             </thead>
             <tbody>
-              <tr><td class="grade-col">A</td><td>&ge; 90%</td><td>Nearly all cited identifiers grounded in retrieved records</td></tr>
-              <tr><td class="grade-col">B</td><td>75&ndash;89%</td><td>Most cited identifiers grounded; the rest flagged [UNVERIFIED] inline</td></tr>
-              <tr><td class="grade-col">C / D</td><td>&lt; 75%</td><td>Below the floor &mdash; the report does not ship</td></tr>
-              <tr><td class="grade-col">F / BLOCKED</td><td>any retraction</td><td>Retracted paper cited &mdash; delivery blocked</td></tr>
+              <tr><th scope="row">A</th><td>&ge; 90%</td><td>Nearly all cited identifiers grounded in retrieved records</td></tr>
+              <tr><th scope="row">B</th><td>75&ndash;89%</td><td>Most cited identifiers grounded; the rest flagged [UNVERIFIED] inline</td></tr>
+              <tr><th scope="row">C / D</th><td>&lt; 75%</td><td>Below the floor &mdash; the report does not ship</td></tr>
+              <tr><th scope="row">F / BLOCKED</th><td>any retraction</td><td>Retracted paper cited &mdash; delivery blocked</td></tr>
             </tbody>
           </table>
           <div class="panel-note sm">The grounded-citation ratio measures citations found in the runtime-fetched evidence set &mdash; not independent re-resolution against each live external database. The threshold is a delivery floor, not a quality target.</div>
@@ -682,38 +626,28 @@ code {
         </div>
       </div>
 
-      <!-- H4 -->
-      <div class="panel" id="panel-h4" style="display:none;">
-        <span class="panel-title">SAFETY SIGNALS &mdash; FROM RECORDS RETRIEVED AT RUNTIME</span>
-        <div class="panel-body">
-          <span class="bullet">&middot; A pharmacovigilance run queries FAERS adverse-event reports, DailyMed drug labels and their adverse-reaction sections, and openFDA enforcement records at runtime</span>
-          <span class="bullet">&middot; The analysis is written under an instruction to cite only identifiers found in those records, and the citation gate checks every identifier it cites</span>
-          <span class="bullet">&middot; A reproducibility manifest ships with every delivered bundle: each cited identifier re-resolved at its registry and recorded VERIFIED / UNRESOLVED / UNCHECKED</span>
-          <div class="panel-note sm">The Reproducibility Manifest confirms identifier resolution &mdash; not the scientific correctness of the underlying evidence.</div>
-        </div>
-      </div>
-
-      <!-- H5 -->
-      <div class="panel" id="panel-h5" style="display:none;">
-        <span class="panel-title">CROSS-SILO EVIDENCE &mdash; WHAT A TARGET RUN QUERIES</span>
-        <div class="panel-body">
-          <span class="bullet">&middot; A target run queries Open Targets target and disease-association records, with PubMed, Semantic Scholar and ClinicalTrials.gov, at runtime</span>
-          <span class="bullet">&middot; Every identifier it cites goes through the same citation gate as every other SKU: the 75% grounded floor, the retraction screen and registry re-resolution</span>
-        </div>
-      </div>
-
-      <!-- H6 -->
+      <!-- H6: the files build-buyer-zip.js puts in the buyer's ZIP -->
       <div class="panel" id="panel-h6">
-        <span class="panel-title">WHAT YOU RECEIVE &mdash; SEALED, AUDITABLE BUNDLE</span>
+        <span class="panel-title">WHAT YOU RECEIVE &mdash; ONE SEALED ZIP</span>
         <div class="panel-body">
-          <span class="bullet">&middot; Full research report with inline <code>[UNVERIFIED]</code> annotations on any citation not grounded in runtime-fetched records</span>
-          <span class="bullet">&middot; <code>citation-integrity.md</code> &mdash; A&ndash;F graded provenance ledger</span>
-          <span class="bullet">&middot; <code>graveyard-memo.md</code> &mdash; NCT-traced failure archaeology (indication-scoped reports)</span>
-          <span class="bullet">&middot; <code>reproducibility-manifest.json</code> &mdash; the registry result for each cited identifier</span>
-          <span class="bullet">&middot; <code>search-coverage.md</code> &mdash; every runtime search and what it returned, with zero-result searches listed apart from failed ones</span>
-          <span class="bullet">&middot; <code>checksums.txt</code> + <code>manifest.json</code> &mdash; SHA-256 seals on all deliverable files</span>
-          <span class="bullet">&middot; Delivered as one sealed ZIP bundle, handed over manually</span>
-          <span class="bullet">&middot; Citation-Audit SLA &mdash; refund-backed</span>
+          <span class="bullet">&middot; <code>report.md</code>: the full report, with an inline [UNVERIFIED] mark on any identifier not traced to retrieved records</span>
+          <span class="bullet">&middot; <code>citation-integrity.md</code>: the graded provenance ledger</span>
+          <span class="bullet">&middot; <code>reproducibility-manifest.md</code> and <code>.json</code>: the registry result for each cited identifier</span>
+          <span class="bullet">&middot; <code>graveyard-memo.md</code>: stopped programs for the condition term</span>
+          <span class="bullet">&middot; <code>search-coverage.md</code>: every search the run made and what it returned, with zero-result searches listed apart from failed ones</span>
+          <span class="bullet">&middot; <code>tables.csv</code>: the citation index, one row per cited identifier</span>
+          <span class="bullet">&middot; Benchmark only: <code>design-benchmark.md</code> and <code>.csv</code> (the benchmark table) and <code>fact-table.md</code> and <code>.json</code> (the cohort counts)</span>
+          <span class="bullet">&middot; <code>checksums.txt</code>: a SHA-256 checksum for every file</span>
+          <span class="bullet">&middot; Handed over manually &middot; Citation-Audit SLA, refund-backed</span>
+        </div>
+      </div>
+
+      <!-- Trial Graveyard Feed: not sold through this form. No Marketplace link until the listing is public. -->
+      <div class="panel" id="panel-feed">
+        <span class="panel-title">TRIAL GRAVEYARD FEED &mdash; DATA AS A SERVICE</span>
+        <div class="panel-body">
+          <p>Our stopped-trials data set is not ordered through this form. It is being listed on AWS Marketplace as Data as a Service, and is not yet available to subscribe.</p>
+          <a class="panel-link" href="mailto:trevor@trevorobeyinc.com?subject=Trial%20Graveyard%20Feed">Email to hear when it lists &rarr;</a>
         </div>
       </div>
 
@@ -733,72 +667,33 @@ code {
 </footer>
 
 <script>
+// Keys are the offer names the home page links with (?offer=benchmark, ?offer=archaeology).
 const QUESTION_TYPE_MAP = {
-  "drug-discovery-full": {
-    label:    "De-risk a specific asset",
-    sku:      "Investor Pre-Mortem",
-    price:    "$9,950 / $14,950 / $19,950 (+ KOL primary)",
-    required: ["compound_name", "indication"],
-    optional: [],
-  },
-  "clinical-trial-landscape": {
-    label:    "Why did programs fail in this space?",
-    sku:      "Failed Trial Archaeology",
-    price:    "$14,950",
-    required: ["therapeutic_area"],
-    optional: ["phase_filter"],
-  },
-  "pharmacovigilance-report": {
-    label:    "Safety signal or adverse event review",
-    sku:      "Pharmacovigilance Pack",
-    price:    "$2,500 \u2013 $4,950",
-    required: ["drug_class"],
-    optional: [],
-  },
-  "target-validation-pack": {
-    label:    "Validate or score a target",
-    sku:      "Cross-Silo Connector Report",
-    price:    "$9,950 \u2013 $24,950",
-    required: ["target_gene"],
-    optional: ["disease_context"],
-  },
-  "rare-disease-brief": {
-    label:    "Rare disease landscape",
-    sku:      "Plain-Language Patient Brief",
-    price:    "$2,500",
-    required: ["disease_name"],
-    optional: ["focus_area"],
-  },
-  "trial-design-benchmark": {
+  "benchmark": {
     label:    "How are comparable Phase 3 trials designed?",
     sku:      "Trial Design Benchmark Pack",
     price:    "$4,950",
     required: ["tdb_indication"],
     optional: ["tdb_drug_class"],
   },
-  "general-research-pack": {
-    label:    "General biomedical research question",
-    sku:      "Scoped Research Pack",
-    price:    "$4,950",
-    required: ["topic"],
-    optional: [],
+  "archaeology": {
+    label:    "Why did programs fail in this space?",
+    sku:      "Failed Trial Archaeology",
+    price:    "$14,950",
+    required: ["therapeutic_area"],
+    optional: ["phase_filter"],
   },
 };
 
 const PANEL_VISIBILITY = {
-  "drug-discovery-full":      ["h2"],
-  "clinical-trial-landscape": ["h2", "h3"],
-  "pharmacovigilance-report": ["h4"],
-  "target-validation-pack":   ["h5"],
-  "rare-disease-brief":       [],
-  "general-research-pack":    [],
   // Deliberately no panel: h2 advertises the Citation-Integrity grade, and this pack's flagship
   // artifact (the design-benchmark matrix) is rendered post-gate and is NOT covered by that grade.
   // Showing the grade panel beside this SKU would be the grade-adjacency overclaim in sales form.
-  "trial-design-benchmark":   [],
+  "benchmark":   [],
+  "archaeology": ["h2", "h3"],
 };
 
-const CONDITIONAL_PANELS = ["h2", "h3", "h4", "h5"];
+const CONDITIONAL_PANELS = ["h2", "h3"];
 
 function $(sel, ctx) { return (ctx || document).querySelector(sel); }
 function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
@@ -829,7 +724,7 @@ function onRadioChange() {
 
   // SKU summary
   var summary = document.getElementById("sku-summary");
-  summary.textContent = "Selected: " + info.sku + " \u2014 " + info.price;
+  summary.textContent = "Selected: " + info.sku + " \u00b7 " + info.price;
   summary.style.display = "block";
 
   // field groups
@@ -853,7 +748,7 @@ function onRadioChange() {
 }
 
 function turnaroundLabel(v) {
-  if (v === "standard") return "Standard (5\u201310 business days)";
+  if (v === "standard") return "Standard (the engagement's quoted turnaround)";
   if (v === "expedited") return "Expedited (discuss timeline)";
   if (v === "flexible")  return "Flexible / no deadline";
   return "Not specified";
@@ -980,18 +875,14 @@ function onSubmit() {
     var v = val(name);
     if (v) entityLines.push(label + v);
   }
-  addEntity("Compound / asset:     ", "compound_name");
-  addEntity("Indication:           ", "indication");
-  addEntity("Therapeutic area:     ", "therapeutic_area");
-  addEntity("Phase filter:         ", "phase_filter");
-  addEntity("Drug class:           ", "drug_class");
-  addEntity("Target gene:          ", "target_gene");
-  addEntity("Disease context:      ", "disease_context");
-  addEntity("Rare disease:         ", "disease_name");
-  addEntity("Focus area:           ", "focus_area");
-  addEntity("Research topic:       ", "topic");
-  addEntity("Indication:           ", "tdb_indication");
-  addEntity("Mechanism/drug class: ", "tdb_drug_class");
+  // Only the chosen service's fields go into the email, so a value typed before switching cards stays out.
+  var FIELD_LABELS = {
+    tdb_indication:   "Indication:           ",
+    tdb_drug_class:   "Mechanism/drug class: ",
+    therapeutic_area: "Therapeutic area:     ",
+    phase_filter:     "Trial phase:          ",
+  };
+  info.required.concat(info.optional).forEach(function (f) { addEntity(FIELD_LABELS[f], f); });
 
   var body =
 "Trevor Robey, INC. \u2014 Client Intake\n" +
@@ -1000,9 +891,8 @@ function onSubmit() {
 "QUESTION TYPE\n" +
 "-------------\n" +
 "Client selection: " + info.label + "\n" +
-"Engine template:  " + checked.value + "\n" +
-"SKU:              " + info.sku + "\n" +
-"Price range:      " + info.price + "\n" +
+"Service:          " + info.sku + "\n" +
+"Price:            " + info.price + "\n" +
 "\n" +
 "BIOMEDICAL ENTITIES\n" +
 "-------------------\n" +
@@ -1052,16 +942,25 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   document.getElementById("submit-btn").addEventListener("click", onSubmit);
 
-  // Deep-link preselect: /intake?type=drug-discovery-full (used by the pricing CTAs).
-  // Ignored silently if the param is absent or not a known engagement type.
+  // Deep-link preselect: /intake?offer=benchmark or /intake?offer=archaeology (the home page's
+  // offer buttons). Older links used ?type=<engine template>; the two that still name an offer are
+  // mapped, and any other value preselects nothing.
+  var LEGACY_TYPES = {
+    "trial-design-benchmark":   "benchmark",
+    "clinical-trial-landscape": "archaeology",
+  };
+  function hasOwn(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
   try {
-    var preset = new URLSearchParams(window.location.search).get("type");
-    if (preset && Object.prototype.hasOwnProperty.call(QUESTION_TYPE_MAP, preset)) {
-      var radio = $('input[name="question_type"][value="' + preset + '"]');
-      if (radio) {
-        radio.checked = true;
-        onRadioChange();
-      }
+    var params = new URLSearchParams(window.location.search);
+    var offer = params.get("offer");
+    var type = params.get("type");
+    var preset = (offer && hasOwn(QUESTION_TYPE_MAP, offer)) ? offer
+               : (type && hasOwn(LEGACY_TYPES, type)) ? LEGACY_TYPES[type]
+               : null;
+    var radio = preset && $('input[name="question_type"][value="' + preset + '"]');
+    if (radio) {
+      radio.checked = true;
+      onRadioChange();
     }
   } catch (e) { /* no-op: preselect is a convenience, never a hard dependency */ }
 });

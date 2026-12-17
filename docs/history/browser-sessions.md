@@ -14,6 +14,19 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-16 · Claude-Browser · Phase 2 website: checked the rebuilt `/`, `/intake` and `/founder` from a 127.0.0.1
+  preview server, before the deploy · **All checks passed. The pages went live as `shy-grass-fccd` version
+  `4db62d1e…`, and the live SHA-256s match the branch.**
+  - Checked at 1440, 390, 375 and 320 px: the `?offer=` and legacy `?type=` preselects, the intake's error path and
+    its drafted email, and sideways overflow.
+  - The pane's `file://` view drops query strings and refuses page scripts, so a check of the preselect or the
+    script needs a served copy.
+  - `preview_start` reads `.claude/launch.json` from the worktree root, not from the engine folder. The temporary
+    file was removed after the check.
+  - The intake's drafted email was read without opening Mail by running the real `onSubmit` with only its
+    `window.location.href =` line swapped for a variable.
+  - Found, not fixed: below about 367 px wide, the home page's ALS sample citation table overflows sideways by
+    47 px. The table predates this change.
 - 2026-12-16 · Claude-in-Chrome · AWS console, account 833390816446 (AdministratorAccess, us-east-1): deployed the DaaS
   stack `trinc-daas-feed` from its template file at the operator's request (runbook step 1), read the stack, the bucket,
   the function, the rule and the topic, confirmed the alert email at the operator's go, and switched on Requester Pays
