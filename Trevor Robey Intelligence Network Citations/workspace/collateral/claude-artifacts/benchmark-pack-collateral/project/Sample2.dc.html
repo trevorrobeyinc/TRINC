@@ -79,7 +79,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:#12121a;bor
       <tr><th scope="row">Found in the evidence retrieved during the run (grounded)</th><td>38 of 38 (ratio 1.0; the gate's minimum is 0.75), checked against the 101 identifiers extracted from that evidence</td><td>At the gate</td></tr>
       <tr><th scope="row">Not found; tagged <code>[UNVERIFIED]</code> in the report</th><td>0</td><td>At the gate</td></tr>
       <tr><th scope="row">Gate verdict · integrity grade</th><td>PASS · A</td><td>At the gate</td></tr>
-      <tr><th scope="row">Retraction screen (Crossref for DOIs, PubMed for PMIDs, with a DOI→PMID cross-check)</th><td>Checked: 11 DOIs and 7 PMIDs; retracted: 0</td><td>At the gate</td></tr>
+      <tr><th scope="row">Retraction screen (Crossref for DOIs, PubMed for PMIDs, with a DOI-to-PMID cross-check)</th><td>Checked: 11 DOIs and 7 PMIDs; retracted: 0</td><td>At the gate</td></tr>
       <tr><th scope="row">Re-resolved against the issuing registry (ClinicalTrials.gov for NCT, NCBI E-utilities for PMID, Crossref for DOI)</th><td>38 VERIFIED · 0 UNRESOLVED · 0 UNCHECKED of 38 (NCT 20 of 20 · PMID 7 of 7 · DOI 11 of 11, tallied for this sample from the manifest's rows)</td><td>When the report was assembled, 2026-11-04, 12:54:28–12:54:32 UTC</td></tr>
       <tr><th scope="row">Delivery decision</th><td>DELIVER</td><td>2026-11-04</td></tr>
     </tbody>
@@ -167,11 +167,11 @@ code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:#12121a;bor
   <ul class="list">
     <li><strong>The cohort is newest-first.</strong> The rule takes the most recent programs by registered start date: here 20 of 64 eligible. In this run 10 of the 20 are completed; the other 10 are recruiting (6) or active, not recruiting (4). 8 of the 20 enrollment figures are sponsor estimates, and 9 of the 20 primary completion dates fall after the 2026-11-04 run date, so those are the sponsor's planned dates (all tallied for this sample from the pack's CSV). The cohort shows current design practice; it is not a set of programs that have all read out.</li>
     <li><strong>Registry fields are the sponsor's own entries</strong> as of the retrieval date. Endpoint names are grouped by their text, ignoring only case and spacing, so one endpoint can appear under several spellings.</li>
-    <li><strong>Comparable means registered for the same condition term at Phase 3 or Phase 2/3.</strong> The pack takes one indication, so the cohort is not filtered by mechanism, modality or line of therapy. This cohort mixes 15 randomized, parallel-group trials with five single-group studies whose primary endpoints are safety or feasibility, one of them a 15-participant study, NCT05568615 (tallied for this sample from the pack's CSV; the pack's summary gives the 15 randomized and the 15 parallel separately).</li>
+    <li><strong>Comparable means registered for the same condition term at Phase 3 or Phase 2/3.</strong> This run named no mechanism or drug class, so its cohort is not filtered by mechanism, modality or line of therapy. It mixes 15 randomized, parallel-group trials with five single-group studies whose primary endpoints are safety or feasibility, one of them a 15-participant study, NCT05568615 (tallied for this sample from the pack's CSV; the pack's summary gives the 15 randomized and the 15 parallel separately).</li>
     <li><strong>The benchmark table and graveyard memo are not graded.</strong> No language model writes them, and every row links to its record. The grade covers only the identifiers cited in the narrative report; the 20 cohort NCT ids enter it only because the narrative names them.</li>
     <li><strong>The narrative's prose is not graded; check it against the table.</strong> For example, the narrative states that 14 of 20 programs use ALSFRS-R as a primary or joint-primary endpoint. Its own endpoint table gives 10 for "ALSFRS-R total score or slope" and 4 for "ALSFRS-R slope + mortality event rate", and lists NCT04615923 in both rows. In the registry's primary-endpoint text, 9 of the 20 programs name ALSFRS-R (tallied for this sample). Where the narrative and the benchmark table differ, rely on the table: it is rendered directly from the registry records, with no language model.</li>
     <li><strong>Re-resolution confirms that an identifier resolves to a real record in its registry.</strong> It does not confirm that the source's conclusions are right, or that the report characterizes them correctly.</li>
-    <li><strong>The retraction screen uses Crossref and PubMed.</strong> The Retraction Watch dataset is not used, so a retraction recorded only there would not be caught.</li>
+    <li><strong>The retraction screen uses Crossref and PubMed, not the Retraction Watch dataset itself.</strong> Since this proof run, the Crossref check also reads the Retraction Watch entries Crossref serves. A retraction is still missed when neither Crossref nor PubMed records it, or when only Crossref records it for a paper cited by PMID alone.</li>
     <li><strong>Condition search is term-based.</strong> A different name for the same indication returns a different set, so the memo's completeness holds for the term queried, not for every name of the disease.</li>
     <li><strong>Research artifact only.</strong> It is not medical, investment, legal or regulatory advice, and it is not validated for clinical decision support. No PHI is hosted, transmitted or processed.</li>
   </ul>
@@ -179,7 +179,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:#12121a;bor
   <p class="banner"><strong>SAMPLE — excerpt from an internal proof run on 2026-11-04, not a client deliverable.</strong></p>
 
   <p class="price-line">Trial Design Benchmark Pack · <strong>$4,950</strong> · Turnaround: 5 business days after the Agreed Question is confirmed · <a href="mailto:trevor@trevorobeyinc.com">trevor@trevorobeyinc.com</a> · <a href="https://trevorobeyinc.com">trevorobeyinc.com</a></p>
-  <p class="legal"><em>Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.</em></p>
+  <p class="legal">Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.</p>
   <p class="legal">Powered by TRINC.</p>
 </div>
 </x-dc>

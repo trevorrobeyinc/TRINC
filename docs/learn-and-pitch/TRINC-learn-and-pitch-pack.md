@@ -936,16 +936,18 @@ not in the brand files.
 
 - **IBM Plex Sans** for text, **IBM Plex Mono** for identifiers, data and code (both free, SIL Open Font
   License). Fallbacks: Inter / Helvetica Neue for text; JetBrains Mono, SF Mono, Fira Code for data.
-- Scale: display 48/56 bold · heading-1 32/40 semibold · heading-2 24/32 semibold · heading-3 20/28 medium ·
-  body 16/24 · caption 12/16 medium all-caps · data-mono 14/20 for citation ids (PMID, NCT).
+- Styles (the home page's): hero title 40 bold · section title 28 bold · card title 17 semibold · body 15 ·
+  section label 11 Mono capitals, 2 px letter-spacing · table cell 13 Mono for citation ids (PMID, NCT). The
+  full list, with line heights, is in the brand system and the Claude Design System "Trevor Robey, INC.". (An
+  older 48/56 display scale came from the Figma file, which the site never followed.)
 
 [src: `ENGINE/01-brand-system/brand-system.md` → Typography] (Some older notes name Inter + SF Mono as the
 brand fonts; the brand system and the live site use IBM Plex. Use Plex.)
 
 ## Shape
 
-Dark mode. Sharp, rectangular, dense. **No gradients, no drop shadows, no rounded corners** (0–2 px at most).
-Spacing scale 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px. [src: `ENGINE/01-brand-system/brand-system.md` → Logo usage rules, Spacing scale]
+Dark mode. Sharp, rectangular, dense. **No gradients, no drop shadows, no rounded corners** (the live pages set
+no border-radius anywhere). Spacing: the home page's values, 4 to 96 px. [src: `ENGINE/01-brand-system/brand-system.md` → Logo usage rules; Spacing, layout and corners]
 
 ## Logo: the TR monogram
 
@@ -967,7 +969,7 @@ inline SVG (140 × 64), which inherits its colour from the surrounding text:
 [src: `ENGINE/01-brand-system/brand-system.md` → Logo]
 
 - **Primary:** white mark on the dark background. **Inverted:** dark on white. **Wordmark:** the mark with
-  "TREVOR ROBEY INC" beneath in Plex Sans Bold, letter-spacing 0.24em. **Accent underline:** a 2 px
+  "TREVOR ROBEY, INC." beneath in Plex Sans Bold, letter-spacing 0.24em. **Accent underline:** a 2 px
   `#4a90d9` bar between mark and wordmark.
 - Clear space: the height of the T's top bar on every side. Never rotate, skew, recolour outside the palette,
   or add effects.
@@ -976,12 +978,15 @@ inline SVG (140 × 64), which inherits its colour from the surrounding text:
 
 | File | Notes |
 |---|---|
-| `ENGINE/01-brand-system/logo-300x150-transparent-inc.png` | 300 × 150, blue TR + "TREVOR ROBEY , INC." on transparent. Usable. |
-| `ENGINE/01-brand-system/logo-300x150-transparent.png` | 300 × 150, **the text is clipped** at the right edge ("TREVOR / CITATION-"). Do not use. |
-| `ENGINE/01-brand-system/google-business-profile/trevor-robey-inc google cover photo.png` | Google Business Profile cover |
+| `ENGINE/01-brand-system/logo/` | The monogram with fixed inks (light, dark, accent), the favicon, and two lockups as SVG and PNG. Use these. Its README lists each file and its ground. |
+| `ENGINE/01-brand-system/profile-images/` | The AWS Marketplace seller and product logos, three listing images, the Google Business Profile logo and cover, the LinkedIn banner and an og:image, at each platform's sizes. Its README says where each goes. |
+| `ENGINE/01-brand-system/logo-300x150-transparent-inc.png` | 300 × 150, blue TR + "TREVOR ROBEY , INC." on transparent. Superseded: it sets the wordmark in another face and starts its second line with the comma. |
+| `ENGINE/01-brand-system/logo-300x150-transparent.png` | 300 × 150, **the text is clipped** at the right edge ("TREVOR / CITATION-"). Superseded; do not use. |
+| `ENGINE/01-brand-system/google-business-profile/trevor-robey-inc google cover photo.png` | The older Google Business Profile cover. Superseded by `profile-images/gbp-cover-1080x1080.png` once that is uploaded. |
 
 Prefer the inline SVG above for slides: it is sharp at any size and takes the palette colours directly.
-A Figma brand file exists (`ENGINE/01-brand-system/figma-reference.md`), but this pack does not depend on it.
+The Figma brand file (`ENGINE/01-brand-system/figma-reference.md`) is history since 2026-12-17, when the Claude
+Design System "Trevor Robey, INC." replaced it; this pack does not depend on either.
 
 
 ---

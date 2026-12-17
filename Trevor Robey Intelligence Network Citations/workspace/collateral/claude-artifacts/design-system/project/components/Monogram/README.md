@@ -17,6 +17,7 @@ Inline it with this SVG, unchanged:
 - **Accent underline**: the mark, then a `border-accent` bar in `color-accent-primary` as wide as the mark (105px at 48px tall), then the wordmark, each `space-12` apart. This is the lockup at the top of trevorobeyinc.com.
 - **Scale ladder**: the mark holds at 16, 32, 48, 64 and 128px tall. Below 16px use the favicon (Logos, `tr-favicon.svg`), which redraws it with 2px strokes on a 32 × 32 square.
 - Size it by height; the width follows at 140 to 64.
+- The ink spans x 0 to 128 of the grid; the last 12 units are space. To centre the mark alone in a box, as a square logo does, crop the viewBox to `0 0 128 64` and size it at 128 to 64.
 - Keep clear space equal to the T's top bar, 12 units, on every side.
 - Next to the written name, give it `aria-hidden="true"`; alone, `role="img"` with `aria-label="Trevor Robey, INC."`.
 - Where `currentColor` can't reach (an `<img>`, a marketplace upload), use the files under Logos, whose ink is fixed.

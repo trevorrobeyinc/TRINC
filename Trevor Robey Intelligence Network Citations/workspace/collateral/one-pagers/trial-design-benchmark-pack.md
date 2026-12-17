@@ -28,7 +28,7 @@ Comparative Phase 3 structure analysis vs **up to 20** comparable programs — a
 - **Citation index (CSV).** `tables.csv` lists each identifier the narrative report cites, with its type and the text around it.
 - **Citation Integrity & Provenance ledger.** It shows grounded and unverified counts, the retraction screen (Crossref and PubMed) and the grade.
 - **Reproducibility manifest.** Every cited PMID, NCT and DOI is re-resolved against its issuing registry when the report is assembled and marked VERIFIED, UNRESOLVED or UNCHECKED. Any UNRESOLVED identifier blocks delivery.
-- **Graveyard memo.** For the condition term you name, it walks the registry's terminated, withdrawn and suspended programs, up to a 2,000-record cap, and states whether retrieval was complete. Each entry carries the sponsor's stated stop reason, or "(none stated by sponsor)", and a record link. If that registry query fails, the memo is left out rather than padded.
+- **Graveyard memo.** For the condition term you name, it walks the registry's terminated, withdrawn and suspended programs, up to a 2,000-record cap, and states whether retrieval was complete. Each entry carries the sponsor's stated stop reason, or "(none stated by sponsor)", and a record link. The memo is never padded: if that registry query fails, the pack is not delivered without it.
 - **Search-coverage ledger.** It shows every search the research roles ran and what each returned, including searches that returned zero records.
 - **checksums.txt.** It holds SHA-256 checksums for the bundle's files.
 
@@ -36,7 +36,7 @@ Comparative Phase 3 structure analysis vs **up to 20** comparable programs — a
 
 ## How delivery works today
 
-You receive one sealed ZIP containing Markdown, CSV, the citation-integrity ledger, the search-coverage ledger, the reproducibility manifest and checksums.txt. It is handed over manually. There is no API, portal or data-warehouse delivery.
+You receive one sealed ZIP holding the narrative report, the benchmark and fact tables, the graveyard memo, the citation index, the citation-integrity and search-coverage ledgers and the reproducibility manifest, as Markdown, CSV and JSON files, with checksums.txt. It is handed over manually. There is no API, portal or data-warehouse delivery.
 
 The ZIP is built from the deliverable files only, with a fresh checksums.txt covering exactly those files.
 
@@ -51,11 +51,11 @@ Request it through the form at **trevorobeyinc.com/intake?offer=benchmark**, or 
 ## Limits
 
 - **The cohort rule is fixed: newest registered start date first.** It favours recent programs, so part of the cohort may not have read out. In the ALS proof run 10 of the 20 were completed and 10 were recruiting or active, not recruiting; 8 of the 20 enrollment figures were sponsor estimates.
-- **Comparable means registered for the same condition term at Phase 3 or Phase 2/3.** The pack takes one indication, so the cohort is not filtered by mechanism, modality or line of therapy. The ALS proof-run cohort mixes 15 randomized, parallel-group trials with five single-group studies whose primary endpoints are safety or feasibility, one of them a 15-participant study (NCT05568615).
+- **Comparable means registered for the same condition term at Phase 3 or Phase 2/3.** The cohort is never filtered by modality or line of therapy, and it is filtered by mechanism only if you name a mechanism or drug class at intake, which is added to the registry query as an intervention search term. The ALS proof run named none; its cohort mixes 15 randomized, parallel-group trials with five single-group studies whose primary endpoints are safety or feasibility, one of them a 15-participant study (NCT05568615).
 - **The citation grade covers only the identifiers cited in the narrative report.** The benchmark table and the graveyard memo are grounded by construction and are not graded. The cohort's NCT ids do enter the grade when the narrative cites them, as all 20 did in the proof run.
 - **The narrative is model-written and its prose is not graded.** Where the narrative and the benchmark table disagree, rely on the table: it is rendered directly from the registry records, with no language model.
 - **A grounded citation means the identifier was retrieved in the run; re-resolution means it resolves to a real record.** A third check, run when the report is assembled, compares the author named beside a cited DOI or PMID with the registry record, wherever that pairing can be read, and marks any mismatch in the report. None of them checks the sentence around a citation, or whether the source's conclusions are right or characterized correctly.
-- **Research artifact only.** It is not medical, investment, legal or regulatory advice, and no PHI is hosted, transmitted or processed.
+- **Research artifact only.** It is not medical, investment, legal or regulatory advice, and it is not validated for clinical decision support. No PHI is hosted, transmitted or processed.
 
 ---
 

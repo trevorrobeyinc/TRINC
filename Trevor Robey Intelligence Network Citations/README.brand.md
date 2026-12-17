@@ -16,7 +16,7 @@ This directory is the canonical home for everything the [`trevor-robey-inc Comme
 |---|---|---|
 | [`trevor-robey-inc Commercial Launch Playbook.md`](./trevor-robey-inc%20Commercial%20Launch%20Playbook.md) | (root file) | The 30-day source of truth. Moved here from `~/Downloads`. Renamed from "OpenClaw Commercial Launch Playbook.md" on 2026-04-30. |
 | `00-business-formation/` | §5 items 7–10 | LLC, banking, insurance, tax, compliance (OFAC, HIPAA, GDPR, conflicts log). |
-| `01-brand-system/` | (Trevor Robey, INC. brand wordmark) | `brand-system.md` (logo usage, IBM Plex typography, color tokens), brand identity, personal brand, Figma reference, landing-page HTML. `founder-profiles/` (since 2026-12-13) holds Trevor's personal hiring and contributor profiles and his resume; it is personal, not collateral. The empty logo, typography, color-token and marketplace-visual placeholder files were removed 2026-11-04. |
+| `01-brand-system/` | (Trevor Robey, INC. brand wordmark) | `brand-system.md` (logo usage, IBM Plex typography, color tokens), brand identity, personal brand, Figma reference. `logo/` holds the TR logo files and lockups, and `profile-images/` the AWS Marketplace, Google Business Profile, LinkedIn and og images (both since 2026-12-17); `google-business-profile/` holds the older Google cover. `founder-profiles/` (since 2026-12-13) holds Trevor's personal hiring and contributor profiles and his resume; it is personal, not collateral. The empty logo, typography, color-token and marketplace-visual placeholder files were removed 2026-11-04. |
 | _(product-pack collateral)_ | §3 + §7.4 | Product one-pagers, teasers, catalog, and samples live in `workspace/collateral/`. The duplicate `02-product-packs/` tree (un-rebranded, carrying stale overclaims) was removed 2026-07-13. |
 | `03-platforms/` | §2 + §7.7 | Datarade, AWS Data Exchange, HuggingFace gated dataset, Kaggle SEO breadcrumb, Google Workspace, rejected channels (Outlier/Mindrift, Kaggle-as-paid), business identity map. The tier-1 aggregator, Databricks, Snowflake, Substack/Patreon and Ocean Protocol placeholder stubs were removed 2026-11-04. |
 | `04-pricing-benchmarks/` | §3 | trevor-robey-inc pricing ladder ($9,950 / $14,950 / $19,950 anchors + tactical SKUs) + five competitor benchmarks (GlobalData, DealForma, Citeline, Cortellis, Definitive Healthcare). |
@@ -53,9 +53,9 @@ _Removed 2026-11-04 as unfilled one-line placeholders: `06-target-accounts/`, `1
 
 ## Note on "graphic files"
 
-The TR monogram and all marketing visuals were built as **inline SVG inside HTML**, not as standalone `.svg`/`.png` files on disk. The canonical pixels ship from `workspace/collateral/landing-page/index.html`. If you need raster exports for marketplace listings (Datarade thumbnail, AWS DX product logo, HF banner), generate them from that source. (The empty placeholder folders under `01-brand-system/marketplace-listing-visuals/` that marked where each export should land were removed 2026-11-04.)
+The TR monogram was built as **inline SVG inside HTML**, and the canonical pixels still ship from `workspace/collateral/landing-page/index.html`. Since 2026-12-17 it also exists as files: `01-brand-system/logo/` holds the monogram with fixed inks and two lockups, and `01-brand-system/profile-images/` holds the AWS Marketplace seller and product logos, the three listing images, the Google Business Profile logo and cover, the LinkedIn banner and an og:image, each rendered from its board in Claude. Their READMEs say how to rebuild them. (The empty placeholder folders under `01-brand-system/marketplace-listing-visuals/` that marked where each export should land were removed 2026-11-04.)
 
-The Figma file (`cAlmeot0lXqqcIDecpQjdO`, trevorobeyinc-team education-Pro) holds 5 logo variants and the 7-token color collection — kept as visual reference only, not as production source.
+The Figma file (`cAlmeot0lXqqcIDecpQjdO`, trevorobeyinc-team education-Pro) holds 5 logo variants and the 7-token color collection — kept as history only since 2026-12-17, when the Claude Design System "Trevor Robey, INC." replaced it (`01-brand-system/figma-reference.md`).
 
 ---
 

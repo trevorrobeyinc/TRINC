@@ -135,7 +135,8 @@ Re-scoped for Data as a Service (DaaS): AWS Data Exchange (ADX) is closing, so n
 
 1. **The Design System** (`create_from_type`, slug `23336be2-ea67-47fa-abc1-ead8c645a326`). It holds:
    - a README;
-   - tokens: the seven colors and intake's error colour, the type scale, spacing and radius;
+   - tokens: the seven colors, intake's error colour and its selected-card surface, the type scale, spacing and
+     radius;
    - components with live previews: buttons, cards, data tables, citation-ID chips, and the TR monogram with
      its five variants;
    - assets: the logo PNGs in `01-brand-system/`.
@@ -165,7 +166,8 @@ Re-scoped for Data as a Service (DaaS): AWS Data Exchange (ADX) is closing, so n
 4. **AWS and social visuals** (Design type), all of them profile images only: `STATUS.md` says no social
    channel gets switched on before the first sale.
    - **DaaS:** the images the feed's DaaS listing and the AWS Marketplace seller profile take, at the sizes
-     AWS's own pages give. You upload them in Partner Central at the DaaS runbook's step 4. They carry no price,
+     AWS's own pages give. You upload the seller logo in Partner Central → Settings → Profiles, and the product
+     logo and the listing images with the product's details at the DaaS runbook's step 4.2. They carry no price,
      no "available" and no refresh schedule.
    - A LinkedIn banner and Google Business Profile images.
    - Optional: an og:image for trevorobeyinc.com, handed back unwired. Putting it on the site is a website

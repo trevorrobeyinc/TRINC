@@ -14,7 +14,7 @@ Audience: senior pharma CI directors, biotech-fund quants, target-discovery scie
 
 ## Color tokens
 
-CSS custom properties, live at `:root` in the three pages. The Design System's `tokens.json` carries the same values, with each one's use and its measured contrast.
+CSS custom properties, live at `:root` in `index.html` and `intake.html` (only `intake.html` declares `--color-error`). `founder.html` declares the same colours under short names (below). The Design System's `tokens.json` carries the same values, with each one's use and its measured contrast.
 
 | Token | Hex | Role |
 |---|---|---|
@@ -28,7 +28,7 @@ CSS custom properties, live at `:root` in the three pages. The Design System's `
 | `--color-error` | `#e74c3c` | A form field in error on `/intake`, beside a message that says what is wrong (5.2:1) |
 | `color-surface-selected` | `#13131e` | A selected radio card on `/intake`: a literal in `intake.html`, not a variable |
 
-Backwards-compat aliases (`--bg`, `--card`, `--text`, `--accent`, etc.) point at the formalized tokens so existing CSS keeps working.
+In `index.html`, backwards-compat aliases (`--bg`, `--card`, `--card-border`, `--text`, `--text-secondary`, `--accent`, `--accent-hover`) point at the formalized tokens so existing CSS keeps working. `founder.html` sets its own short names to the same hex values (`--bg`, `--card`, `--line`, `--text`, `--muted`, `--accent`, `--accent-hover`), and `intake.html` uses the long names only.
 
 ## Typography
 
@@ -46,7 +46,7 @@ Fallback stack:
 - `--font-body`: `"IBM Plex Sans", "Inter", "Helvetica Neue", "Arial", sans-serif`
 - `--font-data`: `"IBM Plex Mono", "JetBrains Mono", "SF Mono", "Fira Code", "Consolas", monospace`
 
-Type styles: the site's, named as in the Design System's `tokens.json`, which lists the rest (`step-number`, `button-label`, `table-head`, `stat-label`, `price-unit` and the form styles).
+Type styles: the home page's (`index.html`), named as in the Design System's `tokens.json`, which lists the rest (`step-number`, `button-label`, `table-head`, `stat-label`, `price-unit`, `contact-link` and the form styles). The other two pages differ in a few places. `founder.html` sets its h1 at 44px / 1.05, its wordmark at 12px with 0.2em letter-spacing, its labels at 12px with 1.5px letter-spacing, and pads its sections 64px. `intake.html` sets its wordmark in mixed case at 18px, weight 600, and its h1 as an 11px Plex Mono label, and breaks at 899px.
 
 | Style | Family | Size / line height | Weight | Use |
 |---|---|---|---|---|
@@ -93,14 +93,14 @@ Renders cleanly at 16/32/48/64/128/256/1024 px. `fill="currentColor"` lets paren
 
 ### Variants
 
-Files in [`logo/`](logo/README.md), whose README lists them. The two older PNGs in this folder,
+Variants 1 to 4 are files in [`logo/`](logo/README.md), whose README lists them; the scale ladder is drawn in the Design System's Monogram preview. The two older PNGs in this folder,
 `logo-300x150-transparent.png` and `logo-300x150-transparent-inc.png`, are superseded.
 
 1. **Primary** — the mark in `--color-text-primary` on dark grounds (the default for trevorobeyinc.com and dark surfaces)
 2. **Inverted** — the mark in `--color-bg-base` on white or light grounds (marketplace listings: Datarade, AWS, HuggingFace)
 3. **Wordmark** — TR mark + "TREVOR ROBEY, INC." beneath in IBM Plex Sans Bold, letter-spacing 0.24em
 4. **Accent underline** — the wordmark variant with a 2px `--color-accent-primary` bar between mark and wordmark, as at the top of trevorobeyinc.com
-5. **Scale ladder** — verified renderings at 16, 32, 48, 64, 128 px
+5. **Scale ladder** — the mark drawn at 16, 32, 48, 64 and 128 px tall, in the Design System's Monogram preview (no files)
 
 ### Favicon
 
@@ -112,11 +112,11 @@ Inline SVG `<link rel="icon" type="image/svg+xml">` data URL — geometric TR in
 - **Don't** apply gradients, drop shadows, or rounded corners.
 - **Do** use `currentColor` so the SVG inherits parent text color cleanly.
 - **Do** preserve a clear-space margin equal to the height of the "T" top bar (12 units of the 140×64 viewBox, about 19% of the mark's height).
-- Square logos (the AWS seller profile, the Google Business Profile): centre the mark with at least that clear space on every side. [`profile-images/`](profile-images/README.md) has them at the sizes each platform takes.
+- Square logos (the AWS seller profile, the Google Business Profile): centre the mark with at least that clear space on every side. Its ink spans x 0 to 128 of the 140-unit box, so a square logo crops the viewBox to `0 0 128 64` to centre it. [`profile-images/`](profile-images/README.md) has them at the sizes each platform takes.
 
 ## Spacing, layout and corners
 
-The site's spacing values, in px: 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48, 64, 72 and 96. The Design System's `tokens.json` says where each is used. Sections are padded 72 (48 under 768px). The content column is 1080px at most, with 24px gutters; leads run to 760px, and the hero title and the legal block to 680px. Every corner is square: the live pages set no border-radius anywhere.
+The home page's spacing values, in px: 4, 6, 8, 12, 14, 16, 20, 24, 28, 32, 36, 40, 48, 64, 72 and 96. The Design System's `tokens.json` says where each is used. `/intake` also uses 10 and 18, and `/founder` 3, 10, 18, 22, 44 and 56; those are not tokens. Sections are padded 72 (48 under 768px). The content column is 1080px at most, with 24px gutters; leads run to 760px, and the hero title and the legal block to 680px. Every corner is square: the live pages set no border-radius anywhere.
 
 ## Deploy recipe
 
@@ -143,11 +143,11 @@ curl -sS https://trevorobeyinc.com | grep -c "IBM+Plex"     # must be 1
 
 - **trevorobeyinc.com**: the home page, `/intake` and `/founder`.
 - **Sales collateral and the pitch deck**: the Trial Design Benchmark Pack offer sheet and its ALS sample (US Letter; `workspace/collateral/one-pagers/` and `workspace/collateral/samples/`) and the deck (16:9; `workspace/collateral/pitch-deck/`). Their Claude sources are in `workspace/collateral/claude-artifacts/`.
-- **AWS Marketplace seller profile and the Trial Graveyard Feed's Data as a Service listing** (being prepared, not yet available to subscribe): the seller logo, the product logo and the three listing images in [`profile-images/`](profile-images/README.md), whose README says where each goes; https://trevorobeyinc.com is the canonical URL.
+- **AWS Marketplace seller profile and the Trial Graveyard Feed's listing** (in copy, only: *Being listed on AWS Marketplace as Data as a Service; not yet available to subscribe.*): the seller logo, the product logo and the three listing images in [`profile-images/`](profile-images/README.md), whose README says where each goes; https://trevorobeyinc.com is the canonical URL.
 - **Google Business Profile**: the logo and the cover in `profile-images/`.
-- **LinkedIn profile background**: `profile-images/linkedin-cover-1584x396.png`, with the About text in `founder-profiles/linkedin-updates.md`, which carries the disclosure. The banner is the company speaking (the lockup, the tagline and the site); the headline and the About keep the founder voice, as `personal-brand.md` puts it.
+- **LinkedIn profile background**: `profile-images/linkedin-cover-1584x396.png`, which carries the disclosure in a line of its own, as does the About text in `founder-profiles/linkedin-updates.md`. The banner is the company speaking (the mark, the wordmark, the tagline, the site and the disclosure); the headline and the About keep the founder voice, as `personal-brand.md` puts it.
 - **Datarade vendor profile**: use the inverted (dark-on-white) wordmark variant for the company logo upload; link the storefront "About" link to https://trevorobeyinc.com.
-- **HuggingFace org page**: avatar = inverted square favicon; banner = primary wordmark variant on dark.
+- **HuggingFace org page**: avatar = the square logo on dark, `profile-images/gbp-logo-2160x2160.png`; banner = primary wordmark variant on dark.
 - **Email signature**: primary monogram (height 32px) + wordmark + trevor@trevorobeyinc.com + https://trevorobeyinc.com.
 - **Cold email + 2-page sample teaser**: header uses the wordmark with accent underline.
 - **Datarade / marketplace listing PDF deliverable**: cover page primary wordmark, citation tables in the `table-cell` style.

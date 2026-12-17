@@ -1,7 +1,8 @@
 # TR logo files
 
 The canonical TR monogram is the 140 × 64 SVG in [`../brand-system.md`](../brand-system.md), under "Logo". These
-files fix its ink, for places that can't use `currentColor`, and add the two lockups trevorobeyinc.com uses.
+files fix its ink, for places that can't use `currentColor`, and add two lockups: the one at the top of
+trevorobeyinc.com (the mark, the accent bar and the wordmark) and a plain one (the mark over the wordmark).
 
 | File | What | Ink | Use it on |
 |---|---|---|---|
@@ -19,7 +20,8 @@ files fix its ink, for places that can't use `currentColor`, and add the two loc
 - The SVG lockups are outlined: their letters are shapes, so they show the same without the font. The PNGs have a
   transparent background, 732px wide.
 - Keep clear space round the mark equal to the T's top bar (12 units of the 140 × 64 box).
-- Rebuild them from `src/` with
+- The monogram and favicon SVGs are written by hand, from the site's inline SVG and its `<head>`; nothing renders
+  them. Rebuild the lockups from `src/` with
   `node "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/workspace/collateral/claude-artifacts/render-exports.cjs" --only 01-brand-system/logo`.
   It needs a network connection, for IBM Plex from Google Fonts, and stops if the font doesn't load.
 - The two older PNGs in the folder above, `logo-300x150-transparent.png` and `logo-300x150-transparent-inc.png`,

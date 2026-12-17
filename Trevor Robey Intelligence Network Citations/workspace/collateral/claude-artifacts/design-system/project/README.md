@@ -63,13 +63,14 @@ There is no icon set. Use words; an en dash in `color-accent-primary` as a list 
 
 - trevorobeyinc.com: the home page, `/intake` and `/founder`.
 - The Trial Design Benchmark Pack offer sheet and its ALS sample (US Letter), and the pitch deck (16:9).
-- AWS Marketplace: the seller profile and the Trial Graveyard Feed's Data as a Service listing, which is being prepared and is not yet available to subscribe. They take the monogram or the lockup as their logo.
+- AWS Marketplace: the seller profile and the Trial Graveyard Feed's listing. Say of the feed only: *Being listed on AWS Marketplace as Data as a Service; not yet available to subscribe.* They take the monogram or the lockup as their logo.
 - The LinkedIn profile background and the Google Business Profile: profile images only.
 
 ## Not synced
 
-- The live CSS has no spacing, radius, layout, border or breakpoint variables: those tokens name the values its rules use. `color-surface-selected` is a literal in `intake.html`.
-- Not made tokens: the short aliases holding the same values (`--bg`, `--card`, `--card-border`, `--text`, `--text-secondary`, `--accent`, `--accent-hover` in `index.html`; `--line` and `--muted` in `founder.html`). Use the token names in new work.
+- The live CSS has no spacing, radius, layout, border or breakpoint variables: those tokens name the values the home page's rules use. `color-surface-selected` is a literal in `intake.html`.
+- The other two pages use a few values of their own. `/intake` spaces with 10px and 18px, breaks at 899px, and sets its wordmark at 18px, weight 600, in mixed case. `/founder` spaces with 3, 10, 18, 22, 44 and 56px, sets its h1 at 44px on 1.05, its wordmark at 12px with 0.2em spacing, and its labels at 12px with 1.5px spacing. They are not tokens: new work uses the scale above.
+- Not made tokens: the short names holding the same colours. In `index.html`, `--bg`, `--card`, `--card-border`, `--text`, `--text-secondary`, `--accent` and `--accent-hover` are aliases of the token names; `founder.html` declares its own short set as literal hex (`--bg`, `--card`, `--line`, `--text`, `--muted`, `--accent`, `--accent-hover`); `intake.html` uses the token names only. Use the token names in new work.
 - No font files: IBM Plex loads from Google Fonts.
 - No component library exists to build. Every component is a static preview hand-written from the live markup and styled by `components/bundle.css`. CitationChip is an addition the site doesn't use yet.
-- The type scale in `brand-system.md` (a 48/56 display and so on) is the Figma file's, which the site never used; the styles here are the site's.
+- The Figma file of April 2026 is history (`01-brand-system/figma-reference.md`). Its type scale, a 48/56 display and so on, was never the site's; the styles here and in `brand-system.md` are.

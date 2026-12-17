@@ -38,12 +38,14 @@ more.
 
 ## What is on them, and why
 
-- The three listing images, the Google cover and the og:image carry the entity disclosure word for word. The logos
-  are marks only. The LinkedIn banner leaves it out: it sits on the founder's own profile, whose text carries the
-  disclosure (`../founder-profiles/linkedin-updates.md`).
+- The three listing images, the Google cover, the LinkedIn banner and the og:image are surfaces in their own right,
+  so each carries the entity disclosure word for word. The three logos are marks, so they carry none: the profile or
+  listing they sit on carries it (the Design System's Disclosure rule).
 - None of them names a price, says the feed is available or promises a refresh schedule. The AWS images carry no URL.
 - The two AWS logos are dark ink on a transparent ground, for AWS's light pages; on a dark ground they disappear.
   The canvas draws them on white.
+- The AWS seller logo and the Google logo show the mark alone, centred: the mark's ink spans x 0 to 128 of its
+  140-unit box, so their SVG crops the viewBox to `0 0 128 64`.
 - The listing images are rendered at twice AWS's recommended size, inside its maximum. AWS's 500 × 281 cover image
   is only for videos, so there is none.
 - The Google logo is 2160 × 2160 because this flat mark compresses so well that a 720 × 720 PNG is 3.7 KB, under

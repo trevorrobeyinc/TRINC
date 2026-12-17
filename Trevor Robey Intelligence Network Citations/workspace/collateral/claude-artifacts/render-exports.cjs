@@ -16,7 +16,11 @@
 //         pdftocairo, so its text becomes outlines and the file needs no font.
 //   .pdf  the page printed at US Letter ("paper": "letter"), or at the element's own size.
 // "fonts" lists the families that must have loaded (default: IBM Plex Sans). A job stops with an
-// error when one has not, so no export ever falls back to another face.
+// error when one has not. A family can load and still lack a glyph (the ALS sample once drew one
+// arrow in Arial), so every PDF, and the PDF each SVG is made from, is also read back with pdffonts,
+// and the job stops if it embeds any face that is not IBM Plex. A PNG is not read back.
+// "transparent" leaves the page's own ground out (a PNG's or an SVG's background stays empty); the
+// element's colours still print exactly, the accent bar and light ink included.
 //
 // Canvas boards (.dc.html) render here too, outside the canvas, with these fields:
 //   "append": [b, ...]  each file's selected element is added after the last one on the page (at
@@ -36,7 +40,21 @@ const PUPPETEER = process.env.PUPPETEER_CORE || '/Users/myhome/.local/share/merm
 const CHROME = process.env.CHROME_HEADLESS_SHELL ||
   '/Users/myhome/.local/share/mermaid-cli/browsers/chrome-headless-shell/mac_arm-158.0.8127.88/chrome-headless-shell-mac-arm64/chrome-headless-shell';
 const PDFTOCAIRO = process.env.PDFTOCAIRO || '/opt/homebrew/bin/pdftocairo';
+const PDFFONTS = process.env.PDFFONTS || '/opt/homebrew/bin/pdffonts';
 const ROOT = path.resolve(__dirname, '..', '..', '..');
+
+// The faces a PDF embeds that are not IBM Plex, from pdffonts' table (two header lines, then one
+// font a line, its name first, with a six-letter subset tag such as "MAAAAA+").
+function nonPlexFonts(pdf) {
+  const table = execFileSync(PDFFONTS, [pdf], { encoding: 'utf8' });
+  const names = table.split('\n').slice(2).map((line) => line.trim().split(/\s+/)[0]).filter(Boolean);
+  return [...new Set(names.map((n) => n.replace(/^[A-Z]{6}\+/, '')).filter((n) => !n.startsWith('IBMPlex')))];
+}
+
+function checkPdfFonts(pdf, label) {
+  const others = nonPlexFonts(pdf);
+  if (others.length) throw new Error(`${label} embeds faces other than IBM Plex: ${others.join(', ')}`);
+}
 
 function pngSize(file) {
   const b = fs.readFileSync(file);
@@ -121,15 +139,23 @@ async function runJob(browser, job) {
     if (ext === '.svg') {
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'render-exports-'));
       const pdf = path.join(tmp, 'page.pdf');
+      // printBackground stays on: with it off, Chromium's print path drops background colours (the
+      // accent bar came out white) and darkens light text (#e8e8ec came out #959598). omitBackground
+      // keeps a transparent job's page ground empty instead.
       await page.pdf({
         path: pdf,
         width: `${Math.ceil(box.width)}px`,
         height: `${Math.ceil(box.height)}px`,
-        printBackground: !job.transparent,
+        printBackground: true,
+        omitBackground: !!job.transparent,
         pageRanges: '1',
       });
-      execFileSync(PDFTOCAIRO, ['-svg', pdf, out]);
-      fs.rmSync(tmp, { recursive: true, force: true });
+      try {
+        checkPdfFonts(pdf, job.out);
+        execFileSync(PDFTOCAIRO, ['-svg', pdf, out]);
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true });
+      }
       return `${Math.ceil(box.width)}x${Math.ceil(box.height)} css px, outlined`;
     }
 
@@ -138,6 +164,7 @@ async function runJob(browser, job) {
       if (job.paper === 'letter') Object.assign(opts, { format: 'Letter', preferCSSPageSize: true });
       else Object.assign(opts, { width: `${Math.ceil(box.width)}px`, height: `${Math.ceil(box.height)}px` });
       await page.pdf(opts);
+      checkPdfFonts(out, job.out);
       return job.paper === 'letter' ? 'US Letter' : `${Math.ceil(box.width)}x${Math.ceil(box.height)} css px`;
     }
 

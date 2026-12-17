@@ -3,7 +3,8 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@700&display=block");
 @page { margin: 0; }
 html, body { margin: 0; padding: 0; background: transparent; }
-.lockup { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 48px; }
+.lockup { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 48px;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; /* keep the bar and the light ink as drawn in print */ }
 .lockup svg { display: block; width: 420px; height: 192px; }
 .lockup .bar { width: 420px; height: 8px; background: #4a90d9; }
 .lockup .wordmark {

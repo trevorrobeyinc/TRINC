@@ -65,7 +65,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#12121a;b
       <li><strong>Citation index (CSV).</strong> <code>tables.csv</code> lists each identifier the narrative report cites, with its type and the text around it.</li>
       <li><strong>Citation Integrity &amp; Provenance ledger.</strong> It shows grounded and unverified counts, the retraction screen (Crossref and PubMed) and the grade.</li>
       <li><strong>Reproducibility manifest.</strong> Every cited PMID, NCT and DOI is re-resolved against its issuing registry when the report is assembled and marked VERIFIED, UNRESOLVED or UNCHECKED. Any UNRESOLVED identifier blocks delivery.</li>
-      <li><strong>Graveyard memo.</strong> For the condition term you name, it walks the registry's terminated, withdrawn and suspended programs, up to a 2,000-record cap, and states whether retrieval was complete. Each entry carries the sponsor's stated stop reason, or "(none stated by sponsor)", and a record link. If that registry query fails, the memo is left out rather than padded.</li>
+      <li><strong>Graveyard memo.</strong> For the condition term you name, it walks the registry's terminated, withdrawn and suspended programs, up to a 2,000-record cap, and states whether retrieval was complete. Each entry carries the sponsor's stated stop reason, or "(none stated by sponsor)", and a record link. The memo is never padded: if that registry query fails, the pack is not delivered without it.</li>
       <li><strong>Search-coverage ledger.</strong> It shows every search the research roles ran and what each returned, including searches that returned zero records.</li>
       <li><strong>checksums.txt.</strong> It holds SHA-256 checksums for the bundle's files.</li>
     </ul>

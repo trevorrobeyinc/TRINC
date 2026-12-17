@@ -30,9 +30,9 @@
         "tr-monogram-dark.svg": {"name": "tr-monogram-dark.svg", "blob": "7d8e7a636d5ab744cc451f465f71e38e", "size": 505, "type": "image/svg+xml"},
         "tr-monogram-accent.svg": {"name": "tr-monogram-accent.svg", "blob": "8a1d25c5bb3d6a19ba12ad7f2702eb52", "size": 505, "type": "image/svg+xml"},
         "tr-favicon.svg": {"name": "tr-favicon.svg", "blob": "2ca875bb1cc8d8584d7912694e6428cb", "size": 476, "type": "image/svg+xml"},
-        "tr-lockup-accent-light.svg": {"name": "tr-lockup-accent-light.svg", "blob": "8cd941ad2918bbfcca5090c882402cd5", "size": 13520, "type": "image/svg+xml"},
-        "tr-lockup-accent-dark.svg": {"name": "tr-lockup-accent-dark.svg", "blob": "ebfe940da85954d28bd0c8bb426388a6", "size": 13445, "type": "image/svg+xml"},
-        "tr-lockup-wordmark-light.svg": {"name": "tr-lockup-wordmark-light.svg", "blob": "361486340cf8a44dcccf1f02942963c6", "size": 13362, "type": "image/svg+xml"},
+        "tr-lockup-accent-light.svg": {"name": "tr-lockup-accent-light.svg", "blob": "3a878bff6ef6f54ff10b1be3ac5d3485", "size": 13538, "type": "image/svg+xml"},
+        "tr-lockup-accent-dark.svg": {"name": "tr-lockup-accent-dark.svg", "blob": "a7959d0fd2fc519c570397dc5289bcf7", "size": 13463, "type": "image/svg+xml"},
+        "tr-lockup-wordmark-light.svg": {"name": "tr-lockup-wordmark-light.svg", "blob": "9f85232a9b2bf2c3528a3ab5a53d8b19", "size": 13362, "type": "image/svg+xml"},
         "tr-lockup-wordmark-dark.svg": {"name": "tr-lockup-wordmark-dark.svg", "blob": "1aa8e003384a41a5d8fe307cb28ab105", "size": 13287, "type": "image/svg+xml"},
         "tr-lockup-accent-light.png": {"name": "tr-lockup-accent-light.png", "blob": "a3bc7b975aebfdd5444bf12d82564650", "size": 9283, "type": "image/png"},
         "tr-lockup-accent-dark.png": {"name": "tr-lockup-accent-dark.png", "blob": "4364442265c0e4bb3469defd2ba4972e", "size": 9430, "type": "image/png"},
@@ -57,8 +57,8 @@
   "docs": {"readme": "project/README.md", "sections": []},
   "lastChange": {
     "by": "Trevor Robey",
-    "at": "2026-12-17T08:23:22Z",
-    "via": "GitHub · trevorrobeyinc/TRINC@9bf82d7e",
-    "note": "Built from the live site at main 9bf82d7e: colours, IBM Plex type styles, spacing and layout values, ten components with static previews, the cover, and the TR logos."
+    "at": "2026-12-17T12:40:23Z",
+    "via": "Claude Code",
+    "note": "Review fixes: three lockup SVGs re-rendered so the accent bar prints in color-accent-primary and the light ink in #e8e8ec; token space-14 added (the button's 14px padding); the README and the Disclosure, Logos, Monogram, Button and DataTable notes corrected."
   }
 }

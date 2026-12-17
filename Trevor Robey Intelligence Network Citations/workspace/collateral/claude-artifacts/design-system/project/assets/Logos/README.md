@@ -1,4 +1,4 @@
-The TR monogram and its lockups as files, for places that can't take the inline SVG: uploads, documents and other tools. Rendered from `01-brand-system/logo/` at main 9bf82d7e. Each file's ink is fixed, so pick the one made for its ground.
+The TR monogram and its lockups as files, for places that can't take the inline SVG: uploads, documents and other tools. They are the files in `01-brand-system/logo/`, a folder added in `1a9a74a8`. The monogram and favicon SVGs are written by hand from the site's inline SVG; the lockups are rendered from `logo/src/` by `render-exports.cjs` and copy the brand mark at the top of the home page at main `9bf82d7e`. Each file's ink is fixed, so pick the one made for its ground.
 
 | File | What | Ink | Ground |
 |---|---|---|---|
@@ -15,4 +15,4 @@ The TR monogram and its lockups as files, for places that can't take the inline 
 - The monogram files are the canonical 140 × 64 geometry, filled flat, with no ground of their own.
 - The lockups are drawn at four times the site's size: the mark 192px tall, the bar 420 × 8, the wordmark 52px. Their wordmark is outlined (the letters are paths), so the SVGs need no font. The PNGs are 732px wide on a transparent ground.
 - Keep 12 units of clear space, the T's top bar, on every side of any of them.
-- A file shows the mark only: the page, listing or document it sits on carries the disclosure (see Disclosure).
+- A logo is a mark, not a surface: a lockup's wordmark is part of the mark, so no logo file carries the disclosure. The page, listing or document a logo sits on carries it (see Disclosure).
