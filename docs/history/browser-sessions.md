@@ -25,8 +25,12 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
     file was removed after the check.
   - The intake's drafted email was read without opening Mail by running the real `onSubmit` with only its
     `window.location.href =` line swapped for a variable.
-  - Found, not fixed: below about 367 px wide, the home page's ALS sample citation table overflows sideways by
-    47 px. The table predates this change.
+  - Found, then fixed the same night in a follow-up commit: on phones, the home page's ALS sample citation table
+    was wider than its card. Below about 392 px it crossed the card's right border (by 16 px at 375). Below
+    367 px it also pushed the page sideways (47 px at 320). Tighter table spacing on phones now fits it from
+    about 350 px; narrower than that, the context column breaks a long word.
+  - A page-overflow check alone misses this kind of fault. At 375 px the page didn't scroll, yet the table stuck
+    out of its card, so compare the table's right edge with the card's content edge too.
 - 2026-12-16 · Claude-in-Chrome · AWS console, account 833390816446 (AdministratorAccess, us-east-1): deployed the DaaS
   stack `trinc-daas-feed` from its template file at the operator's request (runbook step 1), read the stack, the bucket,
   the function, the rule and the topic, confirmed the alert email at the operator's go, and switched on Requester Pays

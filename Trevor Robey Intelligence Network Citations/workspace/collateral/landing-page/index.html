@@ -498,6 +498,17 @@ section {
 @media (max-width: 480px) {
   .sample-stat { padding: 24px 16px; }
   .pricing-card .price { font-size: 22px; }
+
+  /* The sample table needs 314px at the spacing above; a 375px phone's card holds 269px. This spacing fits it
+     from about 350px, and below that the context column breaks a long word instead of widening the page. */
+  .sample-citations { padding: 24px 16px; }
+  .citation-table th,
+  .citation-table td { padding: 8px 6px; }
+  .citation-table th:first-child,
+  .citation-table td:first-child { padding-left: 0; }
+  .citation-table th:last-child,
+  .citation-table td:last-child { padding-right: 0; }
+  .citation-table td:last-child { overflow-wrap: anywhere; }
 }
 
 /* Two stat tiles a row fit down to about 340px (a five-character value is 96px wide); below that, one. */
