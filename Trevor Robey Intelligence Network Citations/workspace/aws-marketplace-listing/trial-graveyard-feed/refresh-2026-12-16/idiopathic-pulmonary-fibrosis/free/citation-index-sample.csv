@@ -1,0 +1,6 @@
+identifier_type,identifier,source_database,nct_id,context
+NCT,NCT00005295,ClinicalTrials.gov,NCT00005295,TERMINATED: Not a clinical Trial \& inadvertently entered in the system.
+NCT,NCT00052039,ClinicalTrials.gov,NCT00052039,TERMINATED: Study design changes were needed based on GIPF-001 results
+NCT,NCT00075998,ClinicalTrials.gov,NCT00075998,TERMINATED: test drug showed lack of benefit at interim analysis
+NCT,NCT00076635,ClinicalTrials.gov,NCT00076635,TERMINATED: program discontinued based on GIPF-007 results
+NCT,NCT00212511,ClinicalTrials.gov,NCT00212511,WITHDRAWN: Pending more information from PI

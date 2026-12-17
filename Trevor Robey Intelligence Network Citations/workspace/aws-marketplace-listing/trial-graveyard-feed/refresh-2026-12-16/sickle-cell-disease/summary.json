@@ -1,0 +1,93 @@
+{
+  "feed_version": "1.1",
+  "condition": "sickle cell disease",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:31.879Z",
+  "census": {
+    "eligible_total": 184,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 184,
+    "no_reason_count": 7,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 177,
+    "not_stated": 7,
+    "coded": 144,
+    "unclassified": 33,
+    "coverage_pct": 81.4,
+    "primary": {
+      "safety": 2,
+      "efficacy": 7,
+      "covid19": 8,
+      "drug_supply": 1,
+      "regulatory_ethics": 10,
+      "enrollment": 56,
+      "external_evidence": 5,
+      "funding": 10,
+      "investigator_site": 7,
+      "design_operational": 7,
+      "objectives_met": 3,
+      "monitoring_committee": 2,
+      "sponsor_business": 18,
+      "not_started": 8
+    },
+    "any": {
+      "safety": 2,
+      "efficacy": 8,
+      "covid19": 8,
+      "drug_supply": 1,
+      "regulatory_ethics": 11,
+      "enrollment": 61,
+      "external_evidence": 11,
+      "funding": 14,
+      "investigator_site": 9,
+      "design_operational": 9,
+      "objectives_met": 4,
+      "monitoring_committee": 3,
+      "sponsor_business": 23,
+      "not_started": 10
+    }
+  },
+  "lead_sponsor_class": {
+    "NIH": 8,
+    "OTHER": 117,
+    "INDUSTRY": 57,
+    "OTHER_GOV": 2
+  },
+  "date_types": {
+    "ACTUAL": 240,
+    "(empty)": 82,
+    "ESTIMATED": 46
+  },
+  "enrollment_types": {
+    "ACTUAL": 176,
+    "(empty)": 4,
+    "ESTIMATED": 4
+  },
+  "has_results": 76,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}

@@ -1,0 +1,427 @@
+identifier_type,identifier,source_database,nct_id,context
+NCT,NCT00000362,ClinicalTrials.gov,NCT00000362,TERMINATED
+NCT,NCT00001308,ClinicalTrials.gov,NCT00001308,TERMINATED
+NCT,NCT00036205,ClinicalTrials.gov,NCT00036205,TERMINATED
+NCT,NCT00040404,ClinicalTrials.gov,NCT00040404,TERMINATED: Unlikely to provide evidence of significant effect
+NCT,NCT00059033,ClinicalTrials.gov,NCT00059033,TERMINATED
+NCT,NCT00139321,ClinicalTrials.gov,NCT00139321,TERMINATED
+NCT,NCT00142311,ClinicalTrials.gov,NCT00142311,TERMINATED
+NCT,NCT00142363,ClinicalTrials.gov,NCT00142363,TERMINATED
+NCT,NCT00174239,ClinicalTrials.gov,NCT00174239,TERMINATED: See Detailed Description for termination reason.
+NCT,NCT00199381,ClinicalTrials.gov,NCT00199381,TERMINATED: Additional long-term safety data no longer needed
+NCT,NCT00206687,ClinicalTrials.gov,NCT00206687,"TERMINATED: Study was completed, only life long extended follow-up phase was discontinued after 12 years."
+NCT,NCT00208611,ClinicalTrials.gov,NCT00208611,TERMINATED: Funding ended and enrollment not completed within a certain time period
+NCT,NCT00211224,ClinicalTrials.gov,NCT00211224,TERMINATED
+NCT,NCT00261781,ClinicalTrials.gov,NCT00261781,"TERMINATED: 20 subjects completed for a pilot, further funding required to continue study"
+NCT,NCT00296959,ClinicalTrials.gov,NCT00296959,TERMINATED: early termination due to slow recruitment
+NCT,NCT00305331,ClinicalTrials.gov,NCT00305331,TERMINATED: lack of recruitment
+NCT,NCT00327301,ClinicalTrials.gov,NCT00327301,WITHDRAWN: was replaced by an other study
+NCT,NCT00360308,ClinicalTrials.gov,NCT00360308,TERMINATED: Study stopped due to lack of efficacy.
+NCT,NCT00360412,ClinicalTrials.gov,NCT00360412,TERMINATED: Study stopped due to lack of efficacy.
+NCT,NCT00393562,ClinicalTrials.gov,NCT00393562,WITHDRAWN: Unable to recruit any subjects for this study
+NCT,NCT00427011,ClinicalTrials.gov,NCT00427011,TERMINATED: Study stopped due to lack of efficacy.
+NCT,NCT00427674,ClinicalTrials.gov,NCT00427674,TERMINATED: Scan results to date did not show reason to continue with study
+NCT,NCT00449865,ClinicalTrials.gov,NCT00449865,TERMINATED: Futility
+NCT,NCT00451633,ClinicalTrials.gov,NCT00451633,WITHDRAWN: The study group changed from patients to a healthy volunteers. A healthy-volunteer study is being planned to replace 213.
+NCT,NCT00451815,ClinicalTrials.gov,NCT00451815,WITHDRAWN
+NCT,NCT00462254,ClinicalTrials.gov,NCT00462254,TERMINATED: Study discontinued.
+NCT,NCT00467090,ClinicalTrials.gov,NCT00467090,TERMINATED
+NCT,NCT00472355,ClinicalTrials.gov,NCT00472355,WITHDRAWN: Insufficient study materials
+NCT,NCT00477802,ClinicalTrials.gov,NCT00477802,TERMINATED: Intervention did not appear to be effective in most enrolled patients.
+NCT,NCT00505622,ClinicalTrials.gov,NCT00505622,TERMINATED: Study stopped due to lack of efficacy.
+NCT,NCT00519532,ClinicalTrials.gov,NCT00519532,TERMINATED: Due to clinical trial supplies shortage
+NCT,NCT00543322,ClinicalTrials.gov,NCT00543322,TERMINATED
+NCT,NCT00547911,ClinicalTrials.gov,NCT00547911,TERMINATED: Study terminated due to contamination droxidopa
+NCT,NCT00562198,ClinicalTrials.gov,NCT00562198,TERMINATED: Illogistical results found in interim evaluation.
+NCT,NCT00566462,ClinicalTrials.gov,NCT00566462,TERMINATED: Study stopped due to lack of efficacy.
+NCT,NCT00571285,ClinicalTrials.gov,NCT00571285,TERMINATED
+NCT,NCT00584025,ClinicalTrials.gov,NCT00584025,WITHDRAWN: Study withdrawn due to personnel limitations.
+NCT,NCT00584090,ClinicalTrials.gov,NCT00584090,"WITHDRAWN: Study withdrawn with intent of persuing larger, multi-site study."
+NCT,NCT00600093,ClinicalTrials.gov,NCT00600093,TERMINATED: PI leaving the institute for a fellowship.
+NCT,NCT00601978,ClinicalTrials.gov,NCT00601978,WITHDRAWN: Business decision brand strategy; no patients enrolled
+NCT,NCT00607451,ClinicalTrials.gov,NCT00607451,TERMINATED
+NCT,NCT00608231,ClinicalTrials.gov,NCT00608231,WITHDRAWN: Intraoperative recording could not be maintained for required period
+NCT,NCT00612872,ClinicalTrials.gov,NCT00612872,TERMINATED: Results did not show reason to continue with study.
+NCT,NCT00615472,ClinicalTrials.gov,NCT00615472,TERMINATED: Lack of funding
+NCT,NCT00640952,ClinicalTrials.gov,NCT00640952,WITHDRAWN: PI left site
+NCT,NCT00642356,ClinicalTrials.gov,NCT00642356,TERMINATED: slow enrollment
+NCT,NCT00643890,ClinicalTrials.gov,NCT00643890,TERMINATED: Due to financial reasons
+NCT,NCT00663312,ClinicalTrials.gov,NCT00663312,TERMINATED
+NCT,NCT00664209,ClinicalTrials.gov,NCT00664209,TERMINATED: Prevalence of H Pylori in the study population was much lower than anticipated
+NCT,NCT00669461,ClinicalTrials.gov,NCT00669461,TERMINATED: Lack of recruitment
+NCT,NCT00740714,ClinicalTrials.gov,NCT00740714,"TERMINATED: The investigational drug is unlikely to demonstrate efficacy over placebo for this indication. However, no safety issues were discovered."
+NCT,NCT00745030,ClinicalTrials.gov,NCT00745030,TERMINATED: Low subject recruitment and enrollment.
+NCT,NCT00758368,ClinicalTrials.gov,NCT00758368,WITHDRAWN: Inadequate support to conduct the study
+NCT,NCT00761436,ClinicalTrials.gov,NCT00761436,"TERMINATED: Study was completed, only life long extended follow-up phase was discontinued after 12 years"
+NCT,NCT00762814,ClinicalTrials.gov,NCT00762814,TERMINATED: There was no funding for the device to be used in the study.
+NCT,NCT00794313,ClinicalTrials.gov,NCT00794313,TERMINATED: Funding Ended
+NCT,NCT00802191,ClinicalTrials.gov,NCT00802191,"TERMINATED: Lack of study participants, no data published."
+NCT,NCT00804479,ClinicalTrials.gov,NCT00804479,TERMINATED: Funding for the CALM-PD Cohort Study was terminated by sponsor.
+NCT,NCT00806468,ClinicalTrials.gov,NCT00806468,TERMINATED: lack of recruitment
+NCT,NCT00809302,ClinicalTrials.gov,NCT00809302,TERMINATED: Neurogen acquired by Ligand Pharmaceuticals - no further support for study. No safety concerns identified.
+NCT,NCT00810628,ClinicalTrials.gov,NCT00810628,TERMINATED
+NCT,NCT00817453,ClinicalTrials.gov,NCT00817453,TERMINATED: All subjects transferred to long term study NCT00817726 RBD Longitudinal
+NCT,NCT00853879,ClinicalTrials.gov,NCT00853879,TERMINATED
+NCT,NCT00855556,ClinicalTrials.gov,NCT00855556,"TERMINATED: Enrollment into this registry was not as robust as investigator envisioned. Thus, the registry was closed."
+NCT,NCT00865579,ClinicalTrials.gov,NCT00865579,TERMINATED: study terminated early due to change in Sponsorship
+NCT,NCT00873470,ClinicalTrials.gov,NCT00873470,TERMINATED
+NCT,NCT00903838,ClinicalTrials.gov,NCT00903838,"TERMINATED: The study was terminated on 31 May, 2011, due to strategic considerations."
+NCT,NCT00907595,ClinicalTrials.gov,NCT00907595,WITHDRAWN: unable to recruit subjects for study.Collaborator stopped funding for study as of 3/31/2010
+NCT,NCT00921128,ClinicalTrials.gov,NCT00921128,WITHDRAWN
+NCT,NCT00927108,ClinicalTrials.gov,NCT00927108,WITHDRAWN
+NCT,NCT00947037,ClinicalTrials.gov,NCT00947037,WITHDRAWN: The sponsor decided to postpone the performance of this study to after phase 3
+NCT,NCT00976430,ClinicalTrials.gov,NCT00976430,TERMINATED: Adequate no. of patients could not be recruited in the set time frame.
+NCT,NCT01003002,ClinicalTrials.gov,NCT01003002,WITHDRAWN: Funding not secured.
+NCT,NCT01014858,ClinicalTrials.gov,NCT01014858,TERMINATED: Due to low recruitment
+NCT,NCT01028209,ClinicalTrials.gov,NCT01028209,TERMINATED
+NCT,NCT01028586,ClinicalTrials.gov,NCT01028586,TERMINATED: Trial is terminated due to a company decision to return all rights for Safinamide back to Newron Pharmaceuticals
+NCT,NCT01048229,ClinicalTrials.gov,NCT01048229,TERMINATED: recruitment
+NCT,NCT01098565,ClinicalTrials.gov,NCT01098565,"TERMINATED: The goal of collecting proof-of-concept information was met through additional modeling studies, new published evidence and information collected from the study"
+NCT,NCT01105845,ClinicalTrials.gov,NCT01105845,TERMINATED
+NCT,NCT01155479,ClinicalTrials.gov,NCT01155479,TERMINATED: Termininated for business reasons
+NCT,NCT01178047,ClinicalTrials.gov,NCT01178047,TERMINATED: payments stopped by grant provider
+NCT,NCT01215227,ClinicalTrials.gov,NCT01215227,TERMINATED
+NCT,NCT01218919,ClinicalTrials.gov,NCT01218919,WITHDRAWN: Business reasons
+NCT,NCT01227681,ClinicalTrials.gov,NCT01227681,TERMINATED: Difficulty in Recruitment
+NCT,NCT01230151,ClinicalTrials.gov,NCT01230151,"WITHDRAWN: Sponsor (Intelect Medical, Inc.) was acquired by Boston Scientific and study was canceled."
+NCT,NCT01244269,ClinicalTrials.gov,NCT01244269,"TERMINATED: Inadequate enrolment, protocol too challenging for participants, lack of observable benefit after analysis of 6 patients."
+NCT,NCT01256905,ClinicalTrials.gov,NCT01256905,WITHDRAWN: PI departure from institution
+NCT,NCT01264861,ClinicalTrials.gov,NCT01264861,TERMINATED: The Dopamine transporter brain imaging trial is terminated due to a company decision to return all rights for Safinamide back to Newron Pharmaceuticals
+NCT,NCT01301573,ClinicalTrials.gov,NCT01301573,TERMINATED: Due to financial reasons
+NCT,NCT01329926,ClinicalTrials.gov,NCT01329926,WITHDRAWN: insufficient funding
+NCT,NCT01331122,ClinicalTrials.gov,NCT01331122,WITHDRAWN: Never initiated. Withdrawn by sponsor.
+NCT,NCT01351168,ClinicalTrials.gov,NCT01351168,WITHDRAWN: study not funded
+NCT,NCT01424475,ClinicalTrials.gov,NCT01424475,"TERMINATED: Following extensive efforts to increase recruitment, it will not be possible to complete the study protocol within a reasonable time"
+NCT,NCT01428648,ClinicalTrials.gov,NCT01428648,WITHDRAWN: Recruitment slow
+NCT,NCT01453803,ClinicalTrials.gov,NCT01453803,WITHDRAWN: company dissolved
+NCT,NCT01485276,ClinicalTrials.gov,NCT01485276,WITHDRAWN
+NCT,NCT01500707,ClinicalTrials.gov,NCT01500707,WITHDRAWN
+NCT,NCT01519882,ClinicalTrials.gov,NCT01519882,"TERMINATED: Due to major recruitment issues, a decision was made to terminate this trial"
+NCT,NCT01536015,ClinicalTrials.gov,NCT01536015,TERMINATED: The study was stopped due to low enrollment.
+NCT,NCT01544465,ClinicalTrials.gov,NCT01544465,"TERMINATED: Difficulty recruiting, funding lapsed"
+NCT,NCT01547832,ClinicalTrials.gov,NCT01547832,TERMINATED
+NCT,NCT01554306,ClinicalTrials.gov,NCT01554306,TERMINATED: difficulty to include enough subjects
+NCT,NCT01565395,ClinicalTrials.gov,NCT01565395,"WITHDRAWN: Could not recruit ALS participants, hence ALS arm discontinued"
+NCT,NCT01602276,ClinicalTrials.gov,NCT01602276,TERMINATED: Difficulty identifying appropriate patients
+NCT,NCT01618383,ClinicalTrials.gov,NCT01618383,TERMINATED: Lack of patients
+NCT,NCT01634360,ClinicalTrials.gov,NCT01634360,TERMINATED: Due to termination of clinical program for Parkinson's Disease
+NCT,NCT01652534,ClinicalTrials.gov,NCT01652534,TERMINATED: Due to lack of recruitment
+NCT,NCT01701128,ClinicalTrials.gov,NCT01701128,TERMINATED: Protocol is completed
+NCT,NCT01766128,ClinicalTrials.gov,NCT01766128,WITHDRAWN: Practical problems
+NCT,NCT01789047,ClinicalTrials.gov,NCT01789047,TERMINATED: Sponsor withdrew support
+NCT,NCT01798927,ClinicalTrials.gov,NCT01798927,TERMINATED: Modifications are being made to protocol
+NCT,NCT01803945,ClinicalTrials.gov,NCT01803945,TERMINATED: First milestone was not met.
+NCT,NCT01815281,ClinicalTrials.gov,NCT01815281,TERMINATED
+NCT,NCT01820390,ClinicalTrials.gov,NCT01820390,WITHDRAWN: Funding discontinued.
+NCT,NCT01829867,ClinicalTrials.gov,NCT01829867,TERMINATED: Issues with development and supply of infusion system for delivery of IMP. Prolonged approval process for the clinical study sNN0031-004.
+NCT,NCT01845883,ClinicalTrials.gov,NCT01845883,"WITHDRAWN: Initiating PI has left the institution, and no participants have been enrolled for the interventional trial."
+NCT,NCT01856439,ClinicalTrials.gov,NCT01856439,"TERMINATED: As a result of termination of development of Prosavin, it is no longer possible for Sio to either commence or to continue any related clinical trials."
+NCT,NCT01856738,ClinicalTrials.gov,NCT01856738,"TERMINATED: enrollment to slow, insufficient funds"
+NCT,NCT01870518,ClinicalTrials.gov,NCT01870518,TERMINATED: Lack of enrollment
+NCT,NCT01884493,ClinicalTrials.gov,NCT01884493,WITHDRAWN
+NCT,NCT01886131,ClinicalTrials.gov,NCT01886131,TERMINATED: Recruitment
+NCT,NCT01905839,ClinicalTrials.gov,NCT01905839,TERMINATED
+NCT,NCT01927055,ClinicalTrials.gov,NCT01927055,TERMINATED: Due to potential competition with a post-marketing study requested by FDA
+NCT,NCT01929317,ClinicalTrials.gov,NCT01929317,TERMINATED
+NCT,NCT01940406,ClinicalTrials.gov,NCT01940406,WITHDRAWN: Internal desicions
+NCT,NCT01950455,ClinicalTrials.gov,NCT01950455,TERMINATED: The entire drug development program for this molecule was sold to another company.
+NCT,NCT01950468,ClinicalTrials.gov,NCT01950468,WITHDRAWN: The entire drug development program for this molecule was sold to another company.
+NCT,NCT01954875,ClinicalTrials.gov,NCT01954875,WITHDRAWN: Study no longer funded
+NCT,NCT01955616,ClinicalTrials.gov,NCT01955616,TERMINATED
+NCT,NCT02022735,ClinicalTrials.gov,NCT02022735,TERMINATED: Funding not secured
+NCT,NCT02070887,ClinicalTrials.gov,NCT02070887,WITHDRAWN
+NCT,NCT02103465,ClinicalTrials.gov,NCT02103465,TERMINATED: Because the rate of recruitment was very slow
+NCT,NCT02113189,ClinicalTrials.gov,NCT02113189,TERMINATED: Inadequate funding to continue the study
+NCT,NCT02134795,ClinicalTrials.gov,NCT02134795,"TERMINATED: The study aimed to enroll 10 patients but only enrolled 6 total. Instead of keeping the study open, it was terminated early with incomplete results."
+NCT,NCT02153632,ClinicalTrials.gov,NCT02153632,TERMINATED
+NCT,NCT02153645,ClinicalTrials.gov,NCT02153645,TERMINATED
+NCT,NCT02162979,ClinicalTrials.gov,NCT02162979,TERMINATED: Not enough subjects.
+NCT,NCT02175082,ClinicalTrials.gov,NCT02175082,TERMINATED: Terminated prior to enrollment goals due to difficulty with recruiting subjects
+NCT,NCT02177149,ClinicalTrials.gov,NCT02177149,"WITHDRAWN: PI is no longer at MCW, study has been closed"
+NCT,NCT02230930,ClinicalTrials.gov,NCT02230930,TERMINATED: Delayed inclusion - stopped when 10 patients completed the study
+NCT,NCT02249559,ClinicalTrials.gov,NCT02249559,TERMINATED
+NCT,NCT02263235,ClinicalTrials.gov,NCT02263235,TERMINATED: end of the inclusion period
+NCT,NCT02265900,ClinicalTrials.gov,NCT02265900,TERMINATED: Covid Restrictions have impacted longitudinal assessments for the effect of the intervention
+NCT,NCT02266004,ClinicalTrials.gov,NCT02266004,TERMINATED: difficult to recruit participants
+NCT,NCT02315781,ClinicalTrials.gov,NCT02315781,TERMINATED: Resources to conduct study withdrawn
+NCT,NCT02317289,ClinicalTrials.gov,NCT02317289,TERMINATED: end of inclusion period and recruitment difficulties
+NCT,NCT02365870,ClinicalTrials.gov,NCT02365870,TERMINATED: Funding cycle completed
+NCT,NCT02385500,ClinicalTrials.gov,NCT02385500,TERMINATED: Insufficient or untimely patient recruitment
+NCT,NCT02393027,ClinicalTrials.gov,NCT02393027,TERMINATED: Enough inclusions for interpretation
+NCT,NCT02401308,ClinicalTrials.gov,NCT02401308,TERMINATED: Lack of subject enrollment.
+NCT,NCT02402569,ClinicalTrials.gov,NCT02402569,TERMINATED
+NCT,NCT02408562,ClinicalTrials.gov,NCT02408562,TERMINATED: Issues with development and supply of infusion system for delivery of IMP. Prolonged approval process for the clinical study sNN0031-004.
+NCT,NCT02415062,ClinicalTrials.gov,NCT02415062,TERMINATED: We cannot enroll the participants
+NCT,NCT02418598,ClinicalTrials.gov,NCT02418598,TERMINATED: another clinical study for regulatory approval is planned
+NCT,NCT02438033,ClinicalTrials.gov,NCT02438033,WITHDRAWN: Not approved by CMS
+NCT,NCT02445469,ClinicalTrials.gov,NCT02445469,TERMINATED: The results obtained are sufficient
+NCT,NCT02453386,ClinicalTrials.gov,NCT02453386,TERMINATED: New Safety Information
+NCT,NCT02473562,ClinicalTrials.gov,NCT02473562,"TERMINATED: insufficient patient enrollment, insufficient funds for completion"
+NCT,NCT02493491,ClinicalTrials.gov,NCT02493491,TERMINATED
+NCT,NCT02515136,ClinicalTrials.gov,NCT02515136,TERMINATED
+NCT,NCT02525367,ClinicalTrials.gov,NCT02525367,TERMINATED: All Parkinson's disease patients have finished training. The MS and ECT groups have not finished as these groups had trouble including 20 patients.
+NCT,NCT02538315,ClinicalTrials.gov,NCT02538315,TERMINATED: lack of patients due to COVID
+NCT,NCT02541617,ClinicalTrials.gov,NCT02541617,WITHDRAWN: Lack of enrollment
+NCT,NCT02549573,ClinicalTrials.gov,NCT02549573,TERMINATED: Subject enrollment is unsatisfactory
+NCT,NCT02554331,ClinicalTrials.gov,NCT02554331,TERMINATED
+NCT,NCT02561715,ClinicalTrials.gov,NCT02561715,WITHDRAWN: Lack of funding
+NCT,NCT02589340,ClinicalTrials.gov,NCT02589340,TERMINATED: Low enrollment
+NCT,NCT02606006,ClinicalTrials.gov,NCT02606006,WITHDRAWN: Removing from ClinicalTrials.gov as this is not really a clinical trial.
+NCT,NCT02622737,ClinicalTrials.gov,NCT02622737,TERMINATED: The recruitment site changed their admission policy to only more severely affected patients.
+NCT,NCT02626377,ClinicalTrials.gov,NCT02626377,TERMINATED: inclusions problems
+NCT,NCT02632279,ClinicalTrials.gov,NCT02632279,TERMINATED: * Insufficient rates of participant accrual * Effects in opposite direction of hypothesis * Study was not feasible
+NCT,NCT02647242,ClinicalTrials.gov,NCT02647242,TERMINATED: Inclusion of the Last patient
+NCT,NCT02671240,ClinicalTrials.gov,NCT02671240,TERMINATED: Investigator's decision
+NCT,NCT02687542,ClinicalTrials.gov,NCT02687542,TERMINATED: Terminated 25Sep17 due to insufficient efficacy. Not due to safety reasons.
+NCT,NCT02688465,ClinicalTrials.gov,NCT02688465,TERMINATED
+NCT,NCT02704195,ClinicalTrials.gov,NCT02704195,TERMINATED
+NCT,NCT02704910,ClinicalTrials.gov,NCT02704910,TERMINATED: Not more patient with lateral deviation
+NCT,NCT02731365,ClinicalTrials.gov,NCT02731365,WITHDRAWN: Study stopped to await new generation of device anticipated to be released 2018.
+NCT,NCT02758730,ClinicalTrials.gov,NCT02758730,WITHDRAWN
+NCT,NCT02782481,ClinicalTrials.gov,NCT02782481,WITHDRAWN: Decision to change the study design
+NCT,NCT02823158,ClinicalTrials.gov,NCT02823158,TERMINATED: not enough patients
+NCT,NCT02844855,ClinicalTrials.gov,NCT02844855,TERMINATED: failure to recruit 83/99
+NCT,NCT02847650,ClinicalTrials.gov,NCT02847650,TERMINATED: Study B7601011 was terminated on 29 Jan 2018 due to lack of efficacy in moderate/advanced Parkinson's disease.
+NCT,NCT02855710,ClinicalTrials.gov,NCT02855710,SUSPENDED: end of inclusion period
+NCT,NCT02857244,ClinicalTrials.gov,NCT02857244,WITHDRAWN: Site did not obtain LIRB approval due to medication usage.
+NCT,NCT02863640,ClinicalTrials.gov,NCT02863640,TERMINATED: Major difficulties of patient inclusions
+NCT,NCT02871427,ClinicalTrials.gov,NCT02871427,TERMINATED: Changes to the overall development program for the study medication
+NCT,NCT02875041,ClinicalTrials.gov,NCT02875041,"WITHDRAWN: Study required back-to-back physical therapy (PT) and TMS Experimental sessions; as our practice move to another building, away from PT"
+NCT,NCT02885285,ClinicalTrials.gov,NCT02885285,TERMINATED: Recruitment goal not met
+NCT,NCT02894333,ClinicalTrials.gov,NCT02894333,TERMINATED
+NCT,NCT02894567,ClinicalTrials.gov,NCT02894567,"TERMINATED: This study was structured in 2 phases, and was stopped after the first phase. The collected data will be used to improve the device and prepare future studies."
+NCT,NCT02894658,ClinicalTrials.gov,NCT02894658,WITHDRAWN: lack of equipment
+NCT,NCT02896816,ClinicalTrials.gov,NCT02896816,TERMINATED: No more funding
+NCT,NCT02897063,ClinicalTrials.gov,NCT02897063,TERMINATED: enrollment goal was not met.
+NCT,NCT02906020,ClinicalTrials.gov,NCT02906020,"TERMINATED: The topline results of the 52-week double-blind placebo-controlled period were analyzed. The study did not meet the primary or secondary endpoints. Based on these results, the decision was made to halt the long-term follow-up period of the study"
+NCT,NCT02917122,ClinicalTrials.gov,NCT02917122,TERMINATED: Funding is insufficient.
+NCT,NCT02922530,ClinicalTrials.gov,NCT02922530,WITHDRAWN: Principal Investigator departed for another position.
+NCT,NCT02924194,ClinicalTrials.gov,NCT02924194,TERMINATED: The study was halted prematurely due to lack of interested participants.
+NCT,NCT03019588,ClinicalTrials.gov,NCT03019588,TERMINATED: Business Reasons
+NCT,NCT03026231,ClinicalTrials.gov,NCT03026231,WITHDRAWN: study will be started under a new modified protocol
+NCT,NCT03034538,ClinicalTrials.gov,NCT03034538,SUSPENDED: Site staffing
+NCT,NCT03034564,ClinicalTrials.gov,NCT03034564,TERMINATED: Site staffing
+NCT,NCT03051607,ClinicalTrials.gov,NCT03051607,TERMINATED: New Safety Information
+NCT,NCT03052712,ClinicalTrials.gov,NCT03052712,TERMINATED: not enough patients
+NCT,NCT03069911,ClinicalTrials.gov,NCT03069911,TERMINATED: Unable to recruit required participants
+NCT,NCT03074812,ClinicalTrials.gov,NCT03074812,SUSPENDED: Lack of funding and did not complete enrollment.
+NCT,NCT03099161,ClinicalTrials.gov,NCT03099161,TERMINATED: The data did not support study endpoints
+NCT,NCT03104725,ClinicalTrials.gov,NCT03104725,"TERMINATED: Difficulty with recruitment and participant accrual due to study eligibility criteria and required study procedures (e.g., multiple lumbar punctures)."
+NCT,NCT03105401,ClinicalTrials.gov,NCT03105401,TERMINATED: recruitment difficulties
+NCT,NCT03116529,ClinicalTrials.gov,NCT03116529,TERMINATED: Limited Accrual
+NCT,NCT03146130,ClinicalTrials.gov,NCT03146130,TERMINATED: Zambon corparate has decided not to renew the production of the samples.
+NCT,NCT03152292,ClinicalTrials.gov,NCT03152292,TERMINATED: Study follow-up duration impacted by COVID-19pandemic and Sponsor terminated for business reasons
+NCT,NCT03178175,ClinicalTrials.gov,NCT03178175,TERMINATED: This study will be terminated due to poor patient recruitments.
+NCT,NCT03185481,ClinicalTrials.gov,NCT03185481,TERMINATED: Terminated 25Sep17 due to parent study insufficient efficacy. Not due to safety
+NCT,NCT03207373,ClinicalTrials.gov,NCT03207373,TERMINATED: The study aim was not relevant anymore because other studies became available recently on the same topic
+NCT,NCT03211260,ClinicalTrials.gov,NCT03211260,TERMINATED: Iterim analysis did not detect a clinically meaningful change in the primary endpoint
+NCT,NCT03227783,ClinicalTrials.gov,NCT03227783,WITHDRAWN: We cannot enroll the participants
+NCT,NCT03250117,ClinicalTrials.gov,NCT03250117,TERMINATED: This study was terminated for reasons not related to efficacy or safety
+NCT,NCT03267550,ClinicalTrials.gov,NCT03267550,WITHDRAWN: The sponsor terminated industrial support
+NCT,NCT03268304,ClinicalTrials.gov,NCT03268304,WITHDRAWN: The software modules were not completed.
+NCT,NCT03273816,ClinicalTrials.gov,NCT03273816,TERMINATED: insufficient recruitment rate
+NCT,NCT03278639,ClinicalTrials.gov,NCT03278639,WITHDRAWN: We could not fund the study
+NCT,NCT03306329,ClinicalTrials.gov,NCT03306329,TERMINATED: Administrative
+NCT,NCT03309514,ClinicalTrials.gov,NCT03309514,WITHDRAWN: Insufficient funding
+NCT,NCT03318523,ClinicalTrials.gov,NCT03318523,TERMINATED: SPARK did not meet it's primary outcome measure for year 1 and failed to meet secondary outcome measures resulting in the development of BIIB054 (cinpanemab) for Parkinson's disease to be discontinued and SPARK study was closed.
+NCT,NCT03331848,ClinicalTrials.gov,NCT03331848,WITHDRAWN: Business reasons
+NCT,NCT03342352,ClinicalTrials.gov,NCT03342352,WITHDRAWN: Study was cancelled prior to enrolling any patients.
+NCT,NCT03348904,ClinicalTrials.gov,NCT03348904,TERMINATED: Study halted prematurely and will not resume; participants are no longer being examined or receiving intervention.
+NCT,NCT03361228,ClinicalTrials.gov,NCT03361228,TERMINATED: Study was terminated early based on emerging data with epacadostat and pembrolizumab.
+NCT,NCT03369587,ClinicalTrials.gov,NCT03369587,TERMINATED: Not feasible to restarted after Covid pandemic - analysis will be on data collected before study suspended
+NCT,NCT03387267,ClinicalTrials.gov,NCT03387267,TERMINATED: Study terminated due to futility
+NCT,NCT03416452,ClinicalTrials.gov,NCT03416452,WITHDRAWN: Investigator left the NIH.
+NCT,NCT03422757,ClinicalTrials.gov,NCT03422757,TERMINATED: Company strategic decision
+NCT,NCT03433950,ClinicalTrials.gov,NCT03433950,SUSPENDED: COVID-19 Research Restrictions
+NCT,NCT03436953,ClinicalTrials.gov,NCT03436953,WITHDRAWN: The program was not initiated nor were any patients ever enrolled. The investigations detailed in the submitted protocol were incorporated into another program.
+NCT,NCT03446807,ClinicalTrials.gov,NCT03446807,WITHDRAWN: Sponsor Decision to terminate
+NCT,NCT03446833,ClinicalTrials.gov,NCT03446833,TERMINATED: Business decision
+NCT,NCT03462043,ClinicalTrials.gov,NCT03462043,WITHDRAWN: Decision to change the study design
+NCT,NCT03496532,ClinicalTrials.gov,NCT03496532,WITHDRAWN: The study stoped becaus it did not even start No willing from our colleagues
+NCT,NCT03515824,ClinicalTrials.gov,NCT03515824,TERMINATED: Business Reasons
+NCT,NCT03575195,ClinicalTrials.gov,NCT03575195,SUSPENDED: Conducting an interim analysis
+NCT,NCT03582163,ClinicalTrials.gov,NCT03582163,"TERMINATED: Recruitment and enrollment were significantly slowed during the COVID-19 pandemic, and then research team effort shifted to another initiatives in interim."
+NCT,NCT03598608,ClinicalTrials.gov,NCT03598608,TERMINATED: Business Reason
+NCT,NCT03600740,ClinicalTrials.gov,NCT03600740,TERMINATED: Delays in IRB approval and interval start of a competing study
+NCT,NCT03622840,ClinicalTrials.gov,NCT03622840,TERMINATED: Completed
+NCT,NCT03633513,ClinicalTrials.gov,NCT03633513,TERMINATED: COVID-19
+NCT,NCT03637023,ClinicalTrials.gov,NCT03637023,TERMINATED: due to COVID-19 outbreak
+NCT,NCT03645265,ClinicalTrials.gov,NCT03645265,TERMINATED: Results showing no effect
+NCT,NCT03655236,ClinicalTrials.gov,NCT03655236,TERMINATED: Terminated based on study outcomes
+NCT,NCT03702816,ClinicalTrials.gov,NCT03702816,"TERMINATED: GE180 has limited Blood - brain barrier permeation, reducing its utility in neuroinflammation. COVID19 created supply chain issues, impacting enrollment."
+NCT,NCT03714854,ClinicalTrials.gov,NCT03714854,TERMINATED: recruitment difficulties due to the loss of the engineer in charge of the TMS
+NCT,NCT03716258,ClinicalTrials.gov,NCT03716258,TERMINATED: COVID-19 Research Restrictions
+NCT,NCT03716570,ClinicalTrials.gov,NCT03716570,TERMINATED: Affiliated study NCT03318523 did not meet its primary outcome measure of change from baseline measured by Movement Disorder Society-Unified Parkinson's Disease Rating Scale (MDS-UPDRS) and did not demonstrate efficacy on secondary outcome measures
+NCT,NCT03720418,ClinicalTrials.gov,NCT03720418,"TERMINATED: As a result of termination of development of OXB-102-01, it is no longer possible for Sio to either commence or to continue any related clinical trials."
+NCT,NCT03739138,ClinicalTrials.gov,NCT03739138,TERMINATED: Business Reasons
+NCT,NCT03800108,ClinicalTrials.gov,NCT03800108,TERMINATED: The study was stopped early due to insufficient staff to continue EEG data collection and analysis following the departure of key study personnel.
+NCT,NCT03808961,ClinicalTrials.gov,NCT03808961,TERMINATED: Not enough recruitment
+NCT,NCT03829657,ClinicalTrials.gov,NCT03829657,TERMINATED: Stopped early due to company decision. Company decision based on analysis results in TD-9855-0169.
+NCT,NCT03833427,ClinicalTrials.gov,NCT03833427,TERMINATED: Business Reasons
+NCT,NCT03834493,ClinicalTrials.gov,NCT03834493,TERMINATED: The study stopped due to futility
+NCT,NCT03835611,ClinicalTrials.gov,NCT03835611,TERMINATED: Lack of Recruitment
+NCT,NCT03857867,ClinicalTrials.gov,NCT03857867,TERMINATED: Covid 19
+NCT,NCT03872115,ClinicalTrials.gov,NCT03872115,"WITHDRAWN: Device feasibility study, not clinical trial"
+NCT,NCT03886753,ClinicalTrials.gov,NCT03886753,TERMINATED: Feasibility
+NCT,NCT03888287,ClinicalTrials.gov,NCT03888287,TERMINATED: Study was put on hold due to COVID and never reopened
+NCT,NCT03895125,ClinicalTrials.gov,NCT03895125,TERMINATED: Study halted prematurely and will not resume
+NCT,NCT03907319,ClinicalTrials.gov,NCT03907319,TERMINATED: Enrollment not sufficient for data analysis.
+NCT,NCT03920839,ClinicalTrials.gov,NCT03920839,"WITHDRAWN: As of November 4, 2019 the study was halted prematurely and will not resume."
+NCT,NCT03921359,ClinicalTrials.gov,NCT03921359,TERMINATED: In compliance with research restrictions imposed due to the COVID-19 pandemic.
+NCT,NCT03922672,ClinicalTrials.gov,NCT03922672,TERMINATED: COVID-19 pandemic
+NCT,NCT03922711,ClinicalTrials.gov,NCT03922711,TERMINATED: COVID-19
+NCT,NCT03924869,ClinicalTrials.gov,NCT03924869,TERMINATED: Terminated for business reasons
+NCT,NCT03938922,ClinicalTrials.gov,NCT03938922,WITHDRAWN: Compound will not be studied for indication
+NCT,NCT03940677,ClinicalTrials.gov,NCT03940677,TERMINATED: end of funding support
+NCT,NCT03942172,ClinicalTrials.gov,NCT03942172,SUSPENDED: The study protocol needed to be modified
+NCT,NCT03960242,ClinicalTrials.gov,NCT03960242,TERMINATED: Programs strategy refining due to Covid crisis
+NCT,NCT03965390,ClinicalTrials.gov,NCT03965390,TERMINATED: impossibility of continuing the study due to lack of medical staff
+NCT,NCT03968744,ClinicalTrials.gov,NCT03968744,TERMINATED: insufficient eligible patients for enrollment
+NCT,NCT03971617,ClinicalTrials.gov,NCT03971617,TERMINATED: Insufficient enrollment to answer research question
+NCT,NCT03984305,ClinicalTrials.gov,NCT03984305,TERMINATED: Terminated due to significant protocol updates that resulted in initiating a new study
+NCT,NCT03987750,ClinicalTrials.gov,NCT03987750,WITHDRAWN: drug development plan has been updated
+NCT,NCT04000529,ClinicalTrials.gov,NCT04000529,TERMINATED: Business reasons
+NCT,NCT04011449,ClinicalTrials.gov,NCT04011449,WITHDRAWN: Lack of recruitment
+NCT,NCT04020198,ClinicalTrials.gov,NCT04020198,TERMINATED: The assay under investigation did not show evidence of accurately detecting alpha-synuclein in specimens collected in the study other than CSF and the intention of the study was to identify less invasive ways to measure alpha-synuclein.
+NCT,NCT04031469,ClinicalTrials.gov,NCT04031469,SUSPENDED: Administrative
+NCT,NCT04054856,ClinicalTrials.gov,NCT04054856,TERMINATED: Due to COVID-19 pandemic and new regulatory requirements
+NCT,NCT04084509,ClinicalTrials.gov,NCT04084509,WITHDRAWN: Change of circumstances for CI/PI.
+NCT,NCT04095793,ClinicalTrials.gov,NCT04095793,TERMINATED: Stopped early due to company decision. Company decision based on analysis results in TD-9855-0169.
+NCT,NCT04101513,ClinicalTrials.gov,NCT04101513,WITHDRAWN: Since this project enrolls early-stage Parkinson's patients we hope to develop a registry style study that will allow us to study the progression of spinal disorders in Parkinson patients more effectively.
+NCT,NCT04108741,ClinicalTrials.gov,NCT04108741,TERMINATED: recruitment difficulties
+NCT,NCT04119596,ClinicalTrials.gov,NCT04119596,TERMINATED: Low recruitment power
+NCT,NCT04127695,ClinicalTrials.gov,NCT04127695,WITHDRAWN: Strategic considerations
+NCT,NCT04135352,ClinicalTrials.gov,NCT04135352,TERMINATED: Business Reasons
+NCT,NCT04148326,ClinicalTrials.gov,NCT04148326,WITHDRAWN: Company focus shifted
+NCT,NCT04152655,ClinicalTrials.gov,NCT04152655,"WITHDRAWN: Due to COVID-19 pandemic, in-hospital polysomnography and visits were infeasible."
+NCT,NCT04152863,ClinicalTrials.gov,NCT04152863,TERMINATED: Business Reasons
+NCT,NCT04164043,ClinicalTrials.gov,NCT04164043,TERMINATED: Decision made on 8/16/2021 due to difficult enrollment because of limited access for enrollees during the pandemic and changes in staff
+NCT,NCT04164758,ClinicalTrials.gov,NCT04164758,TERMINATED: Study enrollment impacted by COVID-19 pandemic and Sponsor terminated for business reasons
+NCT,NCT04175132,ClinicalTrials.gov,NCT04175132,TERMINATED: New efficacy data from another study
+NCT,NCT04183634,ClinicalTrials.gov,NCT04183634,TERMINATED: Company Decision
+NCT,NCT04191096,ClinicalTrials.gov,NCT04191096,TERMINATED: The study stopped due to futility
+NCT,NCT04191135,ClinicalTrials.gov,NCT04191135,TERMINATED: Business Reasons
+NCT,NCT04246177,ClinicalTrials.gov,NCT04246177,TERMINATED: Business Reasons
+NCT,NCT04266457,ClinicalTrials.gov,NCT04266457,WITHDRAWN: Study stopped after ethical approval but before first patient gave consent due to pandemic
+NCT,NCT04270604,ClinicalTrials.gov,NCT04270604,TERMINATED: The study was voluntarily terminated by the PI to focus efforts on an alternative biobanking protocol.
+NCT,NCT04274478,ClinicalTrials.gov,NCT04274478,TERMINATED: Non CE-certified status of device
+NCT,NCT04275492,ClinicalTrials.gov,NCT04275492,TERMINATED: The sponsor terminated the clinical trial
+NCT,NCT04277689,ClinicalTrials.gov,NCT04277689,WITHDRAWN: protocol should not have been set up in the first place. no participants ever enrolled.
+NCT,NCT04283812,ClinicalTrials.gov,NCT04283812,"WITHDRAWN: Per PI discretion, study closed and no participants enrolled"
+NCT,NCT04287543,ClinicalTrials.gov,NCT04287543,"WITHDRAWN: Due to the COVID-19 pandemic, we were unable to begin the study"
+NCT,NCT04291027,ClinicalTrials.gov,NCT04291027,TERMINATED: The study needed to be stopped due to the COVID-19 pandemic.
+NCT,NCT04322227,ClinicalTrials.gov,NCT04322227,TERMINATED: Study termination due to efficacy results of another study
+NCT,NCT04329676,ClinicalTrials.gov,NCT04329676,TERMINATED: The study was officially terminated by the sponsor due to insolvency of the company's business.
+NCT,NCT04338997,ClinicalTrials.gov,NCT04338997,WITHDRAWN: Strategic decision by Sponsor
+NCT,NCT04339543,ClinicalTrials.gov,NCT04339543,TERMINATED: PI left the institution and the US
+NCT,NCT04346394,ClinicalTrials.gov,NCT04346394,WITHDRAWN: COVID-19
+NCT,NCT04353947,ClinicalTrials.gov,NCT04353947,WITHDRAWN: COVID 19
+NCT,NCT04377945,ClinicalTrials.gov,NCT04377945,TERMINATED: Business reasons
+NCT,NCT04381065,ClinicalTrials.gov,NCT04381065,WITHDRAWN: Business decision
+NCT,NCT04390867,ClinicalTrials.gov,NCT04390867,"TERMINATED: Business decision on June 2, 2022"
+NCT,NCT04428151,ClinicalTrials.gov,NCT04428151,TERMINATED: Business Reasons
+NCT,NCT04428931,ClinicalTrials.gov,NCT04428931,WITHDRAWN: The pandemic caused a delay in starting the study; PI is leaving.
+NCT,NCT04458259,ClinicalTrials.gov,NCT04458259,TERMINATED: Pfizer has made an internal business decision to not continue further development of PF-07265807. This decision was not due to major safety concerns or requests from any regulatory authorities.
+NCT,NCT04461730,ClinicalTrials.gov,NCT04461730,WITHDRAWN: team no more available to lead research
+NCT,NCT04467632,ClinicalTrials.gov,NCT04467632,WITHDRAWN: The principal investigator left the hospital
+NCT,NCT04483479,ClinicalTrials.gov,NCT04483479,TERMINATED: Poor recruitment/retention due to the pandemic. Data was not analyzed due to early termination.
+NCT,NCT04493697,ClinicalTrials.gov,NCT04493697,WITHDRAWN: Device provider has requested withdrawal citing modifications needed for study integrity.
+NCT,NCT04501133,ClinicalTrials.gov,NCT04501133,SUSPENDED: Study pending of funding that could not be secured
+NCT,NCT04502550,ClinicalTrials.gov,NCT04502550,TERMINATED: Conclusion of funding
+NCT,NCT04521621,ClinicalTrials.gov,NCT04521621,TERMINATED: Business Reasons
+NCT,NCT04536857,ClinicalTrials.gov,NCT04536857,"WITHDRAWN: Our applied project did not receive funding support, so it cannot proceed, leading to the withdrawal of the study."
+NCT,NCT04587193,ClinicalTrials.gov,NCT04587193,TERMINATED: COVID-19 prevented the study from being able to be completed
+NCT,NCT04598828,ClinicalTrials.gov,NCT04598828,TERMINATED: Lack of activity and not meeting recruitment goals within expected timeframe
+NCT,NCT04652843,ClinicalTrials.gov,NCT04652843,"TERMINATED: Despite an extension of the planned duration of inclusion and an enrolled patient number inferior than planned, coordinating investigator considered that it was more reasonable to stop inclusions in order to analyze the data already available"
+NCT,NCT04653584,ClinicalTrials.gov,NCT04653584,"TERMINATED: Administrative problems, the ANSM denied the request to extend the use of the study's budget"
+NCT,NCT04677621,ClinicalTrials.gov,NCT04677621,WITHDRAWN: Funding never received closed with the IRB
+NCT,NCT04703556,ClinicalTrials.gov,NCT04703556,TERMINATED: Protocol too complex for study population and difficulty to recruit participants with DBS and gait deficits
+NCT,NCT04707638,ClinicalTrials.gov,NCT04707638,WITHDRAWN: Ethics application has not been completed yet
+NCT,NCT04725773,ClinicalTrials.gov,NCT04725773,TERMINATED: Insufficient Enrollment
+NCT,NCT04738487,ClinicalTrials.gov,NCT04738487,TERMINATED: Business Reasons
+NCT,NCT04762823,ClinicalTrials.gov,NCT04762823,WITHDRAWN: The PI (Post-Doc Craig Workman) left the university.
+NCT,NCT04799418,ClinicalTrials.gov,NCT04799418,TERMINATED: Lack of efficacy.
+NCT,NCT04810104,ClinicalTrials.gov,NCT04810104,WITHDRAWN: Delays due to COVID
+NCT,NCT04831281,ClinicalTrials.gov,NCT04831281,TERMINATED: Enrollment ended early due to study design limitations.
+NCT,NCT04837976,ClinicalTrials.gov,NCT04837976,TERMINATED: Recruitment for the first stage has been completed. However the research team no longer has the staff or resources to complete stage 2 of the research.
+NCT,NCT04857359,ClinicalTrials.gov,NCT04857359,TERMINATED: Terminated prior to completing enrollment goals due to COVID-related difficulties in recruiting patients
+NCT,NCT04859582,ClinicalTrials.gov,NCT04859582,WITHDRAWN: Withdrawn due to protocol amendment
+NCT,NCT04877015,ClinicalTrials.gov,NCT04877015,WITHDRAWN: Stanford provided no data for this study and terminated the contract with Synergic.
+NCT,NCT04893083,ClinicalTrials.gov,NCT04893083,TERMINATED: Business decision
+NCT,NCT04907227,ClinicalTrials.gov,NCT04907227,TERMINATED: The data did not support study endpoints
+NCT,NCT04912115,ClinicalTrials.gov,NCT04912115,SUSPENDED: Seeking Pivotal study initiation
+NCT,NCT04919356,ClinicalTrials.gov,NCT04919356,TERMINATED: Sponsor stopped the study
+NCT,NCT04934046,ClinicalTrials.gov,NCT04934046,"TERMINATED: As the team at Nancy University Hospital published the same study last year, on the competing CZT 3D system (Veriton), our study is no longer relevant."
+NCT,NCT04935762,ClinicalTrials.gov,NCT04935762,WITHDRAWN: Sponsor Decision
+NCT,NCT04949256,ClinicalTrials.gov,NCT04949256,TERMINATED: Trial was rendered as cancelled work ongoing in the book of business.
+NCT,NCT04976127,ClinicalTrials.gov,NCT04976127,TERMINATED: Treatment stopped earlier due to Verfügung Swissmedic. Safety visits in the end of the trial still were carried out (LPLV 06.08.2025).
+NCT,NCT05033912,ClinicalTrials.gov,NCT05033912,WITHDRAWN: Business reasons
+NCT,NCT05034263,ClinicalTrials.gov,NCT05034263,TERMINATED: Discontinuation of funding.
+NCT,NCT05056194,ClinicalTrials.gov,NCT05056194,WITHDRAWN: Sponsor decision
+NCT,NCT05089682,ClinicalTrials.gov,NCT05089682,TERMINATED: Unable to enroll subjects due to COVID and complexity of study.
+NCT,NCT05103618,ClinicalTrials.gov,NCT05103618,WITHDRAWN: funding not obtained
+NCT,NCT05116813,ClinicalTrials.gov,NCT05116813,TERMINATED: Terminated prior to completing enrollment goals due to COVID-related difficulties in recruiting patients
+NCT,NCT05146648,ClinicalTrials.gov,NCT05146648,WITHDRAWN: study withdrawn
+NCT,NCT05148468,ClinicalTrials.gov,NCT05148468,"TERMINATED: No effect identified with two thirds of expected sample size completing study, one patient presented adverse perioperative event."
+NCT,NCT05153356,ClinicalTrials.gov,NCT05153356,WITHDRAWN: The P.I decided not to move forward with the study
+NCT,NCT05182151,ClinicalTrials.gov,NCT05182151,TERMINATED: recruitment issues
+NCT,NCT05214313,ClinicalTrials.gov,NCT05214313,TERMINATED: investigator decision
+NCT,NCT05218187,ClinicalTrials.gov,NCT05218187,TERMINATED: The PI was no longer able to successfully recruit participants and funding was depleted.
+NCT,NCT05219019,ClinicalTrials.gov,NCT05219019,WITHDRAWN: Insufficient interest by potential participants.
+NCT,NCT05262348,ClinicalTrials.gov,NCT05262348,WITHDRAWN: The study design has been revised and this protocol was never activated.
+NCT,NCT05307770,ClinicalTrials.gov,NCT05307770,TERMINATED: Slow enrollment
+NCT,NCT05344365,ClinicalTrials.gov,NCT05344365,WITHDRAWN: Study was terminated for business reasons; not due to safety or efficacy concerns.
+NCT,NCT05349019,ClinicalTrials.gov,NCT05349019,TERMINATED: Sponsor stopped the study
+NCT,NCT05382325,ClinicalTrials.gov,NCT05382325,TERMINATED: Business Reasons
+NCT,NCT05414071,ClinicalTrials.gov,NCT05414071,WITHDRAWN: The study sponsor has changed and is no longer the University of Plymouth. A new record is being created under the updated sponsor.
+NCT,NCT05418673,ClinicalTrials.gov,NCT05418673,TERMINATED: Sponsor Decision
+NCT,NCT05446168,ClinicalTrials.gov,NCT05446168,TERMINATED: Withdrawal of funding
+NCT,NCT05482126,ClinicalTrials.gov,NCT05482126,SUSPENDED: Suspending since no longer working participants at this time or enrolling new ones.
+NCT,NCT05489653,ClinicalTrials.gov,NCT05489653,TERMINATED: Difficulty recruiting cases due to the epidemic
+NCT,NCT05497817,ClinicalTrials.gov,NCT05497817,WITHDRAWN: Study withdrawn and being modified under another protocol
+NCT,NCT05502055,ClinicalTrials.gov,NCT05502055,SUSPENDED: Medical event of PI
+NCT,NCT05516875,ClinicalTrials.gov,NCT05516875,"TERMINATED: The trial is terminated based on business decision, not due to safety concerns or regulatory requirements."
+NCT,NCT05543252,ClinicalTrials.gov,NCT05543252,"TERMINATED: Based on available data, the decision was made to stop development of UCB0599/minzasolmin as treatment of Parkinson's Disease."
+NCT,NCT05611372,ClinicalTrials.gov,NCT05611372,WITHDRAWN: No suitable recruitment
+NCT,NCT05625386,ClinicalTrials.gov,NCT05625386,TERMINATED: The study was halted at the midpoint because the interim analysis demonstrated a large effect size of the DHT group compared with the SCT group (Cohen's d = 1.58).
+NCT,NCT05636852,ClinicalTrials.gov,NCT05636852,TERMINATED: Business Decision
+NCT,NCT05665595,ClinicalTrials.gov,NCT05665595,TERMINATED: Business Reason
+NCT,NCT05685095,ClinicalTrials.gov,NCT05685095,WITHDRAWN: personnel involved in clinical trial will not be available to conduct the research
+NCT,NCT05709821,ClinicalTrials.gov,NCT05709821,TERMINATED: Prioritization of other pipeline assets. No safety or efficacy issues were observed.
+NCT,NCT05753449,ClinicalTrials.gov,NCT05753449,TERMINATED: Recruitment Challenges due to the reluctance of patients who have achieved successful outcomes with their DBS and hesitation to change their device settings.
+NCT,NCT05774041,ClinicalTrials.gov,NCT05774041,TERMINATED: Study terminated by Sponsor
+NCT,NCT05778695,ClinicalTrials.gov,NCT05778695,TERMINATED: Withdrawal of funding
+NCT,NCT05796167,ClinicalTrials.gov,NCT05796167,"WITHDRAWN: The PI did not have eligible candidates. Therefore, Acadia Pharmaceuticals (the sponsor) closed the study."
+NCT,NCT05815524,ClinicalTrials.gov,NCT05815524,TERMINATED: Overlapping studies
+NCT,NCT05830110,ClinicalTrials.gov,NCT05830110,SUSPENDED: Suspended at request of IRB
+NCT,NCT05832775,ClinicalTrials.gov,NCT05832775,WITHDRAWN: Sponsor insolvency
+NCT,NCT05931484,ClinicalTrials.gov,NCT05931484,WITHDRAWN: Has yet to begin and may not so halting to avoid participant outreach
+NCT,NCT05962476,ClinicalTrials.gov,NCT05962476,TERMINATED: Study discontinued due to a lack of resources.
+NCT,NCT05979415,ClinicalTrials.gov,NCT05979415,TERMINATED: Administrative decision
+NCT,NCT05987540,ClinicalTrials.gov,NCT05987540,TERMINATED: Company closure
+NCT,NCT06003608,ClinicalTrials.gov,NCT06003608,TERMINATED: Study recruitment phase exceeded the time allotted
+NCT,NCT06118294,ClinicalTrials.gov,NCT06118294,WITHDRAWN: PI has retired
+NCT,NCT06120192,ClinicalTrials.gov,NCT06120192,SUSPENDED: Lack of staff
+NCT,NCT06193421,ClinicalTrials.gov,NCT06193421,TERMINATED: Sponsor's decision
+NCT,NCT06206122,ClinicalTrials.gov,NCT06206122,WITHDRAWN: ethical issues
+NCT,NCT06206538,ClinicalTrials.gov,NCT06206538,WITHDRAWN: ethical issues
+NCT,NCT06221904,ClinicalTrials.gov,NCT06221904,WITHDRAWN: ethical issues
+NCT,NCT06252376,ClinicalTrials.gov,NCT06252376,WITHDRAWN: Never started; study did not receive funding
+NCT,NCT06255756,ClinicalTrials.gov,NCT06255756,WITHDRAWN: ethical issues
+NCT,NCT06378619,ClinicalTrials.gov,NCT06378619,TERMINATED: Poor recruitment
+NCT,NCT06463769,ClinicalTrials.gov,NCT06463769,WITHDRAWN: funding issues
+NCT,NCT06498687,ClinicalTrials.gov,NCT06498687,WITHDRAWN: sponsor discontinued site participation
+NCT,NCT06604065,ClinicalTrials.gov,NCT06604065,WITHDRAWN: project not funded
+NCT,NCT06755645,ClinicalTrials.gov,NCT06755645,WITHDRAWN: The study was withdrawn before enrolling any participants because funding was not obtained.
+NCT,NCT06822517,ClinicalTrials.gov,NCT06822517,TERMINATED: Sponsor decision
+NCT,NCT06848192,ClinicalTrials.gov,NCT06848192,"WITHDRAWN: Due to challenges in obtaining faecal samples from patients with Parkinson's disease, a population frequently affected by constipation."
+NCT,NCT06908135,ClinicalTrials.gov,NCT06908135,TERMINATED: Investigator left institution
+NCT,NCT06975059,ClinicalTrials.gov,NCT06975059,"SUSPENDED: Enrollment goals of subjects with Parkinson's disease have been met, and the study has had difficulty enrolling control, non-PD subjects. The study has suspended recruitment while the research team evaluates the best plan going forward."
+NCT,NCT07011771,ClinicalTrials.gov,NCT07011771,WITHDRAWN: Per protocol stopping rule was met for a separate trial for a different disease state and different experimental therapy that utilized a similar technology.
+NCT,NCT07077187,ClinicalTrials.gov,NCT07077187,WITHDRAWN: Funding for the study could not be obtained.
+NCT,NCT07084792,ClinicalTrials.gov,NCT07084792,WITHDRAWN: Study team is no longer moving forward with this study.
+NCT,NCT07288450,ClinicalTrials.gov,NCT07288450,WITHDRAWN: Not Funded
+NCT,NCT07313176,ClinicalTrials.gov,NCT07313176,"TERMINATED: Following a reassessment, it was concluded that continuation of the study would no longer achieve its scientific objectives originally set out for the study."
+NCT,NCT07348250,ClinicalTrials.gov,NCT07348250,TERMINATED: Study terminated due to site closure.
+NCT,NCT07464028,ClinicalTrials.gov,NCT07464028,SUSPENDED: Study not funded
+NCT,NCT07491588,ClinicalTrials.gov,NCT07491588,WITHDRAWN: The researcher working on this project left the project team to take up a role elsewhere.

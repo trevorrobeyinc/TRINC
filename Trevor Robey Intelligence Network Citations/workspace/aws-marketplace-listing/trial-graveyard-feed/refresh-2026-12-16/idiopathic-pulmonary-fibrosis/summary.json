@@ -1,0 +1,91 @@
+{
+  "feed_version": "1.1",
+  "condition": "idiopathic pulmonary fibrosis",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:34.418Z",
+  "census": {
+    "eligible_total": 79,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 79,
+    "no_reason_count": 7,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 72,
+    "not_stated": 7,
+    "coded": 65,
+    "unclassified": 7,
+    "coverage_pct": 90.3,
+    "primary": {
+      "safety": 7,
+      "efficacy": 16,
+      "covid19": 5,
+      "drug_supply": 0,
+      "regulatory_ethics": 2,
+      "enrollment": 9,
+      "external_evidence": 3,
+      "funding": 3,
+      "investigator_site": 2,
+      "design_operational": 3,
+      "objectives_met": 2,
+      "monitoring_committee": 2,
+      "sponsor_business": 11,
+      "not_started": 0
+    },
+    "any": {
+      "safety": 7,
+      "efficacy": 17,
+      "covid19": 7,
+      "drug_supply": 0,
+      "regulatory_ethics": 2,
+      "enrollment": 11,
+      "external_evidence": 3,
+      "funding": 4,
+      "investigator_site": 3,
+      "design_operational": 4,
+      "objectives_met": 3,
+      "monitoring_committee": 4,
+      "sponsor_business": 17,
+      "not_started": 2
+    }
+  },
+  "lead_sponsor_class": {
+    "OTHER": 32,
+    "INDUSTRY": 47
+  },
+  "date_types": {
+    "(empty)": 23,
+    "ACTUAL": 117,
+    "ESTIMATED": 18
+  },
+  "enrollment_types": {
+    "(empty)": 1,
+    "ACTUAL": 76,
+    "ESTIMATED": 2
+  },
+  "has_results": 29,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}

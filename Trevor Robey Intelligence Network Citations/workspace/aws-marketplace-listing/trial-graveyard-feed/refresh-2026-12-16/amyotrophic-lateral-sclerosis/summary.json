@@ -1,0 +1,93 @@
+{
+  "feed_version": "1.1",
+  "condition": "amyotrophic lateral sclerosis",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:29.398Z",
+  "census": {
+    "eligible_total": 116,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 116,
+    "no_reason_count": 11,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 105,
+    "not_stated": 11,
+    "coded": 83,
+    "unclassified": 22,
+    "coverage_pct": 79,
+    "primary": {
+      "safety": 3,
+      "efficacy": 24,
+      "covid19": 6,
+      "drug_supply": 2,
+      "regulatory_ethics": 2,
+      "enrollment": 17,
+      "external_evidence": 1,
+      "funding": 7,
+      "investigator_site": 2,
+      "design_operational": 1,
+      "objectives_met": 0,
+      "monitoring_committee": 1,
+      "sponsor_business": 12,
+      "not_started": 5
+    },
+    "any": {
+      "safety": 3,
+      "efficacy": 24,
+      "covid19": 6,
+      "drug_supply": 5,
+      "regulatory_ethics": 2,
+      "enrollment": 17,
+      "external_evidence": 5,
+      "funding": 8,
+      "investigator_site": 5,
+      "design_operational": 2,
+      "objectives_met": 0,
+      "monitoring_committee": 5,
+      "sponsor_business": 16,
+      "not_started": 5
+    }
+  },
+  "lead_sponsor_class": {
+    "OTHER": 58,
+    "INDUSTRY": 56,
+    "OTHER_GOV": 1,
+    "FED": 1
+  },
+  "date_types": {
+    "(empty)": 38,
+    "ACTUAL": 150,
+    "ESTIMATED": 44
+  },
+  "enrollment_types": {
+    "ACTUAL": 107,
+    "ESTIMATED": 8,
+    "(empty)": 1
+  },
+  "has_results": 23,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}

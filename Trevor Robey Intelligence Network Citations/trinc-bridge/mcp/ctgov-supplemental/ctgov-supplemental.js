@@ -67,6 +67,22 @@ const STOPPED_FIELDS = [
   "protocolSection.statusModule.whyStopped",
   "protocolSection.designModule.phases"
 ].join(",");
+// The Trial Graveyard Feed's registry columns (v1.1, 2026-12-16), from the same search call. Only an
+// instance built with `feedFields: true` asks for them, and only the feed builder builds one: the
+// engine's instance (scripts/_workflow-runtime.js) never sets the option, so its requests, its records
+// and therefore its prompts are exactly what they were. The extra values sit under one `registry` key,
+// whose name no prompt renderer reads, rather than under names such as `sponsor` that tool-prefetch's
+// renderRegistryDesignFields would print for every record.
+const FEED_EXTRA_FIELDS = [
+  "protocolSection.sponsorCollaboratorsModule.leadSponsor",
+  "protocolSection.statusModule.startDateStruct",
+  "protocolSection.statusModule.completionDateStruct",
+  "protocolSection.designModule.enrollmentInfo",
+  "protocolSection.conditionsModule.conditions",
+  "protocolSection.armsInterventionsModule.interventions",
+  "hasResults"
+];
+const FEED_FIELDS = [STOPPED_FIELDS, ...FEED_EXTRA_FIELDS].join(",");
 
 // The registry's own hard ceiling (silently applied). Only CENSUS mode may request this.
 const CTGOV_MAX_PAGE_SIZE = 1000;
@@ -96,14 +112,73 @@ const HISTORY_SELECTION_RULE =
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const text = (value) => (typeof value === "string" ? value.trim() : "");
+
+// The feed's registry values for one study, as the registry states them. Nothing is inferred: a value
+// the record does not carry stays "" (or null for a count or a flag), never a default. Conditions and
+// interventions are de-duplicated in the registry's order, because a record can list one intervention
+// once per arm.
+function toRegistryFields(study) {
+  const proto = (study && study.protocolSection) || {};
+  const sponsor = (proto.sponsorCollaboratorsModule && proto.sponsorCollaboratorsModule.leadSponsor) || {};
+  const status = proto.statusModule || {};
+  const start = status.startDateStruct || {};
+  const completion = status.completionDateStruct || {};
+  const enrollment = (proto.designModule && proto.designModule.enrollmentInfo) || {};
+  const conditionList = proto.conditionsModule && Array.isArray(proto.conditionsModule.conditions)
+    ? proto.conditionsModule.conditions : [];
+  const interventionList = proto.armsInterventionsModule && Array.isArray(proto.armsInterventionsModule.interventions)
+    ? proto.armsInterventionsModule.interventions : [];
+
+  // Repeats are dropped ignoring letter case, keeping the first spelling (the feed's data dictionary
+  // says so).
+  const conditions = [];
+  const seenConditions = new Set();
+  for (const raw of conditionList) {
+    const name = text(raw);
+    if (!name || seenConditions.has(name.toLowerCase())) continue;
+    seenConditions.add(name.toLowerCase());
+    conditions.push(name);
+  }
+  const interventions = [];
+  const seenInterventions = new Set();
+  for (const raw of interventionList) {
+    const type = text(raw && raw.type);
+    const name = text(raw && raw.name);
+    if (!type && !name) continue;
+    const key = `${type}\u0000${name.toLowerCase()}`;
+    if (seenInterventions.has(key)) continue;
+    seenInterventions.add(key);
+    interventions.push({ type, name });
+  }
+
+  return {
+    leadSponsor: text(sponsor.name),
+    leadSponsorClass: text(sponsor.class),
+    startDate: text(start.date),
+    startDateType: text(start.type),
+    completionDate: text(completion.date),
+    completionDateType: text(completion.type),
+    enrollmentCount: Number.isFinite(enrollment.count) ? enrollment.count : null,
+    enrollmentType: text(enrollment.type),
+    conditions,
+    interventions,
+    hasResults: typeof (study && study.hasResults) === "boolean" ? study.hasResults : null
+  };
+}
+
 function createCtgovSupplemental(options = {}) {
   const logger = options.logger && typeof options.logger.warn === "function"
     ? options.logger
     : { info() {}, warn() {}, error() {} };
   const fetchImpl = options.fetchImpl || (typeof fetch === "function" ? fetch : null);
   const timeoutMs = Number(options.timeoutMs) || 20_000;
-  const contactEmail = options.contactEmail || "trevor@trevorobeyinc.com";
+  // An empty contactEmail sends no contact at all: the feed builder passes one only when the operator
+  // sets TRINC_CTGOV_CONTACT_EMAIL. Left unset (the engine's instance), the default below applies.
+  const contactEmail = options.contactEmail === "" ? "" : options.contactEmail || "trevor@trevorobeyinc.com";
   const includeHistory = options.includeHistory !== false;
+  // Opt-in, for the Trial Graveyard Feed builder only (see FEED_FIELDS).
+  const feedFields = options.feedFields === true;
   // Instance-level override wins when set; otherwise each MODE picks its own default, so a census
   // is not silently held down to the prompt path's history budget.
   const maxHistoryOverride = Number.isFinite(options.maxHistory) ? options.maxHistory : null;
@@ -123,7 +198,7 @@ function createCtgovSupplemental(options = {}) {
     try {
       const res = await fetchImpl(url, {
         signal: controller.signal,
-        headers: { "User-Agent": `TRINC/1.0 (mailto:${contactEmail})`, Accept: "application/json" }
+        headers: { "User-Agent": contactEmail ? `TRINC/1.0 (mailto:${contactEmail})` : "TRINC/1.0", Accept: "application/json" }
       });
       if (!res || !res.ok) throw new Error(`HTTP ${res ? res.status : "no-response"}`);
       return await res.json();
@@ -214,7 +289,8 @@ function createCtgovSupplemental(options = {}) {
       nctId: ident.nctId,
       status: status.overallStatus || "",
       phase: Array.isArray(design.phases) ? design.phases.join("/") : "",
-      whyStopped: status.whyStopped || ""
+      whyStopped: status.whyStopped || "",
+      ...(feedFields ? { registry: toRegistryFields(study) } : {})
     };
   }
 
@@ -248,7 +324,8 @@ function createCtgovSupplemental(options = {}) {
       ? maxHistoryOverride
       : (census ? CENSUS_HISTORY_SAMPLE : DEFAULT_MAX_HISTORY);
 
-    const cacheKey = `${condition.toLowerCase()}|${census ? "census" : "prompt"}|${pageSize}|${historyLimit}`;
+    const cacheKey = `${condition.toLowerCase()}|${census ? "census" : "prompt"}|${pageSize}|${historyLimit}` +
+      (feedFields ? "|feed" : "");
     if (cache.has(cacheKey)) return cache.get(cacheKey);
 
     const records = [];
@@ -265,7 +342,7 @@ function createCtgovSupplemental(options = {}) {
       const params = new URLSearchParams({
         "filter.overallStatus": STOPPED_STATUSES.join(","),
         "query.cond": condition,
-        fields: STOPPED_FIELDS,
+        fields: feedFields ? FEED_FIELDS : STOPPED_FIELDS,
         pageSize: String(pageSize),
         format: "json"
       });
@@ -387,6 +464,9 @@ module.exports = {
   PROMPT_MAX_PAGE_SIZE,
   CTGOV_MAX_PAGE_SIZE,
   CENSUS_HISTORY_SAMPLE,
+  CENSUS_MAX_RECORDS_DEFAULT,
+  CENSUS_HARD_CEILING,
+  FEED_FIELDS,
   DEFAULT_PAGE_SIZE,
   DEFAULT_MAX_HISTORY,
   HISTORY_SELECTION_RULE

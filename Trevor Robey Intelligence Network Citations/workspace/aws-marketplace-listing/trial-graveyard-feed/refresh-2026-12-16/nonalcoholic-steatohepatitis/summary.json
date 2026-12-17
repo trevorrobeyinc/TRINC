@@ -1,0 +1,95 @@
+{
+  "feed_version": "1.1",
+  "condition": "nonalcoholic steatohepatitis",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:56.495Z",
+  "census": {
+    "eligible_total": 156,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 156,
+    "no_reason_count": 13,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 143,
+    "not_stated": 13,
+    "coded": 130,
+    "unclassified": 13,
+    "coverage_pct": 90.9,
+    "primary": {
+      "safety": 4,
+      "efficacy": 12,
+      "covid19": 8,
+      "drug_supply": 1,
+      "regulatory_ethics": 10,
+      "enrollment": 27,
+      "external_evidence": 0,
+      "funding": 18,
+      "investigator_site": 8,
+      "design_operational": 4,
+      "objectives_met": 1,
+      "monitoring_committee": 0,
+      "sponsor_business": 34,
+      "not_started": 3
+    },
+    "any": {
+      "safety": 4,
+      "efficacy": 13,
+      "covid19": 9,
+      "drug_supply": 2,
+      "regulatory_ethics": 11,
+      "enrollment": 33,
+      "external_evidence": 1,
+      "funding": 20,
+      "investigator_site": 12,
+      "design_operational": 7,
+      "objectives_met": 1,
+      "monitoring_committee": 0,
+      "sponsor_business": 44,
+      "not_started": 4
+    }
+  },
+  "lead_sponsor_class": {
+    "NIH": 3,
+    "INDUSTRY": 71,
+    "OTHER": 76,
+    "FED": 2,
+    "OTHER_GOV": 3,
+    "NETWORK": 1
+  },
+  "date_types": {
+    "(empty)": 48,
+    "ESTIMATED": 54,
+    "ACTUAL": 210
+  },
+  "enrollment_types": {
+    "(empty)": 3,
+    "ESTIMATED": 5,
+    "ACTUAL": 148
+  },
+  "has_results": 58,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}

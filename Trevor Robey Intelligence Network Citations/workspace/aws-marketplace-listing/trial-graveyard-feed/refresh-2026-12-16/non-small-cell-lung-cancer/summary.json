@@ -1,0 +1,96 @@
+{
+  "feed_version": "1.1",
+  "condition": "non-small cell lung cancer",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:36.926Z",
+  "census": {
+    "eligible_total": 1432,
+    "complete": true,
+    "pages_walked": 2,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 1432,
+    "no_reason_count": 150,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 1282,
+    "not_stated": 150,
+    "coded": 1114,
+    "unclassified": 168,
+    "coverage_pct": 86.9,
+    "primary": {
+      "safety": 47,
+      "efficacy": 101,
+      "covid19": 7,
+      "drug_supply": 22,
+      "regulatory_ethics": 20,
+      "enrollment": 384,
+      "external_evidence": 29,
+      "funding": 66,
+      "investigator_site": 42,
+      "design_operational": 36,
+      "objectives_met": 2,
+      "monitoring_committee": 9,
+      "sponsor_business": 301,
+      "not_started": 48
+    },
+    "any": {
+      "safety": 47,
+      "efficacy": 103,
+      "covid19": 7,
+      "drug_supply": 23,
+      "regulatory_ethics": 22,
+      "enrollment": 395,
+      "external_evidence": 54,
+      "funding": 80,
+      "investigator_site": 49,
+      "design_operational": 52,
+      "objectives_met": 4,
+      "monitoring_committee": 20,
+      "sponsor_business": 347,
+      "not_started": 68
+    }
+  },
+  "lead_sponsor_class": {
+    "OTHER": 672,
+    "NETWORK": 36,
+    "NIH": 47,
+    "INDUSTRY": 667,
+    "FED": 4,
+    "OTHER_GOV": 5,
+    "INDIV": 1
+  },
+  "date_types": {
+    "ACTUAL": 1925,
+    "(empty)": 628,
+    "ESTIMATED": 311
+  },
+  "enrollment_types": {
+    "ACTUAL": 1352,
+    "(empty)": 23,
+    "ESTIMATED": 57
+  },
+  "has_results": 455,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}
