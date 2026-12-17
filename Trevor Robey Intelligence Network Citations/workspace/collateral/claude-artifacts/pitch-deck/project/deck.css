@@ -1,0 +1,66 @@
+/* Trevor Robey, INC. pitch deck: the rules every slide shares.
+   Colours are the Design System's tokens: bg-base #0a0a0f, surface-raised #12121a,
+   border-subtle #1e1e2a, text-primary #e8e8ec, text-muted #8888a0, accent-primary #4a90d9.
+   Type: IBM Plex Sans and IBM Plex Mono, on one scale of 96 / 64 / 44 / 32 / 24 px. Radius 0.
+   The lockup is the site's (mark, 2px accent bar as wide as the mark, 13px wordmark, 12px apart),
+   scaled by 24/13 so the wordmark meets the deck's 24px floor. */
+body { font-family: 'IBM Plex Sans', Arial, sans-serif; color: #e8e8ec; }
+section { box-sizing: border-box; padding: 128px 128px 160px; background: #0a0a0f; color: #e8e8ec; display: flex; flex-direction: column; counter-increment: page; }
+section.alt { background: #12121a; }
+
+.eyebrow { margin: 0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 24px; font-weight: 500; line-height: 1.4; letter-spacing: 3px; color: #4a90d9; }
+.title { margin: 16px 0 0; font-size: 64px; font-weight: 700; line-height: 1.1; color: #e8e8ec; }
+.body { margin: 0; font-size: 32px; line-height: 1.45; color: #8888a0; }
+.note { margin: 0; font-size: 24px; line-height: 1.5; color: #8888a0; }
+.mt-l { margin-top: 64px; }
+.mt-m { margin-top: 40px; }
+.mt-s { margin-top: 24px; }
+.spacer { flex: 1; }
+
+.lockup { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.lockup-bar { width: 192px; height: 4px; background: #4a90d9; }
+.wm { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.6; letter-spacing: 6px; color: #e8e8ec; }
+
+.cover-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+.tagline { margin: 0; font-size: 96px; font-weight: 700; line-height: 1.08; color: #e8e8ec; }
+.elev { margin: 44px 0 0; width: 1480px; font-size: 32px; line-height: 1.45; color: #8888a0; }
+
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; align-items: center; }
+.foot-t { margin: 0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.4; color: #8888a0; }
+.pnum { font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.4; color: #8888a0; }
+.pnum::after { content: counter(page); }
+
+.row { display: flex; gap: 32px; }
+.card { flex: 1; box-sizing: border-box; padding: 40px; background: #12121a; border: 1px solid #1e1e2a; display: flex; flex-direction: column; gap: 16px; }
+section.alt .card { background: #0a0a0f; }
+.k { margin: 0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 24px; font-weight: 500; line-height: 1.4; letter-spacing: 2px; color: #4a90d9; }
+.ct { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.3; color: #e8e8ec; }
+.cb { margin: 0; font-size: 24px; line-height: 1.5; color: #8888a0; }
+.row.big .ct { font-size: 44px; line-height: 1.15; }
+.row.big .cb { font-size: 32px; line-height: 1.45; }
+
+.strip { box-sizing: border-box; padding: 32px 40px; background: #12121a; border: 1px solid #1e1e2a; display: flex; flex-direction: column; gap: 8px; }
+section.alt .strip { background: #0a0a0f; }
+
+.stats { display: flex; gap: 24px; }
+.stat { flex: 1; box-sizing: border-box; padding: 40px 24px; background: #12121a; border: 1px solid #1e1e2a; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.sv { margin: 0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 96px; font-weight: 700; line-height: 1.1; color: #4a90d9; }
+.sl { margin: 0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.4; letter-spacing: 1px; color: #8888a0; text-align: center; }
+
+.split { display: flex; gap: 48px; align-items: flex-start; }
+.split-main { flex: 1; display: flex; flex-direction: column; gap: 32px; }
+.panel { width: 560px; box-sizing: border-box; padding: 40px; background: #0a0a0f; border: 1px solid #1e1e2a; display: flex; flex-direction: column; }
+.pk { margin: 0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.4; letter-spacing: 2px; color: #8888a0; }
+.price { margin: 8px 0 32px; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 96px; font-weight: 700; line-height: 1.1; color: #4a90d9; }
+.pv { margin: 8px 0 32px; font-size: 32px; line-height: 1.4; color: #e8e8ec; }
+.pv.last { margin-bottom: 0; }
+
+.tbl { width: 1664px; font-size: 32px; color: #e8e8ec; }
+.tbl th { text-align: left; font-weight: 600; color: #8888a0; padding: 16px 24px; }
+.tbl td { padding: 16px 24px; }
+
+.contact { margin: 0; font-family: 'IBM Plex Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.5; color: #4a90d9; }
+.contact a { color: #4a90d9; text-decoration: none; }
+
+.close-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 64px; }
+.legal { flex: 1; display: flex; flex-direction: column; gap: 8px; }

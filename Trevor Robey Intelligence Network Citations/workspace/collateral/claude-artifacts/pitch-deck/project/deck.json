@@ -1,0 +1,22 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-12-17T09:08:10Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Trevor Robey, INC. pitch deck",
+  "cover": "cover",
+  "order": ["cover", "problem", "checks", "pack", "proof", "excerpt", "buy", "close"],
+  "sections": {
+    "s1": {"description": "What can go wrong with a cited paper or trial.", "start": "cover"},
+    "s2": {"description": "How each cited identifier is checked before a report ships.", "start": "checks"},
+    "s3": {"description": "The Trial Design Benchmark Pack and its internal proof run.", "start": "pack"},
+    "s4": {"description": "How to order, and how to reach us.", "start": "buy"}
+  },
+  "faces": {
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap"},
+    "ibm-plex-mono": {"family": "IBM Plex Mono", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap"}
+  },
+  "designSystems": [
+    {"title": "Trevor Robey, INC.", "namespace": "trinc", "artifact": "https://claude.ai/artifact/LLG47A6uXFB7txkpWJ9F2o", "version": "1797495905-074a", "copiedAt": "2026-12-17T09:08:17Z"}
+  ]
+}

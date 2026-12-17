@@ -31,6 +31,25 @@
       "title": "Trial Design Benchmark Pack — Sample: Amyotrophic Lateral Sclerosis (SAMPLE, not a client deliverable)",
       "css": "x-dc{display:block}helmet{display:none}html,body{background:#0a0a0f}@page{size:Letter;margin:56px 40px 80px;background:#0a0a0f;@bottom-left{content:\"SAMPLE — excerpt from an internal proof run on 2026-11-04, not a client deliverable.\";padding-left:32px;font-family:\"IBM Plex Sans\",sans-serif;font-size:12px;font-weight:600;color:#8888a0}@bottom-right{content:\"Page \" counter(page) \" of \" counter(pages);padding-right:32px;font-family:\"IBM Plex Mono\",monospace;font-size:12px;color:#8888a0}}.doc{width:auto!important;padding:0 32px!important}.doc + .doc > .banner:first-of-type{margin-top:36px}tr,.q,.banner,li,.meta{break-inside:avoid}p{orphans:2;widows:2}h1,h2,caption,thead,.banner{break-after:avoid}",
       "fonts": ["IBM Plex Sans", "IBM Plex Mono"]
+    },
+    {
+      "src": "workspace/collateral/claude-artifacts/pitch-deck/print.html",
+      "select": "section",
+      "append": [
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/cover.html",
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/problem.html",
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/checks.html",
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/pack.html",
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/proof.html",
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/excerpt.html",
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/buy.html",
+        "workspace/collateral/claude-artifacts/pitch-deck/project/slides/close.html"
+      ],
+      "out": "workspace/collateral/pitch-deck/trevor-robey-inc-pitch-deck.pdf",
+      "viewportWidth": 1920,
+      "viewportHeight": 1080,
+      "title": "Trevor Robey, INC. — Trial Design Benchmark Pack pitch deck",
+      "fonts": ["IBM Plex Sans", "IBM Plex Mono"]
     }
   ]
 }
