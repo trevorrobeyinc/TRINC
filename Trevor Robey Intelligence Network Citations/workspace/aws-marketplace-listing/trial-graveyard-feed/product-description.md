@@ -67,9 +67,17 @@ Healthcare · Life Sciences
 
 See the contact note above.
 
-## Logo
+## Logo and images
 
-`01-brand-system/logo-300x150-transparent-inc.png` (PNG, 300 x 150).
+They are drawn for this listing, in `01-brand-system/profile-images/`. Its `README.md` says where each one goes and
+gives a title and a description for each listing image.
+- Product logo: `aws-product-logo-640x320.png` (PNG, 640 x 320, transparent).
+- Listing images, in this order: `aws-listing-1-what-it-is-1560x878.png`, `aws-listing-2-areas-1560x878.png` and
+  `aws-listing-3-files-1560x878.png` (PNG, 1560 x 878, no transparency).
+- The seller profile's logo, `aws-seller-logo-220x220.png`, goes in Partner Central's profile settings, not on the
+  product.
+
+The older `01-brand-system/logo-300x150-transparent-inc.png` is superseded (`01-brand-system/logo/README.md`).
 
 ## Data-handling disclosure
 

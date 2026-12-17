@@ -1,0 +1,33 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-17T09:44:37Z"},
+  "title": "AWS listing and profile images",
+  "launch": {"view": "canvas", "page": "aws"},
+  "pages": [
+    {"id": "aws", "name": "AWS Marketplace"},
+    {"id": "profiles", "name": "Google, LinkedIn and link preview"}
+  ],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 220, "h": 220, "title": "AWS seller profile logo · 220 × 220", "page": "aws"},
+    "AwsProductLogo.dc.html": {"x": 300, "y": 0, "w": 640, "h": 320, "title": "AWS product logo · 640 × 320", "page": "aws"},
+    "AwsListing1.dc.html": {"x": 0, "y": 560, "w": 780, "h": 439, "title": "AWS listing image 1 · what the feed is", "page": "aws"},
+    "AwsListing2.dc.html": {"x": 860, "y": 560, "w": 780, "h": 439, "title": "AWS listing image 2 · the 12 areas", "page": "aws"},
+    "AwsListing3.dc.html": {"x": 1720, "y": 560, "w": 780, "h": 439, "title": "AWS listing image 3 · what each area contains", "page": "aws"},
+    "GbpLogo.dc.html": {"x": 0, "y": 0, "w": 720, "h": 720, "title": "Google Business Profile logo · exports at 2160 × 2160", "page": "profiles"},
+    "GbpCover.dc.html": {"x": 800, "y": 0, "w": 1080, "h": 1080, "title": "Google Business Profile cover · 1080 × 1080", "page": "profiles"},
+    "LinkedInCover.dc.html": {"x": 0, "y": 1200, "w": 1584, "h": 396, "title": "LinkedIn profile cover · 1584 × 396", "page": "profiles"},
+    "OgImage.dc.html": {"x": 1664, "y": 1200, "w": 1200, "h": 630, "title": "Link preview (og:image) · 1200 × 630", "page": "profiles"}
+  },
+  "order": ["Main.dc.html", "AwsProductLogo.dc.html", "AwsListing1.dc.html", "AwsListing2.dc.html", "AwsListing3.dc.html", "GbpLogo.dc.html", "GbpCover.dc.html", "LinkedInCover.dc.html", "OgImage.dc.html"],
+  "notes": {
+    "aws-title": {"x": 0, "y": -300, "text": "AWS Marketplace · seller logo, product logo and listing images", "kind": "title1", "maxW": 2500, "page": "aws"},
+    "aws-logos": {"x": 1020, "y": 0, "w": 420, "page": "aws", "text": "Seller profile logo (the first board): 220 × 220 PNG on a transparent ground, the mark inside the 10 px of padding AWS asks for. It goes in Partner Central → Settings → Profiles → AWS Marketplace - Commercial.\n\nProduct logo: 640 × 320 PNG (2:1) on a transparent ground. AWS takes 120 to 640 px, 1:1 or 2:1, transparent or white. It goes in the product details (RUNBOOK step 4.2).\n\nBoth are drawn on white here so their dark ink shows; the exported PNGs are transparent."},
+    "aws-images": {"x": 2580, "y": 560, "w": 420, "page": "aws", "text": "Listing images, for the product's promotional media, in this order: the first one added is the one AWS features. Each exports at 1560 × 878, twice AWS's recommended 780 × 439 (16:9; AWS's maximum is 3480 × 3480), as a PNG with no transparency. AWS asks a title for each and uses its description as the alt text: 01-brand-system/profile-images/README.md has both.\n\nNone of them names a price, says the feed is available or promises a refresh schedule. The 500 × 281 cover image AWS describes is only for videos, so none is made."},
+    "profiles-title": {"x": 0, "y": -300, "text": "Google Business Profile, LinkedIn and the site's link preview", "kind": "title1", "maxW": 2864, "page": "profiles"},
+    "gbp": {"x": 1960, "y": 0, "w": 460, "page": "profiles", "text": "Google Business Profile: the logo exports at 2160 × 2160 and the cover at 1080 × 1080, both PNG. Google takes JPG or PNG from 10 KB to 5 MB and recommends 720 × 720; a 720 logo comes out under 10 KB, hence 2160.\n\nThe cover keeps everything inside its middle 16:9 band, so a wide crop keeps it. Google may still show another photo as the cover.\n\nDrawn to replace the square cover in 01-brand-system/google-business-profile/, which writes the wordmark without its comma and full stop and carries a sparkle mark in its lower-right corner, like an image generator's watermark."},
+    "linkedin-og": {"x": 2944, "y": 1200, "w": 420, "page": "profiles", "text": "LinkedIn profile cover: 1584 × 396 PNG (LinkedIn: JPG or PNG under 8 MB, 1584 × 396 recommended). Everything sits right of x 600, to keep clear of the profile photo. The entity disclosure goes in the profile's own text, as 01-brand-system/founder-profiles/linkedin-updates.md has it.\n\nLink preview (og:image): 1200 × 630 PNG. It is not on trevorobeyinc.com: adding its tag is a website change."}
+  },
+  "designSystems": [
+    {"title": "Trevor Robey, INC.", "namespace": "trinc", "artifact": "https://claude.ai/artifact/LLG47A6uXFB7txkpWJ9F2o", "version": "1797495905-074a", "copiedAt": "2026-12-17T09:44:37Z"}
+  ]
+}

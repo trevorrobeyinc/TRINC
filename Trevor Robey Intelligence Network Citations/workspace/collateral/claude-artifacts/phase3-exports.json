@@ -50,6 +50,15 @@
       "viewportHeight": 1080,
       "title": "Trevor Robey, INC. — Trial Design Benchmark Pack pitch deck",
       "fonts": ["IBM Plex Sans", "IBM Plex Mono"]
-    }
+    },
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/Main.dc.html", "out": "01-brand-system/profile-images/aws-seller-logo-220x220.png", "width": 220, "height": 220, "transparent": true, "css": "x-dc{display:block}helmet{display:none}[data-export]{background:transparent!important}", "fonts": []},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/AwsProductLogo.dc.html", "out": "01-brand-system/profile-images/aws-product-logo-640x320.png", "width": 640, "height": 320, "transparent": true, "css": "x-dc{display:block}helmet{display:none}[data-export]{background:transparent!important}", "fonts": ["IBM Plex Sans"]},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/AwsListing1.dc.html", "out": "01-brand-system/profile-images/aws-listing-1-what-it-is-1560x878.png", "width": 1560, "height": 878, "css": "x-dc{display:block}helmet{display:none}", "fonts": ["IBM Plex Sans", "IBM Plex Mono"]},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/AwsListing2.dc.html", "out": "01-brand-system/profile-images/aws-listing-2-areas-1560x878.png", "width": 1560, "height": 878, "css": "x-dc{display:block}helmet{display:none}", "fonts": ["IBM Plex Sans", "IBM Plex Mono"]},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/AwsListing3.dc.html", "out": "01-brand-system/profile-images/aws-listing-3-files-1560x878.png", "width": 1560, "height": 878, "css": "x-dc{display:block}helmet{display:none}", "fonts": ["IBM Plex Sans", "IBM Plex Mono"]},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/GbpLogo.dc.html", "out": "01-brand-system/profile-images/gbp-logo-2160x2160.png", "width": 2160, "height": 2160, "css": "x-dc{display:block}helmet{display:none}", "fonts": []},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/GbpCover.dc.html", "out": "01-brand-system/profile-images/gbp-cover-1080x1080.png", "width": 1080, "height": 1080, "css": "x-dc{display:block}helmet{display:none}", "fonts": ["IBM Plex Sans", "IBM Plex Mono"]},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/LinkedInCover.dc.html", "out": "01-brand-system/profile-images/linkedin-cover-1584x396.png", "width": 1584, "height": 396, "css": "x-dc{display:block}helmet{display:none}", "fonts": ["IBM Plex Sans", "IBM Plex Mono"]},
+    {"src": "workspace/collateral/claude-artifacts/profile-images/project/OgImage.dc.html", "out": "01-brand-system/profile-images/og-image-1200x630.png", "width": 1200, "height": 630, "css": "x-dc{display:block}helmet{display:none}", "fonts": ["IBM Plex Sans", "IBM Plex Mono"]}
   ]
 }
