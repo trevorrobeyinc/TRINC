@@ -9,6 +9,12 @@
 > Counts in the tables below are their 2026-07-16 snapshot unless marked; `npm run audit:connectors`
 > gives the live ones.
 
+> **Update (2026-12-17).** The operator installed new claude.ai connectors from Claude Duet: 17 connected, 16 of
+> them on tool prefixes the registry has never recorded. They are documented, not yet integrated, in
+> [`docs/claude-ai-connectors-2026-12-17.md`](docs/claude-ai-connectors-2026-12-17.md), with the registry entries
+> each one replaces. Tables B and C below predate them: the Gmail connector, for one, is a live MCP path to the
+> mailbox now.
+
 ## The one thing to understand: three execution surfaces
 
 The registry sorts every connector into one of three "surfaces." This is the single most important distinction and the source of most confusion:

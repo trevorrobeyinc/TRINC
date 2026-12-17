@@ -84,13 +84,14 @@ before asserting how the engine behaves.
   empty-`stillPending` filter does not pass for one: its proof is the new item id, DriveFS's row at the new size and
   fileproviderd's `itemPropagationStatusChanged` line with both sides ✅. The Drive's `TRINC/` also holds
   `Skills-Integrations/trinc-local/`, the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins
-  live outside the repo, so no bundle covers them; refreshed by hand after skill changes, last on 2026-12-16 for
-  `trinc-engineering` 2.2.2 (`feed-refresh` rewritten for Trial Graveyard Feed v1.1, with 2.2.1's `deploy-surface`
-  edit of 2026-12-13), `trinc-business` 1.0.9 (`brand-check`'s feed completeness and delivery lines) and
-  `trinc-design` 1.0.2 (`web-surface`, edited on 2026-12-13): the 7 changed files overwritten in place with
-  `cp -X`, each upload proven from DriveFS's database and fileproviderd's log, and the folder's own `README.md`
-  and `SHA256SUMS.txt`, which sit beside `trinc-local/`, rewritten as new files; 33 of 33 files identical then;
-  9 plugins, 23 skills; proof logs in `~/.local/share/trinc-rollback/skills-refresh-20261216-2.2.2/`),
+  live outside the repo, so no bundle covers them; refreshed by hand after skill changes, last on 2026-12-17, when
+  nine skills were corrected to current facts (the IBM Plex fonts, Feed v1.1, Data as a Service on AWS Marketplace,
+  the EIN): `trinc-design` 1.0.3, `trinc-marketing` 1.0.4, `trinc-business` 1.0.10, `trinc-operations` 1.0.4,
+  `trinc-data` 1.0.1 and `trinc-bioresearch` 1.0.2, with `trinc-engineering` still 2.2.2. The 16 changed files
+  were overwritten in place with `cp -X`, each upload proven from DriveFS's database and fileproviderd's log, and
+  the folder's own `README.md` and `SHA256SUMS.txt`, which sit beside `trinc-local/`, rewritten as new files; 33 of
+  33 files identical then; 9 plugins, 23 skills; proof logs in
+  `~/.local/share/trinc-rollback/skills-refresh-20261217-stale-facts/`),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16; each file's banner or
