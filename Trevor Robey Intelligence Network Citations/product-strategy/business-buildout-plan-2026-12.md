@@ -6,14 +6,18 @@
 > when the plan does. Prices and offers still come only from `OFFERINGS.md`, and the money plan in the root
 > `STATUS.md` still holds.
 
+> **Re-ordered later on 2026-12-16.** AWS Data Exchange is closing, so you put the AWS work first, as Data as a
+> Service (DaaS) on AWS Marketplace, and paused Phases 1 to 3. They're paused, not cancelled. The DaaS plan, runbook
+> and decision sheet are in [`03-platforms/aws-marketplace-daas/`](../03-platforms/aws-marketplace-daas/README.md).
+
 ## The phases
 
-| Phase | What | State on 2026-12-16 |
+| Phase | What | State |
 |---|---|---|
-| 1 | An app made with Claude's app tool | **On hold.** Brainstorm first; build nothing yet. |
-| 2 | The website, trevorobeyinc.com | Started in its own session |
-| 3 | Design: a design system, sales collateral, a pitch deck, AWS and social visuals | Starts after Phase 2 |
-| 4 | AWS Data Exchange: the seller account up and running | Starts after Phase 3. **Claude reminds you then.** |
+| 1 | An app made with Claude's app tool | **Paused** (2026-12-16). Brainstormed; your pick waits. |
+| 2 | The website, trevorobeyinc.com | **Paused** (2026-12-16). Its session stays parked. |
+| 3 | Design: a design system, sales collateral, a pitch deck, AWS and social visuals | **Paused** (2026-12-16). |
+| 4 | AWS: the Trial Graveyard Feed on AWS Marketplace as Data as a Service | **First** (2026-12-16). Plan: [`03-platforms/aws-marketplace-daas/`](../03-platforms/aws-marketplace-daas/README.md). |
 
 Your answers (2026-12-16):
 - **Phase 1:** "we need to brainstorm this more. don't do anything yet for this."
@@ -57,12 +61,15 @@ Where things stood on 2026-12-16:
 
 Each source stays in the repo, so the backup bundle and the Drive snapshot cover it.
 
-## Phase 1: the app (on hold until we brainstorm)
+## Phase 1: the app (brainstormed 2026-12-16; paused)
 
-- **The brainstorm.** When you say "brainstorm the app", Claude brings four to six ideas tied to the business.
-  Each idea comes with who uses it, what it does, the capabilities it needs, the build effort, and what it
-  earns or saves. The list starts with the three from the planning questions (buyer sample explorer, business
-  console, cohort and quote helper) and adds new ones.
+- **The brainstorm (done 2026-12-16):** [`phase1-app-brainstorm-2026-12-16.md`](phase1-app-brainstorm-2026-12-16.md).
+  - It ranks 17 checked ideas, each with who uses it, what it does, the capabilities it needs, the build effort and
+    what it earns or saves.
+  - It explains where the business sits in informatics.
+  - The three ideas from the planning questions survive in merged form.
+  - The recommended first pick is a private sales desk. Its first tab, Leads, runs STATUS step 5's trigger-matched
+    outreach.
 - **The build.** After you pick, Phase 1's own session builds it:
   - it reads the connector's `guide` (intent "other", then the editorial topic) and `describe_capabilities`
     for each capability it uses;
@@ -76,7 +83,7 @@ Each source stays in the repo, so the backup bundle and the Drive snapshot cover
 - **Done when:** you've used it, it passes `trinc-business:brand-check` if buyers will see it, and its source
   is committed.
 
-## Phase 2: trevorobeyinc.com (own session)
+## Phase 2: trevorobeyinc.com (own session; paused 2026-12-16)
 
 Goal: make the live site sell what can be sold now. Nothing goes live until you approve it.
 
@@ -113,7 +120,7 @@ Goal: make the live site sell what can be sold now. Nothing goes live until you 
 - **Done when:** you've approved the deploy, the live pages match the branch, and the commit is merged and
   pushed.
 
-## Phase 3: design (own session, after Phase 2)
+## Phase 3: design (own session, after Phase 2; paused 2026-12-16)
 
 1. **The Design System** (`create_from_type`, slug `23336be2-ea67-47fa-abc1-ead8c645a326`). It holds:
    - a README;
@@ -145,32 +152,43 @@ Goal: make the live site sell what can be sold now. Nothing goes live until you 
 - **Done when:** you've reviewed all four in claude.ai, the checks pass and the exports are committed. **Then
   Claude reminds you that the AWS work is next.**
 
-## Phase 4: AWS Data Exchange (after Phase 3; its full plan gets written then)
+## Phase 4: AWS, as Data as a Service (first since 2026-12-16)
 
-The seller account and its public profile already exist. The account is registered and has been cleared for
-paid products since July 2026, and its bio is live. "Up and running" means the first product is listed and
-its payouts go to the right account. The plan will cover:
+> **Found 2026-12-16.** AWS announced the end of AWS Data Exchange on 2026-12-15.
+> - From 2027-01-15 it takes no new products and no new subscribers, and it ends on 2028-02-28.
+> - No ADX product of yours was ever listed, so nothing live is affected.
+> - Its replacement, Data as a Service on AWS Marketplace, has no deadline. The seller hosts the delivery.
+
+**Your decisions (2026-12-16):**
+- DaaS goes first, and Phases 1 to 3 wait.
+- The infra freeze lifts for one AWS stack, `trinc-daas-feed`: the registration page, the S3 bucket and email alerts,
+  with no stored AWS keys.
+- Contract pricing.
+- One product: all 12 areas, one price.
+
+The plan, the console runbook and your decision sheet are in
+[`03-platforms/aws-marketplace-daas/`](../03-platforms/aws-marketplace-daas/README.md). In short:
 - **Money and standing first:**
-  - open the business bank account;
-  - move the AWS payout off the personal Varo account (ending 262);
-  - ask AWS to change the legal name (`03-platforms/aws-data-exchange/legal-name-change-request.md`);
-  - file the LLC-12 and the FTB 3522, which have no filing recorded yet.
-- **Feed v1.1,** about three days of Claude's work (`trinc-engineering:feed-refresh`, staged through
-  `scripts/refresh-graveyard-feeds.sh`): honest columns, the new fields, a coded stop reason, and truthful
-  listing copy. `STATUS.md` says the feed isn't worth paying for as built.
-- **Your decision sheet:**
-  - which products;
-  - the prices: yours, or from `OFFERINGS.md`;
-  - durations;
-  - auto-renew, which can't be changed after the offer is created.
+  - the business bank account;
+  - the AWS payout moved off the personal Varo account (ending 262);
+  - the legal-name change request (`03-platforms/aws-data-exchange/legal-name-change-request.md`);
+  - the LLC-12 and the FTB 3522.
+- **Feed v1.1,** in its own session: honest columns, the new fields, a coded stop reason and truthful listing copy.
+  `STATUS.md` says the feed isn't worth paying for as built.
+- **The stack** is built in this session. You deploy it, upload the data and create the product in Partner Central.
+- **A test buyer,** a second AWS account, goes through the whole flow while the product is Limited.
 - **A truth pass on the live seller bio** (595 of 600 characters). The bio names Investor Pre-Mortem, Failed
   Trial Archaeology and Conference Synthesis. `STATUS.md` says the first has no fulfilment path, the second's
   sheet is on hold, and the third isn't being sold now. The citation claims stay at full strength.
-- **You upload and Finalize** in the Marketplace Management Portal. Finalize publishes immediately. Claude's
-  AWS access stays read-only.
+- **Public** only when all of that holds and your price is in `OFFERINGS.md`.
+
+Claude's AWS access stays read-only.
 
 ## Where the reminder lives
 
-- The continuity board: the top of Current focus (dated 2026-12-16) and that day's Log entry.
-- Claude Code's file memory for this repo: `business-buildout-plan-2026-12`, listed in the `MEMORY.md` index
-  that every session loads.
+The reminder to do AWS after Phase 3 no longer applies: since 2026-12-16 the AWS work comes first. The decisions are
+recorded in:
+- the continuity board: Current focus and the Log for 2026-12-16;
+- Claude Code's file memory: `aws-data-exchange-end-of-support` and `business-buildout-plan-2026-12`, both in the
+  `MEMORY.md` index that every session loads;
+- `STATUS.md` step 7.

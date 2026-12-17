@@ -1,5 +1,10 @@
 # AWS Data Exchange — Offer Structure (private-offer tiers)
 
+> **Superseded on 2026-12-16: AWS Data Exchange is closing.** It takes no new products or subscribers from
+> 2027-01-15 and ends on 2028-02-28, so these ADX private-offer mechanics no longer apply. The feed sells instead as
+> Data as a Service on AWS Marketplace: [`../aws-marketplace-daas/README.md`](../aws-marketplace-daas/README.md). No
+> price may be taken from this file; prices come only from `OFFERINGS.md`. Kept as history.
+
 > **Provider:** Trevor Robey Intelligence Network Citations LLC, a California limited liability company (CA SOS Entity No. **B20260217250**, filed 2026-05-06), operating under the wordmark **"Trevor Robey, INC."** (INC = Intelligence Network Citations).
 > **AWS account:** `833390816446` · **Categories:** Healthcare, Life Sciences, Financial Services · **Contact:** trevor@trevorobeyinc.com · https://trevorobeyinc.com
 > **Channel (decided):** AWS Data Exchange — ONE Files-type data set bundling report PDFs + structured CSV/Parquet, published as a **free public sample** plus **paid offers**.

@@ -372,6 +372,11 @@ The deep dive is `Trevor Robey Intelligence Network Citations/CLAUDE.md`.
   API MCP server is `ReadOnlyAccess` and cannot change anything; consequential seller work is the
   operator's, with explicit per-action approval
   (`03-platforms/aws-data-exchange/account-access.md`).
+- **AWS Data Exchange takes no new products from 2027-01-15** (announced 2026-12-15; it ends on 2028-02-28), and no
+  ADX product of ours was ever listed. The Trial Graveyard Feed sells instead as Data as a Service on AWS Marketplace:
+  one product, all 12 areas, contract pricing. It's delivered from one CloudFormation stack, `trinc-daas-feed`, which
+  the operator deploys. That stack is the infra freeze's one exception (operator decision, 2026-12-16). Design,
+  runbook and open decisions: `Trevor Robey Intelligence Network Citations/03-platforms/aws-marketplace-daas/`.
 
 ## Security
 

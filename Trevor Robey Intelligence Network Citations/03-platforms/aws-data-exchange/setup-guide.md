@@ -1,5 +1,11 @@
 # AWS Data Exchange Provider Setup Guide
 
+> **Superseded on 2026-12-16: AWS Data Exchange is closing.** It takes no new products or subscribers from
+> 2027-01-15 and ends on 2028-02-28. The feed sells instead as Data as a Service on AWS Marketplace:
+> [`../aws-marketplace-daas/README.md`](../aws-marketplace-daas/README.md). This guide is kept as history, so don't
+> follow its console steps, and no price may be taken from it. The seller-account facts elsewhere in this folder still
+> hold.
+
 ## Purpose
 
 AWS Data Exchange carries the business's data products (the first is the Trial Graveyard Feed, not yet listed) and AWS Marketplace private offers for the report SKUs. Every price comes from [`OFFERINGS.md`](../../OFFERINGS.md), verbatim. The seller account is registered and has been cleared to publish paid products since 2026-07-23.

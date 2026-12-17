@@ -123,12 +123,31 @@ are *logical*, and each has a guard:
 > The single source of "what are we working on right now." Overwrite this to keep it true.
 > If nothing is in flight, leave the placeholder so the next surface knows the board is idle.
 
-**🔴 2026-12-16 — BUILD-OUT PLAN, approved by the operator:
+**🔴 2026-12-16 — DaaS FIRST: the Trial Graveyard Feed goes on AWS Marketplace as Data as a Service.** AWS Data
+Exchange takes no new products or subscribers from 2027-01-15 and ends on 2028-02-28 (announced 2026-12-15). No ADX
+product of ours was ever listed, so nothing live is affected, and DaaS has no deadline. Under DaaS the seller hosts the
+delivery.
+
+**The operator's decisions (2026-12-16):**
+- DaaS goes first. The app, the website and design are paused.
+- The infra freeze lifts for one AWS stack, `trinc-daas-feed`: the registration page AWS sends each buyer to, the S3
+  bucket buyers read from, and email alerts. It runs on an AWS role, so no AWS key is stored anywhere.
+- Contract pricing.
+- One product: all 12 areas, one price. The price is the operator's, still to set.
+
+The plan, runbook and decision sheet are in
+[`03-platforms/aws-marketplace-daas/`](../Trevor%20Robey%20Intelligence%20Network%20Citations/03-platforms/aws-marketplace-daas/README.md).
+Claude builds the stack, Feed v1.1 runs in its own session, and every AWS console step is the operator's. Facts: file
+memory `aws-data-exchange-end-of-support`.
+
+**🔴 2026-12-16 — BUILD-OUT PLAN, approved by the operator, then re-ordered the same day:
 [`../Trevor Robey Intelligence Network Citations/product-strategy/business-buildout-plan-2026-12.md`](../Trevor%20Robey%20Intelligence%20Network%20Citations/product-strategy/business-buildout-plan-2026-12.md).**
-Phase 1, an app made with Claude's artifact tools, is **on hold** until the operator brainstorms it ("don't do
-anything yet for this"). Phase 2, trevorobeyinc.com, started on 2026-12-16 in its own session. Phase 3, design,
-follows Phase 2. **When Phase 3 is done, remind the operator that the AWS Data Exchange seller work is next**
-(Phase 4). The 2026-11-04 money plan below still holds.
+DaaS (its Phase 4) comes first. Phases 1 to 3 are paused:
+- the app was brainstormed (17 checked ideas). The pick waits; don't press it;
+- the trevorobeyinc.com session stays parked;
+- design waits.
+
+The 2026-11-04 money plan below still holds, with STATUS step 7 rewritten for DaaS.
 
 **🔴 2026-11-04 — REVENUE FIRST. START HERE: [`../STATUS.md`](../STATUS.md), rewritten today as an 8-step money
 plan** (operator's instruction: "the sole goal right now is make as much money from this research engine as
@@ -303,6 +322,72 @@ stays first.
 ## 📋 Log — newest first
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
+
+### 2026-12-17T00:55Z · Desktop Claude Code (TRINC, build-out planning session) · **DaaS first: one AWS stack (the infra freeze's one exception), contract pricing, one 12-area product**
+- **Did** (operator: "Plan DaaS first", then the recommended answer to each of three questions, then approval of the plan):
+  - **Decisions:**
+    - the freeze lifts for one CloudFormation stack, `trinc-daas-feed`;
+    - contract pricing;
+    - one product with all 12 areas at one price.
+
+    The prices stay the operator's.
+  - **Wrote** the folder [`03-platforms/aws-marketplace-daas/`](../Trevor%20Robey%20Intelligence%20Network%20Citations/03-platforms/aws-marketplace-daas/README.md): a README with the DaaS facts, the design and the sources, and the operator's `decision-sheet.md` (ten open choices).
+  - **Checked on AWS's documentation** the same day:
+    - `AWS::S3::Bucket` has no Requester Pays property, so it becomes a one-time console step;
+    - inline Lambda code may reach a 4 MB zip, so the template is one file;
+    - since October 2025 a public function URL needs both `lambda:InvokeFunctionUrl` and `lambda:InvokeFunction`;
+    - Node.js 22 on Lambda is deprecated 2027-05-30, so the stack uses Node.js 24 (to 2028-04-30);
+    - agreement and license events share the source `aws.agreement-marketplace`.
+  - **Recorded:**
+    - STATUS step 7 and the freeze line;
+    - one fact line in the root `CLAUDE.md`;
+    - the build-out plan (Phase 4 first, Phases 1–3 paused);
+    - "Superseded" banners on five ADX documents (`setup-guide`, `product-creation`, `private-offer-tiers`, the feed's `UPLOAD-RUNBOOK` and `offers`);
+    - file memory, and `perseus-business`.
+  - **Proposed** Feed v1.1 as its own session (a card the operator starts).
+- **Found:** the feed's draft refund text names `support@trevorobeyinc.com`, while the repo's contact is `trevor@`. The decision sheet asks which to use.
+- **State:** this entry, the records and the earlier brainstorm records go into one signed commit now. The stack, its tests, runbook and buyer texts follow in their own commit.
+- **Next:**
+  1. Claude builds the stack here: the handler, the template, the tests, the runbook and the buyer texts.
+  2. The operator starts the Feed v1.1 card, or says to do it here.
+  3. The operator's track:
+     - fill in the decision sheet;
+     - the bank account and the payout swap off Varo;
+     - the LLC-12 and the FTB 3522;
+     - the legal-name request;
+     - a second AWS account for testing.
+  4. The operator pushes: `git -C /Users/myhome/TRINC push origin main`.
+- **Touches:** the new DaaS folder (README, decision sheet), `STATUS.md`, `CLAUDE.md`, the build-out plan, five ADX documents, this board, file memory, `perseus-business`.
+
+### 2026-12-16T12:43Z · Desktop Claude Code (TRINC, build-out planning session) · **Phase 1 app brainstorm done (17 checked ideas; the operator's pick is pending), and AWS Data Exchange closes to new products on 2027-01-15**
+- **Did** (operator: "come up with other ideas regarding this app and how informatics is what this technically falls into as an industry"; then "speed the workflow up and finish the rest of it out here"):
+  - A workflow (`wf_1bb246a7-8ea`) researched the informatics framing and the market, ran six idea lenses with one adversarial checker each, merged the results and ran a completeness critic. At the operator's word, the gap check and the three judges were stopped, and this session scored the 17 candidates on the judges' criteria.
+  - Record: [`phase1-app-brainstorm-2026-12-16.md`](../Trevor%20Robey%20Intelligence%20Network%20Citations/product-strategy/phase1-app-brainstorm-2026-12-16.md).
+  - Informatics: the discipline is biomedical informatics. The business sits in clinical research informatics, and research-integrity informatics is the method behind the citation gate. NAICS has no informatics industry, so 541690 stays.
+  - Recommendation: three artifacts, not seventeen pages:
+    - a private sales desk, the Phase 1 app; its first tab, Leads, runs STATUS step 5's trigger-matched outreach;
+    - proof pages for buyers;
+    - the feed workbench, after the AWS decision.
+  - **Found:** AWS announced the end of AWS Data Exchange on 2026-12-15 (checked on AWS's documentation):
+    - from 2027-01-15 there are no new ADX products and no new subscribers;
+    - ADX ends on 2028-02-28;
+    - its replacement, DaaS, is seller-hosted, which the infra freeze blocks.
+
+    File memory `aws-data-exchange-end-of-support` carries it, and the plan's Phase 4 has a note.
+- **State:** nothing built, published or committed. The record, the plan's notes and this entry go into one signed commit with the operator's pick. Phase 2's session waits on the operator's offer-card choice. `main` is still 2 commits ahead of `origin/main`.
+- **Then** (same session): the operator asked "so data as a service is the replacement for it?", and said the app, the
+  website and design no longer matter to them now that ADX is shutting down.
+  - A web-fetch agent read AWS's DaaS pages. The facts are in file memory `aws-data-exchange-end-of-support`.
+  - No ADX product of ours was ever listed, so nothing live is affected, and DaaS has no deadline.
+  - DaaS needs a registration page run by the seller, which the infra freeze rules out.
+  - Claude asked whether to plan DaaS as the next phase.
+- **Next:**
+  1. The operator decides whether DaaS goes first, and whether the infra freeze lifts for its registration page.
+     Claude then commits this session's records with that decision, in one signed commit.
+  2. The Phase 1 pick waits on that; don't press it.
+  3. Phase 2's session stays parked until the operator says otherwise.
+  4. The operator pushes: `git -C /Users/myhome/TRINC push origin main`.
+- **Touches:** the brainstorm record (new), the plan's Phase 1 and Phase 4 sections, this board, file memory, `docs/history/browser-sessions.md`.
 
 ### 2026-12-16T09:56Z · Desktop Claude Code (TRINC, build-out planning session) · **The operator approved a four-phase build-out: an app (on hold), the website, design, then AWS**
 - **Did** (operator: "create for me a plan that can be created in 3 phases for my entire business … the following plan to implement after these 3 phases which i want you to remind me about will be to begin the actual implementation of this within AWS data management seller profile"):

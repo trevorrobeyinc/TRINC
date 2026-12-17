@@ -1,5 +1,9 @@
 # AWS Data Exchange — Product Packaging & Build Plan
 
+> **Superseded on 2026-12-16: AWS Data Exchange is closing.** It takes no new products or subscribers from
+> 2027-01-15 and ends on 2028-02-28. The feed sells instead as Data as a Service on AWS Marketplace:
+> [`../aws-marketplace-daas/README.md`](../aws-marketplace-daas/README.md). This plan is kept as history.
+
 > **Superseded for the first listing (2026-10-21).** This plan was written for the free
 > Pharmacovigilance Sample Pack. The first product is now the **Trial Graveyard Feed** (operator
 > decision 2026-10-20): its package, copy, offers and console walkthrough live in

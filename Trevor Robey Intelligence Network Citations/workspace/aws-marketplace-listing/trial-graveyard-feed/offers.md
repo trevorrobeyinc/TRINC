@@ -1,5 +1,11 @@
 # Trial Graveyard Feed — Offers
 
+> **Superseded for listing on 2026-12-16: AWS Data Exchange is closing.** It takes no new products or subscribers
+> from 2027-01-15 and ends on 2028-02-28. The feed sells instead as Data as a Service on AWS Marketplace, as one
+> product with all 12 areas, one price and contract pricing (your decisions, 2026-12-16). The ADX mechanics below no
+> longer apply: the tiers, the Data Exchange DSA and subscription verification. The refund statement is carried into
+> [`decision-sheet.md`](../../../03-platforms/aws-marketplace-daas/decision-sheet.md) as a draft. Kept as history.
+
 Offer mechanics below are from the AWS Data Exchange User Guide, read 2026-10-21 ("Creating an
 offer", "Creating public offers", "Subscription verification for providers").
 

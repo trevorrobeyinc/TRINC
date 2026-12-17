@@ -86,20 +86,33 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
    - Before you quote, Claude checks read-only that the buyer's indication fills a full cohort.
    - Then: NDA if asked, then the order form. Invoice from the business account on delivery, Net 30 (decided 2026-11-04). Once the feed is public, an AWS private offer is an alternative and uses the working AWS rail (not set up for these services, decision #27).
    - On your go, Claude runs the order from the CLI with `--customer-run --confirm` (never through the door) and checks citation PASS and zero UNRESOLVED. `scripts/build-buyer-zip.js` builds what you send, and you deliver.
-7. **[Claude builds about 3 days, you list] In parallel: Feed v1.1, then list it.**
+7. **[Claude builds, you list] In parallel: Feed v1.1, then list it on AWS Marketplace as Data as a Service (DaaS).**
 
-   First, lift the 2026-10-21 deferral and fill in a one-page decision sheet: breast cancer complete; which products; your 10-20 prices or not; durations; auto-renew (cannot be changed later).
+   **Changed 2026-12-16.** AWS Data Exchange takes no new products or subscribers from 2027-01-15 and ends on 2028-02-28. Its replacement, DaaS on AWS Marketplace, has no deadline, but the seller hosts the delivery. Your decisions that day:
+   - DaaS goes first.
+   - The infra freeze lifts for one AWS stack, `trinc-daas-feed`. It holds the registration page AWS sends each buyer to, the S3 bucket buyers read from, and email alerts.
+   - Contract pricing.
+   - One product: all 12 areas, one price.
+
+   The plan, the runbook and the decision sheet are in `Trevor Robey Intelligence Network Citations/03-platforms/aws-marketplace-daas/`.
+
+   First, fill in its `decision-sheet.md`:
+   - your price and durations (the 2026-10-20 numbers or new ones);
+   - auto-renew;
+   - a free trial or none;
+   - the refund text, the legal terms and the countries.
 
    Then Claude builds:
    - **Honest columns:** drop the five dead ones, stop the 403 call, take a stable sorted sample, raise maxRecords.
    - **New fields from the same CT.gov call:** lead sponsor and its class, dates, enrollment and its type, conditions, interventions, hasResults.
    - **A coded stop reason:** a versioned, rule-based `stop_reason_category`, with the sponsor's own words kept as evidence. A 12-rule draft already covers 78.8% of the rows that state a reason.
-   - **Truthful listing and runbook copy:** CT.gov attribution, the processing date, a description of every modification, and the Partner Central console.
+   - **Truthful listing copy:** CT.gov attribution, the processing date, a description of every modification.
+   - **The stack and its runbook.**
 
-   You upload and Finalize, but only after steps 1–2. Every free-sample verification request names a company and a use case, which makes it a lead for step 5.
+   You deploy the stack, upload the data, create the product in Partner Central, and test it with a second AWS account. It goes public only after steps 1–2 (including the payout moved off Varo) and once your price is in `OFFERINGS.md`. Every registration names a company and a use case, which makes it a lead for step 5.
 8. **[both] Week 3 onward, only when there's a signal.**
    - A monthly delta file (newly stopped trials), which is what makes subscribers renew.
-   - Time-limited ADX data grants for interested accounts.
+   - ~~Time-limited ADX data grants for interested accounts~~ (ADX takes no new products from 2027-01-15; under DaaS, a free trial or a private offer does this).
    - Check whether a feed-tied "Assessments" professional-services listing passes AWS review. It would carry private offers at OFFERINGS prices, at a 0.5% fee, or 0% in an offer set with a paid feed.
    - Sponsor-to-ticker mapping, only if a buyer asks. For reference, Ozmosi BEAM sells ticker-mapped CT.gov data on ADX at $8,500/month.
 
@@ -108,7 +121,7 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
 ## Not doing now (by decision or by this plan)
 
 - Leading with Investor Pre-Mortem, or selling Conference Synthesis, the Patient Brief, Cross-Silo, the Scoped Research Pack or Pharmacovigilance.
-- Parquet or the Enterprise tier; ticker mapping before a buyer asks; any scheduler or new service (the infra freeze holds until the first AWS product ships); turning on a social channel before the first sale.
+- Parquet or the Enterprise tier; ticker mapping before a buyer asks; any scheduler or new service (the infra freeze holds until the first AWS product ships; its one exception, your decision of 2026-12-16, is the DaaS stack `trinc-daas-feed` in step 7); turning on a social channel before the first sale.
 - The `scripts/distribute.js` ADX adapter, the retrieval_qa dataset path, Datarade (deferred 2026-10-24), Outlier or Mindrift (rejected).
 - Working around the CT.gov history 403, or selling the amendment-risk band.
 - Taking money into a personal account, or quoting any price not in `OFFERINGS.md`.

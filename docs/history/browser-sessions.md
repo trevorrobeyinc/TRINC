@@ -14,6 +14,12 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-16 · Claude-Browser · Read-only lookups by a workflow agent for the Phase 1 app brainstorm's industry
+  research: census.gov's NAICS 2022 keyword search and 541690's definition, and chapter 2 of the National Academies'
+  *Fostering Integrity in Research* · **Both sites refuse automated fetches** (HTTP 403 or a bot check).
+  - Both were read in the pane, signed out, and the tab was closed.
+  - The NAICS search found 0 records for "informatics" and 0 for "bioinformatics".
+  - federalregister.gov's bot check was not bypassed. The govinfo copy of FR 2026-14086 was read instead.
 - 2026-12-15 · Claude-in-Chrome · admin.google.com: looked for a per-device Bluetooth allowlist for the Mac mini (Magic
   Keyboard + Magic Trackpad), Chrome Enterprise Premium first (read only, nothing saved) · **None exists.**
   - Chrome browser > Security guide carries the "Premium" badge (there is no separate Premium page): DLP rules and alerts,

@@ -1,5 +1,10 @@
 # Trial Graveyard Feed — console walkthrough (first listing)
 
+> **Superseded on 2026-12-16: AWS Data Exchange is closing.** It takes no new products or subscribers from
+> 2027-01-15 and ends on 2028-02-28, so don't follow this walkthrough. The feed sells instead as Data as a Service on
+> AWS Marketplace, and its console steps are in
+> [`03-platforms/aws-marketplace-daas/`](../../../03-platforms/aws-marketplace-daas/README.md). Kept as history.
+
 Rewritten 2026-10-21 against the AWS Data Exchange User Guide as read that day. Console labels
 are quoted from AWS's docs, and the live console can word them slightly differently. **The
 operator does every click.** Claude has no AWS CLI or AWS API MCP on this Mac (both are gone, per
