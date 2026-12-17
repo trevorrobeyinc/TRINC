@@ -1,7 +1,8 @@
 # Runbook: the DaaS stack and the listing
 
 > Every step here is yours, in the AWS console, signed in with AdministratorAccess through your IAM Identity Center
-> start page (`../aws-data-exchange/account-access.md`). My AWS access is read-only.
+> start page (`../aws-data-exchange/account-access.md`). My own AWS access is read-only. When you ask, I do a step in
+> Claude in Chrome after you've signed in, as with step 1 on 2026-12-16; each step still needs your OK.
 >
 > **Work in US East (N. Virginia), us-east-1.** AWS Marketplace sends its events there, and the stack is built for
 > it. Console labels below are as AWS documents them; the live console can word them slightly differently.
@@ -24,6 +25,10 @@ After launch: [each new buyer](#each-new-buyer), [when an agreement ends](#when-
 
 ## 1. Deploy the stack
 
+> **Done on 2026-12-16** (CREATE_COMPLETE at 18:14 PST; the alert email confirmed at 18:27 PST). The outputs and the
+> read-only checks are in `README.md`, under
+> "Live". The steps stay here for a fresh deploy after a teardown.
+
 The file to upload:
 `/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/03-platforms/aws-marketplace-daas/stack/trinc-daas-feed.json`
 
@@ -42,13 +47,19 @@ The file to upload:
    | Buyer AWS account IDs | leave empty |
    | Reserved concurrency | `0` |
 
-5. Choose **Next**, and leave the stack options at their defaults. Choose **Next** again.
-6. On the review page, tick **I acknowledge that AWS CloudFormation might create IAM resources.** Choose **Submit**.
+5. Choose **Next**, and leave the stack options at their defaults: rollback on, "Use deletion policy", validations on,
+   express mode off. At the bottom of that page, under **Capabilities**, tick **I acknowledge that AWS CloudFormation
+   might create IAM resources.** Choose **Next** again.
+   - On 2026-12-16 the console asked for this on Step 3 (Configure stack options), not on the review page.
+6. On the review page, check the stack name and the four parameters, and choose **Submit**.
 7. Wait for **CREATE_COMPLETE**, which takes a few minutes.
    - If it fails, the **Events** tab names the first resource that failed and why. The stack rolls itself back and
      leaves nothing behind, so you can create it again once I've fixed the template. Send me the status reason.
-8. AWS emails the alert address **AWS Notification - Subscription Confirmation**. Choose **Confirm subscription**.
-   Until you do, no alert arrives.
+8. AWS emails the alert address **AWS Notification - Subscription Confirmation**. Choose **Confirm subscription** in it.
+   The link opens an AWS page that asks for one more click, on its **Confirm Subscription** button. Until you choose it,
+   no alert arrives.
+   - AWS puts an unsubscribe link at the foot of every alert email, and using it ends the subscription. If the alerts
+     ever go quiet, check that the topic's subscription still reads **Confirmed**.
 9. On the stack's **Outputs** tab, copy **RegistrationPageUrl** and **FeedBucketName**, and tell me. I then check the
    stack read-only (below).
 
@@ -63,6 +74,9 @@ The registration URL should show "Registration for the Trial Graveyard Feed" in 
 is refused with "not open yet" until step 4 sets the product code.
 
 ## 2. Switch on Requester Pays
+
+> **Done on 2026-12-16** (switched on at 18:35 PST; a fresh load of the Properties tab reads **Enabled**). The steps
+> stay here for a fresh deploy after a teardown.
 
 CloudFormation can't set it, so this is a one-time console step. It makes each buyer's own AWS account pay for
 the downloads it makes.

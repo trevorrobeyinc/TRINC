@@ -124,8 +124,37 @@ list. No one edits a policy by hand, and the stack's history is the audit trail.
 - **The events:** a license event names the buyer's account at `detail.acceptor.accountId` and the license at
   `detail.license.arn`. The runbook matches an event to a registration by those two fields.
 
-Not checked: AWS hasn't validated the template yet. There's no AWS CLI or template linter on this Mac, so the first
-real check is your deploy. If it fails, the stack rolls back cleanly (see above).
+Checked by AWS: the deploy on 2026-12-16 was the template's first real check, and it passed (below).
+
+## Live (deployed 2026-12-16)
+
+Deployed from commit `580957e7`'s template, in Claude in Chrome at your request, after your own sign-in
+(AdministratorAccess, us-east-1). Submitted at 18:13:08 PST; **CREATE_COMPLETE at 18:14:25 PST**, with 49 events,
+15 of 15 resources and no failure.
+
+| Output | Value |
+|---|---|
+| Stack ID | `arn:aws:cloudformation:us-east-1:833390816446:stack/trinc-daas-feed/66db64c0-f9bf-11f1-9782-12fff70e5e03` |
+| RegistrationPageUrl | `https://bbu36hqgsiihxaqdklbf63x3ay0rfgth.lambda-url.us-east-1.on.aws/` (Partner Central's fulfillment URL, runbook step 4) |
+| FeedBucketName | `trinc-daas-feed-833390816446` |
+| RegistrationTableName | `trinc-daas-registrations` |
+| AlertTopicArn | `arn:aws:sns:us-east-1:833390816446:trinc-daas-alerts` |
+| MarketplaceEventLogName | `/aws/events/trinc-daas-marketplace-events` |
+| RegistrationLogName | `/aws/lambda/trinc-daas-registration` |
+
+**Checked the same evening, read-only:**
+- **The page, from outside:** a GET answers 200 with "Registration for the Trial Graveyard Feed", the disclosure, the
+  CSP, `no-store`, `nosniff` and `no-referrer`. A POST with a test token answers 403 "Registration not open yet"; that
+  path never calls ResolveCustomer or the alert topic.
+- **The bucket:** anonymous requests get 403 AccessDenied (404 before the deploy). Block all public access is on, for
+  the bucket and for the account. The policy's one statement is `DenyInsecureTransport`, with no grant while the buyer
+  list is empty. Versioning is on and encryption is SSE-S3; the console lists SSE-C as a blocked type. Requester Pays
+  was off until runbook step 2 switched it on at 18:35 PST, at your request; a fresh load reads **Enabled**.
+- **The function:** Node.js 24.x, `index.handler`.
+- **The rule:** enabled on the default bus with the pattern `{"source": ["aws.agreement-marketplace"]}`, and two
+  targets: the alert topic and the event log.
+- **The alerts:** one email subscription, `trevor@trevorobeyinc.com`, confirmed at 18:27 PST at your go. After a fresh
+  load the console lists it as **Confirmed**.
 
 ## Files
 

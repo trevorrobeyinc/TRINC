@@ -14,6 +14,25 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-16 · Claude-in-Chrome · AWS console, account 833390816446 (AdministratorAccess, us-east-1): deployed the DaaS
+  stack `trinc-daas-feed` from its template file at the operator's request (runbook step 1), read the stack, the bucket,
+  the function, the rule and the topic, confirmed the alert email at the operator's go, and switched on Requester Pays
+  at the operator's request (runbook step 2) · **CREATE_COMPLETE in 77 seconds; every check passed, the subscription
+  reads Confirmed, and Requester pays reads Enabled after a fresh load.**
+  - The operator signed in at the IAM Identity Center start page (username and YubiKey). The portal's cookie banner was
+    declined.
+  - The portal's AdministratorAccess link (`#/console?account_id=…&role_name=…`) opens a new tab. The same link plus
+    `&destination=<URL-encoded console address>` opens that console page in the same tab.
+  - The IAM capability acknowledgment is now at the bottom of Step 3 (Configure stack options), not on the review page.
+  - On CloudFormation and S3 pages, `get_page_text` returns the console's hidden help panel. `find`, `read_page` on a
+    ref and zoomed screenshots read the real values.
+  - The template went in through `file_upload` on the page's file input, never a click, which opens the native picker.
+  - SNS's emailed confirmation link opens `confirmation-v2.html`, which needs one more click on **Confirm Subscription**.
+    The link was checked first: the message passed DKIM for `sns.amazonaws.com`, and its one AWS link named this topic
+    and this address.
+  - The bucket's Properties tab has a dozen **Edit** buttons; `find` names the section each one belongs to. The
+    Requester pays edit page (`…/property/rp/edit`) hides its radio inputs behind styled labels, so a click on the
+    visible **Enable** label is what selects it.
 - 2026-12-16 · Claude-Browser · Read-only lookups by a workflow agent for the Phase 1 app brainstorm's industry
   research: census.gov's NAICS 2022 keyword search and 541690's definition, and chapter 2 of the National Academies'
   *Fostering Integrity in Research* · **Both sites refuse automated fetches** (HTTP 403 or a bot check).

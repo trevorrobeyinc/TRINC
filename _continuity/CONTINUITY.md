@@ -137,8 +137,11 @@ delivery.
 
 The plan, runbook and decision sheet are in
 [`03-platforms/aws-marketplace-daas/`](../Trevor%20Robey%20Intelligence%20Network%20Citations/03-platforms/aws-marketplace-daas/README.md).
-Claude built the stack on 2026-12-16, and it waits for the operator's deploy (`RUNBOOK.md`, step 1). Feed v1.1 runs in
-its own session, and every AWS console step is the operator's. Facts: file memory `aws-data-exchange-end-of-support`.
+Claude built the stack on 2026-12-16 and deployed it the same evening in Claude in Chrome, at the operator's request and
+after the operator's own sign-in (CREATE_COMPLETE 18:14 PST); the alert email was confirmed at 18:27 PST and Requester
+Pays switched on at 18:35 PST (`RUNBOOK.md`, steps 1–2). Next: upload feed v1.1 (step 3) once its session's branch
+merges. Feed v1.1 runs in its own session, and each further AWS console step waits for the operator's OK. Facts: file
+memory `aws-data-exchange-end-of-support`.
 
 **🔴 2026-12-16 — BUILD-OUT PLAN, approved by the operator, then re-ordered the same day:
 [`../Trevor Robey Intelligence Network Citations/product-strategy/business-buildout-plan-2026-12.md`](../Trevor%20Robey%20Intelligence%20Network%20Citations/product-strategy/business-buildout-plan-2026-12.md).**
@@ -322,6 +325,23 @@ stays first.
 ## 📋 Log — newest first
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
+
+### 2026-12-17T02:19Z · Desktop Claude Code (TRINC, build-out planning session) · **The DaaS stack is live: `trinc-daas-feed` reached CREATE_COMPLETE in us-east-1, the read-only checks pass, the alert email is confirmed and Requester Pays is on**
+- **Did** (operator: "using cic help me deploy it then"; `RUNBOOK.md` steps 1–2, in Claude in Chrome):
+  - The operator signed in at the IAM Identity Center start page. Claude opened account 833390816446 with AdministratorAccess, straight onto CloudFormation's Create stack page in us-east-1.
+  - Uploaded `trinc-daas-feed.json` (46,381 bytes, identical to `580957e7` and to a fresh render), set the four parameters as step 1 says, kept every stack option at its default, ticked the IAM acknowledgment and submitted at 18:13:08 PST.
+  - CREATE_COMPLETE at 18:14:25 PST: 49 events, 15 of 15 resources, no failure.
+  - At the operator's go ("Yes, confirm it"), confirmed the alert email at 18:27 PST through AWS's own link and the button on its page. First it checked that the message passed DKIM for `sns.amazonaws.com` and that its one AWS link named this topic and this address.
+  - At the operator's request ("then switch on requester pays on the feed bucket"), switched Requester Pays on for `trinc-daas-feed-833390816446` at 18:35 PST (`RUNBOOK.md` step 2: Properties → Requester pays → Edit → Enable → Save changes). A fresh load reads **Enabled**.
+- **Checked, read-only:**
+  - From this Mac: the page answers a GET with 200, the disclosure and its CSP. A POST with a test token gets 403 "Registration not open yet", with no AWS call and no email. The bucket refuses anonymous requests (403; 404 before the deploy).
+  - In the console: Block all public access is on (bucket and account); the bucket policy is only `DenyInsecureTransport`; versioning on; SSE-S3; Requester Pays off at first (switched on afterwards, above); the function on Node.js 24.x; the rule enabled with two targets; the email subscription pending at first, then **Confirmed** after a fresh load once Claude had confirmed it.
+- **Found:** the console now asks for the IAM acknowledgment on Step 3, not on the review page (runbook fixed). The portal's AdministratorAccess link takes a `destination` parameter, which lands on a console page in the same tab. SNS's emailed confirmation link now opens a page (`confirmation-v2.html`) that needs one more click, on **Confirm Subscription** (runbook updated).
+- **State:** live; the outputs are in the DaaS README's "Live" section, among them the registration URL `https://bbu36hqgsiihxaqdklbf63x3ay0rfgth.lambda-url.us-east-1.on.aws/`. The page refuses registrations until ProductCode is set. The bucket is empty, Requester Pays is on and no buyer has access. These record updates are not committed.
+- **Next:**
+  1. `RUNBOOK.md` step 3: upload feed v1.1 once its session's branch merges.
+  2. Step 4: create the product in Partner Central with the registration URL, then set ProductCode.
+- **Touches:** `STATUS.md`, this board, `03-platforms/aws-marketplace-daas/{README,RUNBOOK}.md`, `docs/history/browser-sessions.md`.
 
 ### 2026-12-17T01:40Z · Desktop Claude Code (TRINC, build-out planning session) · **The DaaS stack is built: the registration page, a one-file template, 56 tests, the runbook and the buyer texts**
 - **Did** (step 2, "Build", of the approved DaaS plan):
