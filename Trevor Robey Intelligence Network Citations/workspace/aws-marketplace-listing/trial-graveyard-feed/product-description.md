@@ -1,138 +1,163 @@
-# Trial Graveyard Feed — listing copy (paste-ready, 2026-10-21)
+# Trial Graveyard Feed v1.1: listing copy for AWS Marketplace (Data as a Service)
 
-Final listing copy for the AWS Marketplace "Create data product" wizard, built from
-`LISTING-DRAFT-2026-10-20.md` and the reviewed 2026-10-21 refresh. Every number on this page comes
-from `refresh-2026-10-21/` (verified 2026-10-21: register and citation index 1:1 in all 12 areas,
-every free sample an exact first-5 subset of its paid feed, 8 of 8 files per area, 0 problems).
-
-**Still open, by the operator's call (2026-10-21, "we'll get to that later"):** which products go
-into the first submission, whether breast cancer ships in v1, and the prices. Places that depend
-on those are marked `[DECIDE]`. Nothing below sets a price.
-
-The product-level fields are the same for every tier. Only the name suffix and the "What this tier
-includes" block change.
+> **Operator notes, not for buyers.** Only the fenced blocks below go into Partner Central.
+>
+> **Decided on 2026-12-16:**
+> - Data as a Service on AWS Marketplace, as one product: all 12 areas at one price, with contract pricing.
+> - The price is yours: decision sheet item 1, then `OFFERINGS.md`. Nothing on this page sets one.
+>
+> **No refresh schedule is promised** (decision sheet item 10). If you choose one, change these together:
+> - this page;
+> - the "How you receive it" section of `README.md`;
+> - the `SCHEDULE` line of the copy check in `scripts/build-graveyard-feed.js`.
+>
+> **Where the numbers come from.** Every number here comes from `refresh-2026-12-16/`. All 12 of its areas pass
+> the feed-refresh check:
+> - each register has its `summary.json` row count, in NCT order, with each trial once;
+> - the citation index matches the register one to one;
+> - each free sample is the first rows of its paid files;
+> - every file is present;
+> - every list and stop-reason code is well formed;
+> - no shipped file fails the shipment gate's licence check or holds a compound-database id.
+>
+> The same run checks this page, `README.md` and `NOTICE.md`: the entity disclosure verbatim, no price, no
+> schedule, and the licence check.
+>
+> **What to upload** (DaaS `RUNBOOK.md`, step 3):
+> - the 12 area folders of `refresh-2026-12-16/`;
+> - at the top, this folder's `README.md` and `NOTICE.md`.
+>
+> Upload neither of these:
+> - `refresh-2026-12-16/refresh.log`, which is the build's own record;
+> - anything from `data/`, which is the 2026-07-30 build (v1.0, 6 areas).
+>
+> Each area's `free/` folder holds a 5-row sample (60 rows in all), in case the listing offers sample data.
+>
+> **Written for AWS Data Exchange and superseded:**
+> - `UPLOAD-RUNBOOK.md`, `offers.md` and `LISTING-DRAFT-2026-10-20.md`;
+> - the v1.0 staging folder `refresh-2026-10-21/`.
+>
+> **Contact.** The buyer texts give `trevor@trevorobeyinc.com`: `README.md`, `NOTICE.md`, the long description
+> below and the DaaS `usage-instructions.md`. The October listing copy chose
+> `support@trevorobeyinc.com` for the Support contact field, because AWS shows that address publicly and asks for a
+> managed alias, not a personal inbox. Make the two agree before you submit.
+>
+> **After a later refresh,** run `scripts/refresh-graveyard-feeds.sh`, then update from the new `summary.json`
+> files:
+> - the tables in `README.md` and in the long description;
+> - the dates in `README.md` and `NOTICE.md`.
 
 ---
 
-## Product name
+## Product title
 
 `Trial Graveyard Feed - Stopped Clinical Trials with Sponsor Stop Reasons` (72 characters)
 
-If each tier is its own product (tier ladder, 2026-10-20), append the tier, e.g.
-`Trial Graveyard Feed - Professional`. `[DECIDE]` launch scope.
-
-## Short description (188 characters, plain ASCII)
+## Short description (214 characters, plain ASCII)
 
 ```text
-Stopped clinical trials (terminated, withdrawn, suspended) by therapeutic area, each with the sponsor's own stated stop reason and a link to its ClinicalTrials.gov record. No PHI. Monthly.
+Stopped clinical trials (terminated, withdrawn, suspended) in 12 therapeutic areas from ClinicalTrials.gov, with the sponsor's stop reason where stated, a rule-based reason code, lead sponsor, dates and enrollment.
 ```
 
-## Categories (AWS allows two)
+## Categories
 
 Healthcare · Life Sciences
 
 ## Support contact
 
-`support@trevorobeyinc.com`. AWS shows this address publicly and asks for a managed alias, not a
-personal inbox. Send it one test message first to confirm it still lands in Gmail.
+See the contact note above.
 
 ## Logo
 
-`01-brand-system/logo-300x150-transparent-inc.png` (PNG, 300 x 150). AWS accepts .png, .jpg and
-.jpeg.
+`01-brand-system/logo-300x150-transparent-inc.png` (PNG, 300 x 150).
 
-## Sensitive information setting
+## Data-handling disclosure
 
-**Option 1: "No personal data that is not otherwise publicly available, and no sensitive
-categories of information."** Rows are trial-level registry facts. They contain no person: no
-investigator, site staff or patient fields, only NCT IDs, titles, status, phase and the sponsor's
-stop reason.
+The DaaS data-handling disclosure is `../../../03-platforms/aws-marketplace-daas/data-handling.md`. The feed holds:
+- no patient-level data and no personal health information;
+- some individuals' names, as the public registry shows them. In v1.1, `lead_sponsor` names a person for two trials
+  (class `INDIV`), and at least four stop reasons name a doctor.
+
+So a sentence saying the feed holds no personal data at all would not be true.
 
 ---
 
-## Long description (Markdown; paste everything inside the fence)
+## Long description (4,929 characters; Markdown; paste everything inside the fence)
 
 ```markdown
-The Trial Graveyard Feed lists stopped clinical trials (terminated, withdrawn or suspended) from ClinicalTrials.gov, with one data set per therapeutic area. For each trial it gives the sponsor's own stated reason for stopping, quoted verbatim, or an explicit "(none stated by sponsor)". A reason is never inferred, summarized or invented. Every row carries the NCT ID, title, status, phase and a ClinicalTrials.gov study link, and an included citation index ties every row to its public record.
+The Trial Graveyard Feed lists the clinical trials that ClinicalTrials.gov records as terminated, withdrawn or suspended, in 12 therapeutic areas. For each trial it gives:
+- the sponsor's own stated reason for stopping, as the registry gives it, with the field left empty where the sponsor gave none;
+- a stop-reason code derived from that text by fixed rules;
+- the lead sponsor and its class, the start and completion dates, and the enrollment;
+- the conditions and the interventions;
+- whether results are posted;
+- a link to the trial's ClinicalTrials.gov record.
 
-The feed is rendered deterministically from public registry data: no model writes any of it. Use it to see which development paths others have already abandoned, and why, before you fund, license or design a program in the same space.
+Every value is rendered by code, from the registry's records or from the feed's own documented additions: no language model writes, summarizes or infers any of it. Use it to see which development paths others have already stopped, and the reasons they gave, before you fund, license or design a program in the same space.
 
-### Coverage (revision of 2026-10-21)
+### Coverage (revision processed 2026-12-16)
 
-| Therapeutic area (condition query) | Stopped trials | Census | With a sponsor-stated reason |
-|---|---|---|---|
-| Alzheimer disease | 435 | complete | 373 (86%) |
-| amyotrophic lateral sclerosis | 116 | complete | 105 (91%) |
-| glioblastoma | 389 | complete | 351 (90%) |
-| idiopathic pulmonary fibrosis | 78 | complete | 71 (91%) |
-| multiple sclerosis | 393 | complete | 336 (85%) |
-| non-small cell lung cancer | 1,417 | complete | 1,267 (89%) |
-| nonalcoholic steatohepatitis | 154 | complete | 141 (92%) |
-| pancreatic cancer | 745 | complete | 691 (93%) |
-| Parkinson disease | 415 | complete | 373 (90%) |
-| prostate cancer | 1,051 | complete | 962 (92%) |
-| sickle cell disease | 180 | complete | 173 (96%) |
+| Therapeutic area (condition query) | Stopped trials | Census | With a stated reason | Of those, coded |
+|---|---|---|---|---|
+| Alzheimer disease | 440 | complete | 378 (85.9%) | 318 (84.1%) |
+| amyotrophic lateral sclerosis | 116 | complete | 105 (90.5%) | 83 (79.0%) |
+| breast cancer | 2,052 | complete | 1,828 (89.1%) | 1,546 (84.6%) |
+| glioblastoma | 395 | complete | 357 (90.4%) | 303 (84.9%) |
+| idiopathic pulmonary fibrosis | 79 | complete | 72 (91.1%) | 65 (90.3%) |
+| multiple sclerosis | 396 | complete | 339 (85.6%) | 286 (84.4%) |
+| non-small cell lung cancer | 1,432 | complete | 1,282 (89.5%) | 1,114 (86.9%) |
+| nonalcoholic steatohepatitis | 156 | complete | 143 (91.7%) | 130 (90.9%) |
+| pancreatic cancer | 759 | complete | 705 (92.9%) | 595 (84.4%) |
+| Parkinson disease | 426 | complete | 384 (90.1%) | 325 (84.6%) |
+| prostate cancer | 1,066 | complete | 977 (91.7%) | 814 (83.3%) |
+| sickle cell disease | 184 | complete | 177 (96.2%) | 144 (81.4%) |
+| All 12 areas | 7,501 rows (7,058 distinct trials) | 12 of 12 complete | 6,747 (89.9%) | 5,723 (84.8%) |
 
-"Complete" means every stopped trial ClinicalTrials.gov counted for that condition query on the revision date was retrieved.
+"Complete" means the feed retrieved every terminated, withdrawn and suspended trial that ClinicalTrials.gov counted for that condition query on the processing date. The registry matches on condition terms, so:
+- an area includes multi-condition and basket trials that list the term;
+- a different name for the same disease can return a different set.
 
-### How rows are selected
+A trial that matches more than one area appears in each of those areas' files, so deduplicate on `nct_id` when you combine areas.
 
-Each area is the registry's answer to one condition query, shown in the table. The registry matches on condition terms, so an area includes multi-condition and basket trials that list the term, and a different name for the same disease can return a different set. A trial that matches more than one area appears in each of those areas' data sets; `nct_id` is unique within an area, so deduplicate on `nct_id` when you combine areas.
+### What each area contains
 
-### What each area's data set contains
+- `register.csv`: one row per stopped trial, in 22 columns: the NCT number, title, status and phase; the stop reason and its codes; the sponsor, dates and enrollment; the conditions and interventions; the results flag; the study link, the area and the `as_of` date.
+- `citation-index.csv`: the NCT provenance trail. Every `nct_id` in the register appears in it exactly once.
+- `data-dictionary.md`: every column, the stop-reason codes, and every change the feed makes to the registry's data.
 
-- `register.csv`: one row per stopped trial, with the columns `nct_id, title, overall_status, phase, why_stopped, protocol_versions, most_amended_modules, amendment_risk_band, history_first, history_last, study_url, indication, as_of`
-- `citation-index.csv`: the NCT provenance trail; every `nct_id` in the register appears exactly once
-- `data-dictionary.md`: column definitions
+Rows are in NCT-number order, so two revisions can be compared row by row.
 
-The protocol-history columns (`protocol_versions` through `history_last`) are empty in the current revision because ClinicalTrials.gov does not currently serve change history to this feed. They stay in the schema so a later revision can fill them without a schema change.
+### Stop-reason codes
 
-### Updates
+There are 14 categories, among them safety, efficacy, enrollment, funding and sponsor decisions. Fixed rules (rules version 1.0) assign them by reading the sponsor's own words, and a reason named only to deny it does not count. In this revision, 84.8% of the trials with a stated reason carry a code. The sponsor's text stays in every row as the evidence for its code.
 
-A new revision is published monthly. Each revision is a full re-pull of every area, stamped with its `as_of` date: newly stopped trials are added, and trials whose registry records changed can drop out. Row order follows the registry's response order and is not stable between revisions, so key on `nct_id`, not on row position.
+### How you receive it
 
-### Data source and use
+1. After you subscribe, choose Set up your account to register.
+2. Your AWS account is then given read access to the feed's Amazon S3 bucket.
 
-Sourced only from public-domain ClinicalTrials.gov records (U.S. NIH / National Library of Medicine). Trial-level facts only: no PHI and no individually identifiable patient data.
+The bucket uses Requester Pays: your account pays the standard Amazon S3 request and data transfer charges for what it downloads. Each revision is a complete re-pull of every area, labelled with its `as_of` date.
 
-Research and informational use only. Not clinical decision support; not for diagnosis, treatment or any patient-care decision. Each row reflects the public registry record as of its `as_of` date, and the registry may update or withdraw records afterwards.
+### Data source and changes
 
-Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. Contact: support@trevorobeyinc.com · https://trevorobeyinc.com
+Source: ClinicalTrials.gov, the clinical study registry of the U.S. National Library of Medicine. The feed changes the registry's data only in the ways its data dictionary and NOTICE list: the fields above, NCT-number order, documented text clean-up, joined lists without repeats, and the added codes, study link, area and date.
+
+Protocol change history is not included. The feed holds trial-level facts only, with no patient-level data and no personal health information. It is not affiliated with, or endorsed by, ClinicalTrials.gov or the National Library of Medicine.
+
+Research and informational use only. Not clinical decision support, and not for diagnosis, treatment or any patient-care decision. Each row reflects the public registry record as of its `as_of` date, and the registry may update or withdraw records afterwards.
+
+Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. Contact: trevor@trevorobeyinc.com · https://trevorobeyinc.com
 ```
-
-> **Breast cancer is not in the table above.** It hit the build's 2,000-record safety cap: 2,000 of
-> the 2,034 stopped trials ClinicalTrials.gov counted, so it is not a complete census. `[DECIDE]`:
-> hold it out of v1 (the table stays as is and Professional lists 11 areas), or ship it with this
-> row added: `| breast cancer | 2,000 of 2,034 | partial | 1,780 (89%) |`.
-
----
-
-## What this tier includes (one block per product, appended to the long description)
-
-`[DECIDE]` which of these are submitted first. Row counts are paid rows; "distinct" removes trials
-shared between areas.
-
-**Free Sample.** The first 5 rows of every area in the paid tiers (identical schema), each area's
-data dictionary and its sample notice. One-time sample, no monthly updates. 55 rows for 11 areas
-(60 with breast cancer). For evaluating format and quality before subscribing.
-
-**Essentials.** 6 areas: glioblastoma, pancreatic cancer, Alzheimer disease, amyotrophic lateral
-sclerosis, sickle cell disease, idiopathic pulmonary fibrosis. 1,943 rows (1,928 distinct trials).
-Monthly revisions.
-
-**Professional.** Every covered area: 11 areas, 5,373 rows (5,160 distinct trials), or 12 areas,
-7,373 rows (6,937 distinct), if breast cancer ships. Monthly revisions.
-
-**Enterprise.** Not submitted until the Parquet files it promises exist (tier ladder, 2026-10-20).
-No copy is written for it yet, so the listing never promises something that isn't built.
 
 ---
 
 ## Words this listing must not use
 
-- **"All" or "complete" for an area without its census row.** Breast cancer is partial.
-- **The amendment-risk band** as a feature. Selling it has been paused since 2026-10-08, and
-  every row in this revision is UNKNOWN.
-- **Parquet, Athena-ready or Snowflake-ready.** Not built.
-- **"Reproducible month-over-month diffs."** Row selection follows the registry's own order, and
-  each revision is a fresh full pull.
+- **A price, or a figure that reads as one.** The price is yours, in `OFFERINGS.md`.
+- **A refresh schedule.** None is promised (decision sheet item 10).
+- **"All" or "complete" without the condition-query qualifier.** Completeness holds for the term queried, not for
+  every name of a disease.
+- **The amendment-risk band or the protocol-churn columns.** Both were removed in v1.1.
+- **Parquet, Athena-ready or Snowflake-ready.** None of these is built.
+- **"No personal data".** The registry's public sponsor and stop-reason fields can name an individual. Say "no
+  patient-level data".
