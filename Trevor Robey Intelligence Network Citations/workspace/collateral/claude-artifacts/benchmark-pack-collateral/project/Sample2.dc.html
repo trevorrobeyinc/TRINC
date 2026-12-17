@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trial Design Benchmark Pack, ALS sample, sections 5 to 10</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap">
+<style>
+html,body{margin:0;background:#0a0a0f}
+a{color:#4a90d9;text-decoration:none}a:hover{color:#5da0e9}
+.doc{width:816px;box-sizing:border-box;padding:72px;background:#0a0a0f;color:#e8e8ec;font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+:where(.doc *){box-sizing:border-box;margin:0;padding:0}
+.head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #1e1e2a;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px;color:#e8e8ec}
+.wordmark{font-weight:700;font-size:12px;letter-spacing:.24em}
+.head-r{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#8888a0}
+.banner{border:1px solid #1e1e2a;border-left:2px solid #4a90d9;padding:10px 16px;font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.5;margin:36px 0 28px}
+.banner:first-of-type{margin-top:0}
+h1{font-size:30px;font-weight:700;line-height:1.2;text-wrap:balance;margin-bottom:16px}
+h2{font-size:19px;font-weight:700;line-height:1.35;margin:40px 0 12px;text-wrap:balance}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-weight:500;color:#4a90d9}
+.banner + h2{margin-top:0}
+p{margin-bottom:10px;text-wrap:pretty}
+strong{font-weight:600}
+.meta{font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.7;margin-bottom:20px}
+.meta p{margin:0}
+.intro{font-size:13px;color:#8888a0}
+.list{list-style:none;margin-bottom:12px}
+.list li{position:relative;padding-left:18px;margin-bottom:6px}
+.list li::before{content:"–";position:absolute;left:0;color:#4a90d9}
+code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:#12121a;border:1px solid #1e1e2a;padding:0 3px}
+.q{background:#12121a;border:1px solid #1e1e2a;padding:16px 20px;margin:4px 0 16px}
+.q p:last-child,.q .list:last-child,.q .list li:last-child{margin-bottom:0}
+.q code{background:#0a0a0f}
+.wide{margin:8px -32px 20px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#12121a;border:1px solid #1e1e2a;font-size:12.5px;line-height:1.45}
+.t caption{caption-side:top;text-align:left;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8888a0;padding:0 0 8px}
+.t thead th{text-align:left;vertical-align:bottom;font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:12px;line-height:1.35;letter-spacing:.5px;text-transform:uppercase;color:#8888a0;padding:9px 6px;border-bottom:1px solid #1e1e2a}
+.t tbody th{text-align:left;vertical-align:top;font-weight:400;padding:7px 6px;border-bottom:1px solid #1e1e2a}
+.t td{vertical-align:top;padding:7px 6px;border-bottom:1px solid #1e1e2a}
+.t tbody tr:last-child > *{border-bottom:none}
+.t .c{font-family:"IBM Plex Mono",monospace;font-size:12px}
+.t thead th.r,.t .r,.t.design tr > :nth-child(8){text-align:right}
+.price-line{font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.7;margin-bottom:14px}
+.legal{font-size:12px;color:#8888a0;margin-bottom:6px}
+</style>
+</helmet>
+<div class="doc" data-export="">
+  <p class="banner"><strong>SAMPLE — excerpt from an internal proof run on 2026-11-04, not a client deliverable.</strong></p>
+
+  <h2><span class="n">5.</span> Narrative report — excerpt</h2>
+  <p>The narrative report is written by the engine's language models from the evidence the run retrieved. The gate checks the identifiers it cites against that evidence; it does not check the prose (sections 6 and 10). Where the run found nothing to cite, the report says so in place: it carries five "[no verifiable citation found in the retrieved evidence]" markers rather than a reference (tallied for this sample). The three passages below are reproduced word for word, citations included, and shortened only where marked […]. In the first, the report wraps each NCT id in note-link brackets ([[…]]); those brackets are left out here, and nothing else is changed.</p>
+  <div class="q">
+    <p>Of the 20 retrieved programs, <strong>13 are INDUSTRY-sponsored</strong> and <strong>7 are OTHER (academic / individual investigator)</strong>.</p>
+    <ul class="list">
+      <li><strong>INDUSTRY (13):</strong> Prilenia (NCT07322003), Shanghai Zhimeng Biopharma (NCT07082192), Coya Therapeutics (NCT07161999), Rapa Therapeutics (NCT04220190), Amylyx Pharmaceuticals (NCT05619783 and NCT04516096), Shionogi (NCT05568615 and NCT04577404), Ferrer Internacional (NCT05178810), Ionis Pharmaceuticals (NCT04768972), Biogen (NCT04856982), Corestemchemon (NCT04745299), and AB Science (NCT03127267).</li>
+      <li><strong>OTHER (7):</strong> Merit E. Cudkowicz, MD sponsors five […] trials (NCT07410806, NCT05842941, NCT05740813, NCT05136885, NCT04615923); the Universidade Federal do Rio Grande do Norte (NCT06719947) and the Mario Negri Institute for Pharmacological Research (NCT06126315) each sponsor one.</li>
+    </ul>
+  </div>
+  <div class="q">
+    <p><strong>Five single-group open-label records carry no control arm and no masking (NONE):</strong> the Rapa Therapeutics autologous T-stem-cell program (NCT04220190), the two Amylyx AMX0035 programs (NCT05619783, NCT04516096), and the two Shionogi MT-1186 programs (NCT05568615, NCT04577404). These are safety/tolerability-oriented designs rather than controlled efficacy trials […]</p>
+  </div>
+  <div class="q">
+    <p>The 2026 <em>JAMA</em> ALS reference (PMID: 42348198; doi: 10.1001/jama.2026.9755) is listed in the European PMC live results but returned without abstract in this retrieval; its content could not be used to supplement the mortality endpoint precedent. [DATA LIMITATION: abstract not retrieved for PMID: 42348198.]</p>
+  </div>
+  <p>The first two passages can be checked against the benchmark CSV, NCT by NCT. The sponsors and sponsor classes in the first, and the sponsors and design fields in the second, match the CSV for every NCT id named (checked for this sample); drug names are not CSV fields. Every identifier in the three passages is listed as VERIFIED in the run's reproducibility manifest (section 6). VERIFIED means the identifier resolves in its registry. It does not confirm the sentence that cites it.</p>
+
+  <h2><span class="n">6.</span> Citation integrity — what was checked, and when</h2>
+  <table class="t" style="margin:8px 0 18px">
+    <thead>
+      <tr><th scope="col" style="width:38%">Check</th><th scope="col" style="width:38%">Result</th><th scope="col" style="width:24%">When</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Identifiers cited in the narrative report</th><td>38 (11 DOI · 20 NCT · 7 PMID)</td><td>At the gate, during the 2026-11-04 run</td></tr>
+      <tr><th scope="row">Found in the evidence retrieved during the run (grounded)</th><td>38 of 38 (ratio 1.0; the gate's minimum is 0.75), checked against the 101 identifiers extracted from that evidence</td><td>At the gate</td></tr>
+      <tr><th scope="row">Not found; tagged <code>[UNVERIFIED]</code> in the report</th><td>0</td><td>At the gate</td></tr>
+      <tr><th scope="row">Gate verdict · integrity grade</th><td>PASS · A</td><td>At the gate</td></tr>
+      <tr><th scope="row">Retraction screen (Crossref for DOIs, PubMed for PMIDs, with a DOI→PMID cross-check)</th><td>Checked: 11 DOIs and 7 PMIDs; retracted: 0</td><td>At the gate</td></tr>
+      <tr><th scope="row">Re-resolved against the issuing registry (ClinicalTrials.gov for NCT, NCBI E-utilities for PMID, Crossref for DOI)</th><td>38 VERIFIED · 0 UNRESOLVED · 0 UNCHECKED of 38 (NCT 20 of 20 · PMID 7 of 7 · DOI 11 of 11, tallied for this sample from the manifest's rows)</td><td>When the report was assembled, 2026-11-04, 12:54:28–12:54:32 UTC</td></tr>
+      <tr><th scope="row">Delivery decision</th><td>DELIVER</td><td>2026-11-04</td></tr>
+    </tbody>
+  </table>
+  <p><strong>What the gate covers.</strong> The gate grades the identifiers cited in the model-written narrative report against the evidence retrieved in that same run. Of the 38, 20 are the cohort's own NCT records (tallied for this sample by matching the manifest against the CSV): the narrative names them, and the run fetched them itself, so they are grounded automatically. The other 18 are literature identifiers (11 DOI, 7 PMID), and all 18 were found in the retrieved evidence.</p>
+  <p><strong>What carries no grade.</strong> The benchmark table and the graveyard memo are rendered from registry records with no language model, so they carry no citation-integrity grade of their own. The table's scope note in this run's <code>design-benchmark.md</code> says the grade "scores the narrative report's cited claims, and no identifier below was counted in it". For this run both halves of that note are wrong. The grade scores cited identifiers, not claims (see below). And all 20 of the table's NCT ids were counted in it, because the narrative cites them, as the table above shows. The note has since been corrected for new packs; it now reads: "The table itself is not graded. The grade in <code>citation-integrity.md</code> scores the identifiers the narrative report cites, not its claims; any NCT below that the narrative cites is counted in that grade." Every table and memo row links to its registry record, so each can be checked directly.</p>
+  <p><strong>What the checks cover, and what they don't.</strong> The gate confirms that a cited identifier was retrieved in the run. Re-resolution confirms that each identifier exists in its issuing registry, not that the source's conclusions are correct. A third check, added after this run was delivered, compares the author named beside a cited DOI or PMID with the registry record wherever that pairing can be read, and marks any mismatch in the report. This proof run predates it. None of the three checks the sentence around a citation, or how a source is characterized.</p>
+
+  <h2><span class="n">7.</span> Search coverage</h2>
+  <div class="q">
+    <p><strong>Coverage:</strong> 17 search(es) across 14 source(s) · 110 record(s) retrieved · 1 returned zero · 2 failed (source unreachable).</p>
+  </div>
+  <div class="wide">
+    <table class="t">
+      <thead>
+        <tr><th scope="col" style="width:31%">Source (as recorded)</th><th scope="col" style="width:33%">What it is</th><th scope="col" class="r" style="width:9%">Searches</th><th scope="col" class="r" style="width:9%">Records</th><th scope="col" class="r" style="width:9%">Zero-result</th><th scope="col" class="r" style="width:9%">Failed</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" class="c">ctgov_<wbr>design_<wbr>benchmark</th><td>ClinicalTrials.gov, Phase 3 cohort query</td><td class="c r">1</td><td class="c r">20</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">ctgov_<wbr>stopped_<wbr>trials</th><td>ClinicalTrials.gov, stopped-program query, as passed to the narrative roles</td><td class="c r">1</td><td class="c r">8</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">DOAJ_<wbr>search_<wbr>articles</th><td>Directory of Open Access Journals</td><td class="c r">1</td><td class="c r">6</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">europepmc_<wbr>preprints</th><td>Europe PMC preprints</td><td class="c r">1</td><td class="c r">6</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">EuropePMC_<wbr>search_<wbr>articles</th><td>Europe PMC articles</td><td class="c r">1</td><td class="c r">6</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">findTool</th><td>Tool-catalogue search; returns tool descriptions, not literature or trial records</td><td class="c r">1</td><td class="c r">10</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">obsidian_<wbr>prior_<wbr>research</th><td>The firm's own prior-research notes (context only)</td><td class="c r">2</td><td class="c r">6</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">openalex_<wbr>literature_<wbr>search</th><td>OpenAlex</td><td class="c r">1</td><td class="c r">8</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">opentargets_<wbr>disease_<wbr>intel</th><td>Open Targets Platform, disease evidence</td><td class="c r">1</td><td class="c r">9</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">PubMed_<wbr>search_<wbr>articles</th><td>PubMed</td><td class="c r">2</td><td class="c r">15</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">research_<wbr>memory_<wbr>priors</th><td>The firm's own prior-research memory (context only)</td><td class="c r">1</td><td class="c r">0</td><td class="c r">1</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">search_<wbr>clinical_<wbr>trials</th><td>ClinicalTrials.gov search</td><td class="c r">1</td><td class="c r">10</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">sec_<wbr>edgar_<wbr>disclosures</th><td>SEC EDGAR filing search (filing metadata)</td><td class="c r">1</td><td class="c r">6</td><td class="c r">0</td><td class="c r">0</td></tr>
+        <tr><th scope="row" class="c">SemanticScholar_<wbr>search_<wbr>papers</th><td>Semantic Scholar</td><td class="c r">2</td><td class="c r">0</td><td class="c r">0</td><td class="c r">2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The ledger is rendered with no language model, straight from the run's search log, and it records zero-result and failed searches rather than hiding them. <strong>Both Semantic Scholar searches failed.</strong> The ledger classes a failure as a transport error (timeout, rate limit or outage), so it is inconclusive: it is not evidence that no relevant papers exist, and Semantic Scholar contributed nothing to this run. The two prior-research sources and the SEC filing search are used only as context and cannot ground a citation, and <code>findTool</code> returns tool descriptions. The 8 stopped-program records above are what the narrative roles were given; the memo in section 8 is rendered from the full registry walk for the condition term.</p>
+  <p><strong>Client runs leave this context out.</strong> This proof run was an internal run, and its prior-research read-back returned 6 records from the firm's own notes (the <code>obsidian_prior_research</code> row above). A client's order is run with the engine's customer-run setting, which turns off the prior-research read-back, the research-memory priors and memory ingest, and publication to the firm's notes. No earlier work is read into a client's run, and nothing from it reaches a later one. The order form says the same.</p>
+
+  <p class="banner"><strong>SAMPLE — excerpt from an internal proof run on 2026-11-04, not a client deliverable.</strong></p>
+
+  <h2><span class="n">8.</span> Graveyard memo — excerpt</h2>
+  <p>The memo lists the programs registered for the condition term "amyotrophic lateral sclerosis" that were terminated, withdrawn or suspended. Each entry gives the stop reason the sponsor reported, or "(none stated by sponsor)" where there is none, never a filled-in reason, plus a link to the record. It records what each sponsor reported. The run recorded its retrieval as follows:</p>
+  <div class="q">
+    <p><strong>Complete retrieval for the ClinicalTrials.gov condition query "amyotrophic lateral sclerosis": 116 of 116 record(s).</strong></p>
+  </div>
+  <p>Tallied for this sample from the memo: of the 116 entries, 74 are terminated, 35 withdrawn and 7 suspended, and 11 read "(none stated by sponsor)". The memo covers every stopped study registered for the term, including observational studies and registries; 23 entries list no phase. 18 entries are Phase 3 or Phase 2/3, all of them terminated, and one of those 18 states no reason. The table shows 10 of the 18, chosen to show a range of stated reasons and listed in memo order. Titles and stop reasons are verbatim.</p>
+  <div class="wide">
+    <table class="t">
+      <thead>
+        <tr><th scope="col" style="width:14%">NCT</th><th scope="col" style="width:16%">Status · Phase</th><th scope="col" style="width:32%">Registered title</th><th scope="col" style="width:38%">Sponsor-stated stop reason</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT04248465">NCT04248465</a></th><td class="c">TERMINATED · PHASE3</td><td>An Efficacy and Safety Study of Ravulizumab in ALS Participants</td><td>The IDMC recommended the study be discontinued due to lack of efficacy with ravulizumab.</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT01016522">NCT01016522</a></th><td class="c">TERMINATED · PHASE3</td><td>Safety and Tolerability of the Ketogenic Diet in Amyotrophic Lateral Sclerosis (ALS)</td><td>(none stated by sponsor)</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT04569084">NCT04569084</a></th><td class="c">TERMINATED · PHASE3</td><td>Efficacy and Safety Study of Oral Edaravone Administered in Subjects With ALS</td><td>Futility was met.</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT04944784">NCT04944784</a></th><td class="c">TERMINATED · PHASE3</td><td>A Study to Evaluate the Efficacy and Safety of Reldesemtiv in Patients With Amyotrophic Lateral Sclerosis (ALS)</td><td>The DMC recommended the trial be discontinued due to futility following a planned second interim analysis.</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT01583088">NCT01583088</a></th><td class="c">TERMINATED · PHASE3</td><td>Early Stage Amyotrophic Lateral Sclerosis Phrenic Stimulation</td><td>in the absence of benefits and because of a statistically significant excess mortality in the group of patients receiving active stimulation.</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT00818389">NCT00818389</a></th><td class="c">TERMINATED · PHASE2/<wbr>PHASE3</td><td>Study to Investigate the Safety and Efficacy of Lithium in Volunteers With Amyotrophic Lateral Sclerosis (ALS)</td><td>NINDS DSMB recommended trial be terminated for futility after reviewing an interim analysis of 84 subjects.</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT00839033">NCT00839033</a></th><td class="c">TERMINATED · PHASE3</td><td>Evaluation of a Mechanical Device During Acute Respiratory Failure in Patients With Neuromuscular Disorders</td><td>No inclusion</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT06008249">NCT06008249</a></th><td class="c">TERMINATED · PHASE3</td><td>Platform Trial to Assess the Efficacy of Multiple Drugs in Amyotrophic Lateral Sclerosis (ALS)</td><td>The planned interim analysis showed no survival benefit of taking the drug when compared with placebo.</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT05193994">NCT05193994</a></th><td class="c">TERMINATED · PHASE3</td><td>Triumeq in Amyotrophic Lateral Sclerosis</td><td>A planned interim analysis resulted in the recommendation that the trial be stopped. The results showed no benefit of Triumeq for people with ALS compared with placebo on survival, the primary outcome measure.</td></tr>
+        <tr><th scope="row" class="c"><a href="https://clinicaltrials.gov/study/NCT05866926">NCT05866926</a></th><td class="c">TERMINATED · PHASE3</td><td>Study to Investigate the Long-term Safety of FAB122 in Patients With Amyotrophic Lateral Sclerosis</td><td>After the analysis of the main ADORE study it is concluded that there is no clinical benefit for the patients.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">9.</span> What the full pack contains</h2>
+  <p>The full pack is one sealed ZIP, handed over manually, with these files:</p>
+  <ul class="list">
+    <li><code>report.md</code>: the full narrative report, with its closing citation summary. An identifier not found in the run's evidence is tagged <code>[UNVERIFIED]</code> inline; this run had none.</li>
+    <li><code>design-benchmark.md</code> and <code>design-benchmark.csv</code>: all 20 programs with the structure summary. The CSV adds each program's start date and record link.</li>
+    <li><code>fact-table.md</code> and <code>fact-table.json</code>: the benchmarked programs counted by phase, status, sponsor class, design, enrollment type and primary endpoint, each count with its denominator and the programs behind it, computed from the registry records with no language model. Added to the pack after this proof run, so this excerpt quotes none of it.</li>
+    <li><code>graveyard-memo.md</code>: all 116 stopped-program entries for the condition term, each with the sponsor's stated stop reason or "(none stated by sponsor)" and a record link. Its closing section states that protocol version history was not available for this run, so the memo gives no protocol-change signal.</li>
+    <li><code>tables.csv</code>: an index of the 38 cited identifiers with type and context.</li>
+    <li><code>citation-integrity.md</code>: the graded Citation Integrity &amp; Provenance ledger.</li>
+    <li><code>search-coverage.md</code>: every search the research roles ran and what each returned, zero results and failures included.</li>
+    <li><code>reproducibility-manifest.md</code> and <code>reproducibility-manifest.json</code>: for every cited PMID, NCT and DOI, the re-resolution status, HTTP code, resolved URL and UTC timestamp.</li>
+    <li><code>checksums.txt</code>: SHA-256 checksums for the files above.</li>
+  </ul>
+  <p>Nothing else goes in the ZIP: it is built from these files only, with a fresh <code>checksums.txt</code> covering exactly them.</p>
+
+  <p class="banner"><strong>SAMPLE — excerpt from an internal proof run on 2026-11-04, not a client deliverable.</strong></p>
+
+  <h2><span class="n">10.</span> Limits, stated plainly</h2>
+  <ul class="list">
+    <li><strong>The cohort is newest-first.</strong> The rule takes the most recent programs by registered start date: here 20 of 64 eligible. In this run 10 of the 20 are completed; the other 10 are recruiting (6) or active, not recruiting (4). 8 of the 20 enrollment figures are sponsor estimates, and 9 of the 20 primary completion dates fall after the 2026-11-04 run date, so those are the sponsor's planned dates (all tallied for this sample from the pack's CSV). The cohort shows current design practice; it is not a set of programs that have all read out.</li>
+    <li><strong>Registry fields are the sponsor's own entries</strong> as of the retrieval date. Endpoint names are grouped by their text, ignoring only case and spacing, so one endpoint can appear under several spellings.</li>
+    <li><strong>Comparable means registered for the same condition term at Phase 3 or Phase 2/3.</strong> The pack takes one indication, so the cohort is not filtered by mechanism, modality or line of therapy. This cohort mixes 15 randomized, parallel-group trials with five single-group studies whose primary endpoints are safety or feasibility, one of them a 15-participant study, NCT05568615 (tallied for this sample from the pack's CSV; the pack's summary gives the 15 randomized and the 15 parallel separately).</li>
+    <li><strong>The benchmark table and graveyard memo are not graded.</strong> No language model writes them, and every row links to its record. The grade covers only the identifiers cited in the narrative report; the 20 cohort NCT ids enter it only because the narrative names them.</li>
+    <li><strong>The narrative's prose is not graded; check it against the table.</strong> For example, the narrative states that 14 of 20 programs use ALSFRS-R as a primary or joint-primary endpoint. Its own endpoint table gives 10 for "ALSFRS-R total score or slope" and 4 for "ALSFRS-R slope + mortality event rate", and lists NCT04615923 in both rows. In the registry's primary-endpoint text, 9 of the 20 programs name ALSFRS-R (tallied for this sample). Where the narrative and the benchmark table differ, rely on the table: it is rendered directly from the registry records, with no language model.</li>
+    <li><strong>Re-resolution confirms that an identifier resolves to a real record in its registry.</strong> It does not confirm that the source's conclusions are right, or that the report characterizes them correctly.</li>
+    <li><strong>The retraction screen uses Crossref and PubMed.</strong> The Retraction Watch dataset is not used, so a retraction recorded only there would not be caught.</li>
+    <li><strong>Condition search is term-based.</strong> A different name for the same indication returns a different set, so the memo's completeness holds for the term queried, not for every name of the disease.</li>
+    <li><strong>Research artifact only.</strong> It is not medical, investment, legal or regulatory advice, and it is not validated for clinical decision support. No PHI is hosted, transmitted or processed.</li>
+  </ul>
+
+  <p class="banner"><strong>SAMPLE — excerpt from an internal proof run on 2026-11-04, not a client deliverable.</strong></p>
+
+  <p class="price-line">Trial Design Benchmark Pack · <strong>$4,950</strong> · Turnaround: 5 business days after the Agreed Question is confirmed · <a href="mailto:trevor@trevorobeyinc.com">trevor@trevorobeyinc.com</a> · <a href="https://trevorobeyinc.com">trevorobeyinc.com</a></p>
+  <p class="legal"><em>Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company.</em></p>
+  <p class="legal">Powered by TRINC.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":816,"height":6182}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

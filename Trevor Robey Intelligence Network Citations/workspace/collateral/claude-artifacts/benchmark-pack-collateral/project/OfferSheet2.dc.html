@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trial Design Benchmark Pack, offer sheet, page 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0;background:#0a0a0f}
+a{color:#4a90d9;text-decoration:none}a:hover{color:#5da0e9}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:48px 72px 40px;display:flex;flex-direction:column;background:#0a0a0f;color:#e8e8ec;font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+:where(.pg *){box-sizing:border-box;margin:0;padding:0}
+.head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #1e1e2a}
+.brand{display:flex;align-items:center;gap:12px;color:#e8e8ec}
+.wordmark{font-weight:700;font-size:12px;letter-spacing:.24em}
+.head-r{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#8888a0}
+.label{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#4a90d9}
+h1{font-size:44px;font-weight:700;line-height:1.15;letter-spacing:-0.01em;text-wrap:balance}
+h2{font-size:22px;font-weight:700;line-height:1.3}
+h2.h-sm{font-size:17px;font-weight:600;line-height:1.35}
+h3{font-size:16px;font-weight:600;line-height:1.4}
+.sec{display:flex;flex-direction:column;gap:10px}
+.lead{font-size:15px;line-height:1.6}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#12121a;border:1px solid #1e1e2a}
+.fact{padding:18px 22px;border-bottom:1px solid #1e1e2a}
+.fact:nth-child(odd){border-right:1px solid #1e1e2a}
+.fact.wide{grid-column:1 / -1;border-right:none;border-bottom:none}
+.fact dt{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8888a0}
+.fact dd{margin-top:6px;font-size:15px;line-height:1.45}
+.fact dd.price{font-family:"IBM Plex Mono",monospace;font-size:28px;font-weight:700;line-height:1.2;color:#4a90d9}
+.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+.list li{position:relative;padding-left:20px;font-size:14.5px;line-height:1.65}
+.list li::before{content:"–";position:absolute;left:0;color:#4a90d9}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#12121a;border:1px solid #1e1e2a;padding:0 4px}
+.panel{background:#12121a;border:1px solid #1e1e2a;padding:22px;display:flex;flex-direction:column;gap:14px}
+.panel code{background:#0a0a0f}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:#0a0a0f;border:1px solid #1e1e2a;padding:14px 10px;text-align:center}
+.stat-v{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:700;line-height:1.2;color:#4a90d9}
+.stat-l{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.4;letter-spacing:.5px;text-transform:uppercase;color:#8888a0;margin-top:6px}
+.close{display:flex;flex-direction:column;gap:10px;padding-top:20px;border-top:1px solid #1e1e2a}
+.contact{font-family:"IBM Plex Mono",monospace;font-size:13px}
+.legal{font-size:12px;line-height:1.6;color:#8888a0}
+.foot{margin-top:auto;display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid #1e1e2a;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#8888a0}
+</style>
+</helmet>
+<div class="pg" data-export="">
+  <header class="head">
+    <div class="brand">
+      <svg viewBox="0 0 140 64" fill="currentColor" aria-hidden="true" style="display:block;height:20px;width:auto"><rect x="0" y="0" width="64" height="12"></rect><rect x="26" y="12" width="12" height="52"></rect><rect x="76" y="0" width="12" height="64"></rect><rect x="88" y="0" width="40" height="12"></rect><rect x="116" y="12" width="12" height="24"></rect><rect x="88" y="24" width="40" height="12"></rect><polygon points="104,36 116,36 128,64 116,64"></polygon></svg>
+      <span class="wordmark">TREVOR ROBEY, INC.</span>
+    </div>
+    <a class="head-r" href="https://trevorobeyinc.com">trevorobeyinc.com</a>
+  </header>
+  <section style="padding-top:44px;display:flex;flex-direction:column;gap:20px">
+    <h2>What you get</h2>
+    <ul class="list">
+      <li><strong>Benchmark table (Markdown + CSV).</strong> One row per program, each linked to its ClinicalTrials.gov record, plus a structure summary in which every figure carries its own denominator. The table is rendered from the registry records with no language model.</li>
+      <li><strong>Fact table (Markdown + JSON).</strong> The benchmarked programs counted by phase, status, sponsor class, design, enrollment type and primary endpoint, each count with its denominator and the programs behind it. The counts are computed from the registry records with no language model.</li>
+      <li><strong>Narrative report.</strong> It sets the cohort against published evidence. Every cited identifier is checked against the evidence the run retrieved. Any identifier not found there is tagged <code>[UNVERIFIED]</code> in the report and listed in the citation-integrity ledger. A report below the grounded-citation floor does not ship.</li>
+      <li><strong>Citation index (CSV).</strong> <code>tables.csv</code> lists each identifier the narrative report cites, with its type and the text around it.</li>
+      <li><strong>Citation Integrity &amp; Provenance ledger.</strong> It shows grounded and unverified counts, the retraction screen (Crossref and PubMed) and the grade.</li>
+      <li><strong>Reproducibility manifest.</strong> Every cited PMID, NCT and DOI is re-resolved against its issuing registry when the report is assembled and marked VERIFIED, UNRESOLVED or UNCHECKED. Any UNRESOLVED identifier blocks delivery.</li>
+      <li><strong>Graveyard memo.</strong> For the condition term you name, it walks the registry's terminated, withdrawn and suspended programs, up to a 2,000-record cap, and states whether retrieval was complete. Each entry carries the sponsor's stated stop reason, or "(none stated by sponsor)", and a record link. If that registry query fails, the memo is left out rather than padded.</li>
+      <li><strong>Search-coverage ledger.</strong> It shows every search the research roles ran and what each returned, including searches that returned zero records.</li>
+      <li><strong>checksums.txt.</strong> It holds SHA-256 checksums for the bundle's files.</li>
+    </ul>
+  </section>
+  <footer class="foot"><span>Trial Design Benchmark Pack</span><span>Page 2 of 4</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":816,"height":1056}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

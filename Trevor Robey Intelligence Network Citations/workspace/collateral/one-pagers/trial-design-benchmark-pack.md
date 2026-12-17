@@ -10,6 +10,7 @@
 | **Turnaround** | 5 business days after the Agreed Question is confirmed |
 | **You send** | One indication, named exactly as you want it searched |
 | **You receive** | One sealed ZIP, handed over manually |
+| **To order** | trevorobeyinc.com/intake?offer=benchmark or trevor@trevorobeyinc.com |
 
 ## Who it is for
 
@@ -24,13 +25,14 @@ Comparative Phase 3 structure analysis vs **up to 20** comparable programs — a
 - **Benchmark table (Markdown + CSV).** One row per program, each linked to its ClinicalTrials.gov record, plus a structure summary in which every figure carries its own denominator. The table is rendered from the registry records with no language model.
 - **Fact table (Markdown + JSON).** The benchmarked programs counted by phase, status, sponsor class, design, enrollment type and primary endpoint, each count with its denominator and the programs behind it. The counts are computed from the registry records with no language model.
 - **Narrative report.** It sets the cohort against published evidence. Every cited identifier is checked against the evidence the run retrieved. Any identifier not found there is tagged `[UNVERIFIED]` in the report and listed in the citation-integrity ledger. A report below the grounded-citation floor does not ship.
+- **Citation index (CSV).** `tables.csv` lists each identifier the narrative report cites, with its type and the text around it.
 - **Citation Integrity & Provenance ledger.** It shows grounded and unverified counts, the retraction screen (Crossref and PubMed) and the grade.
-- **Reproducibility manifest.** Every cited PMID, NCT and DOI is re-resolved against its issuing registry at delivery and marked VERIFIED, UNRESOLVED or UNCHECKED. Any UNRESOLVED identifier blocks delivery.
+- **Reproducibility manifest.** Every cited PMID, NCT and DOI is re-resolved against its issuing registry when the report is assembled and marked VERIFIED, UNRESOLVED or UNCHECKED. Any UNRESOLVED identifier blocks delivery.
 - **Graveyard memo.** For the condition term you name, it walks the registry's terminated, withdrawn and suspended programs, up to a 2,000-record cap, and states whether retrieval was complete. Each entry carries the sponsor's stated stop reason, or "(none stated by sponsor)", and a record link. If that registry query fails, the memo is left out rather than padded.
 - **Search-coverage ledger.** It shows every search the research roles ran and what each returned, including searches that returned zero records.
 - **checksums.txt.** It holds SHA-256 checksums for the bundle's files.
 
-**Internal proof run (amyotrophic lateral sclerosis, 2026-11-04).** The run benchmarked 20 of 64 eligible Phase 3 programs (Phase 2/3 included). Its narrative report cited 38 identifiers (11 DOI, 20 NCT, 7 PMID; the 20 NCTs are the cohort's own records, which the run fetched itself and the narrative names), and all 38 were grounded in the evidence the run retrieved (ratio 1.0 against the 0.75 floor; grade A). None was flagged `[UNVERIFIED]`, and the retraction screen found no retracted paper. At delivery, all 38 resolved in their issuing registries (38 VERIFIED, 0 UNRESOLVED, 0 UNCHECKED in the reproducibility manifest). The graveyard memo covered 116 of 116 stopped-program records for the condition term. An ALS sample excerpt from this run is available on request.
+**Internal proof run (amyotrophic lateral sclerosis, 2026-11-04).** The run benchmarked 20 of 64 eligible Phase 3 programs (Phase 2/3 included). Its narrative report cited 38 identifiers (11 DOI, 20 NCT, 7 PMID; the 20 NCTs are the cohort's own records, which the run fetched itself and the narrative names), and all 38 were grounded in the evidence the run retrieved (ratio 1.0 against the 0.75 floor; grade A). None was flagged `[UNVERIFIED]`, and the retraction screen found no retracted paper. When the report was assembled, all 38 resolved in their issuing registries (38 VERIFIED, 0 UNRESOLVED, 0 UNCHECKED in the reproducibility manifest). The graveyard memo covered 116 of 116 stopped-program records for the condition term. An ALS sample excerpt from this run is available on request.
 
 ## How delivery works today
 
@@ -40,7 +42,11 @@ The ZIP is built from the deliverable files only, with a fresh checksums.txt cov
 
 ## How to order
 
-Email **trevor@trevorobeyinc.com** with the indication. Name it exactly as you want it searched, because registry condition search is term-based and a different name for the same disease returns a different set.
+Request it through the form at **trevorobeyinc.com/intake?offer=benchmark**, or email **trevor@trevorobeyinc.com** with the indication. Name it exactly as you want it searched, because registry condition search is term-based and a different name for the same disease returns a different set.
+
+## Citation-Audit SLA
+
+**Citation-Audit SLA**, refund-backed, on every deliverable. The buyer reports a defect within 30 days of delivery; we correct and redeliver within 15 business days; if the deliverable is still defective, we refund the full fee for the affected deliverable, and that refund is the sole remedy. The order form's Exhibit A, the refund policy, holds the definitions.
 
 ## Limits
 
@@ -48,7 +54,7 @@ Email **trevor@trevorobeyinc.com** with the indication. Name it exactly as you w
 - **Comparable means registered for the same condition term at Phase 3 or Phase 2/3.** The pack takes one indication, so the cohort is not filtered by mechanism, modality or line of therapy. The ALS proof-run cohort mixes 15 randomized, parallel-group trials with five single-group studies whose primary endpoints are safety or feasibility, one of them a 15-participant study (NCT05568615).
 - **The citation grade covers only the identifiers cited in the narrative report.** The benchmark table and the graveyard memo are grounded by construction and are not graded. The cohort's NCT ids do enter the grade when the narrative cites them, as all 20 did in the proof run.
 - **The narrative is model-written and its prose is not graded.** Where the narrative and the benchmark table disagree, rely on the table: it is rendered directly from the registry records, with no language model.
-- **A grounded citation means the identifier was retrieved in the run; re-resolution means it resolves to a real record.** A third check at delivery compares the author named beside a cited DOI or PMID with the registry record, wherever that pairing can be read, and marks any mismatch in the report. None of them checks the sentence around a citation, or whether the source's conclusions are right or characterized correctly.
+- **A grounded citation means the identifier was retrieved in the run; re-resolution means it resolves to a real record.** A third check, run when the report is assembled, compares the author named beside a cited DOI or PMID with the registry record, wherever that pairing can be read, and marks any mismatch in the report. None of them checks the sentence around a citation, or whether the source's conclusions are right or characterized correctly.
 - **Research artifact only.** It is not medical, investment, legal or regulatory advice, and no PHI is hosted, transmitted or processed.
 
 ---

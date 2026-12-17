@@ -1,0 +1,26 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-17T08:59:53Z"},
+  "title": "Benchmark Pack sales collateral",
+  "launch": {"view": "canvas", "page": "offer-sheet"},
+  "pages": [
+    {"id": "offer-sheet", "name": "Offer sheet"},
+    {"id": "als-sample", "name": "ALS sample"}
+  ],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 816, "h": 1056, "title": "Offer sheet · page 1", "page": "offer-sheet"},
+    "OfferSheet2.dc.html": {"x": 896, "y": 0, "w": 816, "h": 1056, "title": "Offer sheet · page 2", "page": "offer-sheet"},
+    "OfferSheet3.dc.html": {"x": 1792, "y": 0, "w": 816, "h": 1056, "title": "Offer sheet · page 3", "page": "offer-sheet"},
+    "OfferSheet4.dc.html": {"x": 2688, "y": 0, "w": 816, "h": 1056, "title": "Offer sheet · page 4", "page": "offer-sheet"},
+    "Sample.dc.html": {"x": 0, "y": 0, "w": 816, "h": 3862, "title": "ALS sample · sections 1–4", "page": "als-sample", "print": "flow", "paper": "letter"},
+    "Sample2.dc.html": {"x": 896, "y": 0, "w": 816, "h": 6182, "title": "ALS sample · sections 5–10", "page": "als-sample", "print": "flow", "paper": "letter"}
+  },
+  "order": ["Main.dc.html", "OfferSheet2.dc.html", "OfferSheet3.dc.html", "OfferSheet4.dc.html", "Sample.dc.html", "Sample2.dc.html"],
+  "notes": {
+    "offer-title": {"x": 0, "y": -300, "text": "Trial Design Benchmark Pack · offer sheet, four Letter pages", "kind": "title1", "maxW": 3504, "page": "offer-sheet"},
+    "sample-title": {"x": 0, "y": -300, "text": "ALS sample · one document in two boards", "kind": "title1", "maxW": 1712, "page": "als-sample"}
+  },
+  "designSystems": [
+    {"title": "Trevor Robey, INC.", "namespace": "trinc", "artifact": "https://claude.ai/artifact/LLG47A6uXFB7txkpWJ9F2o", "version": "1797495905-074a", "copiedAt": "2026-12-17T08:59:53Z"}
+  ]
+}
