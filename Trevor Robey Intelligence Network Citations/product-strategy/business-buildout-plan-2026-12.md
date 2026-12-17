@@ -13,13 +13,19 @@
 > **Phase 2 restarted the same day.** You restarted the website work alongside the DaaS work. Phases 1 and 3
 > stay paused.
 
+> **Phase 2 done, and Phase 3 restarted, late on 2026-12-16.** Phase 2 was deployed and merged into main as
+> `9bf82d7e`, which you pushed. You then restarted Phase 3, re-scoped for Data as a Service: "merge it into main
+> and then follow the original parent's plan with the last phase in the design session idk if that ever started.
+> that's only if phase 2 is done and obviously phase 3 needs to match the SaaS migration since AWS data exchange
+> is shutting down". Phase 1 stays paused.
+
 ## The phases
 
 | Phase | What | State |
 |---|---|---|
 | 1 | An app made with Claude's app tool | **Paused** (2026-12-16). Brainstormed; your pick waits. |
-| 2 | The website, trevorobeyinc.com | **Restarted** (2026-12-16), alongside Phase 4. |
-| 3 | Design: a design system, sales collateral, a pitch deck, AWS and social visuals | **Paused** (2026-12-16). |
+| 2 | The website, trevorobeyinc.com | **Done** (2026-12-16): deployed, merged into main as `9bf82d7e` and pushed. |
+| 3 | Design: a design system, sales collateral, a pitch deck, AWS and social visuals | **Restarted** (2026-12-16, late), re-scoped for Data as a Service. |
 | 4 | AWS: the Trial Graveyard Feed on AWS Marketplace as Data as a Service | **First** (2026-12-16). Plan: [`03-platforms/aws-marketplace-daas/`](../03-platforms/aws-marketplace-daas/README.md). |
 
 Your answers (2026-12-16):
@@ -86,7 +92,7 @@ Each source stays in the repo, so the backup bundle and the Drive snapshot cover
 - **Done when:** you've used it, it passes `trinc-business:brand-check` if buyers will see it, and its source
   is committed.
 
-## Phase 2: trevorobeyinc.com (own session; paused and restarted 2026-12-16)
+## Phase 2: trevorobeyinc.com (own session; paused and restarted 2026-12-16; done the same day)
 
 Goal: make the live site sell what can be sold now. Nothing goes live until you approve it.
 
@@ -123,11 +129,13 @@ Goal: make the live site sell what can be sold now. Nothing goes live until you 
 - **Done when:** you've approved the deploy, the live pages match the branch, and the commit is merged and
   pushed.
 
-## Phase 3: design (own session, after Phase 2; paused 2026-12-16)
+## Phase 3: design (own session, after Phase 2; paused, then restarted late on 2026-12-16)
+
+Re-scoped for Data as a Service (DaaS): AWS Data Exchange (ADX) is closing, so nothing here names ADX.
 
 1. **The Design System** (`create_from_type`, slug `23336be2-ea67-47fa-abc1-ead8c645a326`). It holds:
    - a README;
-   - tokens: the seven colors, the type scale, spacing and radius;
+   - tokens: the seven colors and intake's error colour, the type scale, spacing and radius;
    - components with live previews: buttons, cards, data tables, citation-ID chips, and the TR monogram with
      its five variants;
    - assets: the logo PNGs in `01-brand-system/`.
@@ -135,25 +143,40 @@ Goal: make the live site sell what can be sold now. Nothing goes live until you 
    It's built from `brand-system.md` and the live site's CSS. Where they disagree, the live CSS wins and the
    docs get corrected. `brand-system.md` also names a Figma file as the source of truth (April 2026). The
    repo's note about that file, `figma-reference.md`, was never filled in. The session asks you whether the
-   Claude design system replaces the Figma file.
+   Claude design system replaces the Figma file. You answered on 2026-12-17: it does, and the Figma file is
+   kept as history (`01-brand-system/figma-reference.md`).
+   - **DaaS:** its surfaces list names the AWS Marketplace seller profile and the feed's DaaS listing, and
+     `brand-system.md`'s "AWS Data Exchange seller profile" line is corrected with it.
+   - The engine `CLAUDE.md`'s Brand Identity line names Inter and SF Mono/Fira Code, but the live CSS is IBM
+     Plex: it is corrected too.
 2. **Sales collateral** (Design type, with PDF exports): the Trial Design Benchmark Pack offer sheet
    (`workspace/collateral/one-pagers/trial-design-benchmark-pack.md`) and its ALS sample
    (`workspace/collateral/samples/trial-design-benchmark-sample-als.md`). The session runs
    `trinc-engineering:deliverable-preflight` on the sample. The Failed Trial Archaeology sheet stays on hold,
-   as `STATUS.md` says.
+   as `STATUS.md` says. The site sells Archaeology in `OFFERINGS.md`'s wording, your informed choice of
+   2026-12-16, so the Phase 2 audit's finding 3 stays open on purpose.
 3. **Pitch deck** (Slides, slug `3e9dc3d6-8a10-4143-ac0b-5af4f2b03a61`): the problem, how the citation check
    works, the proven SKU with its `OFFERINGS.md` price, a sample excerpt, and how to buy. The tagline and the
    elevator line appear word for word.
-4. **AWS and social visuals** (Design type): product images for the AWS listing (Phase 4 uses them), a
-   LinkedIn banner, and Google Business Profile images. These are profile images only: `STATUS.md` says no
-   social channel gets switched on before the first sale.
+   - **DaaS:** how to buy is the direct route: the `/intake` form, the turnaround `OFFERINGS.md` states, then
+     one sealed ZIP handed over.
+   - The feed appears only as the site words it: "Being listed on AWS Marketplace as Data as a Service; not
+     yet available to subscribe." No ADX, no feed price and no refresh schedule.
+4. **AWS and social visuals** (Design type), all of them profile images only: `STATUS.md` says no social
+   channel gets switched on before the first sale.
+   - **DaaS:** the images the feed's DaaS listing and the AWS Marketplace seller profile take, at the sizes
+     AWS's own pages give. You upload them in Partner Central at the DaaS runbook's step 4. They carry no price,
+     no "available" and no refresh schedule.
+   - A LinkedIn banner and Google Business Profile images.
+   - Optional: an og:image for trevorobeyinc.com, handed back unwired. Putting it on the site is a website
+     change, which you approve.
 
 - **Every piece:**
   - `brand-check` and `collateral-audit` pass;
   - PNG and PDF exports are rendered with the headless shell (no Dock icon) and kept in the repo;
   - each gets a signed commit, which you push.
-- **Done when:** you've reviewed all four in claude.ai, the checks pass and the exports are committed. **Then
-  Claude reminds you that the AWS work is next.**
+- **Done when:** you've reviewed all four in claude.ai, the checks pass, the exports are committed and the
+  branch is merged on your word.
 
 ## Phase 4: AWS, as Data as a Service (first since 2026-12-16)
 

@@ -1,0 +1,19 @@
+/* The TR lockups at four times their size on trevorobeyinc.com (mark 48px tall, 12px gaps, a 2px x 105px
+   accent bar, the wordmark at 13px). Rendered by workspace/collateral/claude-artifacts/render-exports.cjs. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@700&display=block");
+@page { margin: 0; }
+html, body { margin: 0; padding: 0; background: transparent; }
+.lockup { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 48px; }
+.lockup svg { display: block; width: 420px; height: 192px; }
+.lockup .bar { width: 420px; height: 8px; background: #4a90d9; }
+.lockup .wordmark {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-weight: 700;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em; /* the trailing letter-space after the full stop is not part of the mark */
+  white-space: nowrap;
+}
+.light { color: #e8e8ec; }
+.dark { color: #0a0a0f; }

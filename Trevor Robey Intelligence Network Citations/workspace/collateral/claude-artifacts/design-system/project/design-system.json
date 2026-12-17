@@ -1,0 +1,64 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {"v": 1, "at": "2026-12-17T08:23:22Z"},
+  "title": "Trevor Robey, INC.",
+  "namespace": "TRINC",
+  "libraries": [],
+  "sections": {},
+  "groups": ["Logos", "Legacy"],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "tr-monogram-light.svg",
+        "tr-monogram-dark.svg",
+        "tr-monogram-accent.svg",
+        "tr-favicon.svg",
+        "tr-lockup-accent-light.svg",
+        "tr-lockup-accent-dark.svg",
+        "tr-lockup-wordmark-light.svg",
+        "tr-lockup-wordmark-dark.svg",
+        "tr-lockup-accent-light.png",
+        "tr-lockup-accent-dark.png",
+        "tr-lockup-wordmark-light.png",
+        "tr-lockup-wordmark-dark.png"
+      ],
+      "files": {
+        "tr-monogram-light.svg": {"name": "tr-monogram-light.svg", "blob": "a7c62fc2ef020cf03a810b48dcff5053", "size": 505, "type": "image/svg+xml"},
+        "tr-monogram-dark.svg": {"name": "tr-monogram-dark.svg", "blob": "7d8e7a636d5ab744cc451f465f71e38e", "size": 505, "type": "image/svg+xml"},
+        "tr-monogram-accent.svg": {"name": "tr-monogram-accent.svg", "blob": "8a1d25c5bb3d6a19ba12ad7f2702eb52", "size": 505, "type": "image/svg+xml"},
+        "tr-favicon.svg": {"name": "tr-favicon.svg", "blob": "2ca875bb1cc8d8584d7912694e6428cb", "size": 476, "type": "image/svg+xml"},
+        "tr-lockup-accent-light.svg": {"name": "tr-lockup-accent-light.svg", "blob": "8cd941ad2918bbfcca5090c882402cd5", "size": 13520, "type": "image/svg+xml"},
+        "tr-lockup-accent-dark.svg": {"name": "tr-lockup-accent-dark.svg", "blob": "ebfe940da85954d28bd0c8bb426388a6", "size": 13445, "type": "image/svg+xml"},
+        "tr-lockup-wordmark-light.svg": {"name": "tr-lockup-wordmark-light.svg", "blob": "361486340cf8a44dcccf1f02942963c6", "size": 13362, "type": "image/svg+xml"},
+        "tr-lockup-wordmark-dark.svg": {"name": "tr-lockup-wordmark-dark.svg", "blob": "1aa8e003384a41a5d8fe307cb28ab105", "size": 13287, "type": "image/svg+xml"},
+        "tr-lockup-accent-light.png": {"name": "tr-lockup-accent-light.png", "blob": "a3bc7b975aebfdd5444bf12d82564650", "size": 9283, "type": "image/png"},
+        "tr-lockup-accent-dark.png": {"name": "tr-lockup-accent-dark.png", "blob": "4364442265c0e4bb3469defd2ba4972e", "size": 9430, "type": "image/png"},
+        "tr-lockup-wordmark-light.png": {"name": "tr-lockup-wordmark-light.png", "blob": "23bd413996ea105f56227da69c298c0f", "size": 8960, "type": "image/png"},
+        "tr-lockup-wordmark-dark.png": {"name": "tr-lockup-wordmark-dark.png", "blob": "5d3cb8484ebad79ab752b3e3a43cf57b", "size": 9108, "type": "image/png"}
+      }
+    },
+    "Legacy": {
+      "name": "Legacy",
+      "tile": "s",
+      "order": [
+        "logo-300x150-transparent.png",
+        "logo-300x150-transparent-inc.png"
+      ],
+      "files": {
+        "logo-300x150-transparent.png": {"name": "logo-300x150-transparent.png", "blob": "ae95e8d827110859de693c22a138bfd8", "size": 3391, "type": "image/png"},
+        "logo-300x150-transparent-inc.png": {"name": "logo-300x150-transparent-inc.png", "blob": "472885645df807b1a5b54717b5cd2455", "size": 2062, "type": "image/png"}
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {"readme": "project/README.md", "sections": []},
+  "lastChange": {
+    "by": "Trevor Robey",
+    "at": "2026-12-17T08:23:22Z",
+    "via": "GitHub · trevorrobeyinc/TRINC@9bf82d7e",
+    "note": "Built from the live site at main 9bf82d7e: colours, IBM Plex type styles, spacing and layout values, ten components with static previews, the cover, and the TR logos."
+  }
+}

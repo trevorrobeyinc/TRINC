@@ -1,36 +1,38 @@
-# Trevor Robey Inc — Brand System
+# Trevor Robey, INC. — Brand System
 
-**Last updated:** 2026-04-26
+**Last updated:** 2026-12-17, from the live CSS at main `9bf82d7e`
 **Live site:** https://trevorobeyinc.com
-**Figma source of truth:** https://www.figma.com/design/cAlmeot0lXqqcIDecpQjdO ("Trevor Robey Inc — Brand System", `trevorobeyinc-team` education-Pro)
+**Source of truth:** the live CSS of the three pages below. The Claude Design System "Trevor Robey, INC." (https://claude.ai/artifact/LLG47A6uXFB7txkpWJ9F2o, private to the operator) carries it as tokens, type styles and components, and replaces the Figma file of April 2026, which is kept as history (`figma-reference.md`).
 **Cloudflare Worker:** `shy-grass-fccd` (account `f3b10bacc7e94c72e445b078433aa1d4`)
-**Source HTML:** `/Users/trevorrobey/trevor-robey-inc-agents/workspace/collateral/landing-page/index.html`
+**Source HTML:** `workspace/collateral/landing-page/` in the engine folder: `index.html`, `intake.html` and `founder.html`
 
 ## Brand voice
 
-Technical · citation-dense · zero marketing hyperbole. Every claim maps to a verifiable identifier. Lead with verifiability, not AI.
+Technical · citation-dense · zero marketing hyperbole. Lead with what a reader can check (identifiers, counts, dates and the registry that confirmed them), and with verifiability, not AI. The rules for copy are in the Design System's README and the `trinc-business:brand-check` skill.
 
 Audience: senior pharma CI directors, biotech-fund quants, target-discovery scientists, boutique consultancies. They live in Bloomberg / Reuters / Eikon / Cortellis terminals — the brand mirrors that visual language.
 
 ## Color tokens
 
-CSS custom properties (live at `:root` in the source HTML). Same values are formalized as Figma Variables in the Brand Tokens collection.
+CSS custom properties, live at `:root` in the three pages. The Design System's `tokens.json` carries the same values, with each one's use and its measured contrast.
 
 | Token | Hex | Role |
 |---|---|---|
-| `--color-bg-base` | `#0a0a0f` | Page background |
-| `--color-surface-raised` | `#12121a` | Cards, panels |
-| `--color-border-subtle` | `#1e1e2a` | Dividers, hairlines |
-| `--color-text-primary` | `#e8e8ec` | Body text, primary content |
-| `--color-text-muted` | `#8888a0` | Captions, secondary metadata |
-| `--color-accent-primary` | `#4a90d9` | Links, CTAs, key data highlights |
-| `--color-accent-hover` | `#5da0e9` | Hover state on accent surfaces |
+| `--color-bg-base` | `#0a0a0f` | Page background, and the fill of inputs |
+| `--color-surface-raised` | `#12121a` | Cards, tiles and panels, always outlined in `--color-border-subtle` |
+| `--color-border-subtle` | `#1e1e2a` | Every hairline. It is 1.2:1 on the ground, so decoration only |
+| `--color-text-primary` | `#e8e8ec` | Headings, body text, the monogram and the wordmark (16.2:1) |
+| `--color-text-muted` | `#8888a0` | Secondary text, labels, table headers, notes and the legal block (5.7:1) |
+| `--color-accent-primary` | `#4a90d9` | Links, the primary button, step numbers, stat values, prices and the accent bar (5.9:1) |
+| `--color-accent-hover` | `#5da0e9` | Hover only |
+| `--color-error` | `#e74c3c` | A form field in error on `/intake`, beside a message that says what is wrong (5.2:1) |
+| `color-surface-selected` | `#13131e` | A selected radio card on `/intake`: a literal in `intake.html`, not a variable |
 
 Backwards-compat aliases (`--bg`, `--card`, `--text`, `--accent`, etc.) point at the formalized tokens so existing CSS keeps working.
 
 ## Typography
 
-**IBM Plex Sans** + **IBM Plex Mono** — both SIL Open Font License (free for commercial use). Loaded via Google Fonts CDN with `font-display: swap`:
+**IBM Plex Sans** for reading and **IBM Plex Mono** for anything a reader might copy or compare: identifiers, counts, prices, dates, labels and buttons. Both are under the SIL Open Font License (free for commercial use) and load from Google Fonts with `display=swap`. `index.html` and `founder.html` load:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,24 +40,32 @@ Backwards-compat aliases (`--bg`, `--card`, `--text`, `--accent`, etc.) point at
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 ```
 
+`intake.html` also loads Plex Mono 600, and the Design System's README adds Plex Mono 700 for new work.
+
 Fallback stack:
 - `--font-body`: `"IBM Plex Sans", "Inter", "Helvetica Neue", "Arial", sans-serif`
 - `--font-data`: `"IBM Plex Mono", "JetBrains Mono", "SF Mono", "Fira Code", "Consolas", monospace`
 
-Type scale (Figma Typography page):
+Type styles: the site's, named as in the Design System's `tokens.json`, which lists the rest (`step-number`, `button-label`, `table-head`, `stat-label`, `price-unit` and the form styles).
 
-| Token | Family | Style | Size / line | Letter-spacing | Use |
-|---|---|---|---|---|---|
-| `display` | Plex Sans | Bold | 48 / 56 | -0.96px | Hero |
-| `heading-1` | Plex Sans | SemiBold | 32 / 40 | -0.32px | Section titles |
-| `heading-2` | Plex Sans | SemiBold | 24 / 32 | -0.12px | Subsection |
-| `heading-3` | Plex Sans | Medium | 20 / 28 | 0 | Card titles |
-| `body-large` | Plex Sans | Regular | 18 / 28 | 0 | Lead paragraphs |
-| `body` | Plex Sans | Regular | 16 / 24 | 0 | Body |
-| `body-small` | Plex Sans | Regular | 14 / 20 | 0 | Captions, fine print |
-| `caption` | Plex Sans | Medium | 12 / 16 | +0.18px | Labels, all-caps |
-| `data-mono` | Plex Mono | Regular | 14 / 20 | 0 | Citation IDs (PMID, NCT, RxCUI) |
-| `code-mono` | Plex Mono | Regular | 13 / 18 | 0 | Code, source lists |
+| Style | Family | Size / line height | Weight | Use |
+|---|---|---|---|---|
+| `hero-title` | Plex Sans | 40px / 1.15 (28px under 768px) | 700 | The page's one h1 |
+| `section-title` | Plex Sans | 28px / 1.6 | 700 | A section's h2 |
+| `card-title` | Plex Sans | 17px / 1.6 | 600 | A card's h3 |
+| `panel-title` | Plex Sans | 15px / 1.6 | 600 | A data panel's h3 |
+| `lede` | Plex Sans | 17px / 1.7 (15px under 768px) | 400 | The hero paragraph and a section's lead |
+| `body-text` | Plex Sans | 15px / 1.6 | 400 | Running text |
+| `body-small` | Plex Sans | 14px / 1.6 | 400 | Card bodies and panel text |
+| `note-text` | Plex Sans italic | 13px / 1.6 | 400 | The note under a sample or a table |
+| `legal-text` | Plex Sans | 12px / 1.6 | 400 | The legal block |
+| `wordmark` | Plex Sans | 13px / 1.6, letter-spacing 0.24em | 700 | TREVOR ROBEY, INC. |
+| `label-caps` | Plex Mono | 11px / 1.6, letter-spacing 2px | 400 | Section and hero labels, in capitals |
+| `table-cell` | Plex Mono | 13px / 1.6 | 400 | Table cells and identifiers (PMID, NCT, DOI) |
+| `stat-value` | Plex Mono | 32px / 1.6 | 700 | A stat tile's number |
+| `price` | Plex Mono | 28px / 1.6 (22px under 480px) | 700 | A price, exactly as `OFFERINGS.md` states it |
+
+The scale this section used to show (a 48/56 display down to a 12/16 caption) is the Figma file's Typography page, which the site doesn't follow.
 
 ## Logo
 
@@ -81,43 +91,45 @@ Geometric, sharp 90° corners, single-color, monospace-style stem widths (vertic
 
 Renders cleanly at 16/32/48/64/128/256/1024 px. `fill="currentColor"` lets parents control color via CSS `color`.
 
-### Variants (Figma Logo page)
+### Variants
 
-1. **Primary** — white on dark (default for trevorobeyinc.com hero, dark surfaces)
-2. **Inverted** — dark on white (marketplace listings: Datarade, AWS, HuggingFace)
-3. **Wordmark** — TR mark + "TREVOR ROBEY INC" beneath in IBM Plex Sans Bold, letter-spacing 0.24em
-4. **Accent underline** — wordmark variant with a 2px `--color-accent-primary` data bar between mark and wordmark
+Files in [`logo/`](logo/README.md), whose README lists them. The two older PNGs in this folder,
+`logo-300x150-transparent.png` and `logo-300x150-transparent-inc.png`, are superseded.
+
+1. **Primary** — the mark in `--color-text-primary` on dark grounds (the default for trevorobeyinc.com and dark surfaces)
+2. **Inverted** — the mark in `--color-bg-base` on white or light grounds (marketplace listings: Datarade, AWS, HuggingFace)
+3. **Wordmark** — TR mark + "TREVOR ROBEY, INC." beneath in IBM Plex Sans Bold, letter-spacing 0.24em
+4. **Accent underline** — the wordmark variant with a 2px `--color-accent-primary` bar between mark and wordmark, as at the top of trevorobeyinc.com
 5. **Scale ladder** — verified renderings at 16, 32, 48, 64, 128 px
 
 ### Favicon
 
-Inline SVG `<link rel="icon" type="image/svg+xml">` data URL — geometric TR in `#4a90d9` on `#0a0a0f` square. Source in the production HTML head.
+Inline SVG `<link rel="icon" type="image/svg+xml">` data URL — geometric TR in `#4a90d9` on `#0a0a0f` square. Source in the production HTML head; a copy is `logo/tr-favicon.svg`.
 
 ## Logo usage rules
 
 - **Don't** rotate, skew, distort, or recolor outside the token palette.
 - **Don't** apply gradients, drop shadows, or rounded corners.
 - **Do** use `currentColor` so the SVG inherits parent text color cleanly.
-- **Do** preserve a clear-space margin equal to the height of the "T" top bar (12 units in the 140×64 viewBox = ~8.5% of mark height).
-- For marketplace listings that require a square logo: pad the 140×64 mark in a square frame with `--color-bg-base` background and 24-unit margin on top/bottom.
+- **Do** preserve a clear-space margin equal to the height of the "T" top bar (12 units of the 140×64 viewBox, about 19% of the mark's height).
+- Square logos (the AWS seller profile, the Google Business Profile): centre the mark with at least that clear space on every side. [`profile-images/`](profile-images/README.md) has them at the sizes each platform takes.
 
-## Spacing scale
+## Spacing, layout and corners
 
-`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64` (px). Sharp aesthetic — radii kept to 0–2 px max except favicon corner cap.
+The site's spacing values, in px: 4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48, 64, 72 and 96. The Design System's `tokens.json` says where each is used. Sections are padded 72 (48 under 768px). The content column is 1080px at most, with 24px gutters; leads run to 760px, and the hero title and the legal block to 680px. Every corner is square: the live pages set no border-radius anywhere.
 
 ## Deploy recipe
 
-Source-of-truth is the HTML at `/Users/trevorrobey/trevor-robey-inc-agents/workspace/collateral/landing-page/index.html`. Re-deploy:
+The source is `workspace/collateral/landing-page/` in the engine folder (`/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/`). A deploy is the operator's, after their approval. Copy the three pages:
 
 ```
-SRC=/Users/trevorrobey/trevor-robey-inc-agents/workspace/collateral/landing-page/index.html
-DST=/Users/myhome/trinc-landing-deploy/public/index.html
-cp "$SRC" "$DST"
+SRC="/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations/workspace/collateral/landing-page"
+cp "$SRC/index.html" "$SRC/intake.html" "$SRC/founder.html" /Users/myhome/trinc-landing-deploy/public/
 ```
 
 Then either:
 - **Dashboard upload**: https://dash.cloudflare.com/f3b10bacc7e94c72e445b078433aa1d4/workers/services/view/shy-grass-fccd/production → New deployment → drag the `trinc-landing-deploy` folder → Deploy
-- **Wrangler CLI**: `wrangler deploy --name shy-grass-fccd` (after `wrangler login`)
+- **Wrangler CLI**: `cd /Users/myhome/trinc-landing-deploy && npx --yes wrangler@4.172.1 deploy`. The folder's `wrangler.jsonc` names the worker `shy-grass-fccd`. The version is pinned because wrangler 4.173 and later need Node 22.19 or later (the engine `CLAUDE.md`, "Website").
 
 Cache propagates in ~30s. Verify with:
 
@@ -129,13 +141,16 @@ curl -sS https://trevorobeyinc.com | grep -c "IBM+Plex"     # must be 1
 
 ## Where to use this brand system
 
+- **trevorobeyinc.com**: the home page, `/intake` and `/founder`.
+- **Sales collateral and the pitch deck**: the Trial Design Benchmark Pack offer sheet and its ALS sample (US Letter; `workspace/collateral/one-pagers/` and `workspace/collateral/samples/`) and the deck (16:9; `workspace/collateral/pitch-deck/`). Their Claude sources are in `workspace/collateral/claude-artifacts/`.
+- **AWS Marketplace seller profile and the Trial Graveyard Feed's Data as a Service listing** (being prepared, not yet available to subscribe): the seller logo, the product logo and the three listing images in [`profile-images/`](profile-images/README.md), whose README says where each goes; https://trevorobeyinc.com is the canonical URL.
+- **Google Business Profile**: the logo and the cover in `profile-images/`.
+- **LinkedIn profile background**: `profile-images/linkedin-cover-1584x396.png`, with the About text in `founder-profiles/linkedin-updates.md`, which carries the disclosure. The banner is the company speaking (the lockup, the tagline and the site); the headline and the About keep the founder voice, as `personal-brand.md` puts it.
 - **Datarade vendor profile**: use the inverted (dark-on-white) wordmark variant for the company logo upload; link the storefront "About" link to https://trevorobeyinc.com.
-- **AWS Data Exchange seller profile**: same — inverted wordmark, https://trevorobeyinc.com canonical URL.
 - **HuggingFace org page**: avatar = inverted square favicon; banner = primary wordmark variant on dark.
-- **LinkedIn banner / company page**: primary wordmark with accent underline, 1584×396 banner sized.
 - **Email signature**: primary monogram (height 32px) + wordmark + trevor@trevorobeyinc.com + https://trevorobeyinc.com.
 - **Cold email + 2-page sample teaser**: header uses the wordmark with accent underline.
-- **Datarade / marketplace listing PDF deliverable**: cover page primary wordmark, citation tables in `data-mono` token.
+- **Datarade / marketplace listing PDF deliverable**: cover page primary wordmark, citation tables in the `table-cell` style.
 
 ## Personal brand (founder voice)
 
@@ -165,5 +180,6 @@ trevor@trevorobeyinc.com · https://trevorobeyinc.com
 
 ## Open items
 
-- IBM Plex isn't installed locally on the user's macOS — Figma file falls back to Inter for previews, but the production site loads Plex correctly via Google Fonts CDN. To match Figma to the live site, install IBM Plex Sans + IBM Plex Mono from https://www.ibm.com/plex/ and reload the Figma file.
-- Components page in the Figma file is a placeholder; populate when the next round of designs needs reusable components (button, card, citation chip, etc.).
+- The og:image in `profile-images/` isn't on the site yet: adding its tag to the pages and deploying them is a website change, for the operator to approve.
+- The square cover in `google-business-profile/` is superseded by `profile-images/gbp-cover-1080x1080.png` once that is uploaded; it is left in place until then.
+- The Figma file isn't kept in step with the site; `figma-reference.md` says what it held.

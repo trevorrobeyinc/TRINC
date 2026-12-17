@@ -1,0 +1,41 @@
+<!-- @dsCard group="Forms" height=414 width=1080 subtitle="Field, note, error and radio card, from the intake form" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FormField</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;700&amp;display=swap">
+</head>
+<body style="margin:0; background: var(--color-bg-base, #0a0a0f)">
+<div class="tr-root">
+  <div class="tr-grid" style="gap:32px; align-items:start">
+    <div>
+      <div class="tr-caption">Field · with a note, in error, focused</div>
+      <label class="tr-field-label" for="ff-indication">INDICATION</label>
+      <input class="tr-input" type="text" id="ff-indication" placeholder="e.g. non-small cell lung cancer, ulcerative colitis" aria-describedby="ff-indication-note">
+      <div class="tr-field-note" id="ff-indication-note">Scopes the comparable Phase 3 cohort in ClinicalTrials.gov. Name it exactly as you want it searched.</div>
+      <label class="tr-field-label" for="ff-email" style="margin-top:18px">EMAIL</label>
+      <input class="tr-input is-error" type="email" id="ff-email" value="name@example" aria-invalid="true" aria-describedby="ff-email-error">
+      <div class="tr-field-error" id="ff-email-error">Enter a valid email address</div>
+      <label class="tr-field-label" for="ff-focus" style="margin-top:18px">ORGANIZATION</label>
+      <input class="tr-input is-focus" type="text" id="ff-focus" value="">
+    </div>
+    <div class="tr-stack" style="gap:8px">
+      <div class="tr-caption">Radio card · unselected, selected</div>
+      <label class="tr-radio-card">
+        <input type="radio" name="ff-offer-a" value="benchmark">
+        <div class="tr-rc-label">How are comparable Phase 3 trials designed?</div>
+        <div class="tr-rc-sku">Trial Design Benchmark Pack &middot; $4,950</div>
+        <div class="tr-rc-desc">Comparative Phase 3 structure across up to 20 comparable programs: allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class. Cohort reported as N of M eligible under a stated selection rule; never padded. 5 business days after the Agreed Question is confirmed.</div>
+      </label>
+      <label class="tr-radio-card is-selected">
+        <input type="radio" name="ff-offer-b" value="benchmark" checked>
+        <div class="tr-rc-label">How are comparable Phase 3 trials designed?</div>
+        <div class="tr-rc-sku">Trial Design Benchmark Pack &middot; $4,950</div>
+        <div class="tr-rc-desc">Comparative Phase 3 structure across up to 20 comparable programs: allocation, masking, intervention model, arms, enrollment, primary endpoints, sponsor class. Cohort reported as N of M eligible under a stated selection rule; never padded. 5 business days after the Agreed Question is confirmed.</div>
+      </label>
+    </div>
+  </div>
+</div>
+</body>
+</html>

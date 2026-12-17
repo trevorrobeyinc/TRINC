@@ -495,7 +495,7 @@ GitHub's built-in secret scanning provides push protection for provider-specific
 - **Disclosure used in customer-facing materials**: *"Trevor Robey, INC. is the wordmark of Trevor Robey Intelligence Network Citations LLC, a California limited liability company. INC = Intelligence Network Citations."*
 - **Product**: Trevor Robey Inc Agents (biomedical research and dataset packaging code stack — repo slug `trevor-robey-inc-agents`)
 - **Contact**: trevor@trevorobeyinc.com
-- **Aesthetic**: Dark-mode (#0a0a0f bg), monospace data typography (SF Mono/Fira Code), sans-serif body (Inter), blue accent (#4a90d9). No gradients, no rounded corners on data elements, sharp/rectangular/dense.
+- **Aesthetic**: Dark-mode (#0a0a0f bg), IBM Plex Mono for data and identifiers, IBM Plex Sans for body text (both from Google Fonts; corrected 2026-12-17 from "SF Mono/Fira Code" and "Inter", which are only fallbacks in the live CSS), blue accent (#4a90d9). No gradients, no rounded corners on data elements, sharp/rectangular/dense. The live CSS of the three pages is the reference; `01-brand-system/brand-system.md` and the Claude Design System "Trevor Robey, INC." carry it.
 - **Voice**: Technical, citation-dense, zero marketing hyperbole. Lead with verifiability, not AI.
 
 ### Collateral Directory

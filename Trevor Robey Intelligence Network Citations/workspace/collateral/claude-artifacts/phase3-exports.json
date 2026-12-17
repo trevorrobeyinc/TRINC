@@ -1,0 +1,13 @@
+{
+  "about": "Phase 3 design exports, rendered by render-exports.cjs beside this file. Paths are relative to the engine folder.",
+  "jobs": [
+    {"src": "01-brand-system/logo/src/lockup-accent-light.html", "out": "01-brand-system/logo/tr-lockup-accent-light.svg", "transparent": true},
+    {"src": "01-brand-system/logo/src/lockup-accent-dark.html", "out": "01-brand-system/logo/tr-lockup-accent-dark.svg", "transparent": true},
+    {"src": "01-brand-system/logo/src/lockup-wordmark-light.html", "out": "01-brand-system/logo/tr-lockup-wordmark-light.svg", "transparent": true},
+    {"src": "01-brand-system/logo/src/lockup-wordmark-dark.html", "out": "01-brand-system/logo/tr-lockup-wordmark-dark.svg", "transparent": true},
+    {"src": "01-brand-system/logo/src/lockup-accent-light.html", "out": "01-brand-system/logo/tr-lockup-accent-light.png", "transparent": true},
+    {"src": "01-brand-system/logo/src/lockup-accent-dark.html", "out": "01-brand-system/logo/tr-lockup-accent-dark.png", "transparent": true},
+    {"src": "01-brand-system/logo/src/lockup-wordmark-light.html", "out": "01-brand-system/logo/tr-lockup-wordmark-light.png", "transparent": true},
+    {"src": "01-brand-system/logo/src/lockup-wordmark-dark.html", "out": "01-brand-system/logo/tr-lockup-wordmark-dark.png", "transparent": true}
+  ]
+}

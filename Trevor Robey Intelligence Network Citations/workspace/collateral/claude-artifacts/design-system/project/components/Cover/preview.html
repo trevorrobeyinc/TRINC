@@ -1,0 +1,45 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;700&amp;display=swap">
+<style>
+  html, body { margin: 0; background: var(--color-bg-base, #0a0a0f); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--color-bg-base, #0a0a0f); }
+  .cover svg { position: absolute; left: 0; top: 0; display: block; }
+  .b-accent { fill: var(--color-accent-primary, #4a90d9); }
+  .b-ink { fill: var(--color-text-primary, #e8e8ec); }
+  .b-hover { fill: var(--color-accent-hover, #5da0e9); }
+  .b-muted { fill: var(--color-text-muted, #8888a0); }
+  .p-dot { fill: var(--color-bg-base, #0a0a0f); }
+  .b-accent, .b-ink, .b-hover, .b-muted, .p-dot { rx: var(--radius-none, 0); }
+  .cover-text { position: absolute; left: 48px; bottom: 40px; }
+  .cover-name { margin: 0; font-family: var(--font-body, "IBM Plex Sans", "Inter", "Helvetica Neue", "Arial", sans-serif); font-weight: 700; font-size: 64px; line-height: 0.95; color: var(--color-text-primary, #e8e8ec); white-space: nowrap; }
+  .cover-tagline { margin: 12px 0 0; font-family: var(--font-body, "IBM Plex Sans", "Inter", "Helvetica Neue", "Arial", sans-serif); font-size: 14px; line-height: 1.4; color: var(--color-text-muted, #8888a0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <!-- Blocks: color-accent-primary 480x120 (20 x space-24), color-text-primary 72x120 (space-72 wide), color-accent-hover over color-text-muted 216x60 each (9 x space-24); together a third of the cover.
+       Arrangement: the top-band skeleton, since the name runs past 440px at 64px; a strip of unequal bands like the site's ruled sections, the accent widest, ending on color-bg-base at x = 768.
+       Pattern: precise, technical, mono, so a dot grid, because the brand sets every identifier in Plex Mono on a square grid: 36 color-bg-base squares cut from the accent block.
+       Scales: dots space-4 on a space-24 pitch; band 5 x space-24; text inset space-48 left and space-40 below; name 64px; corners radius-none. -->
+  <svg width="960" height="120" viewBox="0 0 960 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <rect class="b-accent" x="0" y="0" width="480" height="120"/>
+    <rect class="b-ink" x="480" y="0" width="72" height="120"/>
+    <rect class="b-hover" x="552" y="0" width="216" height="60"/>
+    <rect class="b-muted" x="552" y="60" width="216" height="60"/>
+    <rect class="p-dot" x="22" y="22" width="4" height="4"/><rect class="p-dot" x="46" y="22" width="4" height="4"/><rect class="p-dot" x="70" y="22" width="4" height="4"/><rect class="p-dot" x="94" y="22" width="4" height="4"/><rect class="p-dot" x="118" y="22" width="4" height="4"/><rect class="p-dot" x="142" y="22" width="4" height="4"/><rect class="p-dot" x="166" y="22" width="4" height="4"/><rect class="p-dot" x="190" y="22" width="4" height="4"/><rect class="p-dot" x="214" y="22" width="4" height="4"/>
+    <rect class="p-dot" x="22" y="46" width="4" height="4"/><rect class="p-dot" x="46" y="46" width="4" height="4"/><rect class="p-dot" x="70" y="46" width="4" height="4"/><rect class="p-dot" x="94" y="46" width="4" height="4"/><rect class="p-dot" x="118" y="46" width="4" height="4"/><rect class="p-dot" x="142" y="46" width="4" height="4"/><rect class="p-dot" x="166" y="46" width="4" height="4"/><rect class="p-dot" x="190" y="46" width="4" height="4"/><rect class="p-dot" x="214" y="46" width="4" height="4"/>
+    <rect class="p-dot" x="22" y="70" width="4" height="4"/><rect class="p-dot" x="46" y="70" width="4" height="4"/><rect class="p-dot" x="70" y="70" width="4" height="4"/><rect class="p-dot" x="94" y="70" width="4" height="4"/><rect class="p-dot" x="118" y="70" width="4" height="4"/><rect class="p-dot" x="142" y="70" width="4" height="4"/><rect class="p-dot" x="166" y="70" width="4" height="4"/><rect class="p-dot" x="190" y="70" width="4" height="4"/><rect class="p-dot" x="214" y="70" width="4" height="4"/>
+    <rect class="p-dot" x="22" y="94" width="4" height="4"/><rect class="p-dot" x="46" y="94" width="4" height="4"/><rect class="p-dot" x="70" y="94" width="4" height="4"/><rect class="p-dot" x="94" y="94" width="4" height="4"/><rect class="p-dot" x="118" y="94" width="4" height="4"/><rect class="p-dot" x="142" y="94" width="4" height="4"/><rect class="p-dot" x="166" y="94" width="4" height="4"/><rect class="p-dot" x="190" y="94" width="4" height="4"/><rect class="p-dot" x="214" y="94" width="4" height="4"/>
+  </svg>
+  <div class="cover-text">
+    <h1 class="cover-name">Trevor Robey, INC.</h1>
+    <p class="cover-tagline">Every citation, checked. Every risk, named. In days, not weeks.</p>
+  </div>
+</div>
+</body>
+</html>
