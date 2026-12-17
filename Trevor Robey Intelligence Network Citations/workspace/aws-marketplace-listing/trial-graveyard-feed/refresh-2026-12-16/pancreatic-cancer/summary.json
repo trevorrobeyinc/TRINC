@@ -1,0 +1,94 @@
+{
+  "feed_version": "1.1",
+  "condition": "pancreatic cancer",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:23.651Z",
+  "census": {
+    "eligible_total": 759,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 759,
+    "no_reason_count": 54,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 705,
+    "not_stated": 54,
+    "coded": 595,
+    "unclassified": 110,
+    "coverage_pct": 84.4,
+    "primary": {
+      "safety": 27,
+      "efficacy": 50,
+      "covid19": 13,
+      "drug_supply": 17,
+      "regulatory_ethics": 24,
+      "enrollment": 175,
+      "external_evidence": 10,
+      "funding": 49,
+      "investigator_site": 55,
+      "design_operational": 22,
+      "objectives_met": 1,
+      "monitoring_committee": 1,
+      "sponsor_business": 117,
+      "not_started": 34
+    },
+    "any": {
+      "safety": 27,
+      "efficacy": 55,
+      "covid19": 13,
+      "drug_supply": 17,
+      "regulatory_ethics": 26,
+      "enrollment": 186,
+      "external_evidence": 19,
+      "funding": 64,
+      "investigator_site": 68,
+      "design_operational": 39,
+      "objectives_met": 1,
+      "monitoring_committee": 14,
+      "sponsor_business": 136,
+      "not_started": 44
+    }
+  },
+  "lead_sponsor_class": {
+    "OTHER": 497,
+    "INDUSTRY": 222,
+    "NIH": 28,
+    "NETWORK": 7,
+    "OTHER_GOV": 5
+  },
+  "date_types": {
+    "(empty)": 319,
+    "ACTUAL": 1000,
+    "ESTIMATED": 199
+  },
+  "enrollment_types": {
+    "ESTIMATED": 39,
+    "ACTUAL": 716,
+    "(empty)": 4
+  },
+  "has_results": 197,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}

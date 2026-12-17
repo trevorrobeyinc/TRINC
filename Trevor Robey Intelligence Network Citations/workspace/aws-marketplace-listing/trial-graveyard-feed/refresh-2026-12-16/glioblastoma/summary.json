@@ -1,0 +1,94 @@
+{
+  "feed_version": "1.1",
+  "condition": "glioblastoma",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:20.872Z",
+  "census": {
+    "eligible_total": 395,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 395,
+    "no_reason_count": 38,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 357,
+    "not_stated": 38,
+    "coded": 303,
+    "unclassified": 54,
+    "coverage_pct": 84.9,
+    "primary": {
+      "safety": 8,
+      "efficacy": 19,
+      "covid19": 1,
+      "drug_supply": 19,
+      "regulatory_ethics": 12,
+      "enrollment": 87,
+      "external_evidence": 6,
+      "funding": 40,
+      "investigator_site": 33,
+      "design_operational": 14,
+      "objectives_met": 0,
+      "monitoring_committee": 1,
+      "sponsor_business": 53,
+      "not_started": 10
+    },
+    "any": {
+      "safety": 8,
+      "efficacy": 19,
+      "covid19": 1,
+      "drug_supply": 19,
+      "regulatory_ethics": 12,
+      "enrollment": 89,
+      "external_evidence": 7,
+      "funding": 45,
+      "investigator_site": 37,
+      "design_operational": 22,
+      "objectives_met": 0,
+      "monitoring_committee": 4,
+      "sponsor_business": 62,
+      "not_started": 17
+    }
+  },
+  "lead_sponsor_class": {
+    "OTHER": 254,
+    "NIH": 26,
+    "NETWORK": 11,
+    "INDUSTRY": 102,
+    "OTHER_GOV": 2
+  },
+  "date_types": {
+    "(empty)": 189,
+    "ACTUAL": 501,
+    "ESTIMATED": 100
+  },
+  "enrollment_types": {
+    "(empty)": 3,
+    "ACTUAL": 368,
+    "ESTIMATED": 24
+  },
+  "has_results": 104,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}

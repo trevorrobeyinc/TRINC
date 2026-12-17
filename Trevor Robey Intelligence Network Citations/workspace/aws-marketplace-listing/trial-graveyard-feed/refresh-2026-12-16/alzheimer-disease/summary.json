@@ -1,0 +1,94 @@
+{
+  "feed_version": "1.1",
+  "condition": "Alzheimer disease",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:26.669Z",
+  "census": {
+    "eligible_total": 440,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 440,
+    "no_reason_count": 62,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 378,
+    "not_stated": 62,
+    "coded": 318,
+    "unclassified": 60,
+    "coverage_pct": 84.1,
+    "primary": {
+      "safety": 9,
+      "efficacy": 57,
+      "covid19": 31,
+      "drug_supply": 7,
+      "regulatory_ethics": 15,
+      "enrollment": 63,
+      "external_evidence": 9,
+      "funding": 30,
+      "investigator_site": 23,
+      "design_operational": 16,
+      "objectives_met": 3,
+      "monitoring_committee": 1,
+      "sponsor_business": 46,
+      "not_started": 8
+    },
+    "any": {
+      "safety": 9,
+      "efficacy": 57,
+      "covid19": 31,
+      "drug_supply": 9,
+      "regulatory_ethics": 16,
+      "enrollment": 68,
+      "external_evidence": 16,
+      "funding": 40,
+      "investigator_site": 31,
+      "design_operational": 22,
+      "objectives_met": 3,
+      "monitoring_committee": 2,
+      "sponsor_business": 61,
+      "not_started": 22
+    }
+  },
+  "lead_sponsor_class": {
+    "NIH": 6,
+    "INDUSTRY": 222,
+    "OTHER_GOV": 4,
+    "OTHER": 207,
+    "FED": 1
+  },
+  "date_types": {
+    "(empty)": 178,
+    "ESTIMATED": 141,
+    "ACTUAL": 561
+  },
+  "enrollment_types": {
+    "ACTUAL": 413,
+    "(empty)": 8,
+    "ESTIMATED": 19
+  },
+  "has_results": 125,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}

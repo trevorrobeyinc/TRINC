@@ -1,0 +1,96 @@
+{
+  "feed_version": "1.1",
+  "condition": "Parkinson disease",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-17T02:11:50.992Z",
+  "census": {
+    "eligible_total": 426,
+    "complete": true,
+    "pages_walked": 1,
+    "dropped_no_nct": 0,
+    "dropped_duplicate": 0,
+    "fetch_error": false
+  },
+  "paid": {
+    "total": 426,
+    "no_reason_count": 42,
+    "files": [
+      "register.csv",
+      "citation-index.csv",
+      "data-dictionary.md"
+    ]
+  },
+  "free": {
+    "total": 5,
+    "sample_rows": 5,
+    "order": "nct_id ascending",
+    "files": [
+      "register-sample.csv",
+      "citation-index-sample.csv",
+      "data-dictionary.md",
+      "SAMPLE-NOTICE.md"
+    ]
+  },
+  "stop_reason": {
+    "rules_version": "1.0",
+    "stated": 384,
+    "not_stated": 42,
+    "coded": 325,
+    "unclassified": 59,
+    "coverage_pct": 84.6,
+    "primary": {
+      "safety": 2,
+      "efficacy": 31,
+      "covid19": 32,
+      "drug_supply": 3,
+      "regulatory_ethics": 11,
+      "enrollment": 74,
+      "external_evidence": 11,
+      "funding": 39,
+      "investigator_site": 33,
+      "design_operational": 14,
+      "objectives_met": 3,
+      "monitoring_committee": 0,
+      "sponsor_business": 71,
+      "not_started": 1
+    },
+    "any": {
+      "safety": 2,
+      "efficacy": 31,
+      "covid19": 32,
+      "drug_supply": 4,
+      "regulatory_ethics": 13,
+      "enrollment": 81,
+      "external_evidence": 18,
+      "funding": 46,
+      "investigator_site": 38,
+      "design_operational": 20,
+      "objectives_met": 3,
+      "monitoring_committee": 0,
+      "sponsor_business": 78,
+      "not_started": 11
+    }
+  },
+  "lead_sponsor_class": {
+    "NIH": 13,
+    "INDUSTRY": 158,
+    "OTHER": 243,
+    "OTHER_GOV": 5,
+    "FED": 2,
+    "NETWORK": 4,
+    "UNKNOWN": 1
+  },
+  "date_types": {
+    "(empty)": 167,
+    "ACTUAL": 556,
+    "ESTIMATED": 129
+  },
+  "enrollment_types": {
+    "(empty)": 7,
+    "ACTUAL": 393,
+    "ESTIMATED": 26
+  },
+  "has_results": 97,
+  "list_pipes_replaced": 0,
+  "protocol_history": "not requested (ClinicalTrials.gov answered with HTTP 403 from 2026-10-08)"
+}
