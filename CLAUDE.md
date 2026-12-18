@@ -122,9 +122,9 @@ before asserting how the engine behaves.
 |---|---|---|
 | `Trevor Robey Intelligence Network Citations/` | The engine and the business canon, in one folder | its `CLAUDE.md` |
 | `Claude/` | Obsidian plugins and MCP servers built here | its `CLAUDE.md` |
-| `Copilot-Everything/` | Vendored Copilot fork, the canonical vault bridge (`vault-bridge.sock`), the stdio adapter, the TLS proxies | its `CLAUDE.md` |
+| `Copilot-Everything/` | Vendored Copilot fork, the canonical vault bridge (`vault-bridge.sock`), the stdio adapter | its `CLAUDE.md` |
 | `Xcode/` | Xcode project "Trevor Robey Intelligence Network Citations": the offline buyer app `TRINCReader` and its `TRINCKit` package (added 2026-11-05) | its `CLAUDE.md` |
-| `ops/` | `tr-suite/` (registry, `verify.sh`, `deploy.sh`, `uds-health.mjs`), `xcode/` (the buyer app's Xcode decision record), `security/` (dated security records, among them the bridges-uds decision record) and the 2026-10 reorg record | — |
+| `ops/` | `tr-suite/` (registry, `verify.sh`, `deploy.sh`, `uds-health.mjs`), `xcode/` (the buyer app's Xcode decision record), `security/` (dated security records, among them the bridges-uds decision record), `supabase/` (self-hosted Supabase under Podman since 2026-12-17: the vendored release, the CLI `trinc-supabase.py`, a one-port override, Caddy's config and the runbook) and the 2026-10 reorg record | — |
 | `docs/history/` | Retired and dated documents | — |
 
 Each workspace's `CLAUDE.md` is authoritative for its own domain. **The canonical vault bridge
