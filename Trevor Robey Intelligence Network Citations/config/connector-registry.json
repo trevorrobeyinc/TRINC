@@ -425,7 +425,8 @@
       "suggested_adapter_path": "trinc-bridge/mcp/synthesize-bio-mcp/ \u2014 but NOT a one-shot REST fetcher and NOT a deterministic tool-prefetch localFetcher. Verified 2026-07-16 against the live tool schemas + docs.synthesize.bio/platform/tools-reference: every capability is async / stateful / budget-metered (resolve_sample_metadata \u2192 analyze_gene_expression [job_id] \u2192 get_analysis_results [poll] \u2192 get_counts_data_url); get_metadata_schema is the ONLY static, budget-free call and there is NO synchronous indication-drivable retrieval tool. Correct design = a remote-MCP client (Bearer \u2192 https://app.synthesize.bio/api/mcp) driven by a DELIBERATE, supervised generative workflow step and attached to researchRuntime like ctgovSupplemental \u2014 never auto-fired in the fail-soft prefetch seam. Blocked on: operator API key + a per-run generation-budget decision.",
       "health_check": "get_metadata_schema() returns group_schema (static; consumes no generation budget)",
       "lane": "research",
-      "blocked_on": "Operator must (a) provision SYNTHESIZE_API_KEY at https://app.synthesize.bio/account/api-keys and (b) make a per-run generation-budget decision. Its API is a remote MCP server (JSON-RPC over Streamable-HTTP at https://app.synthesize.bio/api/mcp), NOT a REST API, and every capability is async/stateful/generation-metered (resolve -> analyze[job] -> poll -> counts). Correct design is a SUPERVISED remote-MCP client as a deliberate generative workflow step, never the deterministic prefetch seam."
+      "blocked_on": "Operator must (a) provision SYNTHESIZE_API_KEY at https://app.synthesize.bio/account/api-keys and (b) make a per-run generation-budget decision. Its API is a remote MCP server (JSON-RPC over Streamable-HTTP at https://app.synthesize.bio/api/mcp), NOT a REST API, and every capability is async/stateful/generation-metered (resolve -> analyze[job] -> poll -> counts). Correct design is a SUPERVISED remote-MCP client as a deliberate generative workflow step, never the deterministic prefetch seam.",
+      "status_2026-12-17": "No session showed the claude.ai connector mcp__c61b22f1-bde2-44d1-8e91-8e2fe4082ba6__ on 2026-12-17: it is no longer installed. The adapter decision in blocked_on is unchanged and stays the operator's: a subprocess adapter would use an API key against https://app.synthesize.bio/api/mcp, not the claude.ai connector, and its generation is metered."
     },
     "tavily": {
       "tool_prefix": "mcp__11a574c2-a267-4a04-863c-78ae1342fc0d__",
@@ -446,7 +447,8 @@
       "adapter_priority": "none",
       "suggested_adapter_path": "trinc-bridge/mcp/tavily-mcp/ (do not build \u2014 superseded by searxng-mcp)",
       "health_check": "n/a (superseded by searxng-search)",
-      "lane": "research"
+      "lane": "research",
+      "status_2026-12-17": "No session showed mcp__11a574c2-a267-4a04-863c-78ae1342fc0d__ on 2026-12-17: the claude.ai Tavily connector is no longer installed, consistent with its superseded status."
     },
     "searxng-search": {
       "tool_prefix": "mcp__searxng-search__",
@@ -564,10 +566,11 @@
       "health_check": "createOpenTargetsGraphql().health() -> {ok:true, ensemblId:'ENSG00000141510'}; targetIntel({target:'TP53'}) returns ChEMBL-grounded candidates + PMIDs",
       "lane": "research",
       "adapter_note": "Built 2026-07-24, closing the registry's only HIGH-priority gap. Schema verified live by introspection, NOT assumed: the drug field is `drugAndClinicalCandidates` (NOT `knownDrugs`, which exists on neither Target nor Disease here) and takes NO arguments; literature is `literatureOcurrences` (the API's own one-c spelling). Records carry chemblId/pmid so evidence lands in fetched_citation_ids. Verified end-to-end: 11 records -> 9 grounded ids (6 ChEMBL + 3 PMID). Host connector mcp__deb8af66-...__ still exists for chat use; the engine now uses the subprocess adapter.",
-      "host_surface_tool_prefix": "mcp__deb8af66-16fd-4ea2-a9ad-8a2f7add60b7__"
+      "host_surface_tool_prefix": "mcp__plugin_bio-research_ot__",
+      "status_2026-12-17": "The claude.ai connector mcp__deb8af66-16fd-4ea2-a9ad-8a2f7add60b7__ named in adapter_note is gone. Chat-side Open Targets is now the bio-research plugin's stdio server ot (https://mcp.platform.opentargets.org/mcp; 5 tools: query_open_targets_graphql, batch_query_open_targets_graphql, get_open_targets_graphql_schema, get_type_dependencies, search_entities), a plugin server rather than a claude.ai connector. An 'Open Targets' connector the operator reported installing from Claude Duet loaded in no session on this account (two checks, 2026-12-17). The engine keeps its own subprocess adapter."
     },
     "pubmed-fulltext": {
-      "tool_prefix": "mcp__6cb39404-df07-4b18-8c1e-84348b5903de__",
+      "tool_prefix": "mcp__f1f47e79-6adc-4bcf-bde5-1d3d7c2125dc__",
       "execution_surface": "claude-host-mcp",
       "auth": "none",
       "tools": [
@@ -599,12 +602,15 @@
       "adapter_priority": "medium",
       "suggested_adapter_path": "trinc-bridge/mcp/pubmed-fulltext-mcp/",
       "health_check": "search_articles({query: 'KRAS G12C', limit: 1}) returns PMID with full-text URL",
-      "lane": "research"
+      "lane": "research",
+      "claude_ai_directory_uuid": "81cc5080-a204-4aa1-a694-fa868a3c8721",
+      "endpoint_host": "pubmed.mcp.claude.com",
+      "status_2026-12-17": "Re-pointed to the claude.ai PubMed connector installed from Claude Duet; the old install mcp__6cb39404-df07-4b18-8c1e-84348b5903de__ is gone. The bio-research plugin's stdio server pubmed (mcp__plugin_bio-research_pubmed__) reaches the same endpoint. Both are chat-side only: engine role calls run with zero MCP servers."
     },
     "drug-search-admet": {
-      "tool_prefix": "mcp__efb88440-c38c-4fba-aeb7-f3270490e9dc__",
+      "tool_prefix": "mcp__37cba5ae-8e7e-4d10-a9b2-29870afee4c9__",
       "execution_surface": "claude-host-mcp",
-      "auth": "vendor-issued",
+      "auth": "none (Anthropic-hosted hcls.mcp.claude.com; no key)",
       "tools": [
         "compound_search",
         "drug_search",
@@ -632,10 +638,13 @@
       "adapter_priority": "medium",
       "suggested_adapter_path": "trinc-bridge/mcp/drug-admet-mcp/",
       "health_check": "compound_search('imatinib') returns PubChem CID 5291",
-      "lane": "research"
+      "lane": "research",
+      "claude_ai_directory_uuid": "711ccc94-754b-4659-903d-d61b29dd781e",
+      "endpoint_host": "hcls.mcp.claude.com",
+      "status_2026-12-17": "Re-pointed to the claude.ai ChEMBL connector installed from Claude Duet; the old install mcp__efb88440-c38c-4fba-aeb7-f3270490e9dc__ is gone. The bio-research plugin's stdio server chembl (mcp__plugin_bio-research_chembl__) reaches the same endpoint. Chat-side only, and a ChEMBL id never goes into a deliverable: every delivery path refuses one."
     },
     "clinicaltrials-enriched": {
-      "tool_prefix": "mcp__e1fbcace-eff5-41e6-95c2-69e2dedf64b3__",
+      "tool_prefix": "mcp__11fd19cc-4d76-4805-828c-d0a1c489853e__",
       "execution_surface": "claude-host-mcp",
       "auth": "none",
       "tools": [
@@ -662,10 +671,13 @@
       "adapter_priority": "medium",
       "suggested_adapter_path": "trinc-bridge/mcp/clinicaltrials-enriched-mcp/",
       "health_check": "analyze_endpoints with a known NCT id returns endpoint breakdown",
-      "lane": "research"
+      "lane": "research",
+      "claude_ai_directory_uuid": "c1754944-3ad1-49ab-bec5-9aeae3a6a9a3",
+      "endpoint_host": "hcls.mcp.claude.com",
+      "status_2026-12-17": "Re-pointed to the claude.ai Clinical Trials connector installed from Claude Duet; the old install mcp__e1fbcace-eff5-41e6-95c2-69e2dedf64b3__ is gone. The bio-research plugin's stdio server c-trials (mcp__plugin_bio-research_c-trials__) reaches the same endpoint. Chat-side only; the engine reaches ClinicalTrials.gov through ToolUniverse and its own ctgov fetchers."
     },
     "biorxiv-medrxiv": {
-      "tool_prefix": "mcp__d3109d6a-2eec-4d76-b38b-e7e707fff0e7__",
+      "tool_prefix": "mcp__7a48a4a0-284b-4da0-b006-82ff1df55ef4__",
       "execution_surface": "claude-host-mcp",
       "auth": "none",
       "tools": [
@@ -693,7 +705,10 @@
       "adapter_priority": "low",
       "suggested_adapter_path": "n/a for search — covered by the europepmc-preprints local fetcher (built 2026-09-19). Only build trinc-bridge/mcp/biorxiv-medrxiv-mcp/ if a deliverable needs bioRxiv-specific METADATA (posting statistics, funder listings, version history); its own API cannot do topical search.",
       "health_check": "europepmc_preprints({indication: 'KRAS G12C', limit: 1}) returns a preprint DOI",
-      "lane": "research"
+      "lane": "research",
+      "claude_ai_directory_uuid": "7f750eb6-c3cb-47d7-9269-d35c43fe9925",
+      "endpoint_host": "hcls.mcp.claude.com",
+      "status_2026-12-17": "Re-pointed to the claude.ai bioRxiv connector installed from Claude Duet; the old install mcp__d3109d6a-2eec-4d76-b38b-e7e707fff0e7__ is gone. The bio-research plugin's stdio server biorxiv (mcp__plugin_bio-research_biorxiv__) reaches the same endpoint. The engine's preprint search stays the europepmc-preprints fetcher (see purpose)."
     },
     "research-memory": {
       "tool_prefix": "mcp__trevorobeyinc-research-memory__",
@@ -843,7 +858,7 @@
       "lane": "infra"
     },
     "context7-library-docs": {
-      "tool_prefix": "mcp__context7__",
+      "tool_prefix": "mcp__c9d9ea8f-1ffc-4aba-87ea-9f21dca1617a__",
       "execution_surface": "claude-host-mcp",
       "auth": "none",
       "tools": [
@@ -858,7 +873,10 @@
       "adapter_priority": "low",
       "suggested_adapter_path": "n/a \u2014 chat-supervisory only",
       "health_check": "n/a",
-      "lane": "infra"
+      "lane": "infra",
+      "claude_ai_directory_uuid": "37153cd7-b17c-470e-8b46-007e2859e0f3",
+      "endpoint_host": "mcp.context7.com",
+      "status_2026-12-17": "Re-pointed from mcp__context7__ to the claude.ai Context7 connector installed from Claude Duet; same two tools. After a quota or sign-in error, do not retry it for the same question (the connector's own instructions)."
     },
     "github": {
       "tool_prefix": "mcp__github__",
@@ -882,18 +900,43 @@
       "lane": "business"
     },
     "gmail": {
-      "tool_prefix": "mcp__ef0bc6fb-ada9-4068-8666-760f1ec94e4f__",
+      "tool_prefix": "mcp__a90a3b5e-2577-4e76-b6af-c77b09c550e8__",
       "execution_surface": "claude-host-mcp",
-      "auth": "oauth-handshake-completed",
+      "auth": "claude.ai connector (OAuth to the operator's Google account), host-managed",
       "tools": [
+        "apply_sensitive_message_label",
+        "apply_sensitive_thread_label",
         "create_draft",
-        "list_drafts",
-        "search_threads",
-        "get_thread",
         "create_label",
-        "list_labels"
+        "delete_draft",
+        "delete_label",
+        "download_gmail_attachment",
+        "forward",
+        "get_draft",
+        "get_message",
+        "get_thread",
+        "label_message",
+        "label_thread",
+        "list_drafts",
+        "list_labels",
+        "mark_message_spam",
+        "mark_thread_spam",
+        "reply",
+        "search_threads",
+        "send_message",
+        "trash_message",
+        "trash_thread",
+        "unlabel_message",
+        "unlabel_thread",
+        "unmark_message_spam",
+        "unmark_thread_spam",
+        "untrash_message",
+        "untrash_thread",
+        "update_draft",
+        "update_label",
+        "update_message_labels"
       ],
-      "purpose": "Gmail draft creation for outbound (manual-confirm gated). Operator-only \u2014 manual-only external action invariant prevents subprocess use.",
+      "purpose": "Gmail for outbound drafts and reading the inbox, DRAFTS ONLY (operator decision 2026-12-17). Fine: create_draft, update_draft, list_drafts, get_draft, and reading (search_threads, get_thread, get_message, list_labels; download_gmail_attachment for an attachment the operator asked about). Each of send_message, reply, forward, delete_draft, the trash and untrash tools, the spam tools and the label tools (create_label, update_label, delete_label, label_*, unlabel_*, update_message_labels, apply_sensitive_*) needs the operator's explicit go, every time. Operator-only: the manual-only external action invariant prevents subprocess use.",
       "bound_roles": [],
       "bound_workflow_steps": [],
       "business_value": "chat-supervisory-only",
@@ -902,7 +945,10 @@
       "suggested_adapter_path": "n/a \u2014 manual-only external action; no subprocess adapter ever",
       "health_check": "n/a",
       "lane": "business",
-      "status_2026-10-21": "The claude.ai Gmail connector this entry describes (prefix mcp__ef0bc6fb-...) did not load in the 2026-10-21 Desktop Code session, and the local gated `gmail` server is out of service since 2026-09-05 (operator_surfaces.gmail). No MCP path to the mailbox is live."
+      "status_2026-10-21": "The claude.ai Gmail connector this entry describes (prefix mcp__ef0bc6fb-...) did not load in the 2026-10-21 Desktop Code session, and the local gated `gmail` server is out of service since 2026-09-05 (operator_surfaces.gmail). No MCP path to the mailbox is live.",
+      "claude_ai_directory_uuid": "2701e52f-b826-4aaf-8b25-11f2a97c98b0",
+      "endpoint_host": "gmailmcp.googleapis.com",
+      "status_2026-12-17": "Live again: the claude.ai Gmail connector installed from Claude Duet loads in Desktop Code sessions; the old install mcp__ef0bc6fb-ada9-4068-8666-760f1ec94e4f__ is gone. Supersedes status_2026-10-21. The local gmail server stays retired (operator_surfaces gmail)."
     },
     "filesystem-sandboxed": {
       "tool_prefix": "mcp__filesystem__",
@@ -930,7 +976,10 @@
       "auth": "none",
       "tools": [
         "create_scheduled_task",
+        "delete_scheduled_task",
         "list_scheduled_tasks",
+        "list_task_runs",
+        "run_scheduled_task",
         "update_scheduled_task"
       ],
       "purpose": "Cron-like scheduling at the Claude-host level. The subprocess already has scheduled-workflows.json + config/scheduled-workflows.json; the two are not the same lane.",
@@ -974,22 +1023,16 @@
         "get_by_category",
         "validate_code"
       ],
-      "purpose": "ICD-10 lookup with hierarchy, body system and category. The engine has no ICD-10 connector (the icd10-mcp adapter was never called and was removed 2026-11-04). Useful for the operator when authoring Patient Brief copy.",
-      "bound_roles": [
-        "report_generator"
-      ],
-      "bound_workflow_steps": [
-        {
-          "workflow_template_id": "rare-disease-brief",
-          "step_id": "research"
-        }
-      ],
-      "business_value": "medium",
-      "adapter_status": "missing",
-      "adapter_priority": "low",
-      "suggested_adapter_path": "trinc-bridge/mcp/icd10-enriched-mcp/",
-      "health_check": "get_hierarchy('C34') returns lung-cancer subcategories",
-      "lane": "research"
+      "purpose": "ABSENT since 2026-12-17: no longer installed in the claude.ai account (status_2026-12-17). Was: ICD-10 lookup with hierarchy, body system and category. The engine has no ICD-10 connector (the icd10-mcp adapter was never called and was removed 2026-11-04). Useful for the operator when authoring Patient Brief copy.",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "business_value": "superseded",
+      "adapter_status": "retired-never-built",
+      "adapter_priority": "none",
+      "suggested_adapter_path": "n/a: the connector is gone; if an ICD-10 connector loads, re-point this entry before use",
+      "health_check": "n/a (absent since 2026-12-17)",
+      "lane": "research",
+      "status_2026-12-17": "No session showed mcp__7872ec95-e09c-4db8-acea-cc0706e2201f__ on 2026-12-17: the claude.ai ICD-10 connector is no longer installed. Its intent binding (report_generator on rare-disease-brief research) was cleared. The operator reported installing an 'ICD-10 Codes' connector from Claude Duet the same day, but no session on this account loaded it (two checks): if it loads, re-point this entry rather than adding a new one."
     },
     "npi-host-validate": {
       "tool_prefix": "mcp__1af02170-f82f-45b6-8765-8c0c3e7cde8d__",
@@ -1000,39 +1043,35 @@
         "npi_search",
         "npi_validate"
       ],
-      "purpose": "NPI Registry with explicit validate endpoint, for the KOL verification phase. The engine has no NPI connector (the npi-mcp adapter was never called and was removed 2026-11-04).",
-      "bound_roles": [
-        "competitive_intel_analyst"
-      ],
-      "bound_workflow_steps": [
-        {
-          "workflow_template_id": "clinical-trial-landscape",
-          "step_id": "research"
-        }
-      ],
-      "business_value": "medium",
-      "adapter_status": "missing",
-      "adapter_priority": "low",
-      "suggested_adapter_path": "trinc-bridge/mcp/npi-registry/ (new local fetcher)",
-      "health_check": "npi_validate of a known NPI returns valid=true",
-      "lane": "research"
+      "purpose": "ABSENT since 2026-12-17: no longer installed in the claude.ai account (status_2026-12-17). Was: NPI Registry with explicit validate endpoint, for the KOL verification phase. The engine has no NPI connector (the npi-mcp adapter was never called and was removed 2026-11-04).",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "business_value": "superseded",
+      "adapter_status": "retired-never-built",
+      "adapter_priority": "none",
+      "suggested_adapter_path": "n/a: the connector is gone; if it is reinstalled, re-register it here before use",
+      "health_check": "n/a (absent since 2026-12-17)",
+      "lane": "research",
+      "status_2026-12-17": "No session showed mcp__1af02170-f82f-45b6-8765-8c0c3e7cde8d__ on 2026-12-17: the claude.ai NPI connector is no longer installed. Its intent binding (competitive_intel_analyst on clinical-trial-landscape research) was cleared. The engine's own npi-mcp adapter was removed 2026-11-04 (registry npi-registry)."
     },
     "huggingface-host-rich": {
-      "tool_prefix": "mcp__8f9ee7eb-f037-4a08-9908-87bc7dc9fe80__",
+      "tool_prefix": "mcp__06721f43-f043-476b-a869-f17d8fef8aa8__",
       "execution_surface": "claude-host-mcp",
-      "auth": "optional: HF_TOKEN",
+      "auth": "claude.ai connector (OAuth to the operator's Hugging Face account), host-managed; no HF_TOKEN in any repo file",
       "tools": [
-        "hub_repo_search",
-        "hub_repo_details",
-        "paper_search",
-        "space_search",
-        "hf_doc_search",
-        "hf_doc_fetch",
-        "hf_hub_query",
+        "create_repo",
         "dynamic_space",
-        "hf_whoami"
+        "hf_fs",
+        "hf_fs_write",
+        "hf_jobs",
+        "hf_sandbox",
+        "hf_sandbox_exec",
+        "hf_sandbox_fs",
+        "hf_whoami",
+        "hfnlweb",
+        "hub_repo_details"
       ],
-      "purpose": "Hugging Face Hub deep search including papers and spaces. The engine has no Hugging Face connector (the huggingface-mcp adapter was never called and was removed 2026-11-04). STILL METADATA-ONLY by repo policy \u2014 no model weight downloads.",
+      "purpose": "Hugging Face Hub access: hf_fs browses Hub repos (models, datasets, Spaces) as files, hub_repo_details reads repo metadata, and hfnlweb searches an indexed model catalog in plain language. The engine has no Hugging Face connector (the huggingface-mcp adapter was never called and was removed 2026-11-04). STILL METADATA-ONLY by repo policy: never read or download model weight files.",
       "bound_roles": [
         "literature_reviewer"
       ],
@@ -1046,8 +1085,11 @@
       "adapter_status": "missing",
       "adapter_priority": "low",
       "suggested_adapter_path": "trinc-bridge/mcp/huggingface-hub/ (new local fetcher, metadata only)",
-      "health_check": "paper_search({query: 'AlphaFold', limit: 1}) returns paper id",
-      "lane": "research"
+      "health_check": "hf_whoami() names the signed-in account (read-only; returns no credential values)",
+      "lane": "research",
+      "claude_ai_directory_uuid": "37ed56d5-9d61-4fd4-ad00-b9134c694296",
+      "endpoint_host": "huggingface.co",
+      "status_2026-12-17": "Re-pointed to the claude.ai Hugging Face connector installed from Claude Duet; the old install mcp__8f9ee7eb-f037-4a08-9908-87bc7dc9fe80__ is gone, and with it six tools (hub_repo_search, paper_search, space_search, hf_doc_search, hf_doc_fetch, hf_hub_query). Each of create_repo, hf_fs_write, hf_jobs (remote CPU or GPU compute, which can bill the account), hf_sandbox, hf_sandbox_exec, hf_sandbox_fs and an invoke through dynamic_space needs the operator's explicit go, every time: they publish to the Hub, start remote compute or run code. The gated teaser (03-platforms/huggingface/gated-teaser/) goes up only on the operator's go."
     },
     "tooluniverse-host": {
       "tool_prefix": "mcp__ToolUniverse__",
@@ -1077,15 +1119,16 @@
       "tools": [
         "semanticSearch"
       ],
-      "purpose": "Academic-corpus semantic search (schema-inspected 2026-07-12): returns full-text passages with DOI/author-year citation metadata, start/end_year filters, topN<=20, includeRetractedContent flag. FUNCTIONALLY REDUNDANT with searxng-search (topic:'science'), scholar-sidekick, and the Consensus connector \u2014 no unique capability found that justifies binding. Vendor is NOT identified by the schema and NOT found in the public MCP registry; this is a claude.ai-host connector sending queries to an unattributed third-party endpoint (data-egress unknown). SECURITY: identify the publisher/URL in claude.ai -> Settings -> Connectors; keep-and-label ONLY if it is a recognized, intended vendor, otherwise remove. Deliberately NOT probed with a live query (that is the egress being investigated).",
+      "purpose": "ABSENT since 2026-12-17: no longer installed in the claude.ai account (status_2026-12-17). Was: Academic-corpus semantic search (schema-inspected 2026-07-12): returns full-text passages with DOI/author-year citation metadata, start/end_year filters, topN<=20, includeRetractedContent flag. FUNCTIONALLY REDUNDANT with searxng-search (topic:'science'), scholar-sidekick, and the Consensus connector \u2014 no unique capability found that justifies binding. Vendor is NOT identified by the schema and NOT found in the public MCP registry; this is a claude.ai-host connector sending queries to an unattributed third-party endpoint (data-egress unknown). SECURITY: identify the publisher/URL in claude.ai -> Settings -> Connectors; keep-and-label ONLY if it is a recognized, intended vendor, otherwise remove. Deliberately NOT probed with a live query (that is the egress being investigated).",
       "bound_roles": [],
       "bound_workflow_steps": [],
-      "business_value": "none-identified \u2014 redundant with 3 already-wired scholarly connectors",
-      "adapter_status": "needs-investigation",
-      "adapter_priority": "low",
-      "suggested_adapter_path": "do not adapt \u2014 operator identifies vendor in claude.ai settings, then keep-and-label or remove",
-      "health_check": "n/a",
-      "lane": "research"
+      "business_value": "superseded",
+      "adapter_status": "retired-never-built",
+      "adapter_priority": "none",
+      "suggested_adapter_path": "n/a: the connector is gone; if a connector with a semanticSearch tool reappears, identify its publisher before any use",
+      "health_check": "n/a (absent since 2026-12-17)",
+      "lane": "research",
+      "status_2026-12-17": "No session showed mcp__7bb47381-3b1a-467f-954e-d2b748f13b93__ on 2026-12-17: the unattributed semantic-search connector is no longer installed, which settles the investigation this entry asked for."
     },
     "guidepoint-expert-network": {
       "execution_surface": "claude-host-mcp",
@@ -1157,12 +1200,33 @@
       "endpoint": "RETIRED 2026-08-27; historical record only — was https://scholar-sidekick.com/api/mcp (remote HTTP MCP, JSON-RPC; Bearer ${SCHOLAR_SIDEKICK_MCP_KEY} from Keychain via LaunchAgent - key never in a file). All keys revoked, Keychain item deleted, LaunchAgent removed."
     },
     "consensus": {
-      "tool_prefix": "mcp__plugin_bio-research_consensus__",
+      "tool_prefix": "mcp__4540ff30-7d78-4ef9-90ef-61a5570c250f__",
       "execution_surface": "claude-host-mcp",
       "lane": "research",
-      "auth": "none anonymous; usage counter + upgrade prompts returned in tool output",
+      "auth": "claude.ai connector (OAuth), host-managed. Free plan: get_usage on 2026-12-17 showed plan free, additional usage off. A search result may end with a sign-up or upgrade message.",
       "tools": [
-        "search"
+        "add_extraction_columns",
+        "add_extraction_papers",
+        "add_papers_to_collection",
+        "add_to_thread",
+        "create_collection",
+        "create_extraction",
+        "create_thread",
+        "delete_collection",
+        "delete_extraction",
+        "feedback",
+        "find_threads",
+        "get_extraction",
+        "get_thread",
+        "get_usage",
+        "list_collections",
+        "list_extraction_presets",
+        "list_extractions",
+        "list_papers_in_collection",
+        "remove_papers_from_collection",
+        "rerun_extraction",
+        "search",
+        "update_collection"
       ],
       "purpose": "Evidence-synthesis search across scientific literature returning per-paper claim support. Complements PubMed/EuropePMC/Semantic Scholar by ranking papers against a claim rather than a keyword. Batch at most 3 searches at a time (rate limit).",
       "bound_roles": [
@@ -1175,7 +1239,10 @@
       "adapter_priority": "medium",
       "suggested_adapter_path": "trinc-bridge/mcp/consensus-mcp/",
       "health_check": "search({query:'does metformin reduce cancer incidence'}) returns numbered papers with citation counts",
-      "registry_note": "Arrived with the bio-research plugin bundle; registered 2026-07-24."
+      "registry_note": "Arrived with the bio-research plugin bundle; registered 2026-07-24.",
+      "claude_ai_directory_uuid": "65247229-f0c7-49df-9044-fcbb8b3894c6",
+      "endpoint_host": "mcp.consensus.app",
+      "status_2026-12-17": "Re-pointed from the bio-research plugin's consensus server, which Claude Code's copy of the plugin no longer declares (Cowork's copy still does), to the claude.ai Consensus connector installed from Claude Duet. It adds collections, threads and extractions; those write tools change only the operator's own Consensus workspace and publish nothing. Chat-side only."
     },
     "patsnap": {
       "tool_prefix": "mcp__87f03f9c-d46f-4e97-b088-f2b1800f2364__",
@@ -1186,16 +1253,17 @@
         "patsnap_search",
         "patsnap_fetch"
       ],
-      "purpose": "Global patent + academic-paper retrieval \u2014 the FIRST intellectual-property source in this stack. `patsnap_search` takes one source per call (`patent` default, or `paper`) under a strict strategy-to-parameter binding (semantic->semantic_query, keyword->keywords, filter->filters; each chosen strategy REQUIRES its parameter and its absence FORBIDS it). Filters cover assignee, inventor, IPC prefix, jurisdiction, legal status (active/inactive/pending), citation floor, and a date range over publication/application/granted/priority/expired. `patsnap_fetch` returns Markdown for up to 100 keys (patent URL, paper URL, or publication number) across four modules: basic, citation, legal, family. Verified live 2026-07-30: a US + A61K + active + 2022-onward GLP-1 query returned 50,447 hits with assignees, inventors, IPC, legal status, all four date fields, cited_count and full claim text per record.",
+      "purpose": "ABSENT since 2026-12-17: no longer installed in the claude.ai account (status_2026-12-17). Was: Global patent + academic-paper retrieval \u2014 the FIRST intellectual-property source in this stack. `patsnap_search` takes one source per call (`patent` default, or `paper`) under a strict strategy-to-parameter binding (semantic->semantic_query, keyword->keywords, filter->filters; each chosen strategy REQUIRES its parameter and its absence FORBIDS it). Filters cover assignee, inventor, IPC prefix, jurisdiction, legal status (active/inactive/pending), citation floor, and a date range over publication/application/granted/priority/expired. `patsnap_fetch` returns Markdown for up to 100 keys (patent URL, paper URL, or publication number) across four modules: basic, citation, legal, family. Verified live 2026-07-30: a US + A61K + active + 2022-onward GLP-1 query returned 50,447 hits with assignees, inventors, IPC, legal status, all four date fields, cited_count and full claim text per record.",
       "bound_roles": [],
       "bound_workflow_steps": [],
-      "business_value": "high \u2014 the only freedom-to-operate / IP-landscape capability in the stack; underwrites any founder-facing SKU. Chat-supervisory ONLY until the citation gap below is closed.",
-      "adapter_status": "missing",
-      "adapter_priority": "medium",
-      "suggested_adapter_path": "trinc-bridge/mcp/patsnap-mcp/ \u2014 but do NOT build it before the citation-grammar gap is resolved (see citation_gap). CORRECTED 2026-07-30 (an earlier revision of this field asserted the wrong mechanism): feeding patent records into role prefetch today does NOT deflate the grounded ratio. citation-gate.js:106-108 builds the cited set solely from extractCitations(reportText), and a patent number matches none of the seven CITATION_PATTERNS, so it is never extracted and never reaches the grounded/ungrounded fork at all. Patent evidence is INVISIBLE to the ratio, not counted against it. The guardrail still stands, for a different and subtler reason \u2014 see citation_gap.",
+      "business_value": "superseded",
+      "adapter_status": "retired-never-built",
+      "adapter_priority": "none",
+      "suggested_adapter_path": "n/a: the connector is gone. If PatSnap is reinstalled, re-register it here and read citation_gap before any engine use.",
       "citation_gap": "BLOCKING for engine use, but via INVISIBILITY, not deflation. trinc-bridge/core/citation-extractor.js:3-27 recognizes exactly seven identifier types \u2014 PMID, PubChem CID, NCT, UniProt, ChEMBL, DrugBank, DOI. A patent publication number (e.g. US12458612B2) matches NONE, so it is never extracted into the cited set: not grounded against runtime-retrieved records, not Crossref retraction-screened, and neither raising nor lowering the citation-integrity grade because it was never counted in it. Consequence 1: the tagline's 'Every citation, checked.' does NOT extend to patent assertions (SYSTEM-REALITY.md:15). Consequence 2 \u2014 THE REAL CUSTOMER RISK, and it is the opposite of deflation: a buyer sees an A grade on deliverables/citation-integrity.md sitting beside a patent section and reasonably concludes the patents were graded. They were never counted. Any bundle mixing the two needs an explicit grade-adjacency disclosure. Closing the gap means adding a PATENT pattern to CITATION_PATTERNS PLUS a runtime patent-id grounding source IN THE SAME CHANGE \u2014 a pattern without a fetched-id set is the ordering that genuinely deflates, because every patent citation would then report ungrounded and reports would start failing.",
-      "health_check": "patsnap_search({search_strategy:['keyword'], keywords:['CRISPR','base editing'], source:'patent', limit:1}) returns a doc with patent_number, assignees and legal_status",
-      "registry_note": "Registered 2026-07-30 on operator OAuth. Recorded as the anchor capability for the founder/startup-facing positioning question opened the same day \u2014 see 01-brand-system/brand-identity-2026-07-29.md."
+      "health_check": "n/a (absent since 2026-12-17)",
+      "registry_note": "Registered 2026-07-30 on operator OAuth. Recorded as the anchor capability for the founder/startup-facing positioning question opened the same day \u2014 see 01-brand-system/brand-identity-2026-07-29.md.",
+      "status_2026-12-17": "No session showed mcp__87f03f9c-d46f-4e97-b088-f2b1800f2364__ on 2026-12-17: the claude.ai PatSnap connector is no longer installed, so the stack has no patent or freedom-to-operate source and ~~patent resolves to NONE (config/plugin-bindings.json). citation_gap still describes what any patent source would need before engine use."
     },
     "ctgov-supplemental": {
       "tool_prefix": "trinc-bridge/mcp/ctgov-supplemental/",
@@ -1864,6 +1932,357 @@
       "adapter_priority": "n/a",
       "suggested_adapter_path": "trinc-bridge/mcp/business-sources/eia.js (built 2026-10-21; wired only when EIA_API_KEY is set)",
       "health_check": "DORMANT and NOT live-verified: every EIA request needs a key. Covered offline by tests/core/evidence-desk.test.js."
+    },
+    "openalex-host": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__afc17758-f69c-4ad0-85c0-b06bfc399275__",
+      "lane": "research",
+      "auth": "claude.ai connector with the operator's personal OpenAlex API key, host-managed (no key in any repo file). A free key carries a USD 1 daily budget, and a query over it is refused, not billed (help.openalex.org/access/pricing, read 2026-12-17).",
+      "tools": [
+        "analyze_works",
+        "calculate_works",
+        "check_oql",
+        "claim_author_profile",
+        "find_candidate_works",
+        "find_keywords",
+        "get_entity",
+        "get_my_account",
+        "get_work",
+        "group_works",
+        "keyword_search",
+        "list_citations",
+        "list_my_curations",
+        "read_docs",
+        "read_reviews",
+        "resolve_references",
+        "search_entities",
+        "search_works",
+        "submit_curations"
+      ],
+      "purpose": "OpenAlex (CC0 index of works, authors, institutions, sources, topics and funders) for chat-side literature work. resolve_references checks a bibliography (DOIs, PMIDs or free-text references) and reports whether each exists, which makes it the chat-side citation check since scholar-sidekick was retired. The engine reaches OpenAlex itself through openalex-tooluniverse (biomedical) and openalex-works (business lane); this entry is the host connector only. claim_author_profile and submit_curations change OpenAlex's public records: each needs the operator's explicit go, every time.",
+      "business_value": "medium",
+      "suggested_adapter_path": "n/a: the engine's OpenAlex access is openalex-tooluniverse and openalex-works; a third path would duplicate them",
+      "health_check": "resolve_references with one known DOI reports it found; get_my_account shows the key's remaining daily budget",
+      "claude_ai_directory_uuid": "2667ef24-9792-42a8-82c4-d7169b2bdd96",
+      "endpoint_host": "mcp.openalex.org",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (kept in the research set)."
+    },
+    "scispace": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__b42aa6c5-9b23-4830-9688-c37772cd88af__",
+      "lane": "research",
+      "auth": "claude.ai connector (OAuth to the operator's SciSpace account), host-managed. Plan and limits not checked on 2026-12-17: SciSpace has a free plan and paid plans, so confirm the account is on the free plan before relying on it.",
+      "tools": [
+        "add-column",
+        "extract_data",
+        "fetch",
+        "search",
+        "search-papers",
+        "show_table"
+      ],
+      "purpose": "Paper search over a large scholarly corpus, full-paper reads, and extraction of fields (methods, results, sample size) from several papers into one table, for chat-side literature work. Overlaps Consensus and OpenAlex; extract_data is its distinct capability. It cites SciSpace page URLs, not DOIs or PMIDs: re-cite a finding through PubMed or OpenAlex before it reaches a deliverable.",
+      "business_value": "low: overlaps Consensus and OpenAlex",
+      "suggested_adapter_path": "n/a: chat-side only",
+      "health_check": "search({query: 'KRAS G12C inhibitor resistance'}) returns paper ids (it shows nothing to the user until show_table)",
+      "claude_ai_directory_uuid": "43edc307-1d33-44f5-94a2-6e9c3e64a538",
+      "endpoint_host": "scispace.com",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (kept in the research set)."
+    },
+    "wiley-scholar-gateway": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__4079a15f-1a66-4d19-a7e0-7adf2469361c__",
+      "lane": "research",
+      "auth": "claude.ai connector (OAuth), host-managed. Free plan: getUsageLimit on 2026-12-17 showed plan FREE with 30 queries, resetting 2027-01-01.",
+      "tools": [
+        "getUsageLimit",
+        "search_wiley_fulltext"
+      ],
+      "purpose": "Full-text search of Wiley's journal content through Wiley's Scholar Gateway. Not scholar-gateway-semantic-scholar, which is the engine's ToolUniverse Semantic Scholar tool and an older use of the name 'Scholar Gateway' in this repo. Chat-side only, with few queries on the free plan: spend them on questions PubMed and OpenAlex cannot answer. Its terms for quoting full text in a paid deliverable have not been read: cite the article by DOI and paraphrase until they are.",
+      "business_value": "medium",
+      "suggested_adapter_path": "n/a: chat-side only",
+      "health_check": "getUsageLimit() returns the plan and the queries left",
+      "claude_ai_directory_uuid": "ff091334-0f12-4d0e-a973-c00467dd3818",
+      "endpoint_host": "connector.scholargateway.ai",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (kept in the research set). Fills ~~journal access."
+    },
+    "google-calendar": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__799078d2-d1ab-4c73-ae09-a26d6e8cc216__",
+      "lane": "business",
+      "auth": "claude.ai connector (OAuth to the operator's Google account), host-managed",
+      "tools": [
+        "create_event",
+        "delete_event",
+        "get_event",
+        "list_calendars",
+        "list_events",
+        "respond_to_event",
+        "search_events",
+        "suggest_time",
+        "update_event"
+      ],
+      "purpose": "The operator's Google Calendar. Reading (list_calendars, list_events, search_events, get_event, suggest_time) is fine. create_event, update_event, delete_event and respond_to_event change the calendar or answer an invitation as the operator: each needs the operator's explicit go, every time, a deadline from trinc-business:compliance-calendar included.",
+      "business_value": "chat-supervisory-only",
+      "suggested_adapter_path": "n/a: chat-supervisory only; an operator tool, never a subprocess or engine source",
+      "health_check": "list_calendars() returns the account's calendars",
+      "claude_ai_directory_uuid": "2a838eaa-f7b4-4bc2-bd47-c326f3c813c5",
+      "endpoint_host": "calendarmcp.googleapis.com",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (Google Workspace set). Fills ~~calendar."
+    },
+    "google-drive": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__f24b7219-f58a-44b5-896f-9617aa92c0e2__",
+      "lane": "business",
+      "auth": "claude.ai connector (OAuth to the operator's Google account), host-managed",
+      "tools": [
+        "copy_file",
+        "create_file",
+        "download_file_content",
+        "get_file_metadata",
+        "get_file_permissions",
+        "get_shared_drive_metadata",
+        "list_file_revisions",
+        "list_recent_files",
+        "list_shared_drives",
+        "read_file_content",
+        "request_access",
+        "search_files",
+        "share_file",
+        "trash_file",
+        "update_file"
+      ],
+      "purpose": "The business Drive: search, read and download, plus create, update, copy, share and trash. Never create, update or trash anything in My Drive/TRINC/Monorepo/, TRINC/Backups/, TRINC/Skills-Integrations/ or TRINC/NotebookLM/: those are refreshed through the DriveFS mount with the proofs in the root CLAUDE.md, and NotebookLM binds a source to one Drive file, so a recreated file leaves a dead source. share_file and request_access reach other people, and trash_file removes: each needs the operator's explicit go, every time. read_file_content returns at most a PDF's first 80 pages.",
+      "business_value": "chat-supervisory-only",
+      "suggested_adapter_path": "n/a: chat-supervisory only; an operator tool, never a subprocess or engine source",
+      "health_check": "list_recent_files() returns recent files",
+      "claude_ai_directory_uuid": "b89f7865-a755-4f86-8062-c3bd651740ce",
+      "endpoint_host": "drivemcp.googleapis.com",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (Google Workspace set). Part of ~~office suite."
+    },
+    "google-docs": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__d82d94c1-4c05-4d21-a9a0-bf932b9d17bc__",
+      "lane": "business",
+      "auth": "claude.ai connector (OAuth to the operator's Google account), host-managed",
+      "tools": [
+        "read_doc",
+        "update_doc"
+      ],
+      "purpose": "Read and update Google Docs, the strategy plan in TRINC/Plans/ among them (where it and the repo differ, the repo wins). update_doc changes a document others may read: only for an edit the operator asked for.",
+      "business_value": "chat-supervisory-only",
+      "suggested_adapter_path": "n/a: chat-supervisory only; an operator tool, never a subprocess or engine source",
+      "health_check": "read_doc on a known document returns its text",
+      "claude_ai_directory_uuid": "7259add7-b6de-4783-a026-dd470c6db680",
+      "endpoint_host": "docsmcp.googleapis.com",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (Google Workspace set). Part of ~~office suite."
+    },
+    "google-sheets": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__640ed309-7673-49f9-ba23-6c943ca0d75d__",
+      "lane": "business",
+      "auth": "claude.ai connector (OAuth to the operator's Google account), host-managed",
+      "tools": [
+        "append_values",
+        "batch_clear_values",
+        "copy_sheet_to_another_spreadsheet",
+        "get_spreadsheet",
+        "get_values",
+        "insert_dimension",
+        "update_formulas",
+        "update_spreadsheet",
+        "update_values"
+      ],
+      "purpose": "Read and write Google Sheets values and formulas. The write tools (append_values, update_values, update_formulas, batch_clear_values, insert_dimension, update_spreadsheet, copy_sheet_to_another_spreadsheet) are only for an edit the operator asked for. A price written to a sheet comes only from OFFERINGS.md.",
+      "business_value": "chat-supervisory-only",
+      "suggested_adapter_path": "n/a: chat-supervisory only; an operator tool, never a subprocess or engine source",
+      "health_check": "get_spreadsheet on a known sheet returns its tabs",
+      "claude_ai_directory_uuid": "2002bd7b-2b05-4653-bb9e-401718270906",
+      "endpoint_host": "sheetsmcp.googleapis.com",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (Google Workspace set). Part of ~~office suite."
+    },
+    "google-slides": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__68ba3331-2079-4ce2-b0b1-10c123c2b7db__",
+      "lane": "business",
+      "auth": "claude.ai connector (OAuth to the operator's Google account), host-managed",
+      "tools": [
+        "read_presentation",
+        "read_slide_page",
+        "read_slide_page_thumbnail",
+        "update_presentation"
+      ],
+      "purpose": "Read and update Google Slides decks. update_presentation is only for an edit the operator asked for; a customer-facing deck carries the entity disclosure (trinc-business:brand-check).",
+      "business_value": "chat-supervisory-only",
+      "suggested_adapter_path": "n/a: chat-supervisory only; an operator tool, never a subprocess or engine source",
+      "health_check": "read_presentation on a known deck returns its slides",
+      "claude_ai_directory_uuid": "71b27aee-cf68-4f99-8c3f-d1dab203c202",
+      "endpoint_host": "slidesmcp.googleapis.com",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17 (Google Workspace set). Part of ~~office suite."
+    },
+    "stripe": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "missing",
+      "adapter_priority": "low",
+      "tool_prefix": "mcp__4c9a229e-7532-4d37-aa17-bd109ae44472__",
+      "lane": "business",
+      "auth": "claude.ai connector (OAuth to the operator's Stripe account), host-managed; no Stripe key in any repo file",
+      "tools": [
+        "atlas_company_formation",
+        "list_available_accounts_or_orgs",
+        "manage_stripe_accounts",
+        "search_stripe_documentation",
+        "send_stripe_feedback",
+        "stripe_analytics",
+        "stripe_api_details",
+        "stripe_api_read",
+        "stripe_api_search",
+        "stripe_api_write",
+        "stripe_implementation_planner",
+        "stripe_search"
+      ],
+      "purpose": "Stripe, the planned direct-sale invoicing rail (11-financial-ops/stripe-invoicing/, placeholders so far; operator decision 2026-12-17: Stripe, not PayPal). The connector costs nothing; Stripe takes its fee per processed payment. Money rule, every time: creating or sending an invoice, payment link, price, product, customer, subscription, refund or payout, and any account change (stripe_api_write, manage_stripe_accounts, atlas_company_formation; the business is already a California LLC), needs the operator's explicit go, with the amount and who pays named. Prices come only from OFFERINGS.md. Reading (stripe_api_read, stripe_api_search, stripe_api_details, stripe_search, stripe_analytics, search_stripe_documentation, stripe_implementation_planner, list_available_accounts_or_orgs) is fine. Until a sale clears this rail, STATUS.md's money-rails row stands: no direct-sale rail and no business bank account yet.",
+      "business_value": "chat-supervisory-only",
+      "suggested_adapter_path": "n/a: money moves only on the operator's go; no subprocess adapter ever",
+      "health_check": "list_available_accounts_or_orgs() names the connected account (read-only)",
+      "claude_ai_directory_uuid": "de127013-63f1-43d0-8dd2-b6cb5b4e5d1b",
+      "endpoint_host": "mcp.stripe.com",
+      "registry_note": "Installed by the operator from Claude Duet; registered 2026-12-17."
+    },
+    "biorender": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "declined-operator-decision",
+      "adapter_priority": "none",
+      "suggested_adapter_path": "n/a: declined",
+      "health_check": "n/a",
+      "tool_prefix": "mcp__2259e755-844e-47ca-bf9a-0583470f4e26__",
+      "lane": "research",
+      "auth": "claude.ai connector (OAuth), still installed when this entry was written: remove it in claude.ai connector settings",
+      "tools": [
+        "ask-leo-to-draft-a-figure",
+        "check-on-leos-draft",
+        "custom-figure-create-session",
+        "custom-figure-get-preview-job",
+        "custom-figure-get-session",
+        "get-leos-figure",
+        "revise-leos-figure",
+        "search-biorender"
+      ],
+      "purpose": "DECLINED 2026-12-17 by the operator ('remove biorender then if its only for exploration'; rule: keep only connectors that cost nothing). BioRender's free plan bars commercial and publication use (biorender.com/pricing; commercial work needs an Industry licence), so no figure from it could go into a deliverable, a listing or the SBIR application. Was: AI-drafted scientific figures and BioRender icon search. Do not authorize it again, here or as the bio-research plugin's biorender server, without a decision to buy a licence. ~~scientific illustration resolves to NONE.",
+      "business_value": "none: declined 2026-12-17 (the free plan bars commercial use)",
+      "claude_ai_directory_uuid": "81cc5080-a204-4aa1-a694-fa868a3c8720",
+      "endpoint_host": "mcp.services.biorender.com"
+    },
+    "supabase-hosted": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "declined-operator-decision",
+      "adapter_priority": "none",
+      "suggested_adapter_path": "n/a: declined",
+      "health_check": "n/a",
+      "tool_prefix": "mcp__6cd71c37-6fbb-4df5-952c-18f48892dca2__",
+      "lane": "infra",
+      "auth": "claude.ai connector (OAuth to a Supabase cloud account), still installed when this entry was written: remove it in claude.ai connector settings",
+      "tools": [
+        "apply_migration",
+        "confirm_cost",
+        "create_branch",
+        "create_notebook",
+        "create_project",
+        "delete_branch",
+        "delete_feedback",
+        "delete_notebook",
+        "deploy_edge_function",
+        "execute_sql",
+        "generate_typescript_types",
+        "get_advisors",
+        "get_cost",
+        "get_edge_function",
+        "get_issues",
+        "get_notebook",
+        "get_organization",
+        "get_project",
+        "get_project_url",
+        "get_publishable_keys",
+        "list_branches",
+        "list_edge_functions",
+        "list_extensions",
+        "list_migrations",
+        "list_notebooks",
+        "list_organizations",
+        "list_projects",
+        "list_tables",
+        "merge_branch",
+        "pause_project",
+        "query_logs",
+        "rebase_branch",
+        "reset_branch",
+        "restore_project",
+        "run_notebook",
+        "search_docs",
+        "submit_feedback"
+      ],
+      "purpose": "DECLINED 2026-12-17 by the operator: Supabase runs self-hosted on Podman instead ('entirely 100% open source and free'), built in its own session (supabase-podman). This connector manages Supabase's cloud projects (mcp.supabase.com): create_project and confirm_cost can start billing, and a cloud project would also break the infra freeze (STATUS.md; its one exception is trinc-daas-feed). Never create, restore, branch, migrate, deploy or run SQL through it. The self-hosted stack gets its own registry entry when it exists.",
+      "business_value": "none: declined 2026-12-17 (cloud projects can cost money)",
+      "claude_ai_directory_uuid": "11ca66fc-1e98-49d5-ab9b-7cb4672a8f10",
+      "endpoint_host": "mcp.supabase.com"
+    },
+    "paypal": {
+      "execution_surface": "claude-host-mcp",
+      "bound_roles": [],
+      "bound_workflow_steps": [],
+      "adapter_status": "declined-operator-decision",
+      "adapter_priority": "none",
+      "suggested_adapter_path": "n/a: declined",
+      "health_check": "n/a",
+      "tool_prefix": "mcp__8943f0c8-d0ab-4922-94af-be0686ecb2cf__",
+      "lane": "business",
+      "auth": "claude.ai connector; uninstalled by the operator on 2026-12-17",
+      "tools": [
+        "create_invoice",
+        "send_invoice",
+        "list_invoices",
+        "list_transactions",
+        "list_disputes"
+      ],
+      "purpose": "DECLINED 2026-12-17 by the operator ('paypal is gone. i'm gonna use stripe instead'): installed from Claude Duet and uninstalled the same day, before it was registered; the PayPal plugin's paypal-sandbox server no longer loads either. The invoicing rail is Stripe (registry stripe). Do not reinstall or register PayPal.",
+      "business_value": "none: declined 2026-12-17 (Stripe instead)"
     }
   },
   "excluded_infrastructure": {
@@ -1874,7 +2293,6 @@
       "mcp__btt__",
       "mcp__Desktop_Commander__",
       "mcp__pdf-viewer__",
-      "mcp__e0f5f089-eff5-41e6-95c2-69e2dedf64b3__",
       "mcp__ccd_session_mgmt__",
       "mcp__ccd_directory__",
       "mcp__plugin_data_amplitude__",
@@ -1945,8 +2363,8 @@
       {
         "id": "gmail",
         "lane": "business",
-        "auth": "none registered: the local gmail server, out of service since 2026-09-05 by operator decision, is in no Claude config (checked 2026-12-08); its mcp-gmail gate scope went with Security Everything on 2026-12-04.",
-        "purpose": "Primary business mailbox, trevor@trevorobeyinc.com on Google Workspace since the 2026-07-22 cutover. With no local MCP, no Claude surface reaches the mailbox over MCP; drafts are handed to the operator as text and the operator sends."
+        "auth": "the claude.ai Gmail connector (host-managed OAuth; registry gmail) since 2026-12-17. The local gmail server, out of service since 2026-09-05 by operator decision, is in no Claude config (checked 2026-12-08); its mcp-gmail gate scope went with Security Everything on 2026-12-04.",
+        "purpose": "Primary business mailbox, trevor@trevorobeyinc.com on Google Workspace since the 2026-07-22 cutover. Since 2026-12-17 Claude sessions reach it through the claude.ai Gmail connector, drafts only: Claude writes drafts and the operator sends (registry gmail names the tools that need the operator's go)."
       },
       {
         "id": "falcon",
@@ -2084,10 +2502,10 @@
         "purpose": "Was: armed the cic, ccu, cb and tb YubiKey gates from the operator's phone, for driving Claude Code over Remote Control (Security Everything phone-gate/README.md). Those gates went with Security Everything on 2026-12-04."
       },
       {
-        "id": "claude.ai account connectors (documents; visualize)",
+        "id": "claude.ai account connectors",
         "lane": "infra",
-        "auth": "claude.ai connectors, host-managed; matched by the session-gate hook's uuid-prefix pattern",
-        "purpose": "Loaded in the 2026-10-21 Desktop Code session alongside the research connectors listed under connectors: mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__ (documents: create, read, update, batch, query, export, delete, guide) and mcp__6f616b42-0ed8-571e-823f-ee4aca6b7ce9__ (read_me, show_widget: the cloud copy of visualize). Not data sources."
+        "auth": "claude.ai connectors, host-managed: the operator signs in at claude.ai, and no connector credential goes into any repo file",
+        "purpose": "Index, 2026-12-17. The account's connectors load in Desktop Code sessions as mcp__<install id>__ tools. An install id changes on reinstall, so each entry under connectors also records the connector's claude.ai directory uuid, which does not. Recorded here as infra: Claude Docs, mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__ (create, read, update, batch, query, export, delete, guide; for a first-party connector the install id is the directory uuid), and visualize, which loads as mcp__visualize__* (read_me, show_widget); its cloud copy mcp__6f616b42-0ed8-571e-823f-ee4aca6b7ce9__, recorded 2026-10-21, did not load on 2026-12-17, though the directory still lists it. Under connectors: research pubmed-fulltext, clinicaltrials-enriched, drug-search-admet, biorxiv-medrxiv, consensus, openalex-host, scispace, wiley-scholar-gateway and huggingface-host-rich; infra context7-library-docs; business gmail, google-calendar, google-drive, google-docs, google-sheets, google-slides and stripe; declined biorender, supabase-hosted and paypal. Arca, ICD-10 Codes, Open Targets and CMS Coverage, which the operator reported installing the same day, loaded in no session on this account. None is an engine data source."
       },
       {
         "id": "xcode-claude-agent",
@@ -2104,10 +2522,16 @@
         "recorded": "2026-11-05",
         "auth": "Xcode's own Allow-once alert for each connection. Until 2026-12-04 the operator's YubiKey also opened it (Security Everything's gate scope mcp-xcode, released 2026-11-05; record: Security Everything's mcp-gates/XCODE-LANE.md, repo archived 2026-12-04); that gate was retired with Security Everything",
         "purpose": "Xcode's MCP bridge (xcrun mcpbridge): read, build and test the open project (until 2026-12-04 Security Everything's launcher pinned it to 25 tools, main session only). TRINC's alone since 2026-11-05 (operator: \"entirely for TRINC and not security everything\"): registered as `xcode` at LOCAL scope for /Users/myhome/TRINC in ~/.claude.json, never in this repo's .mcp.json, so Xcode's built-in Claude Agent cannot see it; since 2026-12-04 it starts xcrun mcpbridge directly, Security Everything's gated launcher (~/.claude/mcp/xcode-gated-launch.sh) having gone with it. Any xcode server a .mcp.json declares stays disabled by disabledMcpjsonServers [\"xcode\"] in ~/.claude/settings.json. Not an engine connector. Record: ops/xcode/README.md decision X7."
+      },
+      {
+        "id": "claude-artifacts / easel / plugin:claude-platform:docs",
+        "lane": "infra",
+        "auth": "none: the Desktop app provides them",
+        "purpose": "Seen in Desktop Code sessions on 2026-12-17 and recorded so a later reconciliation does not take them for drift: claude-artifacts (Claude artifact pages, private until the operator shares one), easel (one chart tool) and the claude-platform plugin's docs server (Claude API documentation, 4 tools). None is a data source or an engine connector."
       }
     ],
     "needs_host_auth": {
-      "note": "As reported by the Claude Code host in the 2026-10-21 Desktop Code session (first recorded 2026-07-24; reconciled 2026-10-21). OAuth is the operator's (claude.ai connector settings, or /mcp in an interactive terminal); Claude cannot run it. Only MCP servers need auth; plugin SKILLS work regardless. What to authorize is decided in config/plugin-bindings.json oauth_posture: BioRender (through claude.ai connector settings, not the plugin) is the one recommended authorization, Synapse is conditional, Wiley (a duplicate of the connected Scholar Gateway connector) and Owkin (not used by this business) are do-not-authorize. Everything else here maps to a category that resolves to NONE: unauthenticated is the correct end state.",
+      "note": "As reported by the Claude Code host in the 2026-10-21 Desktop Code session (first recorded 2026-07-24; reconciled 2026-10-21). OAuth is the operator's (claude.ai connector settings, or /mcp in an interactive terminal); Claude cannot run it. Only MCP servers need auth; plugin SKILLS work regardless. What to authorize is decided in config/plugin-bindings.json oauth_posture: nothing is recommended since 2026-12-17 (BioRender declined: its free plan bars commercial use); Synapse is conditional, and Wiley (reached through the claude.ai Wiley Scholar Gateway connector instead) and Owkin (not used by this business) are do-not-authorize. Everything else here maps to a category that resolves to NONE: unauthenticated is the correct end state.",
       "research_lane": [
         "alphaxiv",
         "plugin:bio-research:biorender",
@@ -2125,9 +2549,10 @@
         "plugin:data:hex"
       ],
       "inert_placeholders": "plugin:bio-research:benchling, plugin:data:snowflake and plugin:data:databricks ship with an empty url in the package: there is nothing to authorize.",
-      "dropped_2026-10-21": "plugin:engineering:*, plugin:marketing:*, plugin:product-management:*, plugin:productivity:* left this list because those plugins were uninstalled 2026-08-12 (plugin_surfaces.removed)."
+      "dropped_2026-10-21": "plugin:engineering:*, plugin:marketing:*, plugin:product-management:*, plugin:productivity:* left this list because those plugins were uninstalled 2026-08-12 (plugin_surfaces.removed).",
+      "reconciled_2026-12-17": "A Desktop Code session on 2026-12-17 reported one server needing auth: alphaxiv. The plugin:bio-research:biorender, owkin, synapse and wiley entries come from Cowork's desktop-rpm copy of bio-research, which still declares them; Claude Code's copy declares five keyless stdio servers. BioRender was declined (registry biorender): do not authorize the plugin's biorender server either. Wiley reaches Claude through the claude.ai connector (registry wiley-scholar-gateway), so the plugin's wiley server stays unauthorized."
     },
-    "reconciled": "2026-10-21 (every server in ~/.claude.json user scope, the repo .mcp.json and claude_desktop_config.json is listed here or under connectors)"
+    "reconciled": "2026-12-17 (every server in ~/.claude.json user scope (searxng-search, alphaxiv) and its local scopes (xcode for this repo, trinc-obsidian for My Digital Garden), the repo .mcp.json and claude_desktop_config.json (none) is listed here or under connectors; so is every claude.ai account connector a Desktop Code session loaded that day)"
   },
   "plugin_surfaces": {
     "rationale": "Ledger of every Claude PLUGIN bound to this business. A plugin is not a connector \u2014 it is a bundle of skills plus (usually) a set of MCP servers. The skills work with no authentication at all; only the MCP servers need OAuth. Recorded here so 'which plugins are configured' is answerable alongside 'what is connected', and so no plugin MCP server drifts into research prefetch. Per-plugin category bindings, posture, and guardrails live in config/plugin-bindings.json (schema plugin-bindings-v1) with the human-readable companion at PLUGIN-BINDINGS.md.",
@@ -2171,7 +2596,8 @@
         "duplicate_note": "Claude-host duplicates of already-registered connectors: pubmed and clinicaltrials-gov reach the engine through ToolUniverse, open-targets-graphql is a project adapter, chembl is a tombstone (the engine has no ChEMBL connector; ChEMBL ids arrive in Open Targets records), and biorxiv-medrxiv and consensus are host-only. Interactive/chat-side only \u2014 the engine reaches its sources through ToolUniverse and its own local fetchers under trinc-bridge/mcp/. Do NOT double-register and do NOT add to tool-prefetch-map.json: doing so would dilute the grounded-citation ratio the Phase-30 gate computes.",
         "mcp_inert_placeholders": 1,
         "mcp_note_2026-10-21": "needs auth: biorender, owkin, synapse, wiley; benchling ships an empty url (inert). Connected: pubmed, biorxiv, consensus, c-trials, chembl, ot.",
-        "mcp_note_2026-11-23": "Transport changed, surface did not. Operator decision 2026-11-23 (Security Everything mcp-loopback lane, commits 67147e6 and 797d990): in Claude Code's cli-local-marketplace copy, which now declares six servers, pubmed, biorxiv, c-trials, chembl and ot run over stdio through the pinned mcp-remote 0.1.38 (same URLs and server names), with NODE_OPTIONS loading the loopback preload; consensus stays on HTTP by decision. Cowork's desktop-rpm copy still lists all eleven on HTTP. They remain Claude-host servers and are still NOT engine connectors (operator, in chat the same day: keep the rule). A stdio server can be started from a subprocess, but the engine must not start one: the duplicate_note reasons stand, and every role call runs with zero MCP servers on purpose (trinc-bridge/core/llm-adapter.js, --strict-mcp-config with config/claude-code-print-mcp.json, pinned by tests/core/phase33-claude-code-provider.test.js). Verified 2026-11-23: no engine code names a plugin host or an mcp__plugin_bio-research_ tool, and the role-call isolation probe on CLI 2.1.327 started 0 MCP servers and answered NO."
+        "mcp_note_2026-11-23": "Transport changed, surface did not. Operator decision 2026-11-23 (Security Everything mcp-loopback lane, commits 67147e6 and 797d990): in Claude Code's cli-local-marketplace copy, which now declares six servers, pubmed, biorxiv, c-trials, chembl and ot run over stdio through the pinned mcp-remote 0.1.38 (same URLs and server names), with NODE_OPTIONS loading the loopback preload; consensus stays on HTTP by decision. Cowork's desktop-rpm copy still lists all eleven on HTTP. They remain Claude-host servers and are still NOT engine connectors (operator, in chat the same day: keep the rule). A stdio server can be started from a subprocess, but the engine must not start one: the duplicate_note reasons stand, and every role call runs with zero MCP servers on purpose (trinc-bridge/core/llm-adapter.js, --strict-mcp-config with config/claude-code-print-mcp.json, pinned by tests/core/phase33-claude-code-provider.test.js). Verified 2026-11-23: no engine code names a plugin host or an mcp__plugin_bio-research_ tool, and the role-call isolation probe on CLI 2.1.327 started 0 MCP servers and answered NO.",
+        "mcp_note_2026-12-17": "Claude Code's cli-local-marketplace copy now declares five servers, all keyless stdio through mcp-remote: pubmed, biorxiv, c-trials, chembl and ot. consensus is no longer among them: Consensus reaches Claude Code as the claude.ai connector (registry consensus). Cowork's desktop-rpm copy still lists eleven HTTP servers. Of its four needing auth, biorender was declined on 2026-12-17 (registry biorender) and wiley is reached through the claude.ai Wiley Scholar Gateway connector instead (registry wiley-scholar-gateway); owkin and synapse are unchanged. Still not engine connectors."
       },
       {
         "id": "pdf-viewer",
@@ -2360,6 +2786,6 @@
     ],
     "reconciled": "2026-10-21"
   },
-  "last_reconciled": "2026-10-21",
-  "reconciliation_note": "2026-07-24 pass: added lane taxonomy to every entry; declared ctgov-supplemental (was used in prefetch, declared nowhere); registered scholar-sidekick (host-auth 2026-07-10, missed the 7-day rule) and consensus; registered the three citation-gate modules as gate-consumed-not-prefetched; tombstoned AdisInsight as declined-no-public-api; added operator_surfaces as the complete non-research ledger; declared report_generator/quality_auditor prefetch-exempt. 2026-07-24 second pass (plugin weave): added plugin_surfaces \u2014 the 13 operator-selected plugins bound to the business via config/plugin-bindings.json, 2 installed-not-bound recorded as decisions, and bio-research flagged as a Claude-host duplicate of six already-registered research connectors so it never double-registers or enters prefetch. 2026-08-27 targeted pass (not a full reconciliation): tombstoned scholar-sidekick as RETIRED EVERYWHERE per operator direction (leaked API key; rotation failed twice service-side) \u2014 business_value 'superseded', adapter_status 'retired-never-built', history kept in place per registry convention; citation-verification guidance in config/plugin-bindings.json + PLUGIN-BINDINGS.md repointed to the surviving lanes (PubMed metadata title-vs-record checks, searxng-search topic:'science' for Crossref/OpenAlex, in-engine crossref-retraction.js/pubmed-retraction.js); FEAT-20260724-001 annotated MOOT. Canonical record: Security Everything's docs/scholar-sidekick-removal-2026-08-27.md (repo archived 2026-12-04). 2026-10-21 pass (connector registry + plugin bindings reconciliation): registered the business research profile's four local fetchers (web-evidence, sec-filings-citable, world-bank-indicators, openalex-works; lane research, research_profile business, prefetch_map tool-prefetch-map.business.json, commit 6ca9d78) and recorded their resolvers on citation-reresolver and sec-edgar; lanes text names the second prefetch map and the business-research-vs-business-lane naming trap; operator_surfaces made complete against all three host configs (added trinc-obsidian, opencode, perseus-vault, perseus-business, miyo, FilesystemPlus, klsense-btt, phone-gate, the claude.ai documents/visualize connectors; trinc-content source + gate, gmail out of service since 09-05, falcon MCP retired 10-09, term-bridge retired 07-28, computer-use disabled 07-26, Zoho account closed + DNS clean); needs_host_auth replaced with the 2026-10-21 host list; plugin_surfaces: the seven plugins uninstalled 2026-08-12 moved to removed (tombstones, verified absent), math-olympiad and both output-style plugins recorded as installed-not-bound, needs-auth counts corrected for empty-url placeholders. 2026-11-04 targeted pass (not a full reconciliation): the seven project adapter folders chembl-mcp, clinicaltrials-mcp, pubmed-mcp, huggingface-mcp, npi-mcp, icd10-mcp and owkin-mcp under trinc-bridge/mcp/ were removed (operator-approved cleanup; added 2026-04-27 in 7b1ca04 and never required by any code, prefetch entry or test). pubmed and clinicaltrials-gov were corrected to tooluniverse-tool, which is how their prefetch tools always ran; chembl, huggingface-metadata, npi-registry, icd10 and owkin were tombstoned in place (business_value 'superseded', adapter_status 'retired', unbound); pubmed-fulltext, clinicaltrials-enriched, icd10-host-enriched, npi-host-validate, huggingface-host-rich, synthesize-bio, needs_host_auth and the bio-research plugin_surfaces entry no longer describe the removed adapters as existing. 2026-11-15 targeted pass (not a full reconciliation): registered scholarly-search (Europe PMC + Crossref, queried directly) as gate-consumed-not-prefetched, bound to the quality_check step of all ten templates, because since c98c155 it is the section gate's science search; searxng-search lost those quality_check bindings and now describes what it still serves (the business lane's general-web evidence search, a non-science section gate, Claude-host search). Found by the S1 review. 2026-11-23 targeted pass (not a full reconciliation): recorded that the bio-research plugin's five keyless servers moved to stdio in Claude Code (mcp-remote 0.1.38 plus the loopback preload; consensus stays on HTTP) without becoming engine connectors (plugin_surfaces bio-research mcp_note_2026-11-23; the operator kept the rule that the engine uses its own connectors); added the cli-local-marketplace install surface (kwp-archive), which is what Claude Code loads; noted that its copy of the data plugin declares no MCP servers. 2026-11-24 targeted pass (not a full reconciliation): searxng-search 1.1.0 adds the docs_search and search_health tools and judges every general/news answer (tools list, purpose and health_check updated); no binding, lane or prefetch change."
+  "last_reconciled": "2026-12-17",
+  "reconciliation_note": "2026-07-24 pass: added lane taxonomy to every entry; declared ctgov-supplemental (was used in prefetch, declared nowhere); registered scholar-sidekick (host-auth 2026-07-10, missed the 7-day rule) and consensus; registered the three citation-gate modules as gate-consumed-not-prefetched; tombstoned AdisInsight as declined-no-public-api; added operator_surfaces as the complete non-research ledger; declared report_generator/quality_auditor prefetch-exempt. 2026-07-24 second pass (plugin weave): added plugin_surfaces \u2014 the 13 operator-selected plugins bound to the business via config/plugin-bindings.json, 2 installed-not-bound recorded as decisions, and bio-research flagged as a Claude-host duplicate of six already-registered research connectors so it never double-registers or enters prefetch. 2026-08-27 targeted pass (not a full reconciliation): tombstoned scholar-sidekick as RETIRED EVERYWHERE per operator direction (leaked API key; rotation failed twice service-side) \u2014 business_value 'superseded', adapter_status 'retired-never-built', history kept in place per registry convention; citation-verification guidance in config/plugin-bindings.json + PLUGIN-BINDINGS.md repointed to the surviving lanes (PubMed metadata title-vs-record checks, searxng-search topic:'science' for Crossref/OpenAlex, in-engine crossref-retraction.js/pubmed-retraction.js); FEAT-20260724-001 annotated MOOT. Canonical record: Security Everything's docs/scholar-sidekick-removal-2026-08-27.md (repo archived 2026-12-04). 2026-10-21 pass (connector registry + plugin bindings reconciliation): registered the business research profile's four local fetchers (web-evidence, sec-filings-citable, world-bank-indicators, openalex-works; lane research, research_profile business, prefetch_map tool-prefetch-map.business.json, commit 6ca9d78) and recorded their resolvers on citation-reresolver and sec-edgar; lanes text names the second prefetch map and the business-research-vs-business-lane naming trap; operator_surfaces made complete against all three host configs (added trinc-obsidian, opencode, perseus-vault, perseus-business, miyo, FilesystemPlus, klsense-btt, phone-gate, the claude.ai documents/visualize connectors; trinc-content source + gate, gmail out of service since 09-05, falcon MCP retired 10-09, term-bridge retired 07-28, computer-use disabled 07-26, Zoho account closed + DNS clean); needs_host_auth replaced with the 2026-10-21 host list; plugin_surfaces: the seven plugins uninstalled 2026-08-12 moved to removed (tombstones, verified absent), math-olympiad and both output-style plugins recorded as installed-not-bound, needs-auth counts corrected for empty-url placeholders. 2026-11-04 targeted pass (not a full reconciliation): the seven project adapter folders chembl-mcp, clinicaltrials-mcp, pubmed-mcp, huggingface-mcp, npi-mcp, icd10-mcp and owkin-mcp under trinc-bridge/mcp/ were removed (operator-approved cleanup; added 2026-04-27 in 7b1ca04 and never required by any code, prefetch entry or test). pubmed and clinicaltrials-gov were corrected to tooluniverse-tool, which is how their prefetch tools always ran; chembl, huggingface-metadata, npi-registry, icd10 and owkin were tombstoned in place (business_value 'superseded', adapter_status 'retired', unbound); pubmed-fulltext, clinicaltrials-enriched, icd10-host-enriched, npi-host-validate, huggingface-host-rich, synthesize-bio, needs_host_auth and the bio-research plugin_surfaces entry no longer describe the removed adapters as existing. 2026-11-15 targeted pass (not a full reconciliation): registered scholarly-search (Europe PMC + Crossref, queried directly) as gate-consumed-not-prefetched, bound to the quality_check step of all ten templates, because since c98c155 it is the section gate's science search; searxng-search lost those quality_check bindings and now describes what it still serves (the business lane's general-web evidence search, a non-science section gate, Claude-host search). Found by the S1 review. 2026-11-23 targeted pass (not a full reconciliation): recorded that the bio-research plugin's five keyless servers moved to stdio in Claude Code (mcp-remote 0.1.38 plus the loopback preload; consensus stays on HTTP) without becoming engine connectors (plugin_surfaces bio-research mcp_note_2026-11-23; the operator kept the rule that the engine uses its own connectors); added the cli-local-marketplace install surface (kwp-archive), which is what Claude Code loads; noted that its copy of the data plugin declares no MCP servers. 2026-11-24 targeted pass (not a full reconciliation): searxng-search 1.1.0 adds the docs_search and search_health tools and judges every general/news answer (tools list, purpose and health_check updated); no binding, lane or prefetch change. 2026-12-17 pass (the claude.ai connectors the operator installed from Claude Duet; inventory docs/claude-ai-connectors-2026-12-17.md): re-pointed eight entries to today's install ids (pubmed-fulltext, drug-search-admet, clinicaltrials-enriched, biorxiv-medrxiv, context7-library-docs, consensus, huggingface-host-rich, gmail), each now with its claude.ai directory uuid, which survives a reinstall, and its endpoint host; tombstoned four host connectors no session showed (npi-host-validate, icd10-host-enriched, semantic-search-host, patsnap: retired-never-built, superseded, intent bindings cleared); recorded tavily's and synthesize-bio's host prefixes as absent (synthesize-bio's adapter decision stays the operator's); re-pointed open-targets-graphql's host_surface_tool_prefix to the bio-research plugin's ot server; removed mcp__e0f5f089-eff5-41e6-95c2-69e2dedf64b3__ from excluded_infrastructure (nothing loads under it, no record says what it was, and its last four groups match the retired clinicaltrials-enriched install id); added openalex-host, scispace, wiley-scholar-gateway, google-calendar, google-drive, google-docs, google-sheets, google-slides and stripe; recorded three operator declines as declined-operator-decision tombstones (biorender: the free plan bars commercial use; supabase-hosted: Supabase self-hosted on Podman instead; paypal: Stripe instead); updated scheduled-tasks to its six tools, the gmail operator surface, the claude.ai account connectors index and needs_host_auth. Arca, ICD-10 Codes, Open Targets and CMS Coverage, which the operator reported installing, loaded in no session on this account (two checks), so they have no entries. No prefetch-map change: every engine role call still runs with zero MCP servers."
 }

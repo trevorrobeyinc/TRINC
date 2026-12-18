@@ -93,7 +93,9 @@ function classify(registry) {
       buckets.intentionallyUnbound.push(id);
       continue;
     }
-    if (status === "declined-no-public-api") {
+    // Declined: no public API (adisinsight), or an operator decision not to use a connector
+    // (2026-12-17: biorender, supabase-hosted, paypal). Both are recorded "no"s, not gaps.
+    if (status === "declined-no-public-api" || status === "declined-operator-decision") {
       buckets.declined.push(id);
       continue;
     }
@@ -273,7 +275,7 @@ function renderReport(registry, buckets, crosscheck, extraSections = []) {
   lines.push(`Registered & bound (subprocess-reachable, role-bound):   ${buckets.registeredAndBound.length}`);
   lines.push(`Registered, unbound (wired but no role/step binding):    ${buckets.registeredUnbound.length}${buckets.registeredUnbound.length ? "  ⚠  " + buckets.registeredUnbound.join(", ") : ""}`);
   lines.push(`Unbound BY DESIGN (recorded decision, not drift):        ${buckets.intentionallyUnbound.length}${buckets.intentionallyUnbound.length ? "  ✓  " + buckets.intentionallyUnbound.join(", ") : ""}`);
-  lines.push(`Declined (no public API — do not attempt to connect):    ${buckets.declined.length}${buckets.declined.length ? "  ✓  " + buckets.declined.join(", ") : ""}`);
+  lines.push(`Declined (recorded decision — never connect):            ${buckets.declined.length}${buckets.declined.length ? "  ✓  " + buckets.declined.join(", ") : ""}`);
   lines.push("");
   lines.push("--- Adapter gaps (claude-host-mcp connectors that need subprocess adapters) ---");
   lines.push(`  HIGH priority   (load-bearing for $9,950+ deliverables):  ${buckets.adapterMissingHigh.length}${buckets.adapterMissingHigh.length ? "  ✗  " + buckets.adapterMissingHigh.join(", ") : ""}`);
@@ -577,6 +579,22 @@ function auditPluginSurfaces(registry, maps) {
   } catch (e) { /* best-effort: no CLI plugin index on this machine */ }
   pkgDirs.push(...cliDirs);
 
+  // Desktop packages withheld from Claude Code. Each rpm root's manifest.json lists its packages
+  // (`id` = the package folder) with `withheldFromApplications`. A package withheld from both
+  // "claude-code" and "non-chat-sessions" loads in no Claude Code session and no engine run, so the
+  // inline-MCP check lists its servers as information instead of warning (operator decision
+  // 2026-12-17, for the Claude Science sci-* packages). Every other package is still checked, and a
+  // package that loses the flag in a Desktop update is warned about again.
+  const withheld = new Set();
+  for (const root of pkgRoots) {
+    try {
+      for (const p of loadJson(path.join(root, "manifest.json")).plugins || []) {
+        const w = p.withheldFromApplications || [];
+        if (p.id && w.includes("claude-code") && w.includes("non-chat-sessions")) withheld.add(path.join(root, p.id));
+      }
+    } catch (e) { /* no manifest: nothing counts as withheld */ }
+  }
+
   // Unique-server tally, so the slot count above can never be mistaken for a surface size.
   if (pkgDirs.length) {
     const uniq = new Set();
@@ -594,6 +612,7 @@ function auditPluginSurfaces(registry, maps) {
     lines.push("  ·  Plugin packages not found on this machine — inline-MCP check skipped (not a failure)");
   } else {
     const inline = [];
+    const withheldInline = new Set();
     let scanned = 0;
     let cliScanned = 0;
     for (const dir of pkgDirs) {
@@ -604,6 +623,7 @@ function auditPluginSurfaces(registry, maps) {
       let meta;
       try { meta = JSON.parse(fs.readFileSync(pj, "utf8")); } catch (e) { continue; }
       for (const name of Object.keys(meta.mcpServers || {})) {
+        if (withheld.has(dir)) { withheldInline.add(meta.name); continue; }
         const spec = meta.mcpServers[name] || {};
         const cmd = [spec.command, ...(spec.args || [])].filter(Boolean).join(" ");
         inline.push(`${meta.name} declares "${name}" inline (${cmd})`);
@@ -612,7 +632,10 @@ function auditPluginSurfaces(registry, maps) {
     if (inline.length) {
       lines.push(`  ⚠  Plugin-INLINE MCP servers (a plugin re-registers these even after you remove them from the host configs): ${inline.join("; ")}`);
     } else {
-      lines.push(`  ✓  No plugin declares an MCP server inline in plugin.json (${scanned} packages scanned: ${scanned - cliScanned} rpm + ${cliScanned} CLI)`);
+      lines.push(`  ✓  No plugin that Claude Code can load declares an MCP server inline in plugin.json (${scanned} packages scanned: ${scanned - cliScanned} rpm + ${cliScanned} CLI)`);
+    }
+    if (withheldInline.size) {
+      lines.push(`  ·  Inline servers in ${withheldInline.size} Desktop packages withheld from Claude Code and non-chat sessions (rpm manifest withheldFromApplications), so no Claude Code session or engine run loads them: ${[...withheldInline].sort().join(", ")}`);
     }
   }
 

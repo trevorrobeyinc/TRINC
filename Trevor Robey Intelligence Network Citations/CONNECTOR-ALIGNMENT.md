@@ -9,11 +9,13 @@
 > Counts in the tables below are their 2026-07-16 snapshot unless marked; `npm run audit:connectors`
 > gives the live ones.
 
-> **Update (2026-12-17).** The operator installed new claude.ai connectors from Claude Duet: 17 connected, 16 of
-> them on tool prefixes the registry has never recorded. They are documented, not yet integrated, in
-> [`docs/claude-ai-connectors-2026-12-17.md`](docs/claude-ai-connectors-2026-12-17.md), with the registry entries
-> each one replaces. Tables B and C below predate them: the Gmail connector, for one, is a live MCP path to the
-> mailbox now.
+> **Update (2026-12-17), integrated the same day.** The operator installed new claude.ai connectors from Claude
+> Duet, listed in [`docs/claude-ai-connectors-2026-12-17.md`](docs/claude-ai-connectors-2026-12-17.md). The
+> registry now holds **79** connectors (30 subprocess-mcp · 13 tooluniverse-tool · 36 claude-host-mcp). Eight
+> entries were re-pointed to the new installs, nine added (OpenAlex, SciSpace, Wiley Scholar Gateway, Google
+> Calendar, Drive, Docs, Sheets, Slides and Stripe), three recorded as declined by the operator (BioRender, the
+> hosted Supabase connector and PayPal), and four that no longer load were tombstoned. Tables B and C below are
+> up to date with it. None of these connectors reaches the engine.
 
 ## The one thing to understand: three execution surfaces
 
@@ -62,14 +64,17 @@ These are the `subprocess-mcp` (12) + `tooluniverse-tool` (4) connectors. They a
 > ToolUniverse tools `dailymed`, `openfda-enforcement`, `fda-drug-labeling`, `fda-orange-book`,
 > `openalex`, `doaj` (and `rxnorm`, needs investigation), plus the business-profile sources in Table A.2.
 
-## Table B — Chat-only connectors (23, `claude-host-mcp`)
+## Table B — Chat-only connectors (`claude-host-mcp`: 36 on 2026-12-17, 26 live, 10 tombstoned or declined)
 
-Available to you in a Claude chat, **not** to the workflow engine. Many are richer versions of Table A sources (use them for hands-on research; don't assume a report used them).
+Available to you in a Claude chat, **not** to the workflow engine. Many are richer versions of Table A sources (use them for hands-on research; don't assume a report used them). Each connector's per-action rules (which tools need the operator's go) are in its registry entry.
 
-- **Richer biomedical duplicates of Table A:** pubmed-fulltext (PMC full text), clinicaltrials-enriched (endpoint analysis), open-targets-graphql, biorxiv-medrxiv, tooluniverse-host, semantic-search-host. **No engine counterpart since 2026-11-04** (the never-called project adapters were removed): drug-search-admet (ADMET + mechanism), icd10-host-enriched, npi-host-validate, huggingface-host-rich.
-- **Specialty research:** synthesize-bio (generative genomics GEM-1 — authenticated/live; adapter `missing(design-corrected)`, a supervised remote-MCP client, **not** a prefetch source), tavily (**SUPERSEDED 2026-07-04** by searxng-search — registry tombstone, bound to nothing), research-memory (Qdrant pack memory `:6433`).
-- **Pipeline plumbing:** obsidian-bridge (vault READ-BACK, context-only — Miyo `:8743` direct, the vault bridge's Unix socket `vault-bridge.sock` as fallback since 2026-11-24; **notes are written by the engine's own post-run publisher, not through this connector**, since 2026-09-22), research-memory (WIRED 2026-09-22: engine-side ingest + `research_memory_priors`, context-only; switched ON 2026-09-22 in `config/vault-publish.json`, offline embedder), scheduled-tasks, mcp-registry.
-- **Operator tools (not product data):** github, gmail (no MCP path is live as of 2026-10-21: the claude.ai Gmail connector did not load and the local gated `gmail` server is out of service by operator decision since 2026-09-05), filesystem-sandboxed, sequential-thinking, context7-library-docs.
+- **Richer biomedical duplicates of Table A:** pubmed-fulltext (PMC full text), clinicaltrials-enriched (endpoint analysis), open-targets-graphql (the host copy is the bio-research plugin's `ot` server; the engine has its own adapter), biorxiv-medrxiv, tooluniverse-host. **No engine counterpart since 2026-11-04** (the never-called project adapters were removed): drug-search-admet (ADMET + mechanism), huggingface-host-rich (Hub metadata only, never weight files; each write or compute tool needs the operator's go). pubmed-fulltext, drug-search-admet, clinicaltrials-enriched, biorxiv-medrxiv, context7-library-docs, consensus, huggingface-host-rich and gmail were re-pointed to their 2026-12-17 installs.
+- **Literature (2026-12-17):** consensus (now the claude.ai connector, free plan), openalex-host (its `resolve_references` checks a whole bibliography, the chat-side citation check since scholar-sidekick was retired), scispace (cites its own page URLs: re-cite by PMID or DOI before anything ships), wiley-scholar-gateway (Wiley full-text search, free plan: 30 queries, resetting 2027-01-01).
+- **Specialty research:** synthesize-bio (generative genomics GEM-1; adapter `missing(design-corrected)`, a supervised remote-MCP client, **not** a prefetch source; its host connector was not present on 2026-12-17, and the adapter decision is still the operator's), tavily (**SUPERSEDED 2026-07-04** by searxng-search — registry tombstone, bound to nothing).
+- **Pipeline plumbing:** obsidian-bridge (vault READ-BACK, context-only — vault-search over its Unix socket `vault-search.sock` since 2026-12-01, when it replaced Miyo's `:8743`, with the vault bridge's socket `vault-bridge.sock` as fallback; **notes are written by the engine's own post-run publisher, not through this connector**, since 2026-09-22), research-memory (WIRED 2026-09-22: engine-side ingest + `research_memory_priors`, context-only, offline embedder; its store is the node:sqlite file `~/.local/share/trinc/research-memory/packs.sqlite` since 2026-12-01, when the Qdrant store behind `:6433` went with Miyo), scheduled-tasks, mcp-registry.
+- **Operator tools (not product data):** github, gmail (live again since 2026-12-17 through the claude.ai Gmail connector, **drafts only**: every send, reply or forward is the operator's call), filesystem-sandboxed, sequential-thinking, context7-library-docs. **Business (2026-12-17):** google-calendar (reading is fine; creating, changing or answering an event is the operator's call), google-drive, google-docs, google-sheets and google-slides (the Drive connector stays out of `TRINC/Monorepo/`, `Backups/`, `Skills-Integrations/` and `NotebookLM/`), stripe (the planned invoicing rail: any invoice, payment link, price, refund or account change needs the operator's go, with the amount and who pays named; prices only from `OFFERINGS.md`).
+- **Declined by the operator (2026-12-17), tombstoned so they don't come back:** biorender (its free plan bars commercial and publication use), supabase-hosted (Supabase runs self-hosted on Podman instead; the hosted connector manages cloud projects that can cost money), paypal (Stripe instead).
+- **Absent since 2026-12-17, tombstoned:** semantic-search-host, icd10-host-enriched, npi-host-validate and patsnap no longer load in any session, so `~~patent` is unbound.
 - **Procurement-gated KOL (documentation-only, added 2026-07-16):** guidepoint-expert-network, third-bridge-expert-network — `tools:[]`, adapter_status `identified-procurement-gated`; connect on the first signed KOL deal ($19,950 tier), pick one.
 
 ## Table A.1 — Citation-integrity engine fetchers (2026-06-12, not in the surface table)
@@ -123,8 +128,8 @@ only. No plugin server and no Table C surface is in either prefetch map.
 Every server registered in `~/.claude.json` (user scope), the repo [`.mcp.json`](.mcp.json) and
 `claude_desktop_config.json`, checked 2026-10-21 and updated 2026-12-08 for the 2026-12-04 retirements: today
 `~/.claude.json` registers `alphaxiv` and `searxng-search` at user scope and `xcode` at local scope for this folder,
-the repo `.mcp.json` declares four servers, and `claude_desktop_config.json` lists none. Full records: the registry's
-`operator_surfaces`.
+the repo `.mcp.json` declares four servers, and `claude_desktop_config.json` lists none. Re-checked 2026-12-17:
+unchanged. Full records: the registry's `operator_surfaces`.
 
 | Server | Role |
 |---|---|
@@ -136,7 +141,8 @@ the repo `.mcp.json` declares four servers, and `claude_desktop_config.json` lis
 | ~~**perseus-vault**~~ · **perseus-business** | Agent memory. The machine-global vault was unregistered on 2026-12-04; the business vault (repo `.mcp.json`) stays, ungated since its YubiKey scope went with Security Everything that day. Memory, not evidence. |
 | **miyo** · **FilesystemPlus** | Claude Desktop's vault search/edit and filesystem servers. Miyo was removed on 2026-12-01 (vault-search replaced it), and the session gate that exempted it went with Security Everything on 2026-12-04. The engine's own Miyo read-back is separate and context-only. |
 | ~~**github**~~ | **Dropped 2026-12-04** with Security Everything's gated launchers (`gh` isn't installed; pushes don't need it). |
-| **gmail** | The business mailbox is Gmail, but the local gated `gmail` server, **out of service since 2026-09-05** by operator decision, is in no Claude config now (its gate scope went with Security Everything on 2026-12-04). No MCP path to the mailbox is live. |
+| **gmail** | The business mailbox is Gmail. Since 2026-12-17 the claude.ai Gmail connector reaches it, **drafts only** (Table B; registry `gmail`). The local gated `gmail` server, **out of service since 2026-09-05** by operator decision, stays retired and is in no Claude config (its gate scope went with Security Everything on 2026-12-04). |
+| **claude.ai account connectors** | Host-managed and signed in through claude.ai, so none of them is in the three host configs above. They reach Claude Code sessions in the Desktop app, each registered in the registry under its own entry (Table B), and none may enter either prefetch map. The full list as of 2026-12-17: `docs/claude-ai-connectors-2026-12-17.md`. |
 | ~~**cdp-pipe**~~ | **GONE 2026-09-18.** The browser surfaces are the in-app **Claude Browser pane** (`mcp__Claude_Browser__*`; its `cb` gate went with Security Everything on 2026-12-04) and, since 2026-11-18, Claude in Chrome in Chrome Profile 2. Neither is a product data source. |
 | ~~**zoho-mail**~~ · ~~**zoho-trinc**~~ | **RETIRED 2026-10-21** (operator decision): everything is on Google Workspace. **Zoho account closed 2026-10-21; DNS checked clean the same day** (SPF Google-only, no Zoho DKIM or verification record). Never register or bind either again; the session gate no longer lists them, so a new registration would be ungated. Gmail does not hold the Zoho-era history (only 17 pre-cutover conversations were found before the delete), so the 2026-07-22 "1,251/1,251 imported" count is not evidence that it does. Canonical record: `03-platforms/google-workspace/google-workspace.md`. |
 
@@ -147,18 +153,19 @@ Chrome extension lane exists or may be installed.)*
 
 ## Gaps & recommendations
 
-1. **Unauthenticated connectors — corrected 2026-10-21** (this item used to recommend Owkin first; the
-   2026-07-29/31 verification in `PLUGIN-BINDINGS.md` reversed that). Still unauthenticated: BioRender,
-   Synapse, Wiley and Owkin (bio-research plugin copies) and alphaXiv (host). *(Recommendation, as
-   recorded in `config/plugin-bindings.json` → `oauth_posture`)* authorize **BioRender only**, through
-   claude.ai connector settings; Synapse only if its datasets are wanted; **do not** authorize Wiley
-   (already reachable through the connected Scholar Gateway connector) or Owkin (not used by this business;
-   until 2026-11-04 this said it duplicated the engine's `owkin-mcp`, a folder nothing called, since removed); read alphaXiv's terms before its first OAuth, then register it within 7 days. The
+1. **Unauthenticated connectors — updated 2026-12-17** (corrected before on 2026-10-21, when the
+   2026-07-29/31 verification in `PLUGIN-BINDINGS.md` reversed an Owkin-first recommendation). Nothing is
+   recommended for authorization now: the operator declined BioRender on 2026-12-17 (its free plan bars
+   commercial use), and Wiley is reached through the claude.ai Wiley Scholar Gateway connector, so its
+   bio-research plugin copy stays unauthenticated. *(As recorded in `config/plugin-bindings.json` →
+   `oauth_posture`)* Synapse only if its datasets are wanted; **do not** authorize Owkin (not used by this
+   business; until 2026-11-04 this said it duplicated the engine's `owkin-mcp`, a folder nothing called,
+   since removed); read alphaXiv's terms before its first OAuth, then register it within 7 days. The
    `data` plugin's six needs-auth servers all map to NONE — leave them. Synthesize Bio is recorded as
-   `blocked-operator-decision` in the registry and did not load in the 2026-10-21 session.
+   `blocked-operator-decision` in the registry, and its host connector was not present on 2026-12-17.
 2. **Overlap is intentional but undocumented for buyers.** A deliverable should state which lane produced a citation if you ever expose the pipeline to a buyer; the engine uses the lean subprocess lane (since 2026-11-04 that means ToolUniverse plus the project's live local fetchers; the never-called per-source adapters were removed). *(Update 2026-06-12: partially addressed — every mission bundle now ships `deliverables/citation-integrity.md`, a graded provenance ledger attesting that cited identifiers are grounded in the source records actually retrieved at runtime and DOI retraction-screened against Crossref. It does not yet name which connector lane produced each citation.)*
 3. **Phase 24 connectors (notion-sync, newsletter-publisher) are wired but disabled.** Leave disabled until there's a reason to publish; revisit alongside the Phase 31 deployment decision.
-4. No rogue, duplicate, or dead-path registrations were found — the alignment work here is **documentation**, not reconfiguration. *(Re-checked 2026-10-21 against all three host configs: still true. Two audit blind spots were found instead — the script reads only the biomedical prefetch map and scans only rpm plugin packages; both were checked by hand, and a tested patch is proposed to the hub session.)* *(Corrected 2026-11-04:
+4. No rogue, duplicate, or dead-path registrations were found — the alignment work here is **documentation**, not reconfiguration. *(Re-checked 2026-10-21 against all three host configs: still true. Two audit blind spots were found instead — the script reads only the biomedical prefetch map and scans only rpm plugin packages; both were checked by hand, and a tested patch is proposed to the hub session. Both are closed now: the audit reads both prefetch maps and scans the CLI plugin packages.)* *(Corrected 2026-11-04:
    seven dead-path registrations did exist. `chembl`, `clinicaltrials-gov`, `pubmed`, `huggingface-metadata`,
    `npi-registry`, `icd10` and `owkin` named adapter folders that nothing called. The folders were removed;
    `pubmed` and `clinicaltrials-gov` were re-pointed at ToolUniverse, which is how they always ran, and the

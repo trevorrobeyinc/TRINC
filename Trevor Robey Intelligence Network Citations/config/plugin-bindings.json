@@ -1,7 +1,7 @@
 {
   "schema_version": "plugin-bindings-v1",
   "generated": "2026-07-24",
-  "last_reconciled": "2026-12-08 — the 2026-12-04 retirements: ~~monitoring unbound (CrowdStrike Falcon went with Security Everything), the security posture and fallbacks rewritten. Before that, 2026-10-21 — seven uninstalled plugins tombstoned, needs-auth lists corrected for empty-url placeholders, three installed-not-bound plugins recorded, email/monitoring bindings brought up to date (gmail MCP out of service since 2026-09-05; local falcon MCP retired 2026-10-09). Companion: PLUGIN-BINDINGS.md § Current state.",
+  "last_reconciled": "2026-12-17 — the claude.ai connectors installed from Claude Duet: ~~email live through the Gmail connector (drafts only), ~~calendar and ~~office suite given their Google connectors, ~~literature adds OpenAlex and SciSpace, ~~journal access re-pointed to the Wiley Scholar Gateway connector, ~~scientific illustration NONE (BioRender declined), ~~patent unbound (PatSnap no longer installed), and the warehouse fallback brought to the feed v1.1 and the node:sqlite memory store. Before that, 2026-12-08 — the 2026-12-04 retirements: ~~monitoring unbound (CrowdStrike Falcon went with Security Everything), the security posture and fallbacks rewritten. Before that, 2026-10-21 — seven uninstalled plugins tombstoned, needs-auth lists corrected for empty-url placeholders, three installed-not-bound plugins recorded, email/monitoring bindings brought up to date (gmail MCP out of service since 2026-09-05; local falcon MCP retired 2026-10-09). Companion: PLUGIN-BINDINGS.md § Current state.",
   "purpose": "Resolve every `~~category` placeholder shipped by the installed Claude plugins to the tool THIS business actually uses — or to an explicit NONE. Plugin packages ship as templates; without this file each plugin silently assumes a generic SaaS stack (Jira, Slack, HubSpot, Snowflake, Figma) that Trevor Robey, INC. does not have, and a skill asked to 'check the CRM' will invent one. This file is the never-hallucinate doctrine applied to tooling.",
   "source_of_truth": "this file for plugin-to-business bindings; config/connector-registry.json remains source of truth for connector lanes, prefetch binding, and the Phase-30 citation gate. When a plugin category resolves to a research connector, this file POINTS AT the registry entry and never restates its binding.",
   "companion_doc": "PLUGIN-BINDINGS.md (human/agent-readable, one section per plugin)",
@@ -26,15 +26,17 @@
   "category_bindings": {
     "~~literature": {
       "bound": true,
-      "resolves_to": "PubMed + Europe PMC + bioRxiv/medRxiv + Consensus",
+      "resolves_to": "PubMed + Europe PMC + bioRxiv/medRxiv + Consensus + OpenAlex + SciSpace",
       "registry_ids": [
         "pubmed",
         "europepmc",
         "biorxiv-medrxiv",
-        "consensus"
+        "consensus",
+        "openalex-host",
+        "scispace"
       ],
       "lane": "research",
-      "note": "Citation-bearing. scholar-sidekick (verifyCitation / checkRetraction) was RETIRED EVERYWHERE 2026-08-27 (operator-directed; leaked key) — do not call it and do not suggest reinstalling it. Still verify every reference before asserting it is genuine: resolve the identifier at its source and compare the claimed title against the record it actually resolves to (PMIDs — pubmed get_article_metadata / lookup_article_by_citation; DOIs — Crossref/OpenAlex via searxng-search topic:'science'), because a resolvable DOI with an invented title is the dominant fabrication pattern and resolution alone will not catch it. Retraction status: PubMed pubtype 'Retracted Publication' chat-side; engine-bound claims are screened by crossref-retraction.js + pubmed-retraction.js."
+      "note": "Citation-bearing. scholar-sidekick (verifyCitation / checkRetraction) was RETIRED EVERYWHERE 2026-08-27 (operator-directed; leaked key) — do not call it and do not suggest reinstalling it. Still verify every reference before asserting it is genuine: resolve the identifier at its source and compare the claimed title against the record it actually resolves to (PMIDs — pubmed get_article_metadata / lookup_article_by_citation; DOIs — Crossref/OpenAlex via searxng-search topic:'science'; since 2026-12-17 also OpenAlex resolve_references, registry openalex-host, which checks a whole bibliography of DOIs, PMIDs or free-text references in one call), because a resolvable DOI with an invented title is the dominant fabrication pattern and resolution alone will not catch it. Retraction status: PubMed pubtype 'Retracted Publication' chat-side; engine-bound claims are screened by crossref-retraction.js + pubmed-retraction.js. 2026-12-17: Consensus is the claude.ai connector, no longer the bio-research plugin's server; SciSpace cites its own page URLs, so re-cite a SciSpace finding by PMID or DOI before it goes anywhere."
     },
     "~~clinical trials": {
       "bound": true,
@@ -68,12 +70,12 @@
     },
     "~~journal access": {
       "bound": true,
-      "resolves_to": "Wiley Scholar Gateway — via the claude.ai connector 'Scholar Gateway' (https://connector.scholargateway.ai/mcp), ALREADY CONNECTED and working",
+      "resolves_to": "Wiley Scholar Gateway, through the claude.ai connector 'Wiley Scholar Gateway' (connector.scholargateway.ai), free plan",
       "registry_ids": [
-        "scholar-gateway-semantic-scholar"
+        "wiley-scholar-gateway"
       ],
       "lane": "research",
-      "note": "CORRECTED 2026-07-29 — previously recorded as 'CONNECTED BUT UNAUTHENTICATED / treat paywalled full text as unavailable'. That was WRONG. Verified by live call: semanticSearch returned FULL TEXT of a PAYWALLED article (isOpenAccess:false) published by John Wiley & Sons Ltd, linking to onlinelibrary.wiley.com, with Wiley attribution and a @wiley.com contact in the payload. Paywalled Wiley full text is AVAILABLE TODAY and was never blocked. The plugin's `wiley` server points at the SAME endpoint but is a separate, unauthenticated registration — do not authorize it; you already have this. Corpus freshness as returned: May 2026."
+      "note": "UPDATE 2026-12-17: today's connector, installed from Claude Duet, has different tools (search_wiley_fulltext, getUsageLimit) and is on the FREE plan: 30 queries, resetting 2027-01-01 (getUsageLimit, 2026-12-17). The earlier connector, whose semanticSearch returned full text of a paywalled Wiley article on 2026-07-29, is gone (registry semantic-search-host records an unattributed connector of that period with the same semanticSearch tool, very likely the same one); whether the free plan returns paywalled full text was not re-checked. Until 2026-12-17 registry_ids named scholar-gateway-semantic-scholar, which is the engine's ToolUniverse Semantic Scholar tool, not this connector. The bio-research plugin's `wiley` server points at the same endpoint but is a separate, unauthenticated registration: do not authorize it. Quoting full text in a paid deliverable waits on reading Wiley's terms: cite by DOI and paraphrase."
     },
     "~~data repository": {
       "bound": false,
@@ -97,11 +99,11 @@
     },
     "~~scientific illustration": {
       "bound": false,
-      "resolves_to": "BioRender — reachable as the claude.ai connector 'BioRender' (https://mcp.services.biorender.com/mcp); needs auth",
+      "resolves_to": "NONE — BioRender DECLINED 2026-12-17 (registry biorender)",
       "registry_ids": [],
       "lane": "research",
-      "note": "CORRECTED 2026-07-29 — authorize via claude.ai CONNECTOR SETTINGS, not via the bio-research plugin. The plugin's `biorender` server is a byte-identical duplicate of the claude.ai connector, so the plugin is NOT required for this. This is the ONE genuine capability gain still available to authorize. Until then, deliverable figures are text/markdown only.",
-      "fallback": "deliverable figures are text/markdown and deterministic tables only; BioRender remains UNAUTHENTICATED"
+      "note": "DECLINED 2026-12-17 by the operator ('remove biorender then if its only for exploration'): BioRender's free plan bars commercial and publication use, and commercial work needs a paid Industry licence, so its figures could not ship. Do not authorize it, as the claude.ai connector or as the bio-research plugin's biorender server, without a decision to buy a licence. Until 2026-12-17 this binding called BioRender the one capability gain left to authorize; that no longer holds.",
+      "fallback": "deliverable figures are text/markdown and deterministic tables only"
     },
     "~~lab platform": {
       "bound": false,
@@ -128,18 +130,28 @@
         "gmail"
       ],
       "lane": "business",
-      "note": "Zoho (zoho-mail, zoho-trinc) is RETIRED by operator decision 2026-10-21: never bind it or register it again. DRAFT ONLY — never send without explicit per-message operator approval. UPDATE 2026-12-08: the local YubiKey-gated `gmail` MCP, out of service since 2026-09-05 by operator decision, is in no Claude config (its gate scope went with Security Everything on 2026-12-04); the claude.ai Gmail connector did not load in the 2026-10-21 session either. So no MCP path to the mailbox is live: hand the operator the draft text; never try to repair or re-register a mail server to get one."
+      "note": "Zoho (zoho-mail, zoho-trinc) is RETIRED by operator decision 2026-10-21: never bind it or register it again. DRAFT ONLY — never send without explicit per-message operator approval. UPDATE 2026-12-17: the claude.ai Gmail connector (registry gmail) is live in Desktop Code sessions, so a draft can go straight into the mailbox with create_draft or update_draft. send_message, reply and forward stay the operator's, per message, and so do trash, spam and label changes. The local YubiKey-gated gmail MCP stays retired (out of service since 2026-09-05; in no Claude config since 2026-12-04): never repair or re-register a mail server."
     },
     "~~calendar": {
       "bound": true,
-      "resolves_to": "Google Calendar (Workspace business profile)",
+      "resolves_to": "Google Calendar (Workspace business profile), through the claude.ai Google Calendar connector",
+      "registry_ids": [
+        "google-calendar"
+      ],
       "lane": "business",
-      "note": "Carries the standing compliance deadlines, incl. the $800 CA franchise tax due 2026-08-15."
+      "note": "Carries the standing compliance deadlines; trinc-business:compliance-calendar has the current dates. Reading is fine. Creating, changing or deleting an event, or answering an invitation, is the operator's call each time (2026-12-17)."
     },
     "~~office suite": {
       "bound": true,
-      "resolves_to": "Google Workspace",
-      "lane": "business"
+      "resolves_to": "Google Workspace: Drive, Docs, Sheets and Slides through their claude.ai connectors (2026-12-17)",
+      "registry_ids": [
+        "google-drive",
+        "google-docs",
+        "google-sheets",
+        "google-slides"
+      ],
+      "lane": "business",
+      "note": "The Drive connector never creates, updates or trashes anything in TRINC/Monorepo/, TRINC/Backups/, TRINC/Skills-Integrations/ or TRINC/NotebookLM/: those are refreshed through the DriveFS mount with proofs (root CLAUDE.md), and NotebookLM binds a source to one Drive file. Sharing or trashing a file is the operator's call each time. A price in a sheet or deck comes only from OFFERINGS.md."
     },
     "~~chat": {
       "bound": false,
@@ -188,8 +200,8 @@
       "bound": false,
       "resolves_to": "NONE — no Snowflake / BigQuery / Databricks / Hex / Definite",
       "lane": "n/a",
-      "fallback": "the Trial Graveyard Feed at workspace/aws-marketplace-listing/trial-graveyard-feed/data/<indication>/paid/register.csv (the shippable product data), the Qdrant vector DB via the TLS proxy on :6433, and the retrieval_qa dataset builds under workspace/datasets/ (engine intermediates — several license_state: blocked, not customer-facing)",
-      "note": "The data:* plugin's warehouse-shaped skills must target these instead, or state that no warehouse exists."
+      "fallback": "the Trial Graveyard Feed v1.1 at workspace/aws-marketplace-listing/trial-graveyard-feed/refresh-2026-12-16/<area>/paid/register.csv (12 areas; the shippable product data, delivered as Data as a Service from the trinc-daas-feed stack; never data/, the 2026-07-30 v1.0 build), research memory's node:sqlite pack store at ~/.local/share/trinc/research-memory/packs.sqlite (context only; its Qdrant store on :6433 went with Miyo on 2026-12-01), and the retrieval_qa dataset builds under workspace/datasets/ (engine intermediates — several license_state: blocked, not customer-facing)",
+      "note": "The data:* plugin's warehouse-shaped skills must target these instead, or state that no warehouse exists. Supabase is not a warehouse binding: the hosted connector was declined on 2026-12-17 (registry supabase-hosted), and a self-hosted instance gets a binding only by operator decision once it exists."
     },
     "~~notebook": {
       "bound": false,
@@ -252,14 +264,12 @@
       "note": "Similarweb is NOT authenticated. Competitor pipeline intel comes from c-trials search_by_sponsor, which is citable; web results are not."
     },
     "~~patent": {
-      "bound": true,
-      "resolves_to": "PatSnap Patent & Literature Search (claude.ai host connector, OAuth 2026-07-30)",
-      "registry_ids": [
-        "patsnap"
-      ],
+      "bound": false,
+      "resolves_to": "NONE — the PatSnap claude.ai connector is no longer installed (absent since 2026-12-17; registry patsnap)",
+      "registry_ids": [],
       "lane": "research",
       "declared_ahead_of_plugins": "NO installed plugin ships a ~~patent placeholder — this category is declared because the BUSINESS acquired the capability, not because a template asked for it. It is therefore absent from the audit's plugin-referenced category count by design, and that is not drift.",
-      "note": "CHAT-SUPERVISORY ONLY. Reachable from Claude Code / claude.ai; NOT reachable from the run-workflow.js subprocess, and deliberately absent from config/tool-prefetch-map.json. Hard constraint before any customer-facing use: a patent publication number is NOT one of the seven identifier types citation-extractor.js recognizes, so a patent finding is never extracted as a citation at all — INVISIBLE to the Phase-30 gate (verified in citation-gate.js:106-108), not counted against it. It is neither grounded nor retraction-screened, and it neither raises nor lowers the citation-integrity grade. The sharp customer risk is therefore grade-adjacency, not ratio damage: a buyer seeing an A grade beside a patent section will assume the patents were graded. Until the gap is closed, patent findings may inform operator judgement but must NOT be presented in a deliverable as citation-traced — say 'patent evidence, outside the citation gate' and carry the grade-adjacency disclosure. Fence language and the legal boundary (search/landscape only, never an FTO opinion): 01-brand-system/founder-lane-2026-07-29.md."
+      "note": "UNBOUND since 2026-12-17: no session showed the PatSnap connector, so the stack has no patent or freedom-to-operate source. Say so; never present a patent landscape. If PatSnap is reinstalled, re-register it (registry patsnap) and this binding returns with the constraints that follow. WHILE IT WAS BOUND (2026-07-30 to 2026-12-17): CHAT-SUPERVISORY ONLY. Reachable from Claude Code / claude.ai; NOT reachable from the run-workflow.js subprocess, and deliberately absent from config/tool-prefetch-map.json. Hard constraint before any customer-facing use: a patent publication number is NOT one of the seven identifier types citation-extractor.js recognizes, so a patent finding is never extracted as a citation at all — INVISIBLE to the Phase-30 gate (verified in citation-gate.js:106-108), not counted against it. It is neither grounded nor retraction-screened, and it neither raises nor lowers the citation-integrity grade. The sharp customer risk is therefore grade-adjacency, not ratio damage: a buyer seeing an A grade beside a patent section will assume the patents were graded. Until the gap is closed, patent findings may inform operator judgement but must NOT be presented in a deliverable as citation-traced — say 'patent evidence, outside the citation gate' and carry the grade-adjacency disclosure. Fence language and the legal boundary (search/landscape only, never an FTO opinion): 01-brand-system/founder-lane-2026-07-29.md."
     },
     "~~design": {
       "bound": false,
@@ -342,7 +352,7 @@
         "~~product analytics",
         "~~project tracker"
       ],
-      "business_binding": "NO warehouse is connected — every one of this plugin's MCP servers is unauthenticated. The real data this business has is the Trial Graveyard Feed (300 NCT-traced rows across 6 indications) at workspace/aws-marketplace-listing/trial-graveyard-feed/data/<indication>/paid/register.csv, the Qdrant vector store on :6433, and run artifacts in workspace/audit/. Point the skills there — NOT at workspace/datasets/, which holds unrelated retrieval_qa builds (several license_state: blocked) and not the product.",
+      "business_binding": "NO warehouse is connected — every one of this plugin's MCP servers is unauthenticated. The real data this business has is the Trial Graveyard Feed v1.1 (12 areas, NCT-traced) at workspace/aws-marketplace-listing/trial-graveyard-feed/refresh-2026-12-16/<area>/paid/register.csv (delivered as Data as a Service from the trinc-daas-feed stack; never data/, the 2026-07-30 v1.0 build), research memory's node:sqlite pack store (~/.local/share/trinc/research-memory/packs.sqlite; the Qdrant store on :6433 went with Miyo on 2026-12-01), and run artifacts in workspace/audit/. Point the skills there — NOT at workspace/datasets/, which holds unrelated retrieval_qa builds (several license_state: blocked) and not the product.",
       "guardrails": [
         "validate-data and statistical-analysis ARE useful today — run them against the Trial Graveyard Feed CSVs before the first paid AWS listing.",
         "Never write SQL against a warehouse that isn't connected; say no warehouse exists and offer the local dataset path.",
@@ -380,7 +390,8 @@
         "inert_placeholders": [
           "benchling"
         ],
-        "checked_2026-10-21": "Read from the installed package's .mcp.json: benchling ships `\"url\": \"\"`, so there is nothing to authorize. The host's needs-auth list for the 2026-10-21 session names exactly biorender, owkin, synapse and wiley."
+        "checked_2026-10-21": "Read from the installed package's .mcp.json: benchling ships `\"url\": \"\"`, so there is nothing to authorize. The host's needs-auth list for the 2026-10-21 session names exactly biorender, owkin, synapse and wiley.",
+        "checked_2026-12-17": "Claude Code's copy (bio-research@kwp-archive 1.2.0, installed 2026-11-14) declares five keyless stdio servers (pubmed, biorxiv, c-trials, chembl, ot); consensus, biorender, owkin, synapse, wiley and benchling appear only in Cowork's desktop-rpm copy. biorender: declined 2026-12-17 (registry biorender); wiley: reached as the claude.ai Wiley Scholar Gateway connector instead (registry wiley-scholar-gateway)."
       },
       "categories": [
         "~~AI research",
@@ -530,23 +541,18 @@
     "rule": "Authorize a plugin MCP server ONLY when its category is bound to a real tool in this file. A server whose category resolves to NONE corresponds to a tool this business does not use — leaving it unauthenticated is the CORRECT end state, not a gap to close. Authorizing it would create a live surface for a tool with no role here.",
     "authorize": [
       {
-        "server": "claude.ai BioRender connector (mcp.services.biorender.com)",
-        "category": "~~scientific illustration",
-        "why": "figures for deliverables and SBIR/STTR applications — the ONE genuine capability gain left. Authorize via claude.ai CONNECTOR SETTINGS, not via the bio-research plugin (byte-identical endpoint).",
-        "priority": 1
-      },
-      {
         "server": "plugin:bio-research:synapse",
         "category": "~~data repository",
         "why": "CONDITIONAL — only if Synapse datasets are actually wanted; it is the sole server unique to the bio-research plugin, and the only reason not to uninstall it.",
-        "priority": 2
+        "priority": 1
       }
     ],
     "do_not_authorize": {
       "plugin:engineering:github": "MOOT SINCE 2026-08-12 — the engineering plugin is uninstalled, so this server no longer exists on disk. The deny rules stay as a guard for the next plugin that ships a same-named server. Record: SECURITY — the engineering plugin ships its own github server at https://api.githubcopilot.com/mcp/ (HTTP OAuth, ungated). The host-level GitHub MCP in ~/.claude.json is /Users/myhome/.local/bin/github-mcp-keychain-wrapper.sh, which carries its own arm plus a per-unseal PIN+touch. Authorizing the plugin copy would create a SECOND GitHub path bypassing the YubiKey gate — the global ~/.claude/CLAUDE.md marks this NON-NEGOTIABLE: 'github MCP stays EXACTLY as-is ... never fold it into the Claude-triggered flow.' Same shape as the desktop-commander inline-MCP finding: a plugin quietly re-providing a surface that was deliberately gated elsewhere. Currently unauthenticated — the bypass does not exist unless someone authorizes it. CONTAINED 2026-07-28 by `permissions.deny: [\"mcp__plugin_engineering_github__*\"]` at BOTH the user scope (~/.claude/settings.json) and the repo scope (.claude/settings.json — version-controlled, so a global settings reset cannot silently drop it). The audit verifies both scopes on every run and nags if only the user-global copy survives. Rejected as disproportionate: a network block on api.githubcopilot.com (it resolves via glb-<hash>.github.com to GitHub's shared load balancer, so it would risk collateral damage to other GitHub services and VS Code Copilot). Available but PROPOSE-ONLY: adding mcp__plugin_engineering_github__ to the PreToolUse session-gate hook's MATCHER + sub-agent policy path, exactly as zoho-mail/zoho-trinc are handled — a fourth layer in a different mechanism, deliberately not applied because it touches security-critical infra that stays propose-only and requires MATCHER/scope_for() lockstep plus a re-install.",
       "everything_else": "~26 further servers (slack, notion, atlassian, asana, linear, monday, clickup, hubspot, close, apollo, outreach, clay, zoominfo, amplitude, amplitude-eu, pendo, intercom, figma, canva, ahrefs, similarweb, klaviyo, supermetrics, snowflake, databricks, bigquery, hex, definite, datadog, pagerduty, benchling, fireflies) all map to categories that resolve to an explicit NONE. Leave them unauthenticated.",
-      "plugin:bio-research:wiley": "CORRECTED 2026-08-11 (discovery verified live 2026-07-30) — do not authorize; you ALREADY HAVE THIS. The plugin's wiley server is byte-identical to the claude.ai 'Scholar Gateway' connector, which is connected and verified working (live call returned full text of a paywalled Wiley article). Authorizing the plugin's copy would add a redundant second registration of the same endpoint.",
-      "plugin:bio-research:owkin": "DEMOTED to do-not-authorize 2026-08-11; rationale CORRECTED 2026-11-04. Not authorized because Owkin is not used by this business: no template or deliverable needs it, and ~~AI research resolves to NONE. (The 2026-08-11 reason, that it duplicated the engine's own owkin-mcp adapter, was wrong: that folder was never called and was removed 2026-11-04.) It is the same endpoint as the claude.ai Owkin connector; authorize neither."
+      "plugin:bio-research:wiley": "CORRECTED 2026-08-11 (discovery verified live 2026-07-30) — do not authorize; you ALREADY HAVE THIS. The plugin's wiley server is byte-identical to the claude.ai 'Scholar Gateway' connector, which is connected and verified working (live call returned full text of a paywalled Wiley article). Authorizing the plugin's copy would add a redundant second registration of the same endpoint. UPDATE 2026-12-17: that connector is now 'Wiley Scholar Gateway' (registry wiley-scholar-gateway), reinstalled from Claude Duet with different tools, on the free plan; the rule stands.",
+      "plugin:bio-research:owkin": "DEMOTED to do-not-authorize 2026-08-11; rationale CORRECTED 2026-11-04. Not authorized because Owkin is not used by this business: no template or deliverable needs it, and ~~AI research resolves to NONE. (The 2026-08-11 reason, that it duplicated the engine's own owkin-mcp adapter, was wrong: that folder was never called and was removed 2026-11-04.) It is the same endpoint as the claude.ai Owkin connector; authorize neither.",
+      "plugin:bio-research:biorender": "DECLINED 2026-12-17 by the operator, as the claude.ai BioRender connector and as this plugin server: the free plan bars commercial and publication use (registry biorender). Until 2026-12-17 it was priority 1 under authorize."
     },
     "already_working_no_auth_needed": [
       "pubmed",
@@ -561,7 +567,8 @@
     "why_no_redirect": "The operator asked whether the engineering plugin could be pointed at the YubiKey-gated host GitHub MCP instead of the one it ships. It cannot, and the reason is structural: plugin MCP servers are namespaced `mcp__plugin_<plugin>_<server>__*` while host servers are `mcp__<server>__*`, so a host server NEVER shadows a same-named plugin server — they coexist as separate surfaces. There is no alias, redirect, or override mechanism. Editing the plugin's .mcp.json is not an option either: the package is session-scoped and cloud-synced (see why_repo_owned). So the enforceable posture is: leave the plugin's github server unauthenticated, DENY its tools in ~/.claude/settings.json, and keep the host wrapper as the only GitHub path. No capability is lost — this monorepo is local-only with no git remote (~~source control), and the engineering plugin's value is its SKILLS, which need no MCP server at all.",
     "cache_caveat": "~/.claude/mcp-needs-auth-cache.json is a CACHE and goes stale — it still lists AdisInsight (tombstoned as declined-no-public-api) and Tavily (superseded by searxng-search). Treat the live session's needs-auth reminder as authoritative, not this file.",
     "reconciled_2026-10-21": "Counts and lists re-read from disk and from the host's needs-auth list. Bound plugins are now 6 (data, bio-research, pdf-viewer, vpai, frontend-design, ralph-loop); their packages ship 20 unique MCP servers (pdf 1, bio-research 11, data 8). Needs auth today: biorender, owkin, synapse, wiley (bio-research) and amplitude, amplitude-eu, atlassian, bigquery, definite, hex (data); benchling, databricks and snowflake are empty-url placeholders. The verdicts below are unchanged: BioRender (through claude.ai connector settings) is still the ONE authorization worth doing, and it had not been done as of 2026-10-21 (no BioRender connector loaded in the session).",
-    "already_working_note_2026-10-21": "`gmail` and `google calendar` left this list: they were servers of the plugins uninstalled 2026-08-12. The seven left are bio-research's six plus pdf-viewer's pdf, all loaded in the 2026-10-21 session."
+    "already_working_note_2026-10-21": "`gmail` and `google calendar` left this list: they were servers of the plugins uninstalled 2026-08-12. The seven left are bio-research's six plus pdf-viewer's pdf, all loaded in the 2026-10-21 session.",
+    "already_working_note_2026-12-17": "Claude Code's copy of bio-research no longer declares consensus: Consensus reaches Claude Code as the claude.ai connector (registry consensus). pubmed, chembl, c-trials, biorxiv and ot still load, over stdio; the list above also describes Cowork's desktop-rpm copy, which still declares consensus."
   },
   "removed": {
     "rationale": "Plugins deliberately uninstalled. Kept as tombstones so a removal cannot silently reverse and so the reason survives the decision.",

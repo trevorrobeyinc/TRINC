@@ -85,17 +85,18 @@ before asserting how the engine behaves.
   fileproviderd's `itemPropagationStatusChanged` line with both sides ✅. The Drive's `TRINC/` also holds
   `Skills-Integrations/trinc-local/`, the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins
   live outside the repo, so no bundle covers them; refreshed by hand after skill changes, last on 2026-12-17, in
-  three rounds: that morning nine skills were corrected to current facts (the IBM Plex fonts, Feed v1.1, Data as a
+  four rounds: that morning nine skills were corrected to current facts (the IBM Plex fonts, Feed v1.1, Data as a
   Service on AWS Marketplace, the EIN), that evening offer-quote's `Quote it?` column was matched to `STATUS.md`
-  (Failed Trial Archaeology held), and later that evening web-surface's font sentence was matched to the fonts the
-  three pages load since `88878d0d` (Plex Mono 700 and Plex Sans italic on `index.html`). Versions now:
+  (Failed Trial Archaeology held), later that evening web-surface's font sentence was matched to the fonts the
+  three pages load since `88878d0d` (Plex Mono 700 and Plex Sans italic on `index.html`), and last ad-hoc-research,
+  problem-selection and founder-fit were matched to the claude.ai connectors integrated that day. Versions now:
   `trinc-design` 1.0.4, `trinc-marketing` 1.0.4, `trinc-business` 1.0.11, `trinc-operations` 1.0.4,
-  `trinc-data` 1.0.1 and `trinc-bioresearch` 1.0.2, with `trinc-engineering` still 2.2.2. Each round overwrote its
-  changed files (16, then 2, then 2) in place with `cp -X`, proved each upload from DriveFS's database and
-  fileproviderd's log, and rewrote the folder's own `README.md` and `SHA256SUMS.txt`, which sit beside
-  `trinc-local/`, as new files; 33 of 33 files identical then; 9 plugins, 23 skills; proof logs in
-  `~/.local/share/trinc-rollback/skills-refresh-20261217-stale-facts/`, `skills-refresh-20261217b-offer-quote/` and
-  `skills-refresh-20261217c-web-surface-fonts/` beside it),
+  `trinc-data` 1.0.1, `trinc-bioresearch` 1.0.3 and `trinc-founder` 1.1.2, with `trinc-engineering` still 2.2.2.
+  Each round overwrote its changed files (16, then 2, then 2, then 5) in place with `cp -X`, proved each upload
+  from DriveFS's database and fileproviderd's log, and rewrote the folder's own `README.md` and `SHA256SUMS.txt`,
+  which sit beside `trinc-local/`, as new files; 33 of 33 files identical then; 9 plugins, 23 skills; proof logs in
+  `~/.local/share/trinc-rollback/skills-refresh-20261217-stale-facts/`, `skills-refresh-20261217b-offer-quote/`,
+  `skills-refresh-20261217c-web-surface-fonts/` and `skills-refresh-20261217d-connectors/` beside it),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16; each file's banner or

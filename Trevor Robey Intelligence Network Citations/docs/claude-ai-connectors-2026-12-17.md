@@ -6,6 +6,21 @@
 > unchanged. Integrating them is a later session's work (section 6), and every step that sends, publishes, pays or
 > creates infrastructure stays the operator's decision.
 
+> **Integrated later the same day (2026-12-17).** Sections 2, 4 and 6 describe the repo before the integration;
+> `config/connector-registry.json`, `config/plugin-bindings.json`, `PLUGIN-BINDINGS.md` and `CONNECTOR-ALIGNMENT.md`
+> are current now. The operator's decisions:
+> - **Kept**, because they cost nothing: PubMed, Clinical Trials, ChEMBL, bioRxiv, OpenAlex, Consensus, SciSpace,
+>   Wiley Scholar Gateway, Hugging Face and Context7, and the Google Workspace set (Gmail, drafts only; Calendar,
+>   Drive, Docs, Sheets and Slides). Claude Docs stays in the `operator_surfaces` ledger.
+> - **Declined**, each tombstoned in the registry: BioRender (its free plan bars commercial and publication use), the
+>   hosted Supabase connector (Supabase goes self-hosted on Podman, in its own session) and PayPal (uninstalled;
+>   Stripe is the invoicing rail, registry `stripe`, with the same money rule as section 5's item 2).
+>
+> BioRender, SciSpace, Wiley Scholar Gateway and Stripe were installed after this inventory was read. Five connectors
+> expected from Claude Duet (Arca FDA, Trials & PubMed, ICD-10 Codes, Open Targets and CMS Coverage) loaded in no
+> session that day, a fresh one included, so they have no registry entries. The audit now skips the Desktop packages
+> withheld from Claude Code (section 4), and its plugin section shows zero ⚠ again.
+
 ## How this was read
 
 - `session_connectors_status` in a Claude Code Desktop session on 2026-12-17, about 05:50 PST (worktree branch
