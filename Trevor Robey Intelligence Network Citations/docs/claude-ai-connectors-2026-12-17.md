@@ -16,10 +16,11 @@
 >   hosted Supabase connector (Supabase goes self-hosted on Podman, in its own session) and PayPal (uninstalled;
 >   Stripe is the invoicing rail, registry `stripe`, with the same money rule as section 5's item 2).
 >
-> BioRender, SciSpace, Wiley Scholar Gateway and Stripe were installed after this inventory was read. Five connectors
-> expected from Claude Duet (Arca FDA, Trials & PubMed, ICD-10 Codes, Open Targets and CMS Coverage) loaded in no
-> session that day, a fresh one included, so they have no registry entries. The audit now skips the Desktop packages
-> withheld from Claude Code (section 4), and its plugin section shows zero ⚠ again.
+> BioRender, SciSpace, Wiley Scholar Gateway and Stripe were installed after this inventory was read. Four connectors
+> expected from Claude Duet loaded in no session that day, a fresh one included: Arca FDA, Trials & PubMed (one
+> connector), ICD-10 Codes, Open Targets and CMS Coverage. The claude.ai directory lists all four, but this account
+> shows each as not connected, so none has an install id and none has a registry entry yet. The audit now skips the
+> Desktop packages withheld from Claude Code (section 4), and its plugin section shows zero ⚠ again.
 
 ## How this was read
 
