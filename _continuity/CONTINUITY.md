@@ -129,7 +129,8 @@ product of ours was ever listed, so nothing live is affected, and DaaS has no de
 delivery.
 
 **The operator's decisions (2026-12-16):**
-- DaaS goes first. The app, the website and design are paused.
+- DaaS goes first. The app and design are paused. The website was paused too, until the operator restarted it that
+  evening alongside DaaS ("Restart the website").
 - The infra freeze lifts for one AWS stack, `trinc-daas-feed`: the registration page AWS sends each buyer to, the S3
   bucket buyers read from, and email alerts. It runs on an AWS role, so no AWS key is stored anywhere.
 - Contract pricing.
@@ -139,15 +140,17 @@ The plan, runbook and decision sheet are in
 [`03-platforms/aws-marketplace-daas/`](../Trevor%20Robey%20Intelligence%20Network%20Citations/03-platforms/aws-marketplace-daas/README.md).
 Claude built the stack on 2026-12-16 and deployed it the same evening in Claude in Chrome, at the operator's request and
 after the operator's own sign-in (CREATE_COMPLETE 18:14 PST); the alert email was confirmed at 18:27 PST and Requester
-Pays switched on at 18:35 PST (`RUNBOOK.md`, steps 1–2). Next: upload feed v1.1 (step 3) once its session's branch
-merges. Feed v1.1 runs in its own session, and each further AWS console step waits for the operator's OK. Facts: file
-memory `aws-data-exchange-end-of-support`.
+Pays switched on at 18:35 PST (`RUNBOOK.md`, steps 1–2). Feed v1.1 merged into main the same evening (`2fc12ac1`,
+pushed), so the upload (step 3) is next. Each further AWS console step waits for the operator's OK. Facts: file memory
+`aws-data-exchange-end-of-support`.
 
 **🔴 2026-12-16 — BUILD-OUT PLAN, approved by the operator, then re-ordered the same day:
 [`../Trevor Robey Intelligence Network Citations/product-strategy/business-buildout-plan-2026-12.md`](../Trevor%20Robey%20Intelligence%20Network%20Citations/product-strategy/business-buildout-plan-2026-12.md).**
-DaaS (its Phase 4) comes first. Phases 1 to 3 are paused:
+DaaS (its Phase 4) comes first. Phases 1 and 3 are paused, and Phase 2 runs alongside DaaS again:
 - the app was brainstormed (17 checked ideas). The pick waits; don't press it;
-- the trevorobeyinc.com session stays parked;
+- the website restarted on the evening of 2026-12-16 at the operator's word ("Restart the website"). Its Desktop
+  session, "Phase 2: trevorobeyinc.com website" (`local_a0ae009c…`), waits on the operator's offer-card answer, which
+  also decides which offers the AWS seller bio names;
 - design waits.
 
 The 2026-11-04 money plan below still holds, with STATUS step 7 rewritten for DaaS.
@@ -325,6 +328,67 @@ stays first.
 ## 📋 Log — newest first
 
 > Prepend new entries here. One entry per meaningful chunk of work or handoff.
+
+### 2026-12-18T08:18Z · Desktop Claude Code (TRINC, build-out planning session) · **Self-hosted Supabase under Podman is on main and recorded across the repo**
+- **SCOPE NOTE:** infra (TRINC's local research database and its records). Current focus is unchanged.
+- **Did:** the side session `supabase-podman` built it on the operator's request, with the operator's decisions in its dialogs: the use left to Claude (TRINC's local research Postgres), HTTPS on `127.0.0.1` only, the infra freeze's second exception, no MCP, macOS's hypervisor back on, and Podman's loopback ports accepted. Its signed commit `be5ddf84` is on main and pushed: release `self-hosted/v0.8.6` vendored in `ops/supabase/` with the CLI `trinc-supabase.py`, a one-port override, Caddy's config and the runbook; the record `ops/security/supabase-podman-2026-12-17.md`; `STATUS.md`'s freeze line; root `CLAUDE.md`'s ports section. Then, at the operator's request to bring it into TRINC the way the business is set up, this session added:
+  - the registry's `operator_surfaces` entry `supabase-self-hosted`, with `connectors.supabase-hosted` corrected to two freeze exceptions;
+  - the `~~data warehouse` note in `plugin-bindings.json` and `PLUGIN-BINDINGS.md`: the instance exists, with no MCP and no TRINC data yet, so it is no binding;
+  - `README.md`'s `ops/` row.
+- **Verified (2026-12-18):** `trinc-supabase.py health` passed every check: TLS verified for `localhost`, 12 of 12 containers healthy, and the only listeners `127.0.0.1:8443`, `:52310` and `:52316`. Gates on main: connector audit exit 0 with no plugin-section ⚠, transport lint OK, `verify.sh` 0 FAIL 0 WARN, secrets scan passed.
+- **State:** done, but for the repo map's `supabase/` row (Next 1).
+- **Next:**
+  1. The session `update-the-no-tcp-listen` corrected root `CLAUDE.md`'s HTTPS-only and TLS sections, `ARCHITECTURE.md` and the `invariant-check` skill (2.2.3), and added the Health checks line, in signed commit `22133f20`, on main and pushed by 09:28Z. The repo map's `supabase/` row is the operator's open question in that session.
+  2. First use: the feed's monthly build history, then AACT snapshots.
+  3. Backups: no bundle or Drive snapshot carries the VM's data. The runbook's dump is manual, and no restore has been tried.
+  4. The operator: the hosted Supabase connector is still installed in claude.ai, and its registry entry asks for its removal there.
+- **Touches:** `ops/supabase/`, `ops/security/supabase-podman-2026-12-17.md`, `STATUS.md`, `CLAUDE.md`, `README.md`, `Trevor Robey Intelligence Network Citations/{config/connector-registry.json,config/plugin-bindings.json,PLUGIN-BINDINGS.md}`.
+- **For whoever's next:** the VM starts only with `trinc-supabase.py up`, never at login. A listener on 8443 that isn't Podman's, or any of the three off loopback, is a finding.
+
+### 2026-12-18T04:32Z · Desktop Claude Code (TRINC, build-out planning session) · **Funding and credit options researched against AWS Activate Portfolio and NSF SBIR; nothing decided**
+- **Did** (at the operator's request): compared credit programs, pre-seed programs and grants with AWS Activate Portfolio and NSF SBIR/STTR, screened each one for publishing or sharing strings, and checked whether the engine can stay only on the Ultra plan. The findings are in `Trevor Robey Intelligence Network Citations/product-strategy/funding-alternatives-2026-12-17.md`.
+  - **Credits:** with no Bedrock and no Anthropic API, no credit program pays for Claude. Google and Microsoft exclude it, Anthropic's credits are API-only and its cohort is full, and AWS Activate pays for Claude only through Bedrock.
+  - **NSF SBIR:** it accepts an "all data proprietary" data plan, and the zero embargo applies only to papers you publish. The programs were reauthorized through 2031-09-30.
+  - **Equity:** the pre-seed programs with no strings (YC, AI Grant, South Park Commons, PearX) take equity, and they need a corporation.
+- **State:** done (research). Decisions are open.
+- **Next:** the operator chooses three things.
+  - **The engine's route:** A, stay on Ultra; B, the plan's own $200 a month of API credits (recommended); or C, Vertex or Foundry.
+  - **The entity:** whether to convert the LLC to a corporation before any equity program.
+  - **Applications:** NVIDIA Inception and the regional SBIR help first, then an NSF Project Pitch for the 2027-03-04 window.
+- **Touches:** the research doc above, new and uncommitted.
+- **For whoever's next:** the Ultra plan's API credits don't cover Claude Code. Option B means moving the role calls to the engine's existing `anthropic` provider.
+
+### 2026-12-17T13:42Z · Desktop Claude Code (TRINC, citation-gate paper) · **The citation-gate paper is submitted to SSRN, Abstract ID 7836638, and is in SSRN's review**
+- **Did:** added the LLC as the SSRN profile's affiliation, at the operator's go. SSRN's form needs an ORCID or an
+  affiliation, and the LLC wasn't in SSRN's list, so it was added as an organization. Then filled the submission form:
+  - the PDF, as a preprint;
+  - the abstract with the AI statement, matching the paper word for word;
+  - the keywords and four classifications;
+  - the paper's interests, funding and ethics statements;
+  - CC BY.
+
+  The operator ticked SSRN's terms box and pressed Submit.
+- **State:** My Papers lists 7836638 as PRELIMINARY_UPLOAD. SSRN emails when its staff review ends; a rejection is
+  final.
+- **Next:** once it posts, the "After posting" steps of the 13:20Z entry, using the DOI from the posted page.
+- **Touches:** the paper worktree's checklist (uncommitted); TRINC memory `biorxiv-citation-gate-submission`;
+  `docs/history/browser-sessions.md`.
+
+### 2026-12-17T13:20Z · Desktop Claude Code (TRINC, citation-gate paper) · **bioRxiv declined the citation-gate paper; its benchmark data is now public on Zenodo, and the paper moves to SSRN**
+- **Found:** bioRxiv declined BIORXIV/2026/773607 on 2026-12-15 ("cannot verify aspects of the manuscript"). Its linked AI policy requires every author to be affiliated with an organization it can turn to over misconduct claims, and a sole author affiliated only with their own LLC can't meet that. The proprietary engine weakens it further. The paper was never posted, so no bioRxiv DOI exists. medRxiv runs on the same rules.
+- **Did** (operator's choices: SSRN for the paper, Zenodo for the data): rewrote the paper's Use of AI tools statement in SSRN's required form; the operator confirmed it is accurate. Moved it under the keywords. Published the benchmark ZIP as Zenodo Dataset [10.5281/zenodo.25328791](https://zenodo.org/records/25328791) (CC BY 4.0, MD5 matches the local file). The Data and code availability statement now cites that DOI, and the PDF was rebuilt (17 pages). All of this is uncommitted in the `claude/citation-gate-paper` worktree.
+- **State:** the SSRN submission waits on the operator's SSRN sign-in in Chrome. SSRN rejections are final, with no reason given and no appeal. doi.org did not yet resolve the Zenodo DOI at 13:20Z (DataCite lag).
+- **Next:** fill the SSRN form for the operator's review, then they submit. After posting: add the SSRN DOI to the Zenodo record's Related works, the paper checklist, the website (`founder.html` and the home page) and the founder-profile README. Then Google Scholar and the OpenAlex author profile.
+- **Touches:** the paper worktree (`paper.md`, `citation-gate-2026.pdf`); TRINC memory `biorxiv-citation-gate-submission`.
+
+### 2026-12-17T03:55Z · Desktop Claude Code (TRINC, build-out planning session) · **The website runs again alongside DaaS, and Feed v1.1 is on main**
+- **Did** (operator: "Yes, update it"): brought Current focus up to date with two changes made that evening in other sessions.
+  - The operator restarted the website ("Restart the website", said in the Feed v1.1 session). Its Desktop session, "Phase 2: trevorobeyinc.com website" (`local_a0ae009c…`), resumed at step 2. It reports that it fast-forwarded its branch onto main, that the live pages still match the repo, and that a re-run brand check (1.0.9) added one finding: the founder page's feed card still shows v1.0 figures. The app and design stay paused.
+  - Feed v1.1 merged into main as `2fc12ac1`, after the skill records' `9a752140`. Every commit is signed, and main matches GitHub.
+- **State:** done here. The website session is blocked on the operator: which offer cards the site leads with (the Benchmark alone, or the Benchmark plus Archaeology), and which of its audit findings go into the mockups.
+- **Next:** the operator answers in the website session; that answer also decides which offers the AWS seller bio names. For DaaS, `RUNBOOK.md` step 3 (upload feed v1.1) is unblocked.
+- **Touches:** this board's Current focus.
+- **For whoever's next:** the build-out plan file's Phase 2 line still says paused; the website session can fix it in its own commit.
 
 ### 2026-12-17T02:19Z · Desktop Claude Code (TRINC, build-out planning session) · **The DaaS stack is live: `trinc-daas-feed` reached CREATE_COMPLETE in us-east-1, the read-only checks pass, the alert email is confirmed and Requester Pays is on**
 - **Did** (operator: "using cic help me deploy it then"; `RUNBOOK.md` steps 1–2, in Claude in Chrome):

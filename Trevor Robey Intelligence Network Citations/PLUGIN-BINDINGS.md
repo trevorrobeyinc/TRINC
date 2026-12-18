@@ -336,8 +336,9 @@ warehouse-shaped skills have nothing to point at. What this business actually ha
   (context only; it replaced the Qdrant store behind `:6433`, which went with Miyo on 2026-12-01)
 - run artifacts under `workspace/audit/`
 
-*(Updated 2026-12-17. Supabase is not a warehouse here: the hosted connector was declined that day, and
-a self-hosted instance gets a binding only by operator decision once it exists.)*
+*(Updated 2026-12-18. Supabase is not a warehouse here: the hosted connector was declined on 2026-12-17, and
+the self-hosted instance running on this Mac since then (`ops/supabase/`) has no MCP and holds no TRINC data
+yet. Binding it would take an operator decision.)*
 
 `validate-data` and `statistical-analysis` are immediately useful against the Graveyard Feed —
 worth running before the first paid AWS listing ships.

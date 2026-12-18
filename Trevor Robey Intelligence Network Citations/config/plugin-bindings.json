@@ -201,7 +201,7 @@
       "resolves_to": "NONE — no Snowflake / BigQuery / Databricks / Hex / Definite",
       "lane": "n/a",
       "fallback": "the Trial Graveyard Feed v1.1 at workspace/aws-marketplace-listing/trial-graveyard-feed/refresh-2026-12-16/<area>/paid/register.csv (12 areas; the shippable product data, delivered as Data as a Service from the trinc-daas-feed stack; never data/, the 2026-07-30 v1.0 build), research memory's node:sqlite pack store at ~/.local/share/trinc/research-memory/packs.sqlite (context only; its Qdrant store on :6433 went with Miyo on 2026-12-01), and the retrieval_qa dataset builds under workspace/datasets/ (engine intermediates — several license_state: blocked, not customer-facing)",
-      "note": "The data:* plugin's warehouse-shaped skills must target these instead, or state that no warehouse exists. Supabase is not a warehouse binding: the hosted connector was declined on 2026-12-17 (registry supabase-hosted), and a self-hosted instance gets a binding only by operator decision once it exists."
+      "note": "The data:* plugin's warehouse-shaped skills must target these instead, or state that no warehouse exists. Supabase is not a warehouse binding: the hosted connector was declined on 2026-12-17 (registry supabase-hosted), and the self-hosted instance, running on this Mac since that day (ops/supabase/; registry operator_surfaces supabase-self-hosted), has no MCP and holds no TRINC data yet. Binding it would take an operator decision."
     },
     "~~notebook": {
       "bound": false,

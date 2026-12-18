@@ -14,6 +14,42 @@ Security-console sessions log in `~/Security Everything/docs/browser-session-his
 
 ---
 
+- 2026-12-17 · Claude-in-Chrome · Read bioRxiv's decline email for BIORXIV/2026/773607 in Gmail, read its linked AI policy
+  and FAQ, then published the paper's benchmark ZIP on Zenodo · **Zenodo Dataset 10.5281/zenodo.25328791 is public,
+  and its API checksum matches the local ZIP.**
+  - Zenodo's "Get a DOI now!" spun without reserving on an unsaved new draft. It worked after "Save draft".
+  - Publish stayed greyed out after saving until the page was reloaded.
+  - The Keywords field's suggestion list stays open over the fields below it. A click meant for Version picked a MeSH
+    subject, and typing went into the keyword box. Close the list by clicking empty sidebar space (Escape closes the
+    whole Add author dialog unsaved), then read the draft back from `/api/records/<id>/draft`.
+  - The keyword lookup sometimes shows "Something went wrong"; deleting and retyping the last letter re-runs it.
+  - The upload tool only sends files from the session's own folder: copy the file into TRINC's gitignored `.archive/` first.
+- 2026-12-17 · Claude-in-Chrome · SSRN: added the LLC as the profile's affiliation, then filled the paper's
+  submission form · **The affiliation saved and shows on a fresh load. The operator ticked step 5's terms box, CC BY was
+  chosen in step 6, and the operator pressed Submit: SSRN Abstract ID 7836638, which My Papers lists as
+  PRELIMINARY_UPLOAD (in review).**
+  - After a Save, the first Next Step click often does nothing; a second click goes to the next step.
+  - The submission form refuses a profile with neither an ORCID nor an affiliation.
+  - "Add Affiliation" opens a pop-up window that never shows in a Claude tab. Open
+    `hq.ssrn.com/affiliations/AddAffiliation.cfm?partid=<author id>` in the tab instead. An organization not in SSRN's
+    list is added from that page's "click here" link (`NewOrg.cfm`).
+  - The PDF upload fills the title, the abstract and the keywords from the PDF. The extracted abstract loses its
+    paragraph breaks and keeps citation markers, so retype it.
+  - "Date paper was written" throws away typed slashes and calls the result invalid: pick the date from its calendar.
+  - The classification search runs only from its magnifier button; Return leaves the previous results on screen.
+    Each "+" in the results table has no accessibility ref, so click it by coordinate.
+- 2026-12-17 · Claude-in-Chrome · Braintrust founder profile, a free Calendly booking page and two applications
+  (Turing AI Assistant Evaluator, proposal 1699409; Google DeepMind AI Code Evaluation, proposal 1699492) · **Both
+  sent and read back from their saved edit pages; neither reaches its client until the operator passes Braintrust's
+  10-minute video screening.**
+  - Braintrust gates after the first application: an ID check (the operator's) locks further applications, then a
+    video screening holds every application back from the client.
+  - The proposal form pre-fills the booking-calendar URL from the last application, so typing into it doubles the
+    link: select all first, then read the value back.
+  - The page's own `/api/jobs/?search=<term>&page_size=50&page=<n>` feed, fetched from the signed-in tab, lists
+    jobs with `has_freelancer_bid`, which shows which jobs already have an application.
+  - Calendly's Google OAuth callback answered a Cloudflare 504, but the connection had saved: going to its next
+    onboarding step showed Google Meet connected. Never reload an OAuth callback (its code is single-use).
 - 2026-12-16 · Claude-Browser · Phase 2 website: checked the rebuilt `/`, `/intake` and `/founder` from a 127.0.0.1
   preview server, before the deploy · **All checks passed. The pages went live as `shy-grass-fccd` version
   `4db62d1e…`, and the live SHA-256s match the branch.**

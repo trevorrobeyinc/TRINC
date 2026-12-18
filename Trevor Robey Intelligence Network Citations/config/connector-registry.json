@@ -2258,7 +2258,7 @@
         "search_docs",
         "submit_feedback"
       ],
-      "purpose": "DECLINED 2026-12-17 by the operator: Supabase runs self-hosted on Podman instead ('entirely 100% open source and free'), built in its own session (supabase-podman). This connector manages Supabase's cloud projects (mcp.supabase.com): create_project and confirm_cost can start billing, and a cloud project would also break the infra freeze (STATUS.md; its one exception is trinc-daas-feed). Never create, restore, branch, migrate, deploy or run SQL through it. The self-hosted stack gets its own registry entry when it exists.",
+      "purpose": "DECLINED 2026-12-17 by the operator: Supabase runs self-hosted on Podman instead ('entirely 100% open source and free'), built in its own session (supabase-podman). This connector manages Supabase's cloud projects (mcp.supabase.com): create_project and confirm_cost can start billing, and a cloud project would also break the infra freeze (STATUS.md; its exceptions are trinc-daas-feed and, since 2026-12-17, the self-hosted stack). Never create, restore, branch, migrate, deploy or run SQL through it. The self-hosted stack has its own entry, operator_surfaces supabase-self-hosted (recorded 2026-12-18).",
       "business_value": "none: declined 2026-12-17 (cloud projects can cost money)",
       "claude_ai_directory_uuid": "11ca66fc-1e98-49d5-ab9b-7cb4672a8f10",
       "endpoint_host": "mcp.supabase.com"
@@ -2528,6 +2528,14 @@
         "lane": "infra",
         "auth": "none: the Desktop app provides them",
         "purpose": "Seen in Desktop Code sessions on 2026-12-17 and recorded so a later reconciliation does not take them for drift: claude-artifacts (Claude artifact pages, private until the operator shares one), easel (one chart tool) and the claude-platform plugin's docs server (Claude API documentation, 4 tools). None is a data source or an engine connector."
+      },
+      {
+        "id": "supabase-self-hosted",
+        "lane": "infra",
+        "status": "active, started on demand; no MCP",
+        "recorded": "2026-12-18",
+        "auth": "none at the Claude host: no MCP server is registered for it anywhere (operator decision, 2026-12-17). The stack answers only on https://127.0.0.1:8443 (Caddy with its own mkcert leaf), where the API needs one of its keys and Studio its basic-auth login. Its secrets are in ~/.config/trinc/supabase/supabase.env, outside the repo.",
+        "purpose": "Self-hosted Supabase (release self-hosted/v0.8.6, vendored under ops/supabase/) in the Podman VM trinc-supabase: TRINC's local research Postgres and the infra freeze's second exception (STATUS.md). It starts with ops/supabase/trinc-supabase.py up, never at login. Postgres has no host port, up refuses any other published port, and health fails if Podman's gvproxy or krunkit listens anywhere else. It holds no TRINC data yet; the planned first uses are the feed's monthly build history, then AACT snapshots. Not a connector and not a warehouse binding (PLUGIN-BINDINGS.md): an MCP or a binding for it would be an operator decision. Record: ops/security/supabase-podman-2026-12-17.md; runbook: ops/supabase/README.md. The hosted claude.ai connector stays declined (connectors.supabase-hosted)."
       }
     ],
     "needs_host_auth": {
