@@ -1,0 +1,72 @@
+# TRINC override for self-hosted Supabase under Podman on this Mac.
+#
+# trinc-supabase.py stages vendor/supabase-docker/ (upstream release self-hosted/v0.8.6, unchanged)
+# and loads three files, in this order:
+#   docker-compose.yml + docker-compose.caddy.yml + docker-compose.trinc.yml (this file)
+# Record: ops/security/supabase-podman-2026-12-17.md (operator decisions of 2026-12-17).
+#
+# What this file changes, and why:
+#   - ONE host port: Caddy's HTTPS on 127.0.0.1:8443. Upstream's Caddy override already drops the
+#     API gateway's plaintext 8000; this file drops the pooler's 5432 and 6543 and Caddy's own 80,
+#     443 and 443/udp, which upstream publishes on every interface. No plaintext port leaves the VM.
+#     trinc-supabase.py refuses to start if the merged configuration publishes anything else.
+#   - Caddy serves a dedicated mkcert leaf for localhost (../certs, read-only) instead of asking a
+#     public CA (ACME); ../Caddyfile replaces upstream's at stage time. Its start command hashes the
+#     dashboard password from stdin, never from a command-line argument.
+#   - Postgres data, Storage objects and Studio snippets live in named volumes on the VM's own
+#     disk. A macOS folder shared into the VM (virtiofs) cannot hold Postgres's data directory,
+#     whose owner and mode Postgres checks, and upstream's Docker guide carries a macOS fix for
+#     the Storage folder too. The cost: `podman machine rm` deletes them (README "Data").
+
+services:
+
+  caddy:
+    ports: !override
+      - "127.0.0.1:8443:443/tcp"
+    volumes: !override
+      - ./volumes/proxy/caddy:/etc/caddy:ro
+      - ../certs:/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    # Upstream's command, except that the dashboard password reaches `caddy hash-password` on stdin (through the
+    # shell's builtin printf) instead of as `--plaintext <password>`, so it is never on a command line.
+    command: !override
+      - /bin/sh
+      - -c
+      - |
+        PROXY_AUTH_HASH=$$(printf '%s\n' "$$PROXY_AUTH_PASSWORD" | caddy hash-password) && \
+        printf '%s %s\n' "$$PROXY_AUTH_USERNAME" "$$PROXY_AUTH_HASH" > /config/dashboard-auth && \
+        PROXY_AUTH_PASSWORD="$$PROXY_AUTH_HASH" exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  supavisor:
+    ports: !reset []
+
+  db:
+    volumes: !override
+      - ./volumes/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:Z
+      - ./volumes/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:Z
+      - ./volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:Z
+      - ./volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:Z
+      - ./volumes/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:Z
+      - ./volumes/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:Z
+      - ./volumes/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:Z
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+
+  storage:
+    volumes: !override
+      - storage-data:/var/lib/storage
+
+  imgproxy:
+    volumes: !override
+      - storage-data:/var/lib/storage
+
+  studio:
+    volumes: !override
+      - snippets:/app/snippets
+      - ./volumes/functions:/app/edge-functions:ro,z
+
+volumes:
+  db-data:
+  storage-data:
+  snippets:

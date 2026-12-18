@@ -209,6 +209,23 @@ socket, `security-bridge.sock`, on 2026-11-26. Its broker and its source went wi
 `trinc-security-bridge` plugin coming back is a finding. Nothing in Obsidian listens on a TCP port (checked
 2026-12-01 with `netstat -anv`).
 
+**TCP listeners on loopback** (since 2026-12-17). None of them is this repo's code, and each is an operator decision:
+
+| Address | Service | Owner |
+|---|---|---|
+| `127.0.0.1:8443` | Self-hosted Supabase, HTTPS only: Caddy with a dedicated mkcert leaf, in front of the API gateway and Studio (basic auth) | Podman's `gvproxy`, forwarding to Caddy in the VM `trinc-supabase` (`ops/supabase/`) |
+| `127.0.0.1:52310` | SSH into the VM `trinc-supabase` (key login), which Podman uses to drive it | Podman's `gvproxy` |
+| `127.0.0.1:52316` | The VM's control API: plain HTTP, no login, no data; it can stop or pause the VM | `krunkit`, the VM itself |
+
+**Self-hosted Supabase arrived on 2026-12-17** (operator decisions; record:
+[`ops/security/supabase-podman-2026-12-17.md`](ops/security/supabase-podman-2026-12-17.md); runbook
+`ops/supabase/README.md`). It is TRINC's local research Postgres and the infra freeze's second exception. The three
+listeners exist only while the VM runs, and it starts with `trinc-supabase.py up`, never at login. Only HTTPS on
+`127.0.0.1:8443` reaches the Mac: Postgres has no host port, and `up` refuses any other published port. Podman picks
+52310 and 52316 at `machine init` and fixes krunkit's address in its own code, so neither can move to a socket or
+behind TLS. The operator accepted both as loopback-only VM plumbing. `trinc-supabase.py health` fails if `gvproxy` or
+`krunkit` listens anywhere else. A non-Podman listener on 8443, or any of the three off loopback, is a finding.
+
 Retired ports: `:8801` (the Security Bridge's TCP listener until 2026-11-26; the bridge itself was removed on
 2026-12-08), `:27124` (the Local REST API: the vault bridge has
 run on the launcher's fd-3 pipe since 2026-11-25, and the plugin was permanently deleted on 2026-11-28), `:4096`

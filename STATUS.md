@@ -121,7 +121,7 @@ The owner is in brackets. Prices come only from `OFFERINGS.md`; the feed numbers
 ## Not doing now (by decision or by this plan)
 
 - Leading with Investor Pre-Mortem, or selling Conference Synthesis, the Patient Brief, Cross-Silo, the Scoped Research Pack or Pharmacovigilance.
-- Parquet or the Enterprise tier; ticker mapping before a buyer asks; any scheduler or new service (the infra freeze holds until the first AWS product ships; its one exception, your decision of 2026-12-16, is the DaaS stack `trinc-daas-feed` in step 7); turning on a social channel before the first sale.
+- Parquet or the Enterprise tier; ticker mapping before a buyer asks; any scheduler or new service (the infra freeze holds until the first AWS product ships; it has two exceptions, both your decisions: the DaaS stack `trinc-daas-feed` in step 7 (2026-12-16), and self-hosted Supabase under Podman on this Mac, TRINC's local research Postgres, which starts only when run (2026-12-17; `ops/supabase/README.md`)); turning on a social channel before the first sale.
 - The `scripts/distribute.js` ADX adapter, the retrieval_qa dataset path, Datarade (deferred 2026-10-24), Outlier or Mindrift (rejected).
 - Working around the CT.gov history 403, or selling the amendment-risk band.
 - Taking money into a personal account, or quoting any price not in `OFFERINGS.md`.

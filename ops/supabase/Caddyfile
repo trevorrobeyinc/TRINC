@@ -1,0 +1,33 @@
+# TRINC's Caddyfile for self-hosted Supabase. trinc-supabase.py stages it over upstream's
+# volumes/proxy/caddy/Caddyfile (vendor/supabase-docker). The routes are upstream's, unchanged.
+# What differs:
+#   - TLS uses a dedicated mkcert leaf for localhost, mounted read-only at /certs, so there is
+#     no ACME request and no public certificate authority;
+#   - no HTTP listener, no HTTP-to-HTTPS redirect and no admin endpoint: the only listener is
+#     :443, which docker-compose.trinc.yml publishes to 127.0.0.1:8443 on the Mac.
+# Record: ops/security/supabase-podman-2026-12-17.md.
+{
+	auto_https off
+	admin off
+}
+
+https://{$PROXY_DOMAIN}:443 {
+	tls /certs/supabase-localhost.pem /certs/supabase-localhost-key.pem
+
+	@supabase_api path /auth/v1/* /rest/v1/* /graphql/v1 /realtime/v1/* /storage/v1/* /functions/v1/* /mcp /sso/* /.well-known/oauth-authorization-server/auth/v1
+
+	handle @supabase_api {
+		reverse_proxy api-gw:8000
+	}
+
+	handle {
+		basic_auth {
+			# Written on startup by the caddy service in docker-compose.caddy.yml
+			import /config/dashboard-auth
+		}
+
+		reverse_proxy studio:3000
+	}
+
+	header -server
+}
