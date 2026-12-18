@@ -78,6 +78,6 @@ These are placeholders in the repo today, not completed records:
 
 ## Platform obligations (for completeness)
 
-- **AWS Data Exchange** — cleared for paid products since 2026-07-22. Before the first paid listing:
-  accept AWS's StandardDSA (removes the counsel gate on the custom DSA). The other gate, moving the
-  AWS root email off the `.edu` address (risk R1), was **done 2026-10-21** (root = `aws@trevorobeyinc.com`).
+- **AWS Marketplace** — the seller account is cleared to publish paid and free products since 2026-07-22. The feed sells there as Data as a Service: AWS Data Exchange takes no new products from 2027-01-15 and ends on 2028-02-28, and no ADX product of ours was ever listed.
+  Before the first paid listing: the open items of `../../03-platforms/aws-marketplace-daas/decision-sheet.md`, the legal terms among them (item 5: AWS's StandardDSA belonged to ADX, and the custom DSA stays unpublished until counsel has reviewed it), and the payout moved off the personal Varo account ending 262 (root `STATUS.md`, Money rails).
+  The R1 gate, moving the AWS root email off the `.edu` address, was **done 2026-10-21** (root = `aws@trevorobeyinc.com`).
