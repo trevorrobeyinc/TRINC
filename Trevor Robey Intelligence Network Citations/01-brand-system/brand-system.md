@@ -32,15 +32,15 @@ In `index.html`, backwards-compat aliases (`--bg`, `--card`, `--card-border`, `-
 
 ## Typography
 
-**IBM Plex Sans** for reading and **IBM Plex Mono** for anything a reader might copy or compare: identifiers, counts, prices, dates, labels and buttons. Both are under the SIL Open Font License (free for commercial use) and load from Google Fonts with `display=swap`. `index.html` and `founder.html` load:
+**IBM Plex Sans** for reading and **IBM Plex Mono** for anything a reader might copy or compare: identifiers, counts, prices, dates, labels and buttons. Both are under the SIL Open Font License (free for commercial use) and load from Google Fonts with `display=swap`. `index.html` loads:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
 ```
 
-`intake.html` also loads Plex Mono 600, and the Design System's README adds Plex Mono 700 for new work.
+Plex Mono 700 (for `stat-value` and `price`) and Plex Sans italic 400 (for `note-text`) joined that link on 2026-12-17; before then, browsers faked both. `founder.html` loads Plex Sans 400 to 700 and Plex Mono 400 and 500, with no italic, and `intake.html` loads the same plus Plex Mono 600. The Design System's README loads Plex Mono 700 for new work. A browser fakes any weight or italic that a page sets but does not load, so check a new `font-weight` or `font-style` against that page's link.
 
 Fallback stack:
 - `--font-body`: `"IBM Plex Sans", "Inter", "Helvetica Neue", "Arial", sans-serif`
