@@ -84,19 +84,21 @@ before asserting how the engine behaves.
   empty-`stillPending` filter does not pass for one: its proof is the new item id, DriveFS's row at the new size and
   fileproviderd's `itemPropagationStatusChanged` line with both sides ✅. The Drive's `TRINC/` also holds
   `Skills-Integrations/trinc-local/`, the offsite copy of `~/.claude/local-plugins/` (the nine `trinc-*` plugins
-  live outside the repo, so no bundle covers them; refreshed by hand after skill changes, last on 2026-12-17, in
-  four rounds: that morning nine skills were corrected to current facts (the IBM Plex fonts, Feed v1.1, Data as a
-  Service on AWS Marketplace, the EIN), that evening offer-quote's `Quote it?` column was matched to `STATUS.md`
-  (Failed Trial Archaeology held), later that evening web-surface's font sentence was matched to the fonts the
-  three pages load since `88878d0d` (Plex Mono 700 and Plex Sans italic on `index.html`), and last ad-hoc-research,
-  problem-selection and founder-fit were matched to the claude.ai connectors integrated that day. Versions now:
-  `trinc-design` 1.0.4, `trinc-marketing` 1.0.4, `trinc-business` 1.0.11, `trinc-operations` 1.0.4,
-  `trinc-data` 1.0.1, `trinc-bioresearch` 1.0.3 and `trinc-founder` 1.1.2, with `trinc-engineering` still 2.2.2.
-  Each round overwrote its changed files (16, then 2, then 2, then 5) in place with `cp -X`, proved each upload
-  from DriveFS's database and fileproviderd's log, and rewrote the folder's own `README.md` and `SHA256SUMS.txt`,
-  which sit beside `trinc-local/`, as new files; 33 of 33 files identical then; 9 plugins, 23 skills; proof logs in
+  live outside the repo, so no bundle covers them; refreshed by hand after skill changes, in four rounds on 2026-12-17
+  and a fifth on 2026-12-18: on the 17th, that morning nine skills were corrected to current facts (the IBM Plex
+  fonts, Feed v1.1, Data as a Service on AWS Marketplace, the EIN), that evening offer-quote's `Quote it?` column
+  was matched to `STATUS.md` (Failed Trial Archaeology held), later that evening web-surface's font sentence was
+  matched to the fonts the three pages load since `88878d0d` (Plex Mono 700 and Plex Sans italic on `index.html`),
+  and last ad-hoc-research, problem-selection and founder-fit were matched to the claude.ai connectors integrated
+  that day; on the 18th, invariant-check was matched to self-hosted Supabase's three loopback listeners. Versions
+  now: `trinc-design` 1.0.4, `trinc-marketing` 1.0.4, `trinc-business` 1.0.11, `trinc-operations` 1.0.4,
+  `trinc-data` 1.0.1, `trinc-bioresearch` 1.0.3, `trinc-founder` 1.1.2 and `trinc-engineering` 2.2.3. Each round
+  overwrote its changed files (16, then 2, then 2, then 5, then 2) in place with `cp -X`, proved each upload from
+  DriveFS's database and fileproviderd's log, and rewrote the folder's own `README.md` and `SHA256SUMS.txt`, which
+  sit beside `trinc-local/`, as new files; 33 of 33 files identical then; 9 plugins, 23 skills; proof logs in
   `~/.local/share/trinc-rollback/skills-refresh-20261217-stale-facts/`, `skills-refresh-20261217b-offer-quote/`,
-  `skills-refresh-20261217c-web-surface-fonts/` and `skills-refresh-20261217d-connectors/` beside it),
+  `skills-refresh-20261217c-web-surface-fonts/`, `skills-refresh-20261217d-connectors/` and
+  `skills-refresh-20261218-2.2.3-loopback/` beside it),
   `Plans/`, the strategy and development plan as a Google Doc built from `STATUS.md` and `OFFERINGS.md` on
   2026-11-06 (the repo wins), and `NotebookLM/`, the operator's self-teaching manual for NotebookLM (seven Word
   chapters plus `Source-documents/`, Word copies of six canon files; written on 2026-11-16; each file's banner or
@@ -443,9 +445,10 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
   `*_TLS_DISABLE` check, TLS-or-plaintext ternaries, `if (!tls) return null`.
 - **Copy this pattern** for a new TCP listener: `git show 057ad85:Copilot-Everything/scripts/searxng-tls-proxy.mjs`
   (one file, throws on a certificate failure, no plaintext path). It was deleted on 2026-12-01 when SearXNG moved
-  to its Unix socket, and no TCP listener of this repo remains: a new local service should serve on a socket
-  instead. `httpTransport.ts`, the pattern before it, was deleted on 2026-11-24 with the bridges' TCP transport;
-  `miyo-tls-proxy.mjs` went with Miyo on 2026-12-01.
+  to its Unix socket, and no TCP listener of this repo's own code remains: a new local service should serve on a
+  socket instead. (Self-hosted Supabase could not, because a browser and its clients need TCP; its loopback
+  listeners, below, are Podman's and Caddy's.) `httpTransport.ts`, the pattern before it, was deleted on 2026-11-24
+  with the bridges' TCP transport; `miyo-tls-proxy.mjs` went with Miyo on 2026-12-01.
 - **Unix sockets are the other sanctioned transport, and the only one the three bridges, vault-search and SearXNG
   use** (2026-11-24, bridges-uds; SearXNG since 2026-12-01). They serve plain HTTP/1.1 on a 0600 socket in the 0700
   run directory through one helper kept byte-identical in three files
@@ -469,22 +472,31 @@ pair, fix env propagation or paths); the code must throw a useful error and refu
   own local browser over loopback. Claude in Chrome, the second browser surface since 2026-11-18 (Chrome
   Profile 2 only, as Chrome policy in admin.google.com sets it), gets none. Computer-use is
   disabled; if it is ever re-enabled, add it here in the same change.
-- **Third-party loopback services**: none is left on TCP. SearXNG, the last one behind a single-file TLS proxy,
-  moved to its Unix socket on 2026-12-01, and its proxy, the proxy's unit and `install-tls-proxies.sh` were deleted
-  (the Miyo and Qdrant proxies went with Miyo the same day; Ollama and its `:11435` proxy were removed 2026-11-12, as
-  were LM Studio, Goose, Mistral Vibe and the local "Trevor" model; opencode, the last non-Claude agent platform,
-  went on 2026-11-28). A third-party service that only speaks plaintext TCP needs a decision
-  before it lands: a socket if it can bind one, else a proxy built from the pattern above.
+- **Third-party loopback services**: one is on TCP, self-hosted Supabase under Podman (since 2026-12-17), and only
+  while its VM runs. Its three listeners on `127.0.0.1`, each an operator decision, are in the table under "Ports
+  and sockets": Supabase's HTTPS on `:8443` (Caddy with a dedicated mkcert leaf, carried to the Mac by Podman's
+  `gvproxy`), `gvproxy`'s SSH into the VM on `:52310`, and `krunkit`'s control API on `:52316`. That last one is
+  plain HTTP with no login and no data, and the operator accepted it as it is: Podman fixes its address in its own
+  code, so it cannot move to a socket, and a proxy in front would leave the plaintext port open. No other
+  third-party service is left on TCP. SearXNG, the last one behind a single-file TLS proxy, moved to its Unix socket
+  on 2026-12-01, and its proxy, the proxy's unit and `install-tls-proxies.sh` were deleted (the Miyo and Qdrant
+  proxies went with Miyo the same day; Ollama and its `:11435` proxy were removed 2026-11-12, as were LM Studio,
+  Goose, Mistral Vibe and the local "Trevor" model; opencode, the last non-Claude agent platform, went on
+  2026-11-28). A third-party service that only speaks plaintext TCP needs a decision before it lands: a socket if it
+  can bind one, else a proxy built from the pattern above.
 
 ## TLS
 
 mkcert certificates at `~/.local/share/mkcert/localhost.pem` (valid for `localhost` and `127.0.0.1` until
 2028-07-07); the CA root is `~/Library/Application Support/mkcert/rootCA.pem`, trusted in the System
-Keychain. A Node process that dials an HTTPS loopback service needs `NODE_EXTRA_CA_CERTS` pointing at that root;
-none is left to dial since LLM Guard on `:8000` went with Security Everything on 2026-12-04 (the engine's
-`promptGuard` entry in `config/llm-providers.json` stays `enabled: false`). A client of the bridge sockets,
-`vault-search.sock` or `searxng.sock` needs none: there is no TLS on a socket (the searxng-search registrations
-dropped the variable on 2026-12-01). No loader of the leaf pair is left in this repo: the
+Keychain. Self-hosted Supabase's Caddy has a leaf of its own from that root, in `~/.local/share/trinc/supabase/certs/`
+(for `localhost`, `127.0.0.1` and `::1`, until 2029-03-18). A Node process that dials an HTTPS loopback service
+needs `NODE_EXTRA_CA_CERTS` pointing at that root. Supabase on `127.0.0.1:8443` (since 2026-12-17; nothing in TRINC
+calls it yet) is the only such service left; a Python client passes the root as `cafile`, as `trinc-supabase.py`
+does (`ops/supabase/README.md`). The one before it, LLM Guard on `:8000`, went with Security Everything on
+2026-12-04 (the engine's `promptGuard` entry in `config/llm-providers.json` stays `enabled: false`). A client of the
+bridge sockets, `vault-search.sock` or `searxng.sock` needs none: there is no TLS on a socket (the searxng-search
+registrations dropped the variable on 2026-12-01). No loader of the shared leaf pair is left in this repo: the
 engine's bridge server (`trinc-bridge/bridge/server.ts`), the last one, went with the gateway on 2026-12-10
 (Security Everything's registry proxy on `:8893` loaded it until 2026-12-01, and its Wazuh proxy and
 obsidianwatch until 2026-12-04); `Copilot-Everything/scripts/lib/tls-diagnostic.sh` only inspects it. (The vault bridge's
@@ -496,13 +508,16 @@ setting is now unused by it.)
 ```bash
 node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs     # the three bridge sockets, searxng.sock and vault-search.sock (its /v0/health); one line each, never a token
 /opt/homebrew/bin/node /Users/myhome/.local/share/trinc-vault-search/app/dist/cli.mjs health   # vault-search over its socket
+/usr/bin/python3 -I /Users/myhome/TRINC/ops/supabase/trinc-supabase.py health   # self-hosted Supabase while its VM runs: HTTPS, the Mac's TCP listeners, containers
 bash /Users/myhome/TRINC/ops/tr-suite/verify.sh
 cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && bash scripts/verify-phase29-policy.sh
 ```
 
 `uds-health.mjs` derives each socket path from the home directory, so a bridge check never puts a socket path (or
 `curl`) on a command line. With Obsidian open, `node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs`
-also proves the browser guard on each socket and that nothing listens on TCP 8798-8800.
+also proves the browser guard on each socket and that nothing listens on TCP 8798-8800. `trinc-supabase.py health`
+fails while the Supabase VM is stopped (`up` starts it), and also when `gvproxy` or `krunkit` listens anywhere but
+the loopback ports under "Ports and sockets".
 
 ## Retired
 

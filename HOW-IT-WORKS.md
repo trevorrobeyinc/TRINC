@@ -134,9 +134,12 @@ no web page, can reach them.
   agent mode runs on Copilot's claude backend (opencode was removed from the Mac on 2026-11-28). *(Raycast had a
   door of its own until 2026-11-21, when it was removed from the Mac. The two video workflows it carried run from
   the Copilot agent now.)*
-- **Security is layered on top**: every network service on the Mac is HTTPS-only, the Obsidian bridges
-  take no network connections at all, a real run starts only on the operator's `--confirm`, and every
-  commit is YubiKey-signed. The rest of the Mac's security is set by hand in each product's own console
+- **Security is layered on top**: the Obsidian bridges take no network connections at all, a real run
+  starts only on the operator's `--confirm`, and every commit is YubiKey-signed. TRINC's one network
+  service, the local Supabase database (since 2026-12-17, and only while its virtual machine runs), answers
+  only HTTPS and only to programs on the Mac itself. Podman, which runs that machine, opens two more
+  Mac-only ports to drive it, one of them plain HTTP, and the operator accepted both. The rest of the Mac's
+  security is set by hand in each product's own console
   (CrowdStrike Falcon and the YubiKey gates were retired on 2026-12-04). Security
   protects the business; it is not something the business sells.
 

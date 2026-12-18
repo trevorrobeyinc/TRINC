@@ -540,9 +540,9 @@ run". **Do not sell the band.** [src: `ENGINE/OFFERINGS.md` → Bundle deliverab
 
 # 05 — The machine room
 
-> **Learning deck only.** Client pitches get at most one line from this file ("runs on a single,
-> hardware-key-approved research engine; every network service is HTTPS-only"). The port and socket names,
-> plugin names and security layers below are for Trevor's understanding, not for buyers.
+> **Learning deck only.** Client pitches get at most one line from this file ("runs on a single research engine
+> that starts only on Trevor's go; none of its services can be reached from outside the Mac"). The port and
+> socket names, plugin names and security layers below are for Trevor's understanding, not for buyers.
 
 ## One Mac, one engine, Obsidian as the console
 

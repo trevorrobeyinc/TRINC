@@ -49,7 +49,8 @@ Ports and owners as read with `lsof` on 2026-10-23, with Obsidian open. On 2026-
 bridges moved from loopback TCP to Unix sockets in `~/.local/state/trinc/run/` (directory 0700, sockets 0600);
 their rows show the socket. The Security Bridge, Security Everything's plugin, followed onto its own socket on
 2026-11-26 and was removed from My Digital Garden on 2026-12-08 (Retired, below). Checked again on 2026-12-01
-with `netstat -anv`: no Obsidian process holds a TCP listener.
+with `netstat -anv`: no Obsidian process holds a TCP listener. Read again with `netstat -anv` on 2026-12-18, while
+the Supabase VM ran: its three loopback listeners (since 2026-12-17) are the only TCP listeners TRINC has.
 
 ```
 Obsidian — owns three bridges, all on Unix sockets; all of them die when Obsidian quits
@@ -85,8 +86,14 @@ Research memory: a node:sqlite file (~/.local/share/trinc/research-memory/packs.
 SearXNG (launchd com.trevorrobey.searxng, Claude/searxng-search-mcp/searxng/searxng-uds.py; socket only since 2026-12-01)
 └── private metasearch ──> searxng.sock only   (clients: the searxng-search MCP, the engine's business lane and section gate)
 
-No third-party loopback service is left on TCP and no in-repo HTTPS proxy runs: SearXNG's :8891 proxy and :8890
-upstream went on 2026-12-01 (Miyo's and Qdrant's the same day, Ollama's earlier).
+Self-hosted Supabase (Podman VM trinc-supabase, ops/supabase/, since 2026-12-17; starts only on trinc-supabase.py up)
+└── TRINC's local research Postgres ──> https://127.0.0.1:8443 only   (Caddy, own mkcert leaf; Postgres has no host port)
+    while the VM runs, Podman also listens on 127.0.0.1:52310 (gvproxy: SSH into the VM) and 127.0.0.1:52316
+    (krunkit: the VM's control API, plain HTTP, no login, no data; accepted as it is)
+
+Supabase's three are TRINC's only loopback TCP listeners, each an operator decision, and no in-repo HTTPS proxy
+runs: SearXNG's :8891 proxy and :8890 upstream went on 2026-12-01 (Miyo's and Qdrant's the same day, Ollama's
+earlier).
 ```
 
 There is **no persistent engine service**: the engine is a subprocess started per run.
@@ -113,8 +120,8 @@ node scripts/run-workflow.js --template <template_id> --inputs '<json>' --confir
   spends model capacity. The practice lane is `scripts/run-research-task.js ... --provider mock`, which never
   reaches the citation gate and cannot be packaged. (Corrected 2026-11-16: this line used to promise a
   `--provider mock` workflow run.)
-- The script re-execs itself once with `NODE_EXTRA_CA_CERTS` set to the mkcert root CA so the HTTPS
-  loopback proxies validate.
+- The script re-execs itself once with `NODE_EXTRA_CA_CERTS` set to the mkcert root CA, for HTTPS loopback
+  services. The engine dials none now: the last TLS proxy went on 2026-12-01, and LLM Guard on 2026-12-04.
 - From Claude Code, start runs through the door instead (`obsidian_trinc_run_workflow`): a
   plugin-dispatched run also gets the post-run chain (§3.7). `status.post_run_done` is the only reliable
   "everything finished" signal; the engine reports `completed` before that chain runs.
@@ -275,6 +282,14 @@ renders land only in `Visualizations/`. No create, append or command execution. 
 - **HTTPS-only.** Every TCP listener owned by repo code is HTTPS and refuses to start on a certificate
   failure; no plaintext fallback of any kind. `bash scripts/lint-transport-monorepo.sh --strict` enforces
   it. Plaintext `:11434` and `:1234` stay in the lint's forbidden list.
+- **Loopback TCP for self-hosted Supabase (2026-12-17, operator decisions).** While the Podman VM `trinc-supabase`
+  runs, three listeners exist on `127.0.0.1`, none of them repo code: `:8443`, Supabase's HTTPS (Caddy with a
+  dedicated mkcert leaf, carried to the Mac by Podman's `gvproxy`; the API paths need a key, Studio its login);
+  `:52310`, `gvproxy`'s SSH into the VM (key login); and `:52316`, `krunkit`'s control API, plain HTTP with no
+  login and no data, through which the VM can be stopped or paused. The operator accepted `:52316` as it is,
+  because Podman fixes that address in its own code. Postgres has no host port. `trinc-supabase.py up` refuses any
+  other published port, and `health` fails if `gvproxy` or `krunkit` listens anywhere else. Record:
+  `ops/security/supabase-podman-2026-12-17.md`.
 - **No TCP for the three bridges (2026-11-24, bridges-uds).** The vault bridge, Command Center and Viz
   Studio serve plain HTTP/1.1 on 0600 Unix sockets in the 0700 run directory `~/.local/state/trinc/run/`,
   through one helper kept byte-identical in three files on the lint's `LEGITIMATE_NON_TCP` list. A looser
@@ -317,6 +332,7 @@ cd "/Users/myhome/TRINC/Trevor Robey Intelligence Network Citations" && node scr
 cd /Users/myhome/TRINC/Copilot-Everything/bridges/obsidian-stdio-adapter && npm run test:profiles   # 52 PASS with Obsidian open
 node /Users/myhome/TRINC/ops/tr-suite/uds-health.mjs                          # the three bridge sockets (Obsidian open), searxng.sock, vault-search.sock
 node /Users/myhome/TRINC/ops/tr-suite/bridge-guard-live-check.mjs             # guard cases + TCP tripwire, Obsidian open
+/usr/bin/python3 -I /Users/myhome/TRINC/ops/supabase/trinc-supabase.py health  # self-hosted Supabase, while its VM runs
 ```
 
 ---
